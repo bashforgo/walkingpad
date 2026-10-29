@@ -20,8 +20,7 @@ private class WalkingPadCli : SuspendingCliktCommand(name = "walkingpad") {
 }
 
 private class Scan : SuspendingCliktCommand() {
-    override fun help(context: Context) =
-        "List nearby devices that look like WalkingPads, most likely first, then by signal strength."
+    override fun help(context: Context) = "List nearby WalkingPads, strongest signal first."
 
     private val timeout by option(
         "-t",
@@ -35,10 +34,9 @@ private class Scan : SuspendingCliktCommand() {
             echo("No WalkingPad candidates found within $timeout", err = true)
             return
         }
-        candidates.sortedWith(MOST_LIKELY_FIRST).forEach { echo(it.describe()) }
+        candidates.sortedByDescending { it.rssi }.forEach { echo(it.describe()) }
     }
 
-    /** Scans for [timeout], keeping each device's latest advertisement so RSSI is current. */
     private suspend fun collectCandidates(): Collection<WalkingPad.Candidate> {
         val latestByDevice = mutableMapOf<String, WalkingPad.Candidate>()
         withTimeoutOrNull(timeout) {
@@ -48,11 +46,7 @@ private class Scan : SuspendingCliktCommand() {
     }
 }
 
-private val MOST_LIKELY_FIRST =
-    compareBy<WalkingPad.Candidate> { it.match }.thenByDescending { it.rssi }
-
-private fun WalkingPad.Candidate.describe(): String =
-    "$match  $identifier  rssi=$rssi  name=${name ?: "-"}"
+private fun WalkingPad.Candidate.describe(): String = "$identifier  rssi=$rssi  name=${name ?: "-"}"
 
 private val DEFAULT_SCAN_TIMEOUT = 10.seconds
 

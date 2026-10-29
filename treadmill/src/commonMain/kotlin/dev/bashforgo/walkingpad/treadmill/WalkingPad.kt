@@ -1,18 +1,17 @@
 package dev.bashforgo.walkingpad.treadmill
 
 import com.juul.kable.Advertisement
+import com.juul.kable.Bluetooth
 import com.juul.kable.Peripheral
 import com.juul.kable.Scanner
 import com.juul.kable.State
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.map
 
-/**
- * A KingSmith WalkingPad treadmill reachable over BLE.
- *
- * Wraps a Kable [Peripheral]; protocol commands and status parsing are added on top of this.
- */
+private val SERVICE = Bluetooth.BaseUuid + 0xfe00
+
+/** A KingSmith WalkingPad treadmill reachable over BLE. */
 public class WalkingPad(candidate: Candidate) : AutoCloseable {
     private val peripheral = Peripheral(candidate.advertisement)
 
@@ -25,21 +24,15 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
     }
 
     public companion object {
-        /**
-         * Nearby BLE devices that look like WalkingPads, as [Candidate]s rated by
-         * [AdvertisementMatch].
-         */
-        public fun scan(): Flow<Candidate> = Scanner().advertisements.mapNotNull { advertisement ->
-            matchAdvertisement(advertisement.name, advertisement.uuids)
-                ?.let { Candidate(advertisement, it) }
-        }
+        /** Nearby BLE devices advertising the WalkingPad service, as [Candidate]s. */
+        public fun scan(): Flow<Candidate> =
+            Scanner { filters { match { services = listOf(SERVICE) } } }
+                .advertisements
+                .map(::Candidate)
     }
 
-    /** A scanned device and how well its advertisement fits a WalkingPad. */
-    public class Candidate internal constructor(
-        internal val advertisement: Advertisement,
-        public val match: AdvertisementMatch
-    ) {
+    /** A scanned device that advertises the WalkingPad service. */
+    public class Candidate internal constructor(internal val advertisement: Advertisement) {
         public val name: String? get() = advertisement.name
         public val identifier: String get() = "${advertisement.identifier}"
         public val rssi: Int get() = advertisement.rssi
