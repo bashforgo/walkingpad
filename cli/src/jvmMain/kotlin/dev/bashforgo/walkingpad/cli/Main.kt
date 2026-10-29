@@ -1,16 +1,15 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
-import com.github.ajalt.clikt.command.main
+import com.github.ajalt.clikt.command.parse
+import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.parameters.options.convert
-import com.github.ajalt.clikt.parameters.options.default
-import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.types.long
-import dev.bashforgo.walkingpad.treadmill.WalkingPad
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.system.exitProcess
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 private class WalkingPadCli : SuspendingCliktCommand(name = "walkingpad") {
     override fun help(context: Context) =
@@ -19,35 +18,24 @@ private class WalkingPadCli : SuspendingCliktCommand(name = "walkingpad") {
     override suspend fun run() = Unit
 }
 
-private class Scan : SuspendingCliktCommand() {
-    override fun help(context: Context) = "List nearby WalkingPads, strongest signal first."
-
-    private val timeout by option(
-        "-t",
-        "--timeout",
-        help = "Seconds to scan for"
-    ).long().convert { it.seconds }.default(DEFAULT_SCAN_TIMEOUT)
-
-    override suspend fun run() {
-        val candidates = collectCandidates()
-        if (candidates.isEmpty()) {
-            echo("No WalkingPad candidates found within $timeout", err = true)
-            return
-        }
-        candidates.sortedByDescending { it.rssi }.forEach { echo(it.describe()) }
-    }
-
-    private suspend fun collectCandidates(): Collection<WalkingPad.Candidate> {
-        val latestByDevice = mutableMapOf<String, WalkingPad.Candidate>()
-        withTimeoutOrNull(timeout) {
-            WalkingPad.scan().collect { latestByDevice[it.identifier] = it }
-        }
-        return latestByDevice.values
-    }
+/**
+ * Runs [block] until it completes or the JVM shuts down (e.g. Ctrl-C). On shutdown, [block] is
+ * cancelled and the JVM waits for it to finish, so its `finally` cleanup (disconnecting) runs.
+ */
+private fun runUntilShutdown(block: suspend CoroutineScope.() -> Unit) = runBlocking {
+    val job = launch(block = block)
+    Runtime.getRuntime().addShutdownHook(Thread { runBlocking { job.cancelAndJoin() } })
+    job.join()
 }
 
-private fun WalkingPad.Candidate.describe(): String = "$identifier  rssi=$rssi  name=${name ?: "-"}"
-
-private val DEFAULT_SCAN_TIMEOUT = 10.seconds
-
-suspend fun main(args: Array<String>) = WalkingPadCli().subcommands(Scan()).main(args)
+// Not Clikt's main(): it calls exitProcess from inside the command, where the shutdown hook
+// would deadlock waiting for the command to finish.
+fun main(args: Array<String>) {
+    val cli = WalkingPadCli().subcommands(ScanCommand(), DeviceInfoCommand())
+    try {
+        runUntilShutdown { cli.parse(args) }
+    } catch (e: CliktError) {
+        cli.echoFormattedHelp(e)
+        exitProcess(e.statusCode)
+    }
+}
