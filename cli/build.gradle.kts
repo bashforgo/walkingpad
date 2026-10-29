@@ -31,6 +31,8 @@ kotlin {
         jvmMain.dependencies {
             implementation(project(":treadmill"))
             implementation(libs.clikt)
+            runtimeOnly(libs.logback.classic)
+            runtimeOnly(libs.logstash.logback.encoder)
         }
     }
 }

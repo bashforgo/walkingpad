@@ -1,0 +1,22 @@
+<configuration>
+    <!-- Every event as JSON Lines, appended to the file WALKINGPAD_DEBUG_LOG names; discarded when unset. -->
+    <appender name="DEBUG_LOG" class="ch.qos.logback.core.FileAppender">
+        <file>${WALKINGPAD_DEBUG_LOG:-/dev/null}</file>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
+    </appender>
+
+    <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+        <target>System.err</target>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+        <encoder>
+            <pattern>[%level/%logger{0}] %message%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="TRACE">
+        <appender-ref ref="DEBUG_LOG" />
+        <appender-ref ref="STDERR" />
+    </root>
+</configuration>

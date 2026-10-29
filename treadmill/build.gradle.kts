@@ -37,6 +37,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.kable.core)
             api(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlin.logging)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
