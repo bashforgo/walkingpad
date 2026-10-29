@@ -1,0 +1,60 @@
+import dev.detekt.gradle.Detekt
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.android.lint)
+    alias(libs.plugins.detekt)
+}
+
+kotlin {
+    jvmToolchain(21)
+    explicitApi()
+
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
+
+    android {
+        namespace = "dev.bashforgo.walkingpad.treadmill"
+        compileSdk =
+            libs.versions.android.compileSdk
+                .get()
+                .toInt()
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        withHostTest {}
+    }
+    jvm()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kable.core)
+            api(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+}
+
+// The plain `detekt` task has no sources in a KMP module;
+// run the per-compilation tasks (with type resolution) instead.
+tasks.named("check") {
+    dependsOn(
+        tasks.withType<Detekt>().matching { it.name != "detekt" && !it.name.endsWith("SourceSet") },
+    )
+}

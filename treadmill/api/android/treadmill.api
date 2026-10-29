@@ -1,0 +1,14 @@
+public final class dev/bashforgo/walkingpad/treadmill/WalkingPad : java/lang/AutoCloseable {
+	public static final field Companion Ldev/bashforgo/walkingpad/treadmill/WalkingPad$Companion;
+	public fun <init> (Lcom/juul/kable/Advertisement;)V
+	public fun close ()V
+	public final fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConnectionState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun getName ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Companion {
+	public final fun scan ()Lkotlinx/coroutines/flow/Flow;
+}
+
