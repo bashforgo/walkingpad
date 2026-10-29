@@ -55,6 +55,6 @@ detekt {
 // run the per-compilation tasks (with type resolution) instead.
 tasks.named("check") {
     dependsOn(
-        tasks.withType<Detekt>().matching { it.name != "detekt" && !it.name.endsWith("SourceSet") },
+        tasks.withType<Detekt>().matching { it.name != "detekt" && !it.name.endsWith("SourceSet") }
     )
 }

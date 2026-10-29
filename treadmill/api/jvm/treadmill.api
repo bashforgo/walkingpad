@@ -1,11 +1,24 @@
+public final class dev/bashforgo/walkingpad/treadmill/AdvertisementMatch : java/lang/Enum {
+	public static final field LIKELY Ldev/bashforgo/walkingpad/treadmill/AdvertisementMatch;
+	public static final field POSSIBLE Ldev/bashforgo/walkingpad/treadmill/AdvertisementMatch;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/treadmill/AdvertisementMatch;
+	public static fun values ()[Ldev/bashforgo/walkingpad/treadmill/AdvertisementMatch;
+}
+
 public final class dev/bashforgo/walkingpad/treadmill/WalkingPad : java/lang/AutoCloseable {
 	public static final field Companion Ldev/bashforgo/walkingpad/treadmill/WalkingPad$Companion;
-	public fun <init> (Lcom/juul/kable/Advertisement;)V
+	public fun <init> (Ldev/bashforgo/walkingpad/treadmill/WalkingPad$Candidate;)V
 	public fun close ()V
-	public final fun connect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getConnectionState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getName ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Candidate {
+	public final fun getIdentifier ()Ljava/lang/String;
+	public final fun getMatch ()Ldev/bashforgo/walkingpad/treadmill/AdvertisementMatch;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRssi ()I
 }
 
 public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Companion {

@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 }
 
 include(":treadmill")
+include(":cli")
