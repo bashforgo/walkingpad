@@ -145,6 +145,4 @@ class PropertiesReadTest {
         properties.associateWith { property -> List(property.length) { 0.toByte() } }
 
     private fun value(byte: Int) = listOf(byte.toByte())
-
-    private fun rawValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
 }

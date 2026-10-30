@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val NOTIFY_CHARACTERISTIC =
+internal val NOTIFY_CHARACTERISTIC =
     characteristicOf(WALKINGPAD_SERVICE, Bluetooth.BaseUuid + 0xfe01)
 
 private const val CONNECT_ATTEMPTS = 3

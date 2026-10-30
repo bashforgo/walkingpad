@@ -13,19 +13,19 @@ import kotlinx.coroutines.flow.StateFlow
  * Logs through kotlin-logging (SLF4J on the JVM): every packet sent and received at debug level,
  * raw and before parsing, with its bytes in the `hex` key-value; Kable's events under its own tags.
  */
-public class WalkingPad(candidate: Candidate) : AutoCloseable {
-    internal val peripheral = Peripheral(candidate.advertisement) {
-        logging {
-            engine = KableLogEngine
-            // Data would repeat every packet as hex; the packet logs already carry the bytes.
-            level = Logging.Level.Events
-            format = Logging.Format.Compact
+public class WalkingPad internal constructor(internal val peripheral: Peripheral) : AutoCloseable {
+    public constructor(candidate: Candidate) : this(
+        Peripheral(candidate.advertisement) {
+            logging {
+                engine = KableLogEngine
+                // Data would repeat every packet as hex; the packet logs already carry the bytes.
+                level = Logging.Level.Events
+                format = Logging.Format.Compact
+            }
         }
-    }
+    )
 
     internal val logger = KotlinLogging.logger {}
-
-    public val name: String? = candidate.name
 
     public val connectionState: StateFlow<State> = peripheral.state
 

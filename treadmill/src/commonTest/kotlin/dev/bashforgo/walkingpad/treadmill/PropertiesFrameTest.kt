@@ -1,0 +1,102 @@
+package dev.bashforgo.walkingpad.treadmill
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class PropertiesFrameTest {
+    @Test
+    fun propertiesRequestListsTheIds() {
+        assertContentEquals(
+            bytes("F7 B1 06 07 15 16 08 18 1E 27 FD"),
+            propertiesRequest(
+                linkedSetOf(
+                    Property.MAX_WALKING_SPEED,
+                    Property.HANDRAIL,
+                    Property.MCU_VERSION,
+                    Property.INITIAL,
+                    Property.MAX_SPEED,
+                    Property.NO_LOAD_STOP
+                )
+            )
+        )
+    }
+
+    @Test
+    fun propertiesRequestFitsOneWrite() {
+        assertEquals(
+            20,
+            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST).toSet()).size
+        )
+    }
+
+    @Test
+    fun propertiesRequestRefusesMoreThanFitsOneWrite() {
+        assertFailsWith<IllegalArgumentException> {
+            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST + 1).toSet())
+        }
+    }
+
+    @Test
+    fun parsesPropertyValues() {
+        assertEquals(
+            rawValues(Property.RECORD_ID to value("6A E3 C5 BC")),
+            parseProperties(recordId)
+        )
+    }
+
+    @Test
+    fun parsesTheReplyToTheConnectRead() {
+        assertEquals(
+            rawValues(
+                Property.HANDRAIL to value("00"),
+                Property.MAX_WALKING_SPEED to value("3C"),
+                Property.MAX_SPEED to value("78"),
+                Property.MCU_VERSION to value("00 09"),
+                Property.NO_LOAD_STOP to value("01")
+            ),
+            parseProperties(connectReadReply)
+        )
+    }
+
+    @Test
+    fun parsesAValueHoldingTheEndByte() {
+        assertEquals(
+            rawValues(
+                Property.DISTANCE to value("00 00"),
+                Property.CALORIES to value("00 00 00"),
+                Property.PANEL to value("07"),
+                Property.TARGET to value("00 00 44 FD")
+            ),
+            parseProperties(splitReply[1])
+        )
+    }
+
+    @Test
+    fun parsesSeveralPropertyValues() {
+        assertEquals(
+            rawValues(Property.MODE to value("02"), Property.TIME to value("02 48")),
+            parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD"))
+        )
+    }
+
+    @Test
+    fun stopsPropertyValuesAtAnUnknownId() {
+        assertEquals(
+            rawValues(Property.TIME to value("02 48")),
+            parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD"))
+        )
+    }
+
+    @Test
+    fun stopsPropertyValuesAtATruncatedValue() {
+        assertEquals(rawValues(), parseProperties(bytes("F8 B2 02 0D 02 C3 FD")))
+    }
+
+    @Test
+    fun ignoresOtherFramesForProperties() {
+        assertNull(parseProperties(statusReply))
+    }
+}

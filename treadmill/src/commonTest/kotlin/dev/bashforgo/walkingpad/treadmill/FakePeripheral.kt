@@ -1,0 +1,120 @@
+package dev.bashforgo.walkingpad.treadmill
+
+import com.juul.kable.Characteristic
+import com.juul.kable.Descriptor
+import com.juul.kable.DiscoveredCharacteristic
+import com.juul.kable.DiscoveredDescriptor
+import com.juul.kable.DiscoveredService
+import com.juul.kable.ExperimentalKableApi
+import com.juul.kable.Identifier
+import com.juul.kable.Peripheral
+import com.juul.kable.State
+import com.juul.kable.WriteType
+import kotlin.coroutines.CoroutineContext
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+
+/** Both WalkingPad characteristics, as service discovery finds them. */
+internal val walkingPadServices: List<DiscoveredService> = listOf(
+    FakeService(
+        WALKINGPAD_SERVICE,
+        listOf(FakeCharacteristic(NOTIFY_CHARACTERISTIC), FakeCharacteristic(WRITE_CHARACTERISTIC))
+    )
+)
+
+/**
+ * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
+ * and each write is answered on the notify characteristic with the notifications [answer] gives,
+ * later, as BLE does.
+ */
+@OptIn(ExperimentalKableApi::class)
+internal class FakePeripheral(
+    context: CoroutineContext,
+    private val discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices),
+    private val answer: (ByteArray) -> List<ByteArray>
+) : Peripheral {
+    override val scope = CoroutineScope(context + SupervisorJob(context.job))
+    override val state = MutableStateFlow<State>(State.Disconnected())
+    override val services = MutableStateFlow<List<DiscoveredService>?>(null)
+    override val identifier: Identifier get() = error("Not used")
+    override val name: String? = null
+
+    private val notifications = MutableSharedFlow<ByteArray>()
+    private val written = mutableListOf<ByteArray>()
+    private var connectionCount = 0
+
+    val writes: List<ByteArray> get() = written
+    val connections: Int get() = connectionCount
+
+    override suspend fun connect(): CoroutineScope {
+        (state.value as? State.Connected)?.let { return it.scope }
+        val connection =
+            CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
+        services.value = discoveries[minOf(connectionCount, discoveries.lastIndex)]
+        connectionCount++
+        state.value = State.Connected(connection)
+        return connection
+    }
+
+    override suspend fun disconnect() {
+        (state.value as? State.Connected)?.scope?.cancel()
+        services.value = null
+        state.value = State.Disconnected()
+    }
+
+    override fun observe(
+        characteristic: Characteristic,
+        onSubscription: suspend () -> Unit
+    ): Flow<ByteArray> {
+        require(characteristic == NOTIFY_CHARACTERISTIC) { "Observed $characteristic" }
+        return notifications.onSubscription { onSubscription() }
+    }
+
+    override suspend fun write(
+        characteristic: Characteristic,
+        data: ByteArray,
+        writeType: WriteType
+    ) {
+        require(characteristic == WRITE_CHARACTERISTIC) { "Wrote to $characteristic" }
+        require(writeType == WriteType.WithoutResponse) { "Wrote $writeType" }
+        val connection = checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
+        written += data
+        connection.launch { answer(data).forEach { notifications.emit(it) } }
+    }
+
+    override suspend fun maximumWriteValueLengthForType(writeType: WriteType): Int = 20
+
+    override suspend fun rssi(): Int = error("Not used")
+
+    override suspend fun read(characteristic: Characteristic): ByteArray = error("Not used")
+
+    override suspend fun read(descriptor: Descriptor): ByteArray = error("Not used")
+
+    override suspend fun write(descriptor: Descriptor, data: ByteArray) = error("Not used")
+
+    override fun close() {
+        scope.cancel()
+    }
+}
+
+internal class FakeService(
+    override val serviceUuid: Uuid,
+    override val characteristics: List<DiscoveredCharacteristic>
+) : DiscoveredService
+
+@OptIn(ExperimentalKableApi::class)
+internal class FakeCharacteristic(characteristic: Characteristic) :
+    DiscoveredCharacteristic,
+    Characteristic by characteristic {
+    override val descriptors: List<DiscoveredDescriptor> = emptyList()
+    override val properties = Characteristic.Properties(0)
+}
