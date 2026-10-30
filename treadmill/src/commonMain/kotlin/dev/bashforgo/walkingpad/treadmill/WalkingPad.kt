@@ -129,7 +129,11 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
         peripheral.disconnect()
     }
 
-    /** Asks the connected treadmill for its [DeviceInfo]. This also sets its clock to UTC. */
+    /**
+     * Asks the connected treadmill for its [DeviceInfo]. This also sets its clock to UTC, which
+     * ends the workout if the belt is stopped: time, distance and steps go to 0. A running
+     * workout is kept. So ask once, before the workout, and keep the result.
+     */
     public suspend fun deviceInfo(): DeviceInfo = withTimeoutOrNull(REPLY_TIMEOUT) {
         replies.onSubscription { write(deviceInfoRequest(Clock.System.now())) }
             .mapNotNull(::parseDeviceInfo)
