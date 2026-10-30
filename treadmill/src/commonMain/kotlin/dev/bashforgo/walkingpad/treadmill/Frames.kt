@@ -71,6 +71,9 @@ private fun checksum(body: List<Byte>): Byte = body.sumOf { it.toInt() }.toByte(
 
 internal fun ByteArray.unsigned(index: Int): Int = this[index].toUByte().toInt()
 
-internal fun ByteArray.u24(index: Int): Int = (index until index + U24_BYTES).fold(0) { value, i ->
-    (value shl Byte.SIZE_BITS) or unsigned(i)
-}
+internal fun ByteArray.u24(index: Int): Int =
+    asList().subList(index, index + U24_BYTES).number().toInt()
+
+/** These bytes as one big-endian unsigned number. */
+internal fun List<Byte>.number(): Long =
+    fold(0L) { value, byte -> (value shl Byte.SIZE_BITS) or byte.toUByte().toLong() }

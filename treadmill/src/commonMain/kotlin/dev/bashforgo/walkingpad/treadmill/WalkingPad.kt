@@ -34,6 +34,9 @@ private val NOTIFY_CHARACTERISTIC =
 private val WRITE_CHARACTERISTIC = characteristicOf(WALKINGPAD_SERVICE, Bluetooth.BaseUuid + 0xfe02)
 
 private val REPLY_TIMEOUT = 3.seconds
+
+// Reply frames come within ~300 ms of the request.
+private val PROPERTIES_QUIET_TIME = 1.seconds
 private const val CONNECT_ATTEMPTS = 3
 private val RECONNECT_PAUSE = 1.seconds
 
@@ -141,6 +144,50 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
     } ?: error("No device info reply within $REPLY_TIMEOUT")
 
     /**
+     * Reads these [properties] from the connected treadmill. Read-only. The treadmill often
+     * leaves some out of a reply, so those still missing are asked for again, up to [retries]
+     * times; any still missing then are missing from the values. Each round asks for all missing
+     * properties at once, in as few requests as fit. A reply can come in several frames; it ends
+     * when all are in or no more come for a moment. Fails only if no request gets a reply.
+     */
+    public suspend fun properties(
+        properties: Set<Property<*>>,
+        retries: Int = DEFAULT_PROPERTY_RETRIES
+    ): PropertyValues {
+        require(properties.isNotEmpty()) { "No properties to read" }
+        require(retries >= 0) { "Retries must not be negative: $retries" }
+        suspend fun read(wanted: Set<Property<*>>) = wanted.chunked(MAX_PROPERTIES_PER_REQUEST)
+            .map { chunk ->
+                val request = propertiesRequest(chunk.toSet())
+                replies.onSubscription { write(request) }
+                    .mapNotNull(::parseProperties)
+                    .propertiesReply(chunk.toSet(), REPLY_TIMEOUT, PROPERTIES_QUIET_TIME)
+            }
+
+        // A request sometimes gets no reply at all, even when others do, so that alone isn't
+        // a failure.
+        tailrec suspend fun readMissing(
+            values: Map<Property<*>, List<Byte>>,
+            replied: Boolean,
+            retriesLeft: Int
+        ): PropertyValues {
+            val missing = properties - values.keys
+            if (missing.isEmpty() || retriesLeft < 0) {
+                check(replied) { "No reply to reading $properties" }
+                return PropertyValues(values)
+            }
+            val read = read(missing)
+            return readMissing(
+                values + read.filterNotNull().fold(emptyMap()) { merged, reply -> merged + reply },
+                replied || read.any { it != null },
+                retriesLeft - 1
+            )
+        }
+
+        return readMissing(emptyMap(), replied = false, retriesLeft = retries)
+    }
+
+    /**
      * The connected treadmill's [Status], polled every [pollInterval] while collected. Polling only
      * reads; it never changes the belt.
      */
@@ -175,6 +222,9 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
          * How often [status] polls unless told otherwise.
          */
         public val DEFAULT_STATUS_POLL_INTERVAL: Duration = 1.seconds
+
+        /** How often [properties] asks again for properties left out of a reply. */
+        public const val DEFAULT_PROPERTY_RETRIES: Int = 3
 
         /** Nearby BLE devices advertising the WalkingPad service, as [Candidate]s. */
         public fun scan(): Flow<Candidate> =

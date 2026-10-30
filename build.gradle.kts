@@ -6,21 +6,26 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+// Targets are rooted at the sources, never `**/…` from the root: walking the whole tree reads
+// build/ while compile tasks in the same run rewrite it, which fails the build at random.
 spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
-        target("**/*.kt")
-        targetExclude("**/build/**")
+        target(subprojects.map { fileTree(it.file("src")) { include("**/*.kt") } })
         ktlint(ktlintVersion)
     }
     kotlinGradle {
-        target("**/*.gradle.kts")
-        targetExclude("**/build/**")
+        target(allprojects.map { it.buildFile } + file("settings.gradle.kts"))
         ktlint(ktlintVersion)
     }
     format("misc") {
-        target("**/*.md", "**/*.toml", ".gitignore", ".editorconfig")
-        targetExclude("**/build/**")
+        target(
+            fileTree(".claude") { include("**/*.md") },
+            fileTree(".") { include("*.md") },
+            fileTree("gradle") { include("*.toml") },
+            ".gitignore",
+            ".editorconfig"
+        )
         trimTrailingWhitespace()
         endWithNewline()
     }

@@ -31,7 +31,12 @@ private fun runUntilShutdown(block: suspend CoroutineScope.() -> Unit) = runBloc
 // Not Clikt's main(): it calls exitProcess from inside the command, where the shutdown hook
 // would deadlock waiting for the command to finish.
 fun main(args: Array<String>) {
-    val cli = WalkingPadCli().subcommands(ScanCommand(), DeviceInfoCommand(), StatusCommand())
+    val cli = WalkingPadCli().subcommands(
+        ScanCommand(),
+        DeviceInfoCommand(),
+        StatusCommand(),
+        PropertiesCommand()
+    )
     try {
         runUntilShutdown { cli.parse(args) }
     } catch (e: CliktError) {

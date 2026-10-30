@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
+import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
 import dev.bashforgo.walkingpad.treadmill.WalkingPad
 import kotlin.time.Duration
@@ -34,3 +35,12 @@ internal fun SuspendingCliktCommand.pollInterval() = option(
     .convert("duration") { Duration.parseOrNull(it) ?: fail("Not a duration: $it") }
     .default(WalkingPad.DEFAULT_STATUS_POLL_INTERVAL)
     .check("must be positive") { it.isPositive() }
+
+internal fun SuspendingCliktCommand.retries() = option(
+    "-r",
+    "--retries",
+    help = "How often to ask again for properties left out of a reply"
+)
+    .int()
+    .default(WalkingPad.DEFAULT_PROPERTY_RETRIES)
+    .check("must not be negative") { it >= 0 }
