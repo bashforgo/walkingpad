@@ -57,8 +57,8 @@ class FramesTest {
                 model = "RI",
                 sportSpeed = Speed(12.0),
                 minimumSpeed = Speed(0.5),
-                firmwareVersion = 9,
-                protocolVersion = 30
+                firmwareVersion = 9u,
+                protocolVersion = 30u
             ),
             parseDeviceInfo(infoReply)
         )
@@ -82,9 +82,9 @@ class FramesTest {
                 speed = Speed(4.0),
                 mode = Mode.MANUAL,
                 time = 1900.seconds,
-                distance = Distance(2100),
-                steps = 2864,
-                errorCode = 0,
+                distance = Distance(2100u),
+                steps = 2864u,
+                errorCode = 0u,
                 remoteKey = RemoteKey.NONE
             ),
             parseStatus(statusReply)
@@ -197,13 +197,13 @@ class FramesTest {
     fun decodesPanelReadouts() {
         assertEquals(
             setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
-            PanelReadout.fromBitmask(0x07)
+            PanelReadout.fromBitmask(0b00111u)
         )
     }
 
     @Test
     fun decodesAllPanelReadouts() {
-        assertEquals(PanelReadout.entries.toSet(), PanelReadout.fromBitmask(0x1F))
+        assertEquals(PanelReadout.entries.toSet(), PanelReadout.fromBitmask(0b11111u))
     }
 
     @Test
@@ -233,7 +233,7 @@ class FramesTest {
         assertEquals(Speed(6.0), values[Property.MAX_WALKING_SPEED])
         assertEquals(Speed(12.0), values[Property.MAX_SPEED])
         assertEquals(Handrail.DOWN, values[Property.HANDRAIL])
-        assertEquals(9, values[Property.MCU_VERSION])
+        assertEquals(9u, values[Property.MCU_VERSION])
         assertEquals(true, values[Property.NO_LOAD_STOP])
         assertNull(values[Property.INITIAL])
     }
@@ -245,7 +245,7 @@ class FramesTest {
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
         assertEquals(Speed(4.0), values[Property.SPEED])
         assertEquals(35.seconds, values[Property.TIME])
-        assertEquals(Distance(30), values[Property.DISTANCE])
+        assertEquals(Distance(30u), values[Property.DISTANCE])
         assertEquals(2.02, values[Property.CALORIES])
         assertEquals(Speed(4.0), values[Property.STARTUP_SPEED])
         assertEquals(RemoteKey.NONE, values[Property.REMOTE_KEY])
@@ -253,6 +253,19 @@ class FramesTest {
         assertEquals(
             setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
             values[Property.PANEL]
+        )
+    }
+
+    @Test
+    fun decodesTheLargestTime() {
+        assertEquals(65_535.seconds, decodedValue(Property.TIME, "FF FF"))
+    }
+
+    @Test
+    fun decodesTheLargestRecordId() {
+        assertEquals(
+            Instant.fromEpochSeconds(4_294_967_295),
+            decodedValue(Property.RECORD_ID, "FF FF FF FF")
         )
     }
 
@@ -317,6 +330,9 @@ class FramesTest {
     }
 
     private fun value(hex: String) = bytes(hex).asList()
+
+    private fun <T> decodedValue(property: Property<T>, hex: String): T? =
+        PropertyValues(rawValues(property to value(hex)))[property]
 
     private fun rawValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
 

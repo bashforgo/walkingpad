@@ -4,6 +4,9 @@ import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.treadmill.WalkingPad
+import dev.bashforgo.walkingpad.treadmill.deviceInfo
+import dev.bashforgo.walkingpad.treadmill.find
+import dev.bashforgo.walkingpad.treadmill.withConnection
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class DeviceInfoCommand : SuspendingCliktCommand(name = "info") {
@@ -17,9 +20,7 @@ internal class DeviceInfoCommand : SuspendingCliktCommand(name = "info") {
     override suspend fun run() {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
-        echo("Connecting to ${candidate.describe()}")
-        WalkingPad(candidate).use { walkingPad ->
-            walkingPad.connected { echo(walkingPad.deviceInfo()) }
-        }
+        echo("Connecting to $candidate")
+        WalkingPad.withConnection(candidate) { walkingPad -> echo(walkingPad.deviceInfo()) }
     }
 }

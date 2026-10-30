@@ -7,9 +7,9 @@ private const val STATUS: Byte = 0xA2.toByte()
 private const val BELT_STATE = 2
 private const val SPEED = 3
 private const val MODE = 4
-private const val TIME = 5
-private const val DISTANCE = 8
-private const val STEPS = 11
+private val TIME = 5..7
+private val DISTANCE = 8..10
+private val STEPS = 11..13
 private const val ERROR_CODE = 15
 private const val REMOTE_KEY = 16
 
@@ -23,13 +23,13 @@ internal val statusRequest: ByteArray = request(STATUS, byteArrayOf(0, 0))
  */
 internal fun parseStatus(frame: ByteArray): Status? = frame.takeIf { it[1] == STATUS }?.let {
     Status(
-        beltState = BeltState.fromCode(it.unsigned(BELT_STATE)),
-        speed = Speed.fromTenthsKmh(it.unsigned(SPEED)),
-        mode = Mode.fromCode(it.unsigned(MODE)),
-        time = it.u24(TIME).seconds,
-        distance = Distance.fromTensOfMeters(it.u24(DISTANCE)),
-        steps = it.u24(STEPS),
-        errorCode = it.unsigned(ERROR_CODE),
-        remoteKey = RemoteKey.fromCode(it.unsigned(REMOTE_KEY))
+        beltState = BeltState.fromCode(UInt.fromByte(it[BELT_STATE])),
+        speed = Speed.fromTenthsKmh(UInt.fromByte(it[SPEED])),
+        mode = Mode.fromCode(UInt.fromByte(it[MODE])),
+        time = UInt.fromBytes(it.slice(TIME)).toLong().seconds,
+        distance = Distance.fromTensOfMeters(UInt.fromBytes(it.slice(DISTANCE))),
+        steps = UInt.fromBytes(it.slice(STEPS)),
+        errorCode = UInt.fromByte(it[ERROR_CODE]),
+        remoteKey = RemoteKey.fromCode(UInt.fromByte(it[REMOTE_KEY]))
     )
 }

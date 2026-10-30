@@ -11,7 +11,7 @@ public data class DeviceInfo(
     val sportSpeed: Speed,
     /** Lowest belt speed, as sent. */
     val minimumSpeed: Speed,
-    val firmwareVersion: Int,
+    val firmwareVersion: UInt,
     /** Decides which commands the treadmill understands for settings. */
-    val protocolVersion: Int
+    val protocolVersion: UInt
 )

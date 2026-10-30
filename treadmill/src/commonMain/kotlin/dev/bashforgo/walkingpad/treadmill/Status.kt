@@ -11,9 +11,9 @@ public data class Status(
     /** Time on the console's clock for the current workout. */
     val time: Duration,
     val distance: Distance,
-    val steps: Int,
+    val steps: UInt,
     /** Raw fault code; 0 when there is no fault. */
-    val errorCode: Int,
+    val errorCode: UInt,
     /** The remote button pressed since the previous status, set in one status per press. */
     val remoteKey: RemoteKey
 )

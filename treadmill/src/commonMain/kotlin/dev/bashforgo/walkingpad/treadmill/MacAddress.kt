@@ -15,5 +15,5 @@ internal fun macAddress(manufacturerData: ManufacturerData): String? = with(manu
         ByteArray(COMPANY_CODE_BYTES) { (code shr (Byte.SIZE_BITS * it)).toByte() }
     (companyBytes + data)
         .takeIf { it.size == MAC_BYTES }
-        ?.joinToString(":") { it.toUByte().toHexString().uppercase() }
+        ?.let { hex(it, separator = ":") }
 }

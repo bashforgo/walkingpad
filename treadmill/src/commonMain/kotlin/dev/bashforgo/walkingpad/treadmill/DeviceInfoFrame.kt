@@ -16,7 +16,7 @@ private const val U32_BYTES = 4
  * `F7 A5 <u32 UTC seconds> 00 00 CHK FD`. The trailing u16 is sent as zero.
  */
 internal fun deviceInfoRequest(now: Instant): ByteArray =
-    request(DEVICE_INFO, now.epochSeconds.toU32() + byteArrayOf(0, 0))
+    request(DEVICE_INFO, byteArrayFromLong(now.epochSeconds) + byteArrayOf(0, 0))
 
 /**
  * The [DeviceInfo] in an `A5` frame, or null for any other frame.
@@ -25,12 +25,13 @@ internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
     frame.takeIf { it[1] == DEVICE_INFO }?.let {
         DeviceInfo(
             model = it.decodeToString(MODEL, MODEL + 2),
-            sportSpeed = Speed.fromTenthsKmh(it.unsigned(SPORT_SPEED)),
-            minimumSpeed = Speed.fromTenthsKmh(it.unsigned(MINIMUM_SPEED)),
-            firmwareVersion = it.unsigned(FIRMWARE_VERSION),
-            protocolVersion = it.unsigned(PROTOCOL_VERSION)
+            sportSpeed = Speed.fromTenthsKmh(UInt.fromByte(it[SPORT_SPEED])),
+            minimumSpeed = Speed.fromTenthsKmh(UInt.fromByte(it[MINIMUM_SPEED])),
+            firmwareVersion = UInt.fromByte(it[FIRMWARE_VERSION]),
+            protocolVersion = UInt.fromByte(it[PROTOCOL_VERSION])
         )
     }
 
-private fun Long.toU32(): ByteArray =
-    ByteArray(U32_BYTES) { (this shr (Byte.SIZE_BITS * (U32_BYTES - 1 - it))).toByte() }
+// The low four bytes, big-endian: a u32.
+private fun byteArrayFromLong(value: Long): ByteArray =
+    ByteArray(U32_BYTES) { (value shr (Byte.SIZE_BITS * (U32_BYTES - 1 - it))).toByte() }

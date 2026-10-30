@@ -1,18 +1,18 @@
 package dev.bashforgo.walkingpad.treadmill
 
 /** A button on the treadmill's remote. */
-public enum class RemoteKey(internal val code: Int?) {
-    NONE(0x00),
-    MODE(0x01),
-    UP(0x02),
-    STOP(0x03),
-    DOWN(0x04),
-    LONG_PRESS_MODE(0x81),
+public enum class RemoteKey(internal val code: UInt?) {
+    NONE(0x00u),
+    MODE(0x01u),
+    UP(0x02u),
+    STOP(0x03u),
+    DOWN(0x04u),
+    LONG_PRESS_MODE(0x81u),
 
     /** A code with no other entry. */
     UNKNOWN(null);
 
     internal companion object {
-        fun fromCode(code: Int): RemoteKey = entries.firstOrNull { it.code == code } ?: UNKNOWN
+        fun fromCode(code: UInt): RemoteKey = entries.firstOrNull { it.code == code } ?: UNKNOWN
     }
 }

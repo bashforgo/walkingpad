@@ -8,6 +8,9 @@ import com.github.ajalt.clikt.parameters.arguments.multiple
 import com.github.ajalt.clikt.parameters.types.choice
 import dev.bashforgo.walkingpad.treadmill.Property
 import dev.bashforgo.walkingpad.treadmill.WalkingPad
+import dev.bashforgo.walkingpad.treadmill.find
+import dev.bashforgo.walkingpad.treadmill.properties
+import dev.bashforgo.walkingpad.treadmill.withConnection
 import kotlinx.coroutines.withTimeoutOrNull
 
 // The default connect read (`F7 B1 06 07 15 16 08 18 1E 27 FD`).
@@ -38,12 +41,10 @@ internal class PropertiesCommand : SuspendingCliktCommand(name = "properties") {
     override suspend fun run() {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
-        echo("Connecting to ${candidate.describe()}")
-        WalkingPad(candidate).use { walkingPad ->
-            walkingPad.connected {
-                val values = walkingPad.properties(properties.toSet(), retries)
-                properties.distinct().forEach { echo("$it = ${values[it] ?: "not reported"}") }
-            }
+        echo("Connecting to $candidate")
+        WalkingPad.withConnection(candidate) { walkingPad ->
+            val values = walkingPad.properties(properties.toSet(), retries)
+            properties.distinct().forEach { echo("$it = ${values[it] ?: "not reported"}") }
         }
     }
 }

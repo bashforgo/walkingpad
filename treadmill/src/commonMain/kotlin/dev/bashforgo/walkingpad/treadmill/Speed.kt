@@ -8,6 +8,8 @@ public value class Speed(public val kmh: Double) {
     internal companion object {
         private const val TENTHS_PER_KMH = 10.0
 
-        fun fromTenthsKmh(tenthsKmh: Int): Speed = Speed(tenthsKmh / TENTHS_PER_KMH)
+        fun fromTenthsKmh(tenthsKmh: UInt): Speed = Speed(tenthsKmh.toDouble() / TENTHS_PER_KMH)
+
+        fun fromBytes(bytes: List<Byte>): Speed = fromTenthsKmh(UInt.fromBytes(bytes))
     }
 }
