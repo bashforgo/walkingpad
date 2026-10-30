@@ -3,10 +3,10 @@ package dev.bashforgo.walkingpad.cli
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
-import dev.bashforgo.walkingpad.treadmill.WalkingPad
-import dev.bashforgo.walkingpad.treadmill.find
-import dev.bashforgo.walkingpad.treadmill.status
-import dev.bashforgo.walkingpad.treadmill.withConnection
+import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.find
+import dev.bashforgo.walkingpad.lib.status
+import dev.bashforgo.walkingpad.lib.withConnection
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class StatusCommand : SuspendingCliktCommand(name = "status") {

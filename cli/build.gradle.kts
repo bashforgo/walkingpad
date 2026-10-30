@@ -2,7 +2,7 @@ import dev.detekt.gradle.Detekt
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 // A JVM-only KMP module rather than plain kotlin("jvm"): the Kotlin LSP can't resolve a
-// plain-JVM module's dependency on the KMP :treadmill module.
+// plain-JVM module's dependency on the KMP :lib module.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.detekt)
@@ -29,7 +29,7 @@ kotlin {
 
     sourceSets {
         jvmMain.dependencies {
-            implementation(project(":treadmill"))
+            implementation(project(":lib"))
             implementation(libs.clikt)
             runtimeOnly(libs.logback.classic)
             runtimeOnly(libs.logstash.logback.encoder)

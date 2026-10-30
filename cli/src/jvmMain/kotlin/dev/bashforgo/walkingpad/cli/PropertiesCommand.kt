@@ -6,11 +6,11 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.multiple
 import com.github.ajalt.clikt.parameters.types.choice
-import dev.bashforgo.walkingpad.treadmill.Property
-import dev.bashforgo.walkingpad.treadmill.WalkingPad
-import dev.bashforgo.walkingpad.treadmill.find
-import dev.bashforgo.walkingpad.treadmill.properties
-import dev.bashforgo.walkingpad.treadmill.withConnection
+import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.find
+import dev.bashforgo.walkingpad.lib.properties
+import dev.bashforgo.walkingpad.lib.withConnection
 import kotlinx.coroutines.withTimeoutOrNull
 
 // The default connect read (`F7 B1 06 07 15 16 08 18 1E 27 FD`).

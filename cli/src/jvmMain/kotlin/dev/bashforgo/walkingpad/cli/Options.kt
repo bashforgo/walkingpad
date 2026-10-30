@@ -8,9 +8,9 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
-import dev.bashforgo.walkingpad.treadmill.DEFAULT_PROPERTY_RETRIES
-import dev.bashforgo.walkingpad.treadmill.DEFAULT_STATUS_POLL_INTERVAL
-import dev.bashforgo.walkingpad.treadmill.WalkingPad
+import dev.bashforgo.walkingpad.lib.DEFAULT_PROPERTY_RETRIES
+import dev.bashforgo.walkingpad.lib.DEFAULT_STATUS_POLL_INTERVAL
+import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

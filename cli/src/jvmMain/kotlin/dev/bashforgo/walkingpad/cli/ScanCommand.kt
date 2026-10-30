@@ -2,9 +2,9 @@ package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.Context
-import dev.bashforgo.walkingpad.treadmill.Candidate
-import dev.bashforgo.walkingpad.treadmill.WalkingPad
-import dev.bashforgo.walkingpad.treadmill.scan
+import dev.bashforgo.walkingpad.lib.Candidate
+import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.scan
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class ScanCommand : SuspendingCliktCommand(name = "scan") {
