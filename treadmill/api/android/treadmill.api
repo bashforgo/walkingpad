@@ -1,3 +1,22 @@
+public final class dev/bashforgo/walkingpad/treadmill/BeltState : java/lang/Enum {
+	public static final field COUNTDOWN_0 Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field COUNTDOWN_1 Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field COUNTDOWN_2 Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field COUNTDOWN_3 Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field LOCK_OFF Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field OTHER Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field PAUSED Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field READY Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field RUNNING Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field SLEEP Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field STANDBY Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field STOPPED Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static final field UNKNOWN Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public static fun values ()[Ldev/bashforgo/walkingpad/treadmill/BeltState;
+}
+
 public final class dev/bashforgo/walkingpad/treadmill/DeviceInfo {
 	public synthetic fun <init> (Ljava/lang/String;DDIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -17,6 +36,30 @@ public final class dev/bashforgo/walkingpad/treadmill/DeviceInfo {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/bashforgo/walkingpad/treadmill/Mode : java/lang/Enum {
+	public static final field AUTO Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static final field MANUAL Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static final field NEWER Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static final field STANDBY Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static final field UNKNOWN Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public static fun values ()[Ldev/bashforgo/walkingpad/treadmill/Mode;
+}
+
+public final class dev/bashforgo/walkingpad/treadmill/RemoteKey : java/lang/Enum {
+	public static final field DOWN Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field LONG_PRESS_MODE Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field MODE Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field NONE Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field STOP Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field UNKNOWN Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static final field UP Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public static fun values ()[Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+}
+
 public final class dev/bashforgo/walkingpad/treadmill/Speed {
 	public static final synthetic fun box-impl (D)Ldev/bashforgo/walkingpad/treadmill/Speed;
 	public static fun constructor-impl (D)D
@@ -31,6 +74,31 @@ public final class dev/bashforgo/walkingpad/treadmill/Speed {
 	public final synthetic fun unbox-impl ()D
 }
 
+public final class dev/bashforgo/walkingpad/treadmill/Status {
+	public synthetic fun <init> (Ldev/bashforgo/walkingpad/treadmill/BeltState;DLdev/bashforgo/walkingpad/treadmill/Mode;JIIILdev/bashforgo/walkingpad/treadmill/RemoteKey;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public final fun component2-IdNEKQE ()D
+	public final fun component3 ()Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public final fun component4-UwyO8pc ()J
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public final fun copy-lG7jWSk (Ldev/bashforgo/walkingpad/treadmill/BeltState;DLdev/bashforgo/walkingpad/treadmill/Mode;JIIILdev/bashforgo/walkingpad/treadmill/RemoteKey;)Ldev/bashforgo/walkingpad/treadmill/Status;
+	public static synthetic fun copy-lG7jWSk$default (Ldev/bashforgo/walkingpad/treadmill/Status;Ldev/bashforgo/walkingpad/treadmill/BeltState;DLdev/bashforgo/walkingpad/treadmill/Mode;JIIILdev/bashforgo/walkingpad/treadmill/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/treadmill/Status;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBeltState ()Ldev/bashforgo/walkingpad/treadmill/BeltState;
+	public final fun getDistanceMeters ()I
+	public final fun getErrorCode ()I
+	public final fun getMode ()Ldev/bashforgo/walkingpad/treadmill/Mode;
+	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/treadmill/RemoteKey;
+	public final fun getSpeed-IdNEKQE ()D
+	public final fun getSteps ()I
+	public final fun getTime-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/bashforgo/walkingpad/treadmill/WalkingPad : java/lang/AutoCloseable {
 	public static final field Companion Ldev/bashforgo/walkingpad/treadmill/WalkingPad$Companion;
 	public fun <init> (Ldev/bashforgo/walkingpad/treadmill/WalkingPad$Candidate;)V
@@ -40,6 +108,8 @@ public final class dev/bashforgo/walkingpad/treadmill/WalkingPad : java/lang/Aut
 	public final fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getConnectionState ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getName ()Ljava/lang/String;
+	public final fun status-LRDsOJo (J)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun status-LRDsOJo$default (Ldev/bashforgo/walkingpad/treadmill/WalkingPad;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Candidate {
@@ -51,6 +121,7 @@ public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Candidate {
 
 public final class dev/bashforgo/walkingpad/treadmill/WalkingPad$Companion {
 	public final fun find (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getDEFAULT_STATUS_POLL_INTERVAL-UwyO8pc ()J
 	public final fun scan ()Lkotlinx/coroutines/flow/Flow;
 }
 

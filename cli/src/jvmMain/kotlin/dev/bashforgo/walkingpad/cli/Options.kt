@@ -1,11 +1,14 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
+import com.github.ajalt.clikt.parameters.options.check
 import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.long
+import dev.bashforgo.walkingpad.treadmill.WalkingPad
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val DEFAULT_SCAN_TIMEOUT = 10.seconds
@@ -22,3 +25,12 @@ internal fun SuspendingCliktCommand.scanTimeout() =
         .long()
         .convert { it.seconds }
         .default(DEFAULT_SCAN_TIMEOUT)
+
+internal fun SuspendingCliktCommand.pollInterval() = option(
+    "-i",
+    "--interval",
+    help = "How often to poll, e.g. 500ms or 2s"
+)
+    .convert("duration") { Duration.parseOrNull(it) ?: fail("Not a duration: $it") }
+    .default(WalkingPad.DEFAULT_STATUS_POLL_INTERVAL)
+    .check("must be positive") { it.isPositive() }

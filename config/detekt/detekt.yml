@@ -2,3 +2,6 @@
 style:
   MaxLineLength:
     maxLineLength: 100
+  MagicNumber:
+    # Enum arguments are wire codes, already named by their entry.
+    ignoreEnums: true

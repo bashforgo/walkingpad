@@ -11,14 +11,21 @@ import com.juul.kable.characteristicOf
 import com.juul.kable.logs.Logging
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 private val WALKINGPAD_SERVICE = Bluetooth.BaseUuid + 0xfe00
@@ -52,15 +59,41 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
 
     public val connectionState: StateFlow<State> = peripheral.state
 
+    // Every reply frame while connected, from one notification subscription. Kable runs an
+    // observation's onSubscription action only for its first subscriber, so each request
+    // subscribes here instead and writes from this flow's onSubscription.
+    private val replies = MutableSharedFlow<ByteArray>()
+
     /**
-     * Connects, suspending until connected. Returns at once if already connected. Fails if the
-     * WalkingPad characteristics are still missing after a few connections.
+     * Connects and starts listening for notifications, suspending until both are done. Returns at
+     * once if already connected. Fails if the WalkingPad characteristics are still missing after a
+     * few connections.
      */
     public suspend fun connect() {
+        if (connectionState.value is State.Connected) return
+        listen(connectWithRetries())
+    }
+
+    // Starts only after the characteristic check: an observation that exists during connect()
+    // makes Kable fail the connection when discovery comes back empty, defeating the retries.
+    private suspend fun listen(connection: CoroutineScope) {
+        val listening = CompletableDeferred<Unit>()
+        connection.launch {
+            peripheral.observe(NOTIFY_CHARACTERISTIC) { listening.complete(Unit) }
+                .onEach { notification -> logPacket("Received", notification) }
+                .frames()
+                .collect { replies.emit(it) }
+        }.invokeOnCompletion { cause ->
+            listening.completeExceptionally(cause ?: IllegalStateException("Stopped listening"))
+        }
+        listening.await()
+    }
+
+    private suspend fun connectWithRetries(): CoroutineScope {
         repeat(CONNECT_ATTEMPTS - 1) { attempt ->
-            peripheral.connect()
+            val connection = peripheral.connect()
             val missing = missingCharacteristics()
-            if (missing.isEmpty()) return
+            if (missing.isEmpty()) return connection
             logger.warn {
                 "Connection ${attempt + 1}: service discovery missed " +
                     "${missing.map { it.characteristicUuid }}; reconnecting"
@@ -70,16 +103,17 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
             // That report can arrive after disconnect() returns and would cancel the next one.
             delay(RECONNECT_PAUSE)
         }
-        peripheral.connect()
+        val connection = peripheral.connect()
         val missing = missingCharacteristics()
         check(missing.isEmpty()) {
             "Service discovery missed ${missing.map { it.characteristicUuid }} " +
                 "after $CONNECT_ATTEMPTS connections"
         }
+        return connection
     }
 
-    // On the CLI host, BlueZ often finishes service discovery with no services at all, and Kable
-    // then only logs the failed subscription. Kable discovers once per connection, so reconnect.
+    // On the CLI host, BlueZ often finishes service discovery with no services at all. Kable
+    // discovers once per connection, so reconnect.
     private fun missingCharacteristics(): List<Characteristic> {
         val discovered = peripheral.services.value.orEmpty().flatMap { it.characteristics }
         return listOf(NOTIFY_CHARACTERISTIC, WRITE_CHARACTERISTIC).filter { wanted ->
@@ -97,17 +131,32 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
 
     /** Asks the connected treadmill for its [DeviceInfo]. This also sets its clock to UTC. */
     public suspend fun deviceInfo(): DeviceInfo = withTimeoutOrNull(REPLY_TIMEOUT) {
-        notifications { send(deviceInfoRequest(Clock.System.now())) }
-            .frames()
+        replies.onSubscription { write(deviceInfoRequest(Clock.System.now())) }
             .mapNotNull(::parseDeviceInfo)
             .first()
     } ?: error("No device info reply within $REPLY_TIMEOUT")
 
-    private fun notifications(onSubscription: suspend () -> Unit): Flow<ByteArray> = peripheral
-        .observe(NOTIFY_CHARACTERISTIC, onSubscription)
-        .onEach { notification -> logPacket("Received", notification) }
+    /**
+     * The connected treadmill's [Status], polled every [pollInterval] while collected. Polling only
+     * reads; it never changes the belt.
+     */
+    public fun status(pollInterval: Duration = DEFAULT_STATUS_POLL_INTERVAL): Flow<Status> {
+        require(pollInterval.isPositive()) { "Poll interval must be positive: $pollInterval" }
+        return channelFlow {
+            replies.onSubscription { launch { pollStatus(pollInterval) } }
+                .mapNotNull(::parseStatus)
+                .collect { send(it) }
+        }
+    }
 
-    private suspend fun send(frame: ByteArray) {
+    private suspend fun pollStatus(pollInterval: Duration): Nothing {
+        while (true) {
+            write(statusRequest)
+            delay(pollInterval)
+        }
+    }
+
+    private suspend fun write(frame: ByteArray) {
         logPacket("Sent", frame)
         // FE02 only supports write without response.
         peripheral.write(WRITE_CHARACTERISTIC, frame, WriteType.WithoutResponse)
@@ -118,6 +167,11 @@ public class WalkingPad(candidate: Candidate) : AutoCloseable {
     }
 
     public companion object {
+        /**
+         * How often [status] polls unless told otherwise.
+         */
+        public val DEFAULT_STATUS_POLL_INTERVAL: Duration = 1.seconds
+
         /** Nearby BLE devices advertising the WalkingPad service, as [Candidate]s. */
         public fun scan(): Flow<Candidate> =
             Scanner { filters { match { services = listOf(WALKINGPAD_SERVICE) } } }
