@@ -1,0 +1,43 @@
+package dev.bashforgo.walkingpad.lib
+
+import dev.bashforgo.walkingpad.lib.model.DeviceInfo
+import dev.bashforgo.walkingpad.lib.model.Limits
+import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
+
+// The highest top walking speed that can be set.
+private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
+
+private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
+    setOf(Property.MAX_SPEED, Property.MAX_WALKING_SPEED, Property.STARTUP_SPEED)
+
+/**
+ * Reads the connected treadmill's [SpeedSettingLimits]. Read-only. All start at the minimum
+ * speed from [deviceInfo], never below 0.5 km/h; ask for it once on connect and keep it, since
+ * asking ends a stopped workout. They depend on the current speed settings, so read them again
+ * after setting one. Fails if the treadmill doesn't report them.
+ */
+public suspend fun WalkingPad.speedSettingLimits(deviceInfo: DeviceInfo): SpeedSettingLimits =
+    speedSettingLimitsOf(deviceInfo, properties(SPEED_SETTING_PROPERTIES))
+
+// The speed settings' bounds: the top speed goes up to the
+// sport speed, the startup speed up to the lower top speed (the top speed if the top walking
+// speed is 0), and neither top speed below the startup speed.
+internal fun speedSettingLimitsOf(
+    deviceInfo: DeviceInfo,
+    values: PropertyValues
+): SpeedSettingLimits {
+    fun reported(property: Property<Speed>) =
+        checkNotNull(values[property]) { "$property not reported" }
+    val minimum = deviceInfo.flooredMinimumSpeed
+    val maxSpeed = reported(Property.MAX_SPEED)
+    val maxWalkingSpeed = reported(Property.MAX_WALKING_SPEED)
+    val floor = Speed(maxOf(minimum.kmh, reported(Property.STARTUP_SPEED).kmh))
+    val lowerMaxSpeed = Speed(minOf(maxSpeed.kmh, maxWalkingSpeed.kmh))
+    check(deviceInfo.sportSpeed.kmh > 0) { "Sport speed not reported" }
+    return SpeedSettingLimits(
+        maxSpeed = Limits(floor, deviceInfo.sportSpeed),
+        maxWalkingSpeed = Limits(floor, MAX_WALKING_SPEED_CEILING),
+        startupSpeed = Limits(minimum, if (maxWalkingSpeed.kmh > 0) lowerMaxSpeed else maxSpeed)
+    )
+}

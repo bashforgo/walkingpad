@@ -19,6 +19,14 @@ internal val splitReply = listOf(
 // Captured from the treadmill, running in manual mode.
 internal val statusReply = bytes("F8 A2 01 28 01 00 07 6C 00 00 D2 00 0B 30 00 00 00 00 4C FD")
 
+// Captured from the treadmill: its reply to the parameters query.
+internal val parametersReply =
+    bytes("F8 A6 00 00 44 FD 00 78 28 00 02 07 00 00 3C 00 00 00 CC FD")
+
+// Captured from the treadmill: its reply to setting the startup speed to 3.5 km/h.
+internal val startupSpeedWriteReply =
+    bytes("F8 A6 00 00 44 FD 00 78 23 00 02 07 00 00 3C 00 00 00 C7 FD")
+
 internal fun bytes(hex: String): ByteArray =
     hex.split(" ").map { it.toInt(16).toByte() }.toByteArray()
 

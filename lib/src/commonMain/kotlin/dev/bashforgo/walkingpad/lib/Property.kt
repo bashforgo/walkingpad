@@ -95,6 +95,7 @@ public class Property<out T> private constructor(
         public val HEART_RATE: Property<UInt> =
             Property("HEART_RATE", 0x0Fu, 1) { UInt.fromBytes(it) }
 
+        /** While it is on, the treadmill ignores the remote and the start/stop toggle. */
         public val CHILD_LOCK: Property<Boolean> =
             Property("CHILD_LOCK", 0x10u, 1, ::isOn)
 

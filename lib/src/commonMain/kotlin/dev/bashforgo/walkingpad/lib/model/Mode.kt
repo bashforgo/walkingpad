@@ -12,6 +12,15 @@ public enum class Mode(internal val code: UInt?) {
     /** Meaning unknown. */
     NEWER(3u),
 
+    /** While the belt calibrates. */
+    CALIBRATION(4u),
+
+    /**
+     * While the child lock is on. The treadmill ignores the remote and the
+     * start/stop toggle.
+     */
+    CHILD_LOCK(5u),
+
     /** A code with no other entry. */
     UNKNOWN(null);
 

@@ -64,6 +64,11 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPad : java/lang/AutoClose
 public final class dev/bashforgo/walkingpad/lib/WalkingPad$Companion {
 }
 
+public final class dev/bashforgo/walkingpad/lib/WalkingPadCalibrationExtensionKt {
+	public static final fun startCalibration (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun stopCalibration (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class dev/bashforgo/walkingpad/lib/WalkingPadConnectExtensionKt {
 	public static final fun connect (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun disconnect (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -91,6 +96,10 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPadLimitsExtensionKt {
 	public static final fun limits (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class dev/bashforgo/walkingpad/lib/WalkingPadParametersExtensionKt {
+	public static final fun parameters (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class dev/bashforgo/walkingpad/lib/WalkingPadPropertiesExtensionKt {
 	public static final fun getDEFAULT_PROPERTY_RETRIES (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)I
 	public static final fun properties (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ljava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -102,10 +111,34 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPadScanExtensionKt {
 	public static final fun scan (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class dev/bashforgo/walkingpad/lib/WalkingPadSpeedSettingLimitsExtensionKt {
+	public static final fun speedSettingLimits (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class dev/bashforgo/walkingpad/lib/WalkingPadStatusExtensionKt {
 	public static final fun getDEFAULT_STATUS_POLL_INTERVAL (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
 	public static final fun status-HG0u8IE (Ldev/bashforgo/walkingpad/lib/WalkingPad;J)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun status-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter {
+	public static final field Companion Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion {
+	public final fun getCHILD_LOCK ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getMAX_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getPANEL ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getSENSITIVITY ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getSTARTUP_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getSTARTUP_TYPE ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getUNIT_SYSTEM ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/WalkingPadLegacyParametersExtensionKt {
+	public static final fun setLegacyParameter (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum {
@@ -179,6 +212,8 @@ public final class dev/bashforgo/walkingpad/lib/model/Limits {
 
 public final class dev/bashforgo/walkingpad/lib/model/Mode : java/lang/Enum {
 	public static final field AUTO Ldev/bashforgo/walkingpad/lib/model/Mode;
+	public static final field CALIBRATION Ldev/bashforgo/walkingpad/lib/model/Mode;
+	public static final field CHILD_LOCK Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public static final field MANUAL Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public static final field NEWER Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public static final field STANDBY Ldev/bashforgo/walkingpad/lib/model/Mode;
@@ -199,7 +234,30 @@ public final class dev/bashforgo/walkingpad/lib/model/PanelReadout : java/lang/E
 	public static fun values ()[Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 }
 
+public final class dev/bashforgo/walkingpad/lib/model/Parameters {
+	public final fun component1-z22dpgQ ()D
+	public final fun component2-z22dpgQ ()D
+	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
+	public final fun component4 ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Z
+	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
+	public final fun component8-z22dpgQ ()D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildLock ()Z
+	public final fun getMaxSpeed-z22dpgQ ()D
+	public final fun getMaxWalkingSpeed-z22dpgQ ()D
+	public final fun getPanel ()Ljava/util/Set;
+	public final fun getSensitivity ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
+	public final fun getStartupSpeed-z22dpgQ ()D
+	public final fun getStartupType ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
+	public final fun getUnitSystem ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/bashforgo/walkingpad/lib/model/RemoteKey : java/lang/Enum {
+	public static final field CALIBRATION Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public static final field DOWN Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public static final field LONG_PRESS_MODE Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public static final field MODE Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
@@ -235,6 +293,18 @@ public final class dev/bashforgo/walkingpad/lib/model/Speed {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (D)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()D
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/SpeedSettingLimits {
+	public final fun component1 ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun component2 ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun getMaxWalkingSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun getStartupSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/StartupType : java/lang/Enum {

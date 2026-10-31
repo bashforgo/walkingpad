@@ -1,8 +1,9 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /**
- * The speeds the belt can safely be set to. Only the library makes these, from what the
- * treadmill reports (`WalkingPad.limits(deviceInfo)`), so a speed within them is safe to send.
+ * A range of speeds that is safe to send: for the belt (`WalkingPad.limits(deviceInfo)`) or for a
+ * speed setting (`WalkingPad.speedSettingLimits(deviceInfo)`). Only the library makes these, from
+ * what the treadmill reports.
  */
 @ConsistentCopyVisibility
 public data class Limits internal constructor(val minimumSpeed: Speed, val maximumSpeed: Speed) {

@@ -21,8 +21,9 @@ private val REPLY_TIMEOUT = 3.seconds
 
 /**
  * Sets the belt [speed], checking only that it fits in a frame (0 to 25.5 km/h). The treadmill
- * beeps, and while running in manual mode ramps to it within a few seconds. With the handrail
- * down it caps the speed at the top walking speed. Below the minimum speed it stops the belt.
+ * beeps, and while running in manual mode ramps to it within a few seconds. It caps the speed at
+ * the top walking speed with the handrail down, else at the top speed. Below the minimum speed it
+ * stops the belt.
  * In any other state, or in auto mode, it ignores the speed. It never starts the belt.
  *
  * At the lowest speeds, [Status.speed] can read higher than the speed set and shown on the
@@ -58,7 +59,8 @@ public suspend fun WalkingPad.setMode(mode: Mode) {
  * answers with a [Status] whose [Status.remoteKey] is [RemoteKey.STOP], whatever the toggle did:
  * - ready in manual mode, it starts the belt (countdown, then up to the startup speed);
  * - running, in either mode, it stops the belt;
- * - in any other state it does nothing: ready or stopped in auto mode, standby, safety pin out.
+ * - in any other state it does nothing: ready or stopped in auto mode, standby, safety pin out,
+ *   child lock on.
  *
  * See also [start] and [stop].
  */
