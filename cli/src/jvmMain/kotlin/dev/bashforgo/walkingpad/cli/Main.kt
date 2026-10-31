@@ -32,10 +32,17 @@ private fun runUntilShutdown(block: suspend CoroutineScope.() -> Unit) = runBloc
 // would deadlock waiting for the command to finish.
 fun main(args: Array<String>) {
     val cli = WalkingPadCli().subcommands(
-        ScanCommand(),
         DeviceInfoCommand(),
+        LimitsCommand(),
+        ModeCommand(),
+        PowerCommand(),
+        PropertiesCommand(),
+        ScanCommand(),
+        SpeedCommand(),
+        StartCommand(),
         StatusCommand(),
-        PropertiesCommand()
+        StopCommand(),
+        ToggleCommand(),
     )
     try {
         runUntilShutdown { cli.parse(args) }

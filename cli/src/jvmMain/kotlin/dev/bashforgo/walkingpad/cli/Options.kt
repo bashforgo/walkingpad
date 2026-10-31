@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.command.SuspendingCliktCommand
+import com.github.ajalt.clikt.parameters.options.RawOption
 import com.github.ajalt.clikt.parameters.options.check
 import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
@@ -34,9 +35,17 @@ internal fun SuspendingCliktCommand.pollInterval() = option(
     "--interval",
     help = "How often to poll, e.g. 500ms or 2s"
 )
-    .convert("duration") { Duration.parseOrNull(it) ?: fail("Not a duration: $it") }
+    .duration()
     .default(WalkingPad.DEFAULT_STATUS_POLL_INTERVAL)
     .check("must be positive") { it.isPositive() }
+
+internal fun SuspendingCliktCommand.watch(default: Duration) = option(
+    "-w",
+    "--watch",
+    help = "How long to print the status, e.g. 30s, or Infinity to keep going until Ctrl-C"
+)
+    .duration()
+    .default(default)
 
 internal fun SuspendingCliktCommand.retries() = option(
     "-r",
@@ -46,3 +55,6 @@ internal fun SuspendingCliktCommand.retries() = option(
     .int()
     .default(WalkingPad.DEFAULT_PROPERTY_RETRIES)
     .check("must not be negative") { it >= 0 }
+
+private fun RawOption.duration() =
+    convert("duration") { Duration.parseOrNull(it) ?: fail("Not a duration: $it") }

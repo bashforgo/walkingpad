@@ -7,22 +7,25 @@ import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.find
 import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.withConnection
+import kotlin.time.Duration
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class StatusCommand : SuspendingCliktCommand(name = "status") {
     override fun help(context: Context) =
-        "Connect to a WalkingPad and print its live status at each poll until Ctrl-C. Read-only."
+        "Connect to a WalkingPad and print its live status at each poll, for --watch or until " +
+            "Ctrl-C. Read-only."
 
     private val macAddress by macAddress()
     private val scanTimeout by scanTimeout()
     private val pollInterval by pollInterval()
+    private val watch by watch(Duration.INFINITE)
 
     override suspend fun run() {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
         echo("Connecting to $candidate")
         WalkingPad.withConnection(candidate) { walkingPad ->
-            walkingPad.status(pollInterval).collect { echo(it) }
+            withTimeoutOrNull(watch) { walkingPad.status(pollInterval).collect { echo(it) } }
         }
     }
 }

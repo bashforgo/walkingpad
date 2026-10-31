@@ -33,7 +33,7 @@ internal val statusRequest: ByteArray = request(STATUS, byteArrayOf(0, 0))
 internal fun parseStatus(frame: ByteArray): Status? = frame.takeIf { it[1] == STATUS }?.let {
     Status(
         beltState = BeltState.fromCode(UInt.fromByte(it[BELT_STATE])),
-        speed = Speed.fromTenthsKmh(UInt.fromByte(it[SPEED])),
+        speed = Speed.fromCode(UInt.fromByte(it[SPEED])),
         mode = Mode.fromCode(UInt.fromByte(it[MODE])),
         time = UInt.fromBytes(it.slice(TIME)).toLong().seconds,
         distance = Distance.fromTensOfMeters(UInt.fromBytes(it.slice(DISTANCE))),

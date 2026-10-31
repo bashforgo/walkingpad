@@ -29,8 +29,8 @@ internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
     frame.takeIf { it[1] == DEVICE_INFO }?.let {
         DeviceInfo(
             model = it.decodeToString(MODEL, MODEL + 2),
-            sportSpeed = Speed.fromTenthsKmh(UInt.fromByte(it[SPORT_SPEED])),
-            minimumSpeed = Speed.fromTenthsKmh(UInt.fromByte(it[MINIMUM_SPEED])),
+            sportSpeed = Speed.fromCode(UInt.fromByte(it[SPORT_SPEED])),
+            minimumSpeed = Speed.fromCode(UInt.fromByte(it[MINIMUM_SPEED])),
             firmwareVersion = UInt.fromByte(it[FIRMWARE_VERSION]),
             protocolVersion = UInt.fromByte(it[PROTOCOL_VERSION])
         )
