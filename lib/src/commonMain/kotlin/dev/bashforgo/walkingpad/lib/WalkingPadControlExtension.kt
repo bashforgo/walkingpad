@@ -48,7 +48,7 @@ public suspend fun WalkingPad.setMode(mode: Mode) {
  * Otherwise sends nothing and returns null.
  */
 public suspend fun WalkingPad.powerOn(): Status? =
-    sendIf(modeRequest(Mode.MANUAL)) { it.mode == Mode.STANDBY }
+    sendIf(modeRequest(Mode.MANUAL)) { status -> status.mode == Mode.STANDBY }
 
 /**
  * Puts the treadmill into standby and returns its reply; this stops a running belt and
@@ -56,7 +56,7 @@ public suspend fun WalkingPad.powerOn(): Status? =
  * already.
  */
 public suspend fun WalkingPad.powerOff(): Status? =
-    sendIf(modeRequest(Mode.STANDBY)) { it.mode != Mode.STANDBY }
+    sendIf(modeRequest(Mode.STANDBY)) { status -> status.mode != Mode.STANDBY }
 
 /** [powerOn] from standby, else [powerOff]. Returns the treadmill's reply. */
 public suspend fun WalkingPad.togglePower(): Status {

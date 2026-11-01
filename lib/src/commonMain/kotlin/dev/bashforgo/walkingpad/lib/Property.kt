@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.extensions.fromBoolean
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
@@ -15,7 +16,6 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
@@ -35,14 +35,14 @@ public open class Property<out T> internal constructor(
     public companion object {
         /** Set with `WalkingPad.setMode`. */
         public val MODE: Property<Mode> =
-            Property("MODE", 0x01u, 1, decode = { Mode.fromCode(UInt.fromBytes(it)) })
+            Property("MODE", 0x01u, 1, decode = Mode::fromBytes)
 
         /** Distance in the current workout. */
         public val DISTANCE: Property<Distance> = Property(
             "DISTANCE",
             0x02u,
             2,
-            decode = { Distance.fromTensOfMeters(UInt.fromBytes(it)) }
+            decode = Distance::fromBytes
         )
 
         /**
@@ -54,11 +54,8 @@ public open class Property<out T> internal constructor(
             "PANEL",
             0x03u,
             1,
-            decode = { PanelReadout.fromBitmask(UInt.fromBytes(it)) },
-            encode = {
-                require(it.isNotEmpty()) { "The panel needs at least one readout" }
-                PanelReadout.toBitmask(it)
-            }
+            decode = PanelReadout::fromBytes,
+            encode = PanelReadout::toWritableBitmask
         )
 
         /** The remote button pressed. */
@@ -66,7 +63,7 @@ public open class Property<out T> internal constructor(
             "REMOTE_KEY",
             0x04u,
             2,
-            decode = { RemoteKey.fromCode(UInt.fromBytes(it)) }
+            decode = RemoteKey::fromBytes
         )
 
         /** Goal, raw. */
@@ -100,7 +97,7 @@ public open class Property<out T> internal constructor(
             "BELT_STATE",
             0x09u,
             1,
-            decode = { BeltState.fromCode(UInt.fromBytes(it)) }
+            decode = BeltState::fromBytes
         )
 
         /** Steps in the current workout. Often left out of big reads. */
@@ -117,7 +114,7 @@ public open class Property<out T> internal constructor(
 
         /** Time in the current workout. */
         public val TIME: Property<Duration> =
-            Property("TIME", 0x0Du, 2, decode = { UInt.fromBytes(it).toLong().seconds })
+            Property("TIME", 0x0Du, 2, decode = Duration::fromBytes)
 
         /** Steps per minute. */
         public val CADENCE: Property<UInt> =
@@ -157,7 +154,7 @@ public open class Property<out T> internal constructor(
             "SENSITIVITY",
             0x12u,
             1,
-            decode = { Sensitivity.fromCode(UInt.fromBytes(it)) },
+            decode = Sensitivity::fromBytes,
             encode = Sensitivity::writableCode
         )
 
@@ -166,7 +163,7 @@ public open class Property<out T> internal constructor(
             "STARTUP_TYPE",
             0x13u,
             1,
-            decode = { StartupType.fromCode(UInt.fromBytes(it)) },
+            decode = StartupType::fromBytes,
             encode = StartupType::writableCode
         )
 
@@ -175,7 +172,7 @@ public open class Property<out T> internal constructor(
             Property("ERROR_CODE", 0x14u, 1, decode = UInt::fromBytes)
 
         public val HANDRAIL: Property<Handrail> =
-            Property("HANDRAIL", 0x15u, 1, decode = { Handrail.fromCode(UInt.fromBytes(it)) })
+            Property("HANDRAIL", 0x15u, 1, decode = Handrail::fromBytes)
 
         /**
          * Version of the treadmill's controller firmware. Probably the same number as
@@ -189,7 +186,7 @@ public open class Property<out T> internal constructor(
             "UNIT_SYSTEM",
             0x17u,
             1,
-            decode = { UnitSystem.fromCode(UInt.fromBytes(it)) },
+            decode = UnitSystem::fromBytes,
             encode = UnitSystem::writableCode
         )
 
@@ -214,7 +211,7 @@ public open class Property<out T> internal constructor(
             "RECORD_ID",
             0x19u,
             4,
-            decode = { Instant.fromEpochSeconds(UInt.fromBytes(it).toLong()) }
+            decode = Instant::fromBytes
         )
 
         public val ASCENSION: Property<Boolean> =
@@ -256,7 +253,8 @@ public open class Property<out T> internal constructor(
         )
 
         /** The entry with this [id], or null if there is none. */
-        internal fun fromId(id: UInt): Property<*>? = entries.firstOrNull { it.id == id }
+        internal fun fromId(id: Byte): Property<*>? =
+            entries.firstOrNull { property -> property.id == UInt.fromByte(id) }
     }
 }
 
@@ -275,7 +273,8 @@ public class PropertyValues internal constructor(private val raw: RawPropertyVal
 
     override fun hashCode(): Int = raw.hashCode()
 
-    override fun toString(): String = properties.joinToString(prefix = "{", postfix = "}") {
-        "$it=${get(it)}"
-    }
+    override fun toString(): String =
+        properties.joinToString(prefix = "{", postfix = "}") { property ->
+            "$property=${get(property)}"
+        }
 }

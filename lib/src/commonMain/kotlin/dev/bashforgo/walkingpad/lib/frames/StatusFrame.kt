@@ -8,7 +8,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
 
 private const val STATUS: Byte = 0xA2.toByte()
 
@@ -30,15 +30,16 @@ private const val REMOTE_KEY = 16
  * The [Status] in an `A2` frame, or null for any other frame.
  * Ignores bytes 14 and 17.
  */
-internal fun parseStatus(frame: ByteArray): Status? = frame.takeIf { it[1] == STATUS }?.let {
-    Status(
-        beltState = BeltState.fromCode(UInt.fromByte(it[BELT_STATE])),
-        speed = Speed.fromCode(UInt.fromByte(it[SPEED])),
-        mode = Mode.fromCode(UInt.fromByte(it[MODE])),
-        time = UInt.fromBytes(it.slice(TIME)).toLong().seconds,
-        distance = Distance.fromTensOfMeters(UInt.fromBytes(it.slice(DISTANCE))),
-        steps = UInt.fromBytes(it.slice(STEPS)),
-        errorCode = UInt.fromByte(it[ERROR_CODE]),
-        remoteKey = RemoteKey.fromCode(UInt.fromByte(it[REMOTE_KEY]))
+internal fun parseStatus(frame: ByteArray): Status? {
+    if (frame[1] != STATUS) return null
+    return Status(
+        beltState = BeltState.fromByte(frame[BELT_STATE]),
+        speed = Speed.fromByte(frame[SPEED]),
+        mode = Mode.fromByte(frame[MODE]),
+        time = Duration.fromBytes(frame.slice(TIME)),
+        distance = Distance.fromBytes(frame.slice(DISTANCE)),
+        steps = UInt.fromBytes(frame.slice(STEPS)),
+        errorCode = UInt.fromByte(frame[ERROR_CODE]),
+        remoteKey = RemoteKey.fromByte(frame[REMOTE_KEY])
     )
 }

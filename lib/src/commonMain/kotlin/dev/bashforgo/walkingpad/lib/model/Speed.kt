@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import kotlin.math.roundToInt
 
@@ -18,6 +19,8 @@ public value class Speed(public val kmh: Double) {
         private const val TENTHS_PER_KMH = 10.0
 
         fun fromCode(code: UInt): Speed = Speed(code.toDouble() / TENTHS_PER_KMH)
+
+        fun fromByte(byte: Byte): Speed = fromCode(UInt.fromByte(byte))
 
         fun fromBytes(bytes: List<Byte>): Speed = fromCode(UInt.fromBytes(bytes))
     }

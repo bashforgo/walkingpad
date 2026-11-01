@@ -1,6 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
 import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
 /**
  * A readout on the treadmill's console. [Property.PANEL] has one bit per readout, in the order
@@ -17,9 +19,18 @@ public enum class PanelReadout(internal val mask: UInt) {
     internal companion object {
         // Unknown bits are ignored.
         fun fromBitmask(bitmask: UInt): Set<PanelReadout> =
-            entries.filter { bitmask and it.mask != 0u }.toSet()
+            entries.filter { readout -> bitmask and readout.mask != 0u }.toSet()
+
+        fun fromByte(byte: Byte): Set<PanelReadout> = fromBitmask(UInt.fromByte(byte))
+
+        fun fromBytes(bytes: List<Byte>): Set<PanelReadout> = fromBitmask(UInt.fromBytes(bytes))
 
         fun toBitmask(readouts: Set<PanelReadout>): UInt =
             readouts.fold(0u) { bitmask, readout -> bitmask or readout.mask }
+
+        fun toWritableBitmask(readouts: Set<PanelReadout>): UInt {
+            require(readouts.isNotEmpty()) { "The panel needs at least one readout" }
+            return toBitmask(readouts)
+        }
     }
 }

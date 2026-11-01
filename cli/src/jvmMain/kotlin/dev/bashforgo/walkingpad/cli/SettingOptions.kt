@@ -40,7 +40,7 @@ internal fun SuspendingCliktCommand.childLock() = onOff()
 internal fun SuspendingCliktCommand.noLoadStop() = onOff()
 
 private fun SuspendingCliktCommand.speed(help: String) =
-    option(help = help).double().convert { Speed(it) }
+    option(help = help).double().convert { kmh -> Speed(kmh) }
 
 private fun SuspendingCliktCommand.onOff() =
     option(help = "on or off").choice("on" to true, "off" to false, ignoreCase = true)

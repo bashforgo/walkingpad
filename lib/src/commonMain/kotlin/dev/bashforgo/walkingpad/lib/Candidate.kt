@@ -26,8 +26,8 @@ private const val COMPANY_CODE_BYTES = 2
  */
 internal fun macAddress(manufacturerData: ManufacturerData): String? = with(manufacturerData) {
     val companyBytes =
-        ByteArray(COMPANY_CODE_BYTES) { (code shr (Byte.SIZE_BITS * it)).toByte() }
+        ByteArray(COMPANY_CODE_BYTES) { index -> (code shr (Byte.SIZE_BITS * index)).toByte() }
     (companyBytes + data)
-        .takeIf { it.size == MAC_BYTES }
-        ?.let { hex(it, separator = ":") }
+        .takeIf { bytes -> bytes.size == MAC_BYTES }
+        ?.let { bytes -> hex(bytes, separator = ":") }
 }

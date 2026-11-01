@@ -15,6 +15,10 @@ private val ECHO_TIMEOUT = 1.seconds
  */
 public suspend fun <T> WalkingPad.setProperty(property: WritableProperty<T>, value: T): T? {
     val request = propertyWriteRequest(property, property.encode(value))
-    val echo = exchangeOrNull(request, { parseProperties(it)?.get(property) }, ECHO_TIMEOUT)
+    val echo = exchangeOrNull(
+        request,
+        { frame -> parseProperties(frame)?.get(property) },
+        ECHO_TIMEOUT
+    )
     return echo?.let(property.decode) ?: reportedProperties(setOf(property))?.get(property)
 }

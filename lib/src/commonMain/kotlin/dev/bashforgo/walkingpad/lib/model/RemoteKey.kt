@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** A button on the treadmill's remote. */
 public enum class RemoteKey(internal val codes: Set<UInt> = emptySet()) {
     NONE(0x00u),
@@ -19,5 +22,9 @@ public enum class RemoteKey(internal val codes: Set<UInt> = emptySet()) {
 
     internal companion object {
         fun fromCode(code: UInt): RemoteKey = entryOf(code, UNKNOWN, RemoteKey::codes)
+
+        fun fromByte(byte: Byte): RemoteKey = fromCode(UInt.fromByte(byte))
+
+        fun fromBytes(bytes: List<Byte>): RemoteKey = fromCode(UInt.fromBytes(bytes))
     }
 }

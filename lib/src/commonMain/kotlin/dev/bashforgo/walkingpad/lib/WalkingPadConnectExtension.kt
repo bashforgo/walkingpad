@@ -109,9 +109,9 @@ private fun missingCharacteristics(walkingPad: WalkingPad): List<Characteristic>
         DiscoveredService::characteristics
     )
     return listOf(NOTIFY_CHARACTERISTIC, WRITE_CHARACTERISTIC).filter { wanted ->
-        discovered.none {
-            it.serviceUuid == wanted.serviceUuid &&
-                it.characteristicUuid == wanted.characteristicUuid
+        discovered.none { characteristic ->
+            characteristic.serviceUuid == wanted.serviceUuid &&
+                characteristic.characteristicUuid == wanted.characteristicUuid
         }
     }
 }

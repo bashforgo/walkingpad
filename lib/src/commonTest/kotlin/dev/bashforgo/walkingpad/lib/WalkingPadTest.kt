@@ -39,7 +39,12 @@ class WalkingPadTest {
         }
 
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
-        assertEquals(listOf(0xA5, 0xB1, 0xA2), peripheral.writes.map { it[1].toUByte().toInt() })
+        assertEquals(
+            listOf(0xA5, 0xB1, 0xA2),
+            peripheral.writes.map { frame ->
+                frame[1].toUByte().toInt()
+            }
+        )
     }
 
     @Test

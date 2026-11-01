@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** How the belt speed is controlled. */
 public enum class Mode(internal val codes: Set<UInt> = emptySet()) {
     /** The belt follows the user's position on it. */
@@ -36,5 +39,9 @@ public enum class Mode(internal val codes: Set<UInt> = emptySet()) {
         public val WRITABLE: Set<Mode> = setOf(AUTO, MANUAL, STANDBY)
 
         internal fun fromCode(code: UInt): Mode = entryOf(code, UNKNOWN, Mode::codes)
+
+        internal fun fromByte(byte: Byte): Mode = fromCode(UInt.fromByte(byte))
+
+        internal fun fromBytes(bytes: List<Byte>): Mode = fromCode(UInt.fromBytes(bytes))
     }
 }

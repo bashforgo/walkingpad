@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.transform
  * (the treadmill sends `A5` and `B2` in one), so frames are reassembled byte by byte.
  */
 internal fun Flow<ByteArray>.frames(): Flow<ByteArray> =
-    transform { notification -> notification.forEach { emit(it) } }
+    transform { notification -> notification.forEach { byte -> emit(byte) } }
         .scan(Reassembly(), Reassembly::push)
-        .mapNotNull { it.frame }
+        .mapNotNull { reassembly -> reassembly.frame }
 
 private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteArray? = null) {
     fun push(byte: Byte): Reassembly {
@@ -32,7 +32,7 @@ private const val PROPERTY_VALUES_OVERHEAD = 5
 private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
 private tailrec fun resync(buffer: List<Byte>): List<Byte> {
-    val start = buffer.dropWhile { it != REPLY_START }
+    val start = buffer.dropWhile { byte -> byte != REPLY_START }
     return if (start.size >
         (getExpectedLength(start) ?: MAX_LENGTH)
     ) {
@@ -60,9 +60,8 @@ private fun getExpectedLength(buffer: List<Byte>): Int? {
     return when (command) {
         in FIXED_LENGTH_REPLIES -> FIXED_LENGTH
 
-        PROPERTY_VALUES -> buffer.getOrNull(2)?.let {
-            it.toUByte().toInt() +
-                PROPERTY_VALUES_OVERHEAD
+        PROPERTY_VALUES -> buffer.getOrNull(2)?.let { payloadLength ->
+            payloadLength.toUByte().toInt() + PROPERTY_VALUES_OVERHEAD
         }
 
         else -> null

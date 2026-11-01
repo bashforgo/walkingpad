@@ -45,7 +45,9 @@ internal suspend fun WalkingPad.enqueue(request: Request) {
 internal fun transmit(walkingPad: WalkingPad, connection: CoroutineScope) {
     // A cancelled receive can drop the submission it took; its caller mustn't wait forever.
     val inbox =
-        Channel<Submission>(Channel.UNLIMITED) { it.sent.completeExceptionally(disconnected()) }
+        Channel<Submission>(Channel.UNLIMITED) { submission ->
+            submission.sent.completeExceptionally(disconnected())
+        }
     walkingPad.inbox.value = inbox
     val sendQueue = SendQueue(walkingPad.logger)
     connection.launch {
@@ -53,8 +55,8 @@ internal fun transmit(walkingPad: WalkingPad, connection: CoroutineScope) {
             if (sendQueue.isEmpty()) sendQueue.add(inbox.receive())
             // What came during the last throttle interval competes for this write too.
             drainInbox(inbox, sendQueue)
-            sendQueue.poll()?.let {
-                if (walkingPad.maybeWrite(it)) delay(walkingPad.throttleInterval)
+            sendQueue.poll()?.let { item ->
+                if (walkingPad.maybeWrite(item)) delay(walkingPad.throttleInterval)
             }
         }
     }.invokeOnCompletion {
@@ -79,7 +81,7 @@ private fun drainInbox(inbox: ReceiveChannel<Submission>, sendQueue: SendQueue) 
 // Returns whether it wrote: a request all its callers gave up on is dropped. A failed write fails
 // its callers only; the connection decides whether it goes on.
 private suspend fun WalkingPad.maybeWrite(item: SendQueue.Item): Boolean {
-    if (item.waiters.all { it.isCancelled }) return false
+    if (item.waiters.all { waiter -> waiter.isCancelled }) return false
     logger.atDebug {
         message = "Sent"
         payload = mapOf("hex" to hex(item.request.frame))
@@ -105,10 +107,13 @@ private class SendQueue(private val logger: KLogger) {
     class Item(val request: Request, val sequence: Long) {
         val waiters = mutableListOf<CompletableDeferred<Unit>>()
 
-        fun fail(cause: Throwable) = waiters.forEach { it.completeExceptionally(cause) }
+        fun fail(cause: Throwable) = waiters.forEach { waiter ->
+            waiter.completeExceptionally(cause)
+        }
     }
 
-    private val heap = PriorityQueue(compareBy<Item>({ it.request.priority.rank }, { it.sequence }))
+    private val heap =
+        PriorityQueue(compareBy<Item>({ item -> item.request.priority.rank }, Item::sequence))
     private val itemsByRequest = HashMap<Request, Item>()
     private var nextSequence = 0L
 
@@ -123,5 +128,5 @@ private class SendQueue(private val logger: KLogger) {
         }
     }
 
-    fun poll(): Item? = heap.poll()?.also { itemsByRequest -= it.request }
+    fun poll(): Item? = heap.poll()?.also { item -> itemsByRequest -= item.request }
 }

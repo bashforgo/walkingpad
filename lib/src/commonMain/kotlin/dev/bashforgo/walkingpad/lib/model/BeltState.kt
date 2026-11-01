@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** What the belt is doing. */
 public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     READY(0u),
@@ -35,5 +38,9 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
 
     internal companion object {
         fun fromCode(code: UInt): BeltState = entryOf(code, UNKNOWN, BeltState::codes)
+
+        fun fromByte(byte: Byte): BeltState = fromCode(UInt.fromByte(byte))
+
+        fun fromBytes(bytes: List<Byte>): BeltState = fromCode(UInt.fromBytes(bytes))
     }
 }

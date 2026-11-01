@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** How strongly the belt follows the user in [Mode.AUTO]. */
 public enum class Sensitivity(internal val codes: Set<UInt> = emptySet()) {
     /** Code 0. */
@@ -21,5 +24,9 @@ public enum class Sensitivity(internal val codes: Set<UInt> = emptySet()) {
         public val WRITABLE: Set<Sensitivity> = setOf(HIGH, MEDIUM, LOW)
 
         internal fun fromCode(code: UInt): Sensitivity = entryOf(code, UNKNOWN, Sensitivity::codes)
+
+        internal fun fromByte(byte: Byte): Sensitivity = fromCode(UInt.fromByte(byte))
+
+        internal fun fromBytes(bytes: List<Byte>): Sensitivity = fromCode(UInt.fromBytes(bytes))
     }
 }

@@ -100,8 +100,8 @@ class PropertiesReadTest {
     @Test
     fun splitsIntoRequestsThatFit() = runTest {
         val all = Property.entries.toSet()
-        assertEquals(all, read(backgroundScope, all) { listOf(zeros(it)) }?.properties)
-        assertEquals(listOf(15, 15), requests.map { it.size })
+        assertEquals(all, read(backgroundScope, all) { asked -> listOf(zeros(asked)) }?.properties)
+        assertEquals(listOf(15, 15), requests.map { request -> request.size })
     }
 
     @Test
@@ -123,7 +123,7 @@ class PropertiesReadTest {
             val frames = reply(asked)
             scope.launch {
                 delay(REPLY_DELAY)
-                frames.forEach { replies.emit(frame(it)) }
+                frames.forEach { values -> replies.emit(frame(values)) }
             }
         },
         properties,
@@ -133,7 +133,7 @@ class PropertiesReadTest {
 
     // `F7 B1 N ID1 … IDN CHK FD`
     private fun requested(request: Request) = request.frame.drop(3).take(request.frame[2].toInt())
-        .mapNotNull { Property.fromId(UInt.fromByte(it)) }
+        .mapNotNull(Property.Companion::fromId)
         .toSet()
 
     // `F8 B2 N ID1 V1… CHK FD`; parsing doesn't check the checksum.

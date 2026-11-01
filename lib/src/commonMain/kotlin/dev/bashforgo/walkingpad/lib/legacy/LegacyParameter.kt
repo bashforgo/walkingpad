@@ -49,10 +49,8 @@ public class LegacyParameter<T> private constructor(
          * The readouts shown on the console, at least one. None
          * is refused: it's untried, and the treadmill keeps it after a power cycle.
          */
-        public val PANEL: LegacyParameter<Set<PanelReadout>> = LegacyParameter("PANEL", 0x07) {
-            require(it.isNotEmpty()) { "The panel needs at least one readout" }
-            PanelReadout.toBitmask(it)
-        }
+        public val PANEL: LegacyParameter<Set<PanelReadout>> =
+            LegacyParameter("PANEL", 0x07, PanelReadout::toWritableBitmask)
 
         /** The units the console shows; [UnitSystem.WRITABLE] only. */
         public val UNIT_SYSTEM: LegacyParameter<UnitSystem> =

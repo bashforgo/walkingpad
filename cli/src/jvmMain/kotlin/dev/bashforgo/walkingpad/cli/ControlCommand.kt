@@ -32,7 +32,8 @@ internal abstract class ControlCommand(name: String, private val description: St
         fun log(line: String) = echo("[${start.elapsedNow().inWholeMilliseconds} ms] $line")
         coroutineScope {
             val interval = pollInterval ?: walkingPad.defaultStatusPollInterval
-            val printing = launch { walkingPad.status(interval).collect { log(it.toString()) } }
+            val printing =
+                launch { walkingPad.status(interval).collect { status -> log(status.toString()) } }
             delay(LEAD)
             log("Sending $commandName")
             send(walkingPad)

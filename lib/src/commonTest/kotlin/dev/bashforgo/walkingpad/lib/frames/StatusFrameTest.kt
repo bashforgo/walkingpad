@@ -96,7 +96,7 @@ class StatusFrameTest {
     }
 
     private fun statusWith(index: Int, value: Int): Status {
-        val frame = statusReply.copyOf().also { it[index] = value.toByte() }
+        val frame = statusReply.copyOf().also { copy -> copy[index] = value.toByte() }
         return assertNotNull(parseStatus(frame))
     }
 }

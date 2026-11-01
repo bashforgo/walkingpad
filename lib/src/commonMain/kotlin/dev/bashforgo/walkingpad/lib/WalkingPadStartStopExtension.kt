@@ -12,7 +12,7 @@ import dev.bashforgo.walkingpad.lib.model.Status
  * once: both see the same state, so both want the same change.
  */
 public suspend fun WalkingPad.toggleStartStop(): Status? =
-    sendIf(startStopRequest) { canStart(it) || canStop(it) }
+    sendIf(startStopRequest) { status -> canStart(status) || canStop(status) }
 
 /**
  * Sends the start/stop toggle unchecked, as the remote's start/stop key does. The treadmill

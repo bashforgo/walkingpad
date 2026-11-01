@@ -44,8 +44,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         // kotlin-logging needs an SLF4J backend at runtime; the library leaves it to the host.
-        listOf(jvmTest, named("androidHostTest")).forEach {
-            it.dependencies { runtimeOnly(libs.logback.classic) }
+        listOf(jvmTest, named("androidHostTest")).forEach { sourceSet ->
+            sourceSet.dependencies { runtimeOnly(libs.logback.classic) }
         }
     }
 }
@@ -59,6 +59,9 @@ detekt {
 // run the per-compilation tasks (with type resolution) instead.
 tasks.named("check") {
     dependsOn(
-        tasks.withType<Detekt>().matching { it.name != "detekt" && !it.name.endsWith("SourceSet") }
+        tasks.withType<Detekt>().matching { task ->
+            task.name != "detekt" &&
+                !task.name.endsWith("SourceSet")
+        }
     )
 }

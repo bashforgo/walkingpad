@@ -17,7 +17,7 @@ internal class SpeedCommand :
     ControlCommand("speed", "Set the belt speed. Unchecked unless --safe.") {
     private val speed by argument(name = "KMH", help = "Speed in km/h, e.g. 3.5")
         .double()
-        .convert { Speed(it) }
+        .convert { kmh -> Speed(kmh) }
     private val safe by option(
         "--safe",
         help = "Read the limits first (ends a stopped workout); refuse speeds outside"

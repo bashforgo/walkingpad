@@ -27,7 +27,7 @@ private val DEFAULT_SCAN_TIMEOUT = 10.seconds
 internal fun SuspendingCliktCommand.scanTimeout() =
     option("-t", "--timeout", help = "Seconds to scan for")
         .long()
-        .convert { it.seconds }
+        .convert { timeout -> timeout.seconds }
         .default(DEFAULT_SCAN_TIMEOUT)
 
 internal fun SuspendingCliktCommand.throttleInterval() = option(
@@ -60,7 +60,7 @@ internal fun SuspendingCliktCommand.retries() = option(
 )
     .int()
     .default(WalkingPad.DEFAULT_PROPERTY_RETRIES)
-    .check("must not be negative") { it >= 0 }
+    .check("must not be negative") { retries -> retries >= 0 }
 
 private fun RawOption.duration() =
-    convert("duration") { Duration.parseOrNull(it) ?: fail("Not a duration: $it") }
+    convert("duration") { text -> Duration.parseOrNull(text) ?: fail("Not a duration: $text") }

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.time.Instant
@@ -26,19 +27,20 @@ private const val PROTOCOL_VERSION = 16
 /**
  * The [DeviceInfo] in an `A5` frame, or null for any other frame.
  */
-internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
-    frame.takeIf { it[1] == DEVICE_INFO }?.let {
-        DeviceInfo(
-            model = it.sliceArray(MODEL).decodeToString(),
-            sportSpeed = Speed.fromCode(UInt.fromByte(it[SPORT_SPEED])),
-            minimumSpeed = Speed.fromCode(UInt.fromByte(it[MINIMUM_SPEED])),
-            firmwareVersion = UInt.fromByte(it[FIRMWARE_VERSION]),
-            protocolVersion = UInt.fromByte(it[PROTOCOL_VERSION])
-        )
-    }
+internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? {
+    if (frame[1] != DEVICE_INFO) return null
+    return DeviceInfo(
+        model = String.fromBytes(frame.slice(MODEL)),
+        sportSpeed = Speed.fromByte(frame[SPORT_SPEED]),
+        minimumSpeed = Speed.fromByte(frame[MINIMUM_SPEED]),
+        firmwareVersion = UInt.fromByte(frame[FIRMWARE_VERSION]),
+        protocolVersion = UInt.fromByte(frame[PROTOCOL_VERSION])
+    )
+}
 
 private const val U32_BYTES = 4
 
 // The low four bytes, big-endian: a u32.
-private fun byteArrayFromLong(value: Long): ByteArray =
-    ByteArray(U32_BYTES) { (value shr (Byte.SIZE_BITS * (U32_BYTES - 1 - it))).toByte() }
+private fun byteArrayFromLong(value: Long): ByteArray = ByteArray(U32_BYTES) { index ->
+    (value shr (Byte.SIZE_BITS * (U32_BYTES - 1 - index))).toByte()
+}

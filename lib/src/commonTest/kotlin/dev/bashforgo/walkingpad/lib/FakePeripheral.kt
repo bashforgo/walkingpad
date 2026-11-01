@@ -59,7 +59,7 @@ internal class FakePeripheral(
     }
 
     override suspend fun connect(): CoroutineScope {
-        (state.value as? State.Connected)?.let { return it.scope }
+        (state.value as? State.Connected)?.let { connected -> return connected.scope }
         val connection =
             CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
         services.value = discoveries[minOf(connectionCount, discoveries.lastIndex)]
@@ -90,9 +90,11 @@ internal class FakePeripheral(
         require(characteristic == WRITE_CHARACTERISTIC) { "Wrote to $characteristic" }
         require(writeType == WriteType.WithoutResponse) { "Wrote $writeType" }
         val connection = checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
-        failure(data)?.let { throw it }
+        failure(data)?.let { cause -> throw cause }
         written += data
-        connection.launch { reply(data).forEach { notifications.emit(it) } }
+        connection.launch {
+            reply(data).forEach { notification -> notifications.emit(notification) }
+        }
     }
 
     override suspend fun maximumWriteValueLengthForType(writeType: WriteType): Int = 20
@@ -110,7 +112,7 @@ internal class FakePeripheral(
     }
 }
 
-internal fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
+internal fun frames(vararg requests: Request) = requests.map { request -> request.frame.asList() }
 
 /** Both WalkingPad characteristics, as service discovery finds them. */
 internal val walkingPadServices: List<DiscoveredService> = listOf(

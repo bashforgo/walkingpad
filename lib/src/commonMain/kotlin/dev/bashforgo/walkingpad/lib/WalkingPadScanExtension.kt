@@ -13,4 +13,4 @@ public fun WalkingPad.Companion.scan(): Flow<Candidate> =
 
 /** Scans until the WalkingPad with this [macAddress] shows up. */
 public suspend fun WalkingPad.Companion.find(macAddress: String): Candidate =
-    scan().first { it.macAddress.equals(macAddress, ignoreCase = true) }
+    scan().first { candidate -> candidate.macAddress.equals(macAddress, ignoreCase = true) }

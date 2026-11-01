@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /**
  * The units the console shows. Only the console converts: the treadmill reports and takes speeds
  * and distances in metric either way.
@@ -21,5 +24,9 @@ public enum class UnitSystem(internal val codes: Set<UInt> = emptySet()) {
         public val WRITABLE: Set<UnitSystem> = setOf(METRIC, IMPERIAL)
 
         internal fun fromCode(code: UInt): UnitSystem = entryOf(code, UNKNOWN, UnitSystem::codes)
+
+        internal fun fromByte(byte: Byte): UnitSystem = fromCode(UInt.fromByte(byte))
+
+        internal fun fromBytes(bytes: List<Byte>): UnitSystem = fromCode(UInt.fromBytes(bytes))
     }
 }

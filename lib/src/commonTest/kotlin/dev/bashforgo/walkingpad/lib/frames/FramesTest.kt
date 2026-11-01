@@ -29,7 +29,7 @@ class FramesTest {
 
     @Test
     fun skipsAFrameWithBadChecksum() = runTest {
-        val corrupt = infoReply.copyOf().also { it[18] = (it[18] + 1).toByte() }
+        val corrupt = infoReply.copyOf().also { frame -> frame[18] = (frame[18] + 1).toByte() }
         assertFrames(listOf(timeReply), corrupt, timeReply)
     }
 

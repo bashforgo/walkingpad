@@ -33,6 +33,8 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
 
     override suspend fun run(walkingPad: WalkingPad) {
         val values = walkingPad.properties(properties.toSet(), retries)
-        properties.distinct().forEach { echo("$it = ${values[it] ?: "not reported"}") }
+        properties.distinct().forEach { property ->
+            echo("$property = ${values[property] ?: "not reported"}")
+        }
     }
 }

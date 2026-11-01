@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** Where the handrail is. */
 public enum class Handrail(internal val codes: Set<UInt> = emptySet()) {
     /** Walking. */
@@ -15,5 +17,7 @@ public enum class Handrail(internal val codes: Set<UInt> = emptySet()) {
 
     internal companion object {
         fun fromCode(code: UInt): Handrail = entryOf(code, UNKNOWN, Handrail::codes)
+
+        fun fromBytes(bytes: List<Byte>): Handrail = fromCode(UInt.fromBytes(bytes))
     }
 }

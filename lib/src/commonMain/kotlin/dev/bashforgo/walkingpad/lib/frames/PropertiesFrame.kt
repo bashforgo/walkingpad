@@ -22,7 +22,7 @@ internal fun propertiesRequest(properties: Set<Property<*>>): Request {
     }
     return request(
         READ_PROPERTIES,
-        byteArrayOf(properties.size.toByte()) + properties.map { it.id.toByte() },
+        byteArrayOf(properties.size.toByte()) + properties.map { property -> property.id.toByte() },
         Priority.READ
     )
 }
@@ -34,7 +34,9 @@ private const val WRITE_PROPERTY: Byte = 0xB3.toByte()
  * `L`; higher bytes are refused.
  */
 internal fun propertyWriteRequest(property: Property<*>, code: UInt): Request {
-    val value = (property.length - 1 downTo 0).map { (code shr it * Byte.SIZE_BITS).toByte() }
+    val value = (property.length - 1 downTo 0).map { byteIndex ->
+        (code shr byteIndex * Byte.SIZE_BITS).toByte()
+    }
     require(UInt.fromBytes(value) == code) { "$property value doesn't fit in a frame: $code" }
     return request(
         WRITE_PROPERTY,
@@ -52,16 +54,19 @@ private const val CHECKSUM_AND_END = 2
  * from byte 3: an ID, then its length's worth of value bytes,
  * until the payload ends or an unknown ID shows up.
  */
-internal fun parseProperties(frame: ByteArray): RawPropertyValues? =
-    frame.takeIf { it[1] == PROPERTY_VALUES }?.let {
-        parsePayload(it.asList().subList(FIRST_PROPERTY, it.size - CHECKSUM_AND_END), emptyMap())
-    }
+internal fun parseProperties(frame: ByteArray): RawPropertyValues? {
+    if (frame[1] != PROPERTY_VALUES) return null
+    return parsePayload(
+        frame.asList().subList(FIRST_PROPERTY, frame.size - CHECKSUM_AND_END),
+        emptyMap()
+    )
+}
 
 private tailrec fun parsePayload(
     payload: List<Byte>,
     values: RawPropertyValues
 ): RawPropertyValues {
-    val property = payload.firstOrNull()?.let { Property.fromId(UInt.fromByte(it)) }
+    val property = payload.firstOrNull()?.let(Property.Companion::fromId)
         ?: return values
     val value = payload.drop(1).take(property.length)
     return if (value.size < property.length) {

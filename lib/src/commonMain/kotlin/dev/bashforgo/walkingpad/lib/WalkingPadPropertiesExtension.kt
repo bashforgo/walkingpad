@@ -62,7 +62,9 @@ internal suspend fun readProperties(
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
     // Undispatched, so it subscribes to the replies before the first request goes out.
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
-        replies.mapNotNull(::parseProperties).collect { reply -> values.update { it + reply } }
+        replies.mapNotNull(::parseProperties).collect { reply ->
+            values.update { reported -> reported + reply }
+        }
     }
 
     tailrec suspend fun ask(retriesLeft: Int) {
@@ -70,13 +72,15 @@ internal suspend fun readProperties(
         if (missing.isEmpty() || retriesLeft < 0) return
         missing.chunked(MAX_PROPERTIES_PER_REQUEST).forEach { chunk ->
             enqueue(propertiesRequest(chunk.toSet()))
-            withTimeoutOrNull(replyTimeout) { values.first { it.keys.containsAll(chunk) } }
+            withTimeoutOrNull(replyTimeout) {
+                values.first { reported -> reported.keys.containsAll(chunk) }
+            }
         }
         ask(retriesLeft - 1)
     }
 
     ask(retries)
     listening.cancel()
-    values.value.takeIf { it.isNotEmpty() }
-        ?.let { reported -> PropertyValues(reported.filterKeys { it in properties }) }
+    values.value.takeIf { reported -> reported.isNotEmpty() }
+        ?.let { reported -> PropertyValues(reported.filterKeys(properties::contains)) }
 }

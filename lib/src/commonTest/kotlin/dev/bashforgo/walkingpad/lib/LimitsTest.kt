@@ -70,7 +70,9 @@ class LimitsTest {
 
     private fun deviceInfoWithMinimum(tenthsKmh: Int): DeviceInfo = assertNotNull(
         parseDeviceInfo(
-            infoReply.copyOf().also { it[DEVICE_INFO_MINIMUM_SPEED] = tenthsKmh.toByte() }
+            infoReply.copyOf().also { frame ->
+                frame[DEVICE_INFO_MINIMUM_SPEED] = tenthsKmh.toByte()
+            }
         )
     )
 

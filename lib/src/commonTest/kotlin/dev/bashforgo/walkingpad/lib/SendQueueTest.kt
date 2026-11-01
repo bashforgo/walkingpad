@@ -63,7 +63,7 @@ class SendQueueTest {
     fun keepsTheOrderTheyCameWithinAPriority() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
-        val reads = Property.entries.take(3).map { propertiesRequest(setOf(it)) }
+        val reads = Property.entries.take(3).map { property -> propertiesRequest(setOf(property)) }
 
         walkingPad.withConnection {
             walkingPad.enqueue(statusRequest)
@@ -98,7 +98,7 @@ class SendQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection {
-            repeat(3) { walkingPad.enqueue(speedRequest(Speed(2.0 + it))) }
+            repeat(3) { index -> walkingPad.enqueue(speedRequest(Speed(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 200L, 400L), writtenAt)
@@ -109,7 +109,7 @@ class SendQueueTest {
         val walkingPad = WalkingPad(fakePeripheral(), 500.milliseconds)
 
         walkingPad.withConnection {
-            repeat(3) { walkingPad.enqueue(speedRequest(Speed(2.0 + it))) }
+            repeat(3) { index -> walkingPad.enqueue(speedRequest(Speed(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 500L, 1000L), writtenAt)
@@ -233,7 +233,9 @@ class SendQueueTest {
             val queued = List(3) { async { runCatching { walkingPad.enqueue(modeRead) } } }
             runCurrent()
             walkingPad.disconnect()
-            queued.awaitAll().forEach { assertIs<IllegalStateException>(it.exceptionOrNull()) }
+            queued.awaitAll().forEach { result ->
+                assertIs<IllegalStateException>(result.exceptionOrNull())
+            }
         }
     }
 
@@ -283,11 +285,11 @@ class SendQueueTest {
     fun sendsEachOfManyRequestsFromManyThreadsOnce() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral, 1.milliseconds)
-        val requests = (0 until 100).map { speedRequest(Speed(it / 10.0)) }
+        val requests = (0 until 100).map { tenths -> speedRequest(Speed(tenths / 10.0)) }
 
         walkingPad.withConnection {
             withContext(Dispatchers.Default) {
-                requests.map { async { walkingPad.enqueue(it) } }.awaitAll()
+                requests.map { request -> async { walkingPad.enqueue(request) } }.awaitAll()
             }
         }
 
@@ -304,5 +306,5 @@ class SendQueueTest {
 
     // Queues all of [requests] at once and waits until they're written.
     private suspend fun enqueueAll(walkingPad: WalkingPad, vararg requests: Request) =
-        coroutineScope { requests.forEach { launch { walkingPad.enqueue(it) } } }
+        coroutineScope { requests.forEach { request -> launch { walkingPad.enqueue(request) } } }
 }

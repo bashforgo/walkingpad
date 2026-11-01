@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+
 /** How the belt is started. */
 public enum class StartupType(internal val codes: Set<UInt> = emptySet()) {
     /** With the remote or the app. */
@@ -21,5 +24,9 @@ public enum class StartupType(internal val codes: Set<UInt> = emptySet()) {
         public val WRITABLE: Set<StartupType> = setOf(REMOTE_CONTROL, INTELLIGENT)
 
         internal fun fromCode(code: UInt): StartupType = entryOf(code, UNKNOWN, StartupType::codes)
+
+        internal fun fromByte(byte: Byte): StartupType = fromCode(UInt.fromByte(byte))
+
+        internal fun fromBytes(bytes: List<Byte>): StartupType = fromCode(UInt.fromBytes(bytes))
     }
 }

@@ -11,11 +11,11 @@ plugins {
 spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
-        target(subprojects.map { fileTree(it.file("src")) { include("**/*.kt") } })
+        target(subprojects.map { project -> fileTree(project.file("src")) { include("**/*.kt") } })
         ktlint(ktlintVersion)
     }
     kotlinGradle {
-        target(allprojects.map { it.buildFile } + file("settings.gradle.kts"))
+        target(allprojects.map { project -> project.buildFile } + file("settings.gradle.kts"))
         ktlint(ktlintVersion)
     }
     format("misc") {
