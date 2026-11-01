@@ -15,11 +15,13 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -27,13 +29,17 @@ import kotlinx.coroutines.launch
 /**
  * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
  * and each write gets the notifications [reply] gives as its reply on the notify characteristic,
- * later, as BLE does. A write [failure] picks fails instead.
+ * later, as BLE does. A write [failure] picks fails instead. Without [startsNotifying], observing
+ * never starts, as when Kable's JVM backend only logs a failure to enable notifications. With
+ * [connectHangs], connecting never ends, as BlueZ's can when the device went away.
  */
 @OptIn(ExperimentalKableApi::class)
 internal class FakePeripheral(
     context: CoroutineContext,
     private val discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices),
     private val failure: (ByteArray) -> Throwable? = { null },
+    private val startsNotifying: Boolean = true,
+    private val connectHangs: Boolean = false,
     private val reply: (ByteArray) -> List<ByteArray>
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
@@ -52,20 +58,22 @@ internal class FakePeripheral(
     val writtenFrames: List<List<Byte>> get() = written.map(ByteArray::asList)
     val connections: Int get() = connectionCount
 
-    /** Runs [block] on a [WalkingPad] connected through this fake. */
-    suspend fun <T> withConnection(block: suspend WalkingPad.() -> T): T {
-        val walkingPad = WalkingPad(this)
-        return walkingPad.withConnection { walkingPad.block() }
-    }
+    /** Runs [block] on a [Connection] through this fake. */
+    suspend fun <T> withConnection(block: suspend Connection.() -> T): T =
+        WalkingPad(this).withConnection { connection -> connection.block() }
 
     override suspend fun connect(): CoroutineScope {
         (state.value as? State.Connected)?.let { connected -> return connected.scope }
-        val connection =
+        val connectionScope =
             CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
+        if (connectHangs) {
+            connectionCount++
+            awaitCancellation()
+        }
         services.value = discoveries[minOf(connectionCount, discoveries.lastIndex)]
         connectionCount++
-        state.value = State.Connected(connection)
-        return connection
+        state.value = State.Connected(connectionScope)
+        return connectionScope
     }
 
     override suspend fun disconnect() {
@@ -79,7 +87,11 @@ internal class FakePeripheral(
         onSubscription: suspend () -> Unit
     ): Flow<ByteArray> {
         require(characteristic == NOTIFY_CHARACTERISTIC) { "Observed $characteristic" }
-        return notifications.onSubscription { onSubscription() }
+        return if (startsNotifying) {
+            notifications.onSubscription { onSubscription() }
+        } else {
+            flow { awaitCancellation() }
+        }
     }
 
     override suspend fun write(
@@ -89,10 +101,11 @@ internal class FakePeripheral(
     ) {
         require(characteristic == WRITE_CHARACTERISTIC) { "Wrote to $characteristic" }
         require(writeType == WriteType.WithoutResponse) { "Wrote $writeType" }
-        val connection = checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
+        val connectionScope =
+            checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
         failure(data)?.let { cause -> throw cause }
         written += data
-        connection.launch {
+        connectionScope.launch {
             reply(data).forEach { notification -> notifications.emit(notification) }
         }
     }

@@ -2,16 +2,16 @@ package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.types.choice
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.powerOff
 import dev.bashforgo.walkingpad.lib.powerOn
 import dev.bashforgo.walkingpad.lib.togglePower
 
-private val POWER_ACTIONS: Map<String, suspend (WalkingPad) -> Status?> = mapOf(
-    "on" to WalkingPad::powerOn,
-    "off" to WalkingPad::powerOff,
-    "toggle" to WalkingPad::togglePower
+private val POWER_ACTIONS: Map<String, suspend (Connection) -> Status?> = mapOf(
+    "on" to Connection::powerOn,
+    "off" to Connection::powerOff,
+    "toggle" to Connection::togglePower
 )
 
 internal class PowerCommand :
@@ -26,5 +26,5 @@ internal class PowerCommand :
     )
         .choice(POWER_ACTIONS)
 
-    override suspend fun send(walkingPad: WalkingPad) = report(action(walkingPad))
+    override suspend fun send(connection: Connection) = report(action(connection))
 }

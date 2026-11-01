@@ -4,6 +4,7 @@ kotlin = "2.4.21"
 kable = "0.45.0"
 coroutines = "1.11.0"
 kotlin-logging = "7.0.13"
+arrow = "2.3.0.1"
 logback = "1.5.18"
 logstash-logback-encoder = "8.1"
 clikt = "5.0.3"
@@ -17,6 +18,9 @@ android-minSdk = "34"
 kable-core = { module = "com.juul.kable:kable-core", version.ref = "kable" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+arrow-core = { module = "io.arrow-kt:arrow-core", version.ref = "arrow" }
+arrow-fx-coroutines = { module = "io.arrow-kt:arrow-fx-coroutines", version.ref = "arrow" }
+arrow-resilience = { module = "io.arrow-kt:arrow-resilience", version.ref = "arrow" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback-encoder" }

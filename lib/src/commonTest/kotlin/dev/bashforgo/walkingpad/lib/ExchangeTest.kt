@@ -18,7 +18,9 @@ class ExchangeTest {
     fun returnsTheFirstReplyParseAccepts() = runTest {
         val walkingPad = walkingPad { listOf(parametersReply, statusReply) }
 
-        val status = walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
+        val status = walkingPad.withConnection { connection ->
+            connection.exchange(statusRequest, ::parseStatus)
+        }
 
         assertEquals(parseStatus(statusReply), status)
     }
@@ -28,7 +30,9 @@ class ExchangeTest {
         val walkingPad = walkingPad { emptyList() }
 
         assertFailsWith<IllegalStateException> {
-            walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
+            walkingPad.withConnection { connection ->
+                connection.exchange(statusRequest, ::parseStatus)
+            }
         }
     }
 
@@ -38,10 +42,10 @@ class ExchangeTest {
             if (request.contentEquals(statusRequest.frame)) listOf(statusReply) else emptyList()
         }
 
-        val status = walkingPad.withConnection {
-            launch { walkingPad.enqueue(speedRequest(Speed(2.0))) }
-            launch { walkingPad.enqueue(speedRequest(Speed(3.0))) }
-            walkingPad.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
+        val status = walkingPad.withConnection { connection ->
+            launch { connection.enqueue(speedRequest(Speed(2.0))) }
+            launch { connection.enqueue(speedRequest(Speed(3.0))) }
+            connection.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
         }
 
         assertEquals(parseStatus(statusReply), status)

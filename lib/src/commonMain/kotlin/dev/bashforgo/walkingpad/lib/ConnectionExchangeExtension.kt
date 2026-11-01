@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private val EXCHANGE_TIMEOUT = 3.seconds
 
 /** [exchangeOrNull], but fails if no reply comes in time. */
-internal suspend fun <T : Any> WalkingPad.exchange(
+internal suspend fun <T : Any> Connection.exchange(
     request: Request,
     parse: (ByteArray) -> T?,
     timeout: Duration = EXCHANGE_TIMEOUT
@@ -26,7 +26,7 @@ internal suspend fun <T : Any> WalkingPad.exchange(
  * Sends [request] and returns the first reply [parse] accepts, or null if none comes within
  * [timeout] of writing it. Listens from before sending, so a quick reply isn't missed.
  */
-internal suspend fun <T : Any> WalkingPad.exchangeOrNull(
+internal suspend fun <T : Any> Connection.exchangeOrNull(
     request: Request,
     parse: (ByteArray) -> T?,
     timeout: Duration = EXCHANGE_TIMEOUT
@@ -43,5 +43,5 @@ internal suspend fun <T : Any> WalkingPad.exchangeOrNull(
  * reply; otherwise sends nothing and returns null. The treadmill replies to every control frame
  * with a status frame, as it does to a status poll.
  */
-internal suspend fun WalkingPad.sendIf(request: Request, condition: (Status) -> Boolean): Status? =
+internal suspend fun Connection.sendIf(request: Request, condition: (Status) -> Boolean): Status? =
     if (condition(exchangeStatus(statusRequest))) exchangeStatus(request) else null

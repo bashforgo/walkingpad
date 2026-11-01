@@ -9,7 +9,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
  * in [Mode.CALIBRATION] until [stopCalibration]. The remote's speed keys still work. The workout
  * counters stay 0. Unchecked: doesn't check the child lock.
  */
-public suspend fun WalkingPad.startCalibration() {
+public suspend fun Connection.startCalibration() {
     enqueue(calibrationStartRequest)
 }
 
@@ -18,6 +18,6 @@ public suspend fun WalkingPad.startCalibration() {
  * [Mode.MANUAL]. Unchecked: sends it in any state; outside calibration the treadmill ignores it,
  * also while the belt runs.
  */
-public suspend fun WalkingPad.stopCalibration() {
+public suspend fun Connection.stopCalibration() {
     enqueue(calibrationStopRequest)
 }

@@ -10,5 +10,5 @@ import kotlin.time.Clock
  * ends the workout if the belt is stopped: time, distance and steps go to 0. A running
  * workout is kept. So ask once, before the workout, and keep the result.
  */
-public suspend fun WalkingPad.deviceInfo(): DeviceInfo =
+public suspend fun Connection.deviceInfo(): DeviceInfo =
     exchange(deviceInfoRequest(Clock.System.now()), ::parseDeviceInfo)

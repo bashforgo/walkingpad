@@ -13,7 +13,7 @@ private val ECHO_TIMEOUT = 1.seconds
  * that reply, reads the value instead; null if the treadmill doesn't report it. Fails without
  * sending anything if [property] refuses [value] or it doesn't fit in a frame.
  */
-public suspend fun <T> WalkingPad.setProperty(property: WritableProperty<T>, value: T): T? {
+public suspend fun <T> Connection.setProperty(property: WritableProperty<T>, value: T): T? {
     val request = propertyWriteRequest(property, property.encode(value))
     val echo = exchangeOrNull(
         request,

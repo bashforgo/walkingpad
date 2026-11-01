@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
+import com.juul.kable.NotConnectedException
 import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.propertiesRequest
@@ -38,7 +39,7 @@ private val speedRead = propertiesRequest(setOf(Property.SPEED))
 
 // The test scheduler's clock and runCurrent are experimental test APIs.
 @OptIn(ExperimentalCoroutinesApi::class)
-class SendQueueTest {
+class WriteQueueTest {
     private val writtenAt = mutableListOf<Long>()
 
     // Order
@@ -48,9 +49,9 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(statusRequest)
-            enqueueAll(walkingPad, modeRead, unitWrite, speed, speedRead, mode)
+        walkingPad.withConnection { connection ->
+            connection.enqueue(statusRequest)
+            enqueueAll(connection, modeRead, unitWrite, speed, speedRead, mode)
         }
 
         assertEquals(
@@ -65,9 +66,9 @@ class SendQueueTest {
         val walkingPad = WalkingPad(peripheral)
         val reads = Property.entries.take(3).map { property -> propertiesRequest(setOf(property)) }
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(statusRequest)
-            enqueueAll(walkingPad, *reads.toTypedArray())
+        walkingPad.withConnection { connection ->
+            connection.enqueue(statusRequest)
+            enqueueAll(connection, *reads.toTypedArray())
         }
 
         assertEquals(frames(statusRequest, *reads.toTypedArray()), peripheral.writtenFrames)
@@ -78,13 +79,13 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(statusRequest)
+        walkingPad.withConnection { connection ->
+            connection.enqueue(statusRequest)
             coroutineScope {
-                launch { walkingPad.enqueue(modeRead) }
-                launch { walkingPad.enqueue(speedRead) }
+                launch { connection.enqueue(modeRead) }
+                launch { connection.enqueue(speedRead) }
                 delay(100.milliseconds)
-                launch { walkingPad.enqueue(speed) }
+                launch { connection.enqueue(speed) }
             }
         }
 
@@ -97,8 +98,8 @@ class SendQueueTest {
     fun sendsAtMostOneFramePerThrottleInterval() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
-        walkingPad.withConnection {
-            repeat(3) { index -> walkingPad.enqueue(speedRequest(Speed(2.0 + index))) }
+        walkingPad.withConnection { connection ->
+            repeat(3) { index -> connection.enqueue(speedRequest(Speed(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 200L, 400L), writtenAt)
@@ -108,8 +109,8 @@ class SendQueueTest {
     fun usesTheThrottleIntervalItIsGiven() = runTest {
         val walkingPad = WalkingPad(fakePeripheral(), 500.milliseconds)
 
-        walkingPad.withConnection {
-            repeat(3) { index -> walkingPad.enqueue(speedRequest(Speed(2.0 + index))) }
+        walkingPad.withConnection { connection ->
+            repeat(3) { index -> connection.enqueue(speedRequest(Speed(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 500L, 1000L), writtenAt)
@@ -119,10 +120,10 @@ class SendQueueTest {
     fun sendsAtOnceAfterBeingIdle() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
             delay(1000.milliseconds)
-            walkingPad.enqueue(mode)
+            connection.enqueue(mode)
         }
 
         assertEquals(listOf(0L, 1000L), writtenAt)
@@ -132,13 +133,13 @@ class SendQueueTest {
     fun spendsNoThrottleIntervalOnADroppedRequest() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
-            val gaveUp = launch { walkingPad.enqueue(statusRequest) }
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            val gaveUp = launch { connection.enqueue(statusRequest) }
             runCurrent()
             gaveUp.cancel()
-            walkingPad.enqueue(unitWrite)
-            walkingPad.enqueue(mode)
+            connection.enqueue(unitWrite)
+            connection.enqueue(mode)
         }
 
         assertEquals(listOf(0L, 200L, 400L), writtenAt)
@@ -151,9 +152,9 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
-            List(2) { async { walkingPad.enqueue(statusRequest) } }.awaitAll()
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            List(2) { async { connection.enqueue(statusRequest) } }.awaitAll()
         }
 
         assertEquals(frames(speed, statusRequest), peripheral.writtenFrames)
@@ -164,9 +165,9 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(statusRequest)
-            walkingPad.enqueue(statusRequest)
+        walkingPad.withConnection { connection ->
+            connection.enqueue(statusRequest)
+            connection.enqueue(statusRequest)
         }
 
         assertEquals(frames(statusRequest, statusRequest), peripheral.writtenFrames)
@@ -177,10 +178,10 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
-            val gaveUp = launch { walkingPad.enqueue(statusRequest) }
-            val waits = async { walkingPad.enqueue(statusRequest) }
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            val gaveUp = launch { connection.enqueue(statusRequest) }
+            val waits = async { connection.enqueue(statusRequest) }
             runCurrent()
             gaveUp.cancel()
             waits.await()
@@ -196,12 +197,12 @@ class SendQueueTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
-            val gaveUp = List(2) { launch { walkingPad.enqueue(statusRequest) } }
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            val gaveUp = List(2) { launch { connection.enqueue(statusRequest) } }
             runCurrent()
             gaveUp.forEach(Job::cancel)
-            walkingPad.enqueue(mode)
+            connection.enqueue(mode)
         }
 
         assertEquals(frames(speed, mode), peripheral.writtenFrames)
@@ -216,9 +217,9 @@ class SendQueueTest {
         }
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            assertFailsWith<IllegalStateException> { walkingPad.enqueue(speed) }
-            walkingPad.enqueue(mode)
+        walkingPad.withConnection { connection ->
+            assertFailsWith<IllegalStateException> { connection.enqueue(speed) }
+            connection.enqueue(mode)
         }
 
         assertEquals(frames(mode), peripheral.writtenFrames)
@@ -228,13 +229,13 @@ class SendQueueTest {
     fun failsWhatIsQueuedOnDisconnect() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
-        walkingPad.withConnection {
-            walkingPad.enqueue(speed)
-            val queued = List(3) { async { runCatching { walkingPad.enqueue(modeRead) } } }
+        walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            val queued = List(3) { async { runCatching { connection.enqueue(modeRead) } } }
             runCurrent()
             walkingPad.disconnect()
             queued.awaitAll().forEach { result ->
-                assertIs<IllegalStateException>(result.exceptionOrNull())
+                assertIs<DisconnectedException>(result.exceptionOrNull())
             }
         }
     }
@@ -242,41 +243,54 @@ class SendQueueTest {
     @Test
     fun failsWhatIsQueuedWhenTheConnectionEndedBeforeSendingStarted() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
-        val endedConnection =
+        val endedConnectionScope =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
 
-        transmit(walkingPad, endedConnection)
+        val transmitter = transmit(walkingPad, endedConnectionScope)
 
-        assertFailsWith<IllegalStateException> { walkingPad.enqueue(statusRequest) }
+        assertFailsWith<DisconnectedException> { transmitter.enqueue(statusRequest) }
     }
 
     @Test
-    fun failsAtOnceWhenNeverConnected() = runTest {
+    fun failsAtOnceOnAnEndedConnection() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
-        assertFailsWith<IllegalStateException> { walkingPad.enqueue(statusRequest) }
-    }
-
-    @Test
-    fun failsAtOnceAfterDisconnecting() = runTest {
-        val walkingPad = WalkingPad(fakePeripheral())
-
-        walkingPad.withConnection { walkingPad.enqueue(speed) }
+        val ended = walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            connection
+        }
         runCurrent()
 
-        assertFailsWith<IllegalStateException> { walkingPad.enqueue(statusRequest) }
+        assertFailsWith<DisconnectedException> { ended.enqueue(statusRequest) }
     }
 
     @Test
-    fun sendsAgainAfterReconnecting() = runTest {
+    fun sendsOnTheNextConnectionNothingQueuedOnAnEndedOne() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection { walkingPad.enqueue(speed) }
+        val ended = walkingPad.withConnection { connection ->
+            connection.enqueue(speed)
+            connection
+        }
         runCurrent()
-        walkingPad.withConnection { walkingPad.enqueue(mode) }
+        walkingPad.withConnection { connection ->
+            runCatching { ended.enqueue(unitWrite) }
+            connection.enqueue(mode)
+        }
 
         assertEquals(frames(speed, mode), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun failsWithDisconnectedWhenTheLinkDropsDuringAWrite() = runTest {
+        val peripheral = fakePeripheral { frame ->
+            NotConnectedException().takeIf { frame.contentEquals(speed.frame) }
+        }
+
+        peripheral.withConnection {
+            assertFailsWith<DisconnectedException> { enqueue(speed) }
+        }
     }
 
     // Concurrency
@@ -287,9 +301,9 @@ class SendQueueTest {
         val walkingPad = WalkingPad(peripheral, 1.milliseconds)
         val requests = (0 until 100).map { tenths -> speedRequest(Speed(tenths / 10.0)) }
 
-        walkingPad.withConnection {
+        walkingPad.withConnection { connection ->
             withContext(Dispatchers.Default) {
-                requests.map { request -> async { walkingPad.enqueue(request) } }.awaitAll()
+                requests.map { request -> async { connection.enqueue(request) } }.awaitAll()
             }
         }
 
@@ -305,6 +319,6 @@ class SendQueueTest {
         }
 
     // Queues all of [requests] at once and waits until they're written.
-    private suspend fun enqueueAll(walkingPad: WalkingPad, vararg requests: Request) =
-        coroutineScope { requests.forEach { request -> launch { walkingPad.enqueue(request) } } }
+    private suspend fun enqueueAll(connection: Connection, vararg requests: Request) =
+        coroutineScope { requests.forEach { request -> launch { connection.enqueue(request) } } }
 }

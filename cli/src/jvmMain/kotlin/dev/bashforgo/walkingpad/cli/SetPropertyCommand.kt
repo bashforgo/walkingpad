@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.core.Context
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.WritableProperty
 import dev.bashforgo.walkingpad.lib.setProperty
 
@@ -21,10 +21,10 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
     private val childLock by childLock()
     private val noLoadStop by noLoadStop()
 
-    override suspend fun run(walkingPad: WalkingPad) {
+    override suspend fun run(connection: Connection) {
         suspend fun <T> set(property: WritableProperty<T>, value: T?) {
             if (value == null) return
-            echo("$property = ${walkingPad.setProperty(property, value) ?: "not reported"}")
+            echo("$property = ${connection.setProperty(property, value) ?: "not reported"}")
         }
         set(Property.MAX_SPEED, maxSpeed)
         set(Property.MAX_WALKING_SPEED, maxWalkingSpeed)

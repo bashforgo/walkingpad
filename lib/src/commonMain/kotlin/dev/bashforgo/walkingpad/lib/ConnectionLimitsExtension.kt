@@ -16,7 +16,7 @@ private val LIMIT_PROPERTIES: Set<Property<*>> =
  * read them again after the handrail moves or a top speed changes. Fails if the treadmill doesn't
  * report them.
  */
-public suspend fun WalkingPad.limits(deviceInfo: DeviceInfo): Limits =
+public suspend fun Connection.limits(deviceInfo: DeviceInfo): Limits =
     limitsOf(deviceInfo, properties(LIMIT_PROPERTIES))
 
 internal fun limitsOf(deviceInfo: DeviceInfo, values: PropertyValues): Limits {

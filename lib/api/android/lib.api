@@ -6,6 +6,100 @@ public final class dev/bashforgo/walkingpad/lib/Candidate {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/bashforgo/walkingpad/lib/Connection {
+	public final fun getWalkingPad ()Ldev/bashforgo/walkingpad/lib/WalkingPad;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionCalibrationExtensionKt {
+	public static final fun startCalibration (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun stopCalibration (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionControlExtensionKt {
+	public static final fun powerOff (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun powerOn (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSafeSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/Connection;DLdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/Connection;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun togglePower (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionDeviceInfoExtensionKt {
+	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionLimitsExtensionKt {
+	public static final fun limits (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionParametersExtensionKt {
+	public static final fun parameters (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionPropertiesExtensionKt {
+	public static final fun getDEFAULT_PROPERTY_RETRIES (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)I
+	public static final fun properties (Ldev/bashforgo/walkingpad/lib/Connection;Ljava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun properties$default (Ldev/bashforgo/walkingpad/lib/Connection;Ljava/util/Set;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionSetPropertyExtensionKt {
+	public static final fun setProperty (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionSpeedSettingLimitsExtensionKt {
+	public static final fun speedSettingLimits (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionStartStopExtensionKt {
+	public static final fun rawToggleStartStop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun start (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun stop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun toggleStartStop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionStatusExtensionKt {
+	public static final fun getDefaultStatusPollInterval (Ldev/bashforgo/walkingpad/lib/WalkingPad;)J
+	public static final fun status-HG0u8IE (Ldev/bashforgo/walkingpad/lib/Connection;J)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun status-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/Connection;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class dev/bashforgo/walkingpad/lib/ConnectionWriteQueueExtensionKt {
+	public static final fun getDEFAULT_THROTTLE_INTERVAL (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
+}
+
+public final class dev/bashforgo/walkingpad/lib/DisconnectedException : java/lang/IllegalStateException {
+}
+
+public abstract interface class dev/bashforgo/walkingpad/lib/Link {
+}
+
+public final class dev/bashforgo/walkingpad/lib/Link$Connecting : dev/bashforgo/walkingpad/lib/Link {
+	public static final field INSTANCE Ldev/bashforgo/walkingpad/lib/Link$Connecting;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/lib/Link$Down : dev/bashforgo/walkingpad/lib/Link {
+	public synthetic fun <init> (Ljava/lang/Throwable;IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Throwable;
+	public final fun component2 ()I
+	public final fun component3-UwyO8pc ()J
+	public final fun copy-SxA4cEA (Ljava/lang/Throwable;IJ)Ldev/bashforgo/walkingpad/lib/Link$Down;
+	public static synthetic fun copy-SxA4cEA$default (Ldev/bashforgo/walkingpad/lib/Link$Down;Ljava/lang/Throwable;IJILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/Link$Down;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getNumberOfFailures ()I
+	public final fun getRetryIn-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/lib/Link$Up : dev/bashforgo/walkingpad/lib/Link {
+	public final fun getConnection ()Ldev/bashforgo/walkingpad/lib/Connection;
+	public fun toString ()Ljava/lang/String;
+}
+
 public class dev/bashforgo/walkingpad/lib/Property {
 	public static final field Companion Ldev/bashforgo/walkingpad/lib/Property$Companion;
 	public final fun getName ()Ljava/lang/String;
@@ -67,44 +161,20 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPad : java/lang/AutoClose
 public final class dev/bashforgo/walkingpad/lib/WalkingPad$Companion {
 }
 
-public final class dev/bashforgo/walkingpad/lib/WalkingPadCalibrationExtensionKt {
-	public static final fun startCalibration (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun stopCalibration (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
 public final class dev/bashforgo/walkingpad/lib/WalkingPadConnectExtensionKt {
-	public static final fun connect (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun disconnect (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun withConnection (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun withConnection-1Y68eR8 (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;Ldev/bashforgo/walkingpad/lib/Candidate;JLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun withConnection-1Y68eR8$default (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;Ldev/bashforgo/walkingpad/lib/Candidate;JLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun withConnection (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class dev/bashforgo/walkingpad/lib/WalkingPadControlExtensionKt {
-	public static final fun powerOff (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun powerOn (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSafeSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/WalkingPad;DLdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/WalkingPad;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun togglePower (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadDeviceInfoExtensionKt {
-	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadLimitsExtensionKt {
-	public static final fun limits (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadParametersExtensionKt {
-	public static final fun parameters (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadPropertiesExtensionKt {
-	public static final fun getDEFAULT_PROPERTY_RETRIES (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)I
-	public static final fun properties (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ljava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun properties$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ljava/util/Set;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+public final class dev/bashforgo/walkingpad/lib/WalkingPadLinkExtensionKt {
+	public static final fun getDEFAULT_GIVE_UP_AFTER (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
+	public static final fun getDEFAULT_INITIAL_RECONNECT_DELAY (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
+	public static final fun getDEFAULT_MAX_RECONNECT_DELAY (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
+	public static final fun getDEFAULT_SILENCE_TIMEOUT (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
+	public static final fun link-8Mi8wO0 (Ldev/bashforgo/walkingpad/lib/WalkingPad;JLarrow/resilience/Schedule;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun link-8Mi8wO0$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;JLarrow/resilience/Schedule;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun reconnectSchedule-oW5mbrw (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;JJJ)Larrow/resilience/Schedule;
+	public static synthetic fun reconnectSchedule-oW5mbrw$default (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;JJJILjava/lang/Object;)Larrow/resilience/Schedule;
 }
 
 public final class dev/bashforgo/walkingpad/lib/WalkingPadScanExtensionKt {
@@ -112,32 +182,11 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPadScanExtensionKt {
 	public static final fun scan (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)Lkotlinx/coroutines/flow/Flow;
 }
 
-public final class dev/bashforgo/walkingpad/lib/WalkingPadSendQueueExtensionKt {
-	public static final fun getDEFAULT_THROTTLE_INTERVAL (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadSetPropertyExtensionKt {
-	public static final fun setProperty (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadSpeedSettingLimitsExtensionKt {
-	public static final fun speedSettingLimits (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadStartStopExtensionKt {
-	public static final fun rawToggleStartStop (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun start (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun stop (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun toggleStartStop (Ldev/bashforgo/walkingpad/lib/WalkingPad;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/WalkingPadStatusExtensionKt {
-	public static final fun getDefaultStatusPollInterval (Ldev/bashforgo/walkingpad/lib/WalkingPad;)J
-	public static final fun status-HG0u8IE (Ldev/bashforgo/walkingpad/lib/WalkingPad;J)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun status-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-}
-
 public final class dev/bashforgo/walkingpad/lib/WritableProperty : dev/bashforgo/walkingpad/lib/Property {
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/ConnectionLegacyParametersExtensionKt {
+	public static final fun setLegacyParameter (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter {
@@ -154,10 +203,6 @@ public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion
 	public final fun getSTARTUP_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getSTARTUP_TYPE ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getUNIT_SYSTEM ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
-}
-
-public final class dev/bashforgo/walkingpad/lib/legacy/WalkingPadLegacyParametersExtensionKt {
-	public static final fun setLegacyParameter (Ldev/bashforgo/walkingpad/lib/WalkingPad;Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum {

@@ -6,13 +6,11 @@ import com.juul.kable.logs.Logging
 import dev.bashforgo.walkingpad.lib.kable.KableLogEngine
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
-import kotlinx.coroutines.channels.SendChannel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * A KingSmith WalkingPad treadmill reachable over BLE.
+ * A KingSmith WalkingPad treadmill reachable over BLE. Talk to it through a [Connection]: one
+ * from [withConnection] for one-off work, or the ones [link] keeps up.
  *
  * Sends at most one frame per [throttleInterval], through a queue: belt control first, then
  * settings, then reads.
@@ -49,14 +47,6 @@ public class WalkingPad internal constructor(
     internal val logger = KotlinLogging.logger {}
 
     public val connectionState: StateFlow<State> = peripheral.state
-
-    // Every reply frame while connected, from one notification subscription. Kable runs an
-    // observation's onSubscription action only for its first subscriber, so each request
-    // subscribes here instead, before it writes.
-    internal val replies = MutableSharedFlow<ByteArray>()
-
-    // The connection's send queue while connected, else null.
-    internal val inbox = MutableStateFlow<SendChannel<Submission>?>(null)
 
     override fun close() {
         peripheral.close()

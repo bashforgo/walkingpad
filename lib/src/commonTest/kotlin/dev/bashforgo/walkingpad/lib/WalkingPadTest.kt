@@ -11,7 +11,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
@@ -29,13 +32,13 @@ class WalkingPadTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
-        walkingPad.withConnection {
-            assertEquals(parseDeviceInfo(infoReply), walkingPad.deviceInfo())
+        walkingPad.withConnection { connection ->
+            assertEquals(parseDeviceInfo(infoReply), connection.deviceInfo())
             assertEquals(
                 PropertyValues(assertNotNull(parseProperties(connectReadReply))),
-                walkingPad.properties(connectRead)
+                connection.properties(connectRead)
             )
-            assertEquals(parseStatus(statusReply), walkingPad.status().first())
+            assertEquals(parseStatus(statusReply), connection.status().first())
         }
 
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
@@ -65,6 +68,48 @@ class WalkingPadTest {
 
         assertEquals(3, peripheral.connections)
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
+    }
+
+    @Test
+    fun failsAndDisconnectsWhenNotificationsDontStart() = runTest {
+        val walkingPad = WalkingPad(
+            FakePeripheral(backgroundScope.coroutineContext, startsNotifying = false) {
+                emptyList()
+            }
+        )
+
+        val failure = assertFailsWith<IllegalStateException> { walkingPad.withConnection {} }
+
+        assertEquals("Notifications didn't start within 5s", failure.message)
+        assertIs<State.Disconnected>(walkingPad.connectionState.value)
+    }
+
+    @Test
+    fun failsWithDisconnectedWhenTheLinkDropsWhileConnecting() = runTest {
+        val walkingPad = WalkingPad(
+            FakePeripheral(backgroundScope.coroutineContext, startsNotifying = false) {
+                emptyList()
+            }
+        )
+        launch {
+            delay(1.seconds)
+            walkingPad.disconnect()
+        }
+
+        assertFailsWith<DisconnectedException> { walkingPad.withConnection {} }
+    }
+
+    @Test
+    fun failsWithoutRetryingAConnectThatNeverEnds() = runTest {
+        val peripheral =
+            FakePeripheral(backgroundScope.coroutineContext, connectHangs = true) { emptyList() }
+
+        val failure = assertFailsWith<IllegalStateException> {
+            WalkingPad(peripheral).withConnection {}
+        }
+
+        assertEquals("Connecting took over 15s", failure.message)
+        assertEquals(1, peripheral.connections)
     }
 
     @Test

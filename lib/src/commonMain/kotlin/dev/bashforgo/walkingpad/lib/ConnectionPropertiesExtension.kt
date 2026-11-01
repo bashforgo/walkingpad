@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** How often [WalkingPad.properties] asks again for properties left out of a reply. */
+/** How often [Connection.properties] asks again for properties left out of a reply. */
 public val WalkingPad.Companion.DEFAULT_PROPERTY_RETRIES: Int get() = 3
 
 /**
@@ -25,7 +25,7 @@ public val WalkingPad.Companion.DEFAULT_PROPERTY_RETRIES: Int get() = 3
  * leaves some out of a reply, so those still missing are asked for again, up to [retries]
  * times; any still missing then are missing from the values. Fails only if nothing replies.
  */
-public suspend fun WalkingPad.properties(
+public suspend fun Connection.properties(
     properties: Set<Property<*>>,
     retries: Int = WalkingPad.DEFAULT_PROPERTY_RETRIES
 ): PropertyValues {
@@ -40,7 +40,7 @@ public suspend fun WalkingPad.properties(
 private val REPLY_TIMEOUT = 1.seconds
 
 /** [properties], or null if nothing replies. */
-internal suspend fun WalkingPad.reportedProperties(
+internal suspend fun Connection.reportedProperties(
     properties: Set<Property<*>>,
     retries: Int = WalkingPad.DEFAULT_PROPERTY_RETRIES
 ): PropertyValues? = readProperties(replies, this::enqueue, properties, retries, REPLY_TIMEOUT)

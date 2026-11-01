@@ -6,7 +6,7 @@ import com.github.ajalt.clikt.parameters.arguments.convert
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -24,15 +24,15 @@ internal class SpeedCommand :
     )
         .flag()
 
-    override suspend fun send(walkingPad: WalkingPad) = if (safe) {
-        val limits = walkingPad.limits(walkingPad.deviceInfo())
+    override suspend fun send(connection: Connection) = if (safe) {
+        val limits = connection.limits(connection.deviceInfo())
         echo(limits)
         try {
-            walkingPad.setSafeSpeed(speed, limits)
+            connection.setSafeSpeed(speed, limits)
         } catch (e: IllegalArgumentException) {
             throw CliktError(e.message, e)
         }
     } else {
-        walkingPad.setSpeed(speed)
+        connection.setSpeed(speed)
     }
 }

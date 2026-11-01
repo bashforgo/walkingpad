@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.core.Context
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.deviceInfo
 
 internal class DeviceInfoCommand : ConnectedCommand("info") {
@@ -9,7 +9,7 @@ internal class DeviceInfoCommand : ConnectedCommand("info") {
         "Connect to a WalkingPad, print its device info and disconnect. " +
             "This sets its clock, which ends the workout if the belt is stopped."
 
-    override suspend fun run(walkingPad: WalkingPad) {
-        echo(walkingPad.deviceInfo())
+    override suspend fun run(connection: Connection) {
+        echo(connection.deviceInfo())
     }
 }

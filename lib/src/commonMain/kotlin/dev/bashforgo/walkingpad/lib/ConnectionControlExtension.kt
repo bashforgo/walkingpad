@@ -18,12 +18,12 @@ import dev.bashforgo.walkingpad.lib.model.Status
  * At the lowest speeds, [Status.speed] can read higher than the speed set and shown on the
  * console. For a checked speed, see [setSafeSpeed].
  */
-public suspend fun WalkingPad.setSpeed(speed: Speed) {
+public suspend fun Connection.setSpeed(speed: Speed) {
     enqueue(speedRequest(speed))
 }
 
 /** [setSpeed], but fails without sending anything if [speed] is outside [limits]. */
-public suspend fun WalkingPad.setSafeSpeed(speed: Speed, limits: Limits) {
+public suspend fun Connection.setSafeSpeed(speed: Speed, limits: Limits) {
     require(speed in limits) { "$speed is outside $limits" }
     setSpeed(speed)
 }
@@ -39,7 +39,7 @@ public suspend fun WalkingPad.setSafeSpeed(speed: Speed, limits: Limits) {
  * It never starts the belt itself, but in auto mode the belt starts when someone steps to the
  * front of it, whatever the startup type. See also [powerOn] and [powerOff].
  */
-public suspend fun WalkingPad.setMode(mode: Mode) {
+public suspend fun Connection.setMode(mode: Mode) {
     enqueue(modeRequest(mode))
 }
 
@@ -47,7 +47,7 @@ public suspend fun WalkingPad.setMode(mode: Mode) {
  * Wakes the treadmill from standby into manual mode and returns its reply.
  * Otherwise sends nothing and returns null.
  */
-public suspend fun WalkingPad.powerOn(): Status? =
+public suspend fun Connection.powerOn(): Status? =
     sendIf(modeRequest(Mode.MANUAL)) { status -> status.mode == Mode.STANDBY }
 
 /**
@@ -55,11 +55,11 @@ public suspend fun WalkingPad.powerOn(): Status? =
  * **clears the workout** (see [setMode]). Sends nothing and returns null if it's in standby
  * already.
  */
-public suspend fun WalkingPad.powerOff(): Status? =
+public suspend fun Connection.powerOff(): Status? =
     sendIf(modeRequest(Mode.STANDBY)) { status -> status.mode != Mode.STANDBY }
 
 /** [powerOn] from standby, else [powerOff]. Returns the treadmill's reply. */
-public suspend fun WalkingPad.togglePower(): Status {
+public suspend fun Connection.togglePower(): Status {
     val status = exchangeStatus(statusRequest)
     return exchangeStatus(
         modeRequest(if (status.mode == Mode.STANDBY) Mode.MANUAL else Mode.STANDBY)

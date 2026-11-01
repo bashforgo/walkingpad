@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.types.choice
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.setMode
 
@@ -11,5 +11,5 @@ internal class ModeCommand :
     private val mode by argument(name = "MODE", help = "One of: ${Mode.WRITABLE.joinToString()}")
         .choice(Mode.WRITABLE.associateBy(Mode::name), ignoreCase = true)
 
-    override suspend fun send(walkingPad: WalkingPad) = walkingPad.setMode(mode)
+    override suspend fun send(connection: Connection) = connection.setMode(mode)
 }

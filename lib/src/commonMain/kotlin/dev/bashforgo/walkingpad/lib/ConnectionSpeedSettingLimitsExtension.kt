@@ -14,7 +14,7 @@ private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
  * asking ends a stopped workout. They depend on the current speed settings, so read them again
  * after setting one. Fails if the treadmill doesn't report them.
  */
-public suspend fun WalkingPad.speedSettingLimits(deviceInfo: DeviceInfo): SpeedSettingLimits =
+public suspend fun Connection.speedSettingLimits(deviceInfo: DeviceInfo): SpeedSettingLimits =
     speedSettingLimitsOf(deviceInfo, properties(SPEED_SETTING_PROPERTIES))
 
 // The highest top walking speed that can be set.

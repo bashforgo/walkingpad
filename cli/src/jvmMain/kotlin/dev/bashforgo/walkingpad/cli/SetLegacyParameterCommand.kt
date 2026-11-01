@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
 import dev.bashforgo.walkingpad.lib.legacy.setLegacyParameter
 import dev.bashforgo.walkingpad.lib.parameters
@@ -20,13 +20,13 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
     private val unitSystem by unitSystem()
     private val childLock by childLock()
 
-    override suspend fun run(walkingPad: WalkingPad) {
-        echo(walkingPad.parameters())
+    override suspend fun run(connection: Connection) {
+        echo(connection.parameters())
         suspend fun <T> set(parameter: LegacyParameter<T>, value: T?) {
             if (value == null) return
             echo("Setting $parameter to $value")
             try {
-                echo(walkingPad.setLegacyParameter(parameter, value))
+                echo(connection.setLegacyParameter(parameter, value))
             } catch (e: IllegalArgumentException) {
                 throw CliktError(e.message, e)
             }

@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.core.Context
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.defaultStatusPollInterval
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.status
@@ -25,18 +25,18 @@ internal abstract class ControlCommand(name: String, private val description: St
     private val pollInterval by pollInterval()
     private val watch by watch(DEFAULT_WATCH)
 
-    abstract suspend fun send(walkingPad: WalkingPad)
+    abstract suspend fun send(connection: Connection)
 
-    override suspend fun run(walkingPad: WalkingPad) {
+    override suspend fun run(connection: Connection) {
         val start = TimeSource.Monotonic.markNow()
         fun log(line: String) = echo("[${start.elapsedNow().inWholeMilliseconds} ms] $line")
         coroutineScope {
-            val interval = pollInterval ?: walkingPad.defaultStatusPollInterval
+            val interval = pollInterval ?: connection.walkingPad.defaultStatusPollInterval
             val printing =
-                launch { walkingPad.status(interval).collect { status -> log(status.toString()) } }
+                launch { connection.status(interval).collect { status -> log(status.toString()) } }
             delay(LEAD)
             log("Sending $commandName")
-            send(walkingPad)
+            send(connection)
             delay(watch)
             printing.cancel()
         }

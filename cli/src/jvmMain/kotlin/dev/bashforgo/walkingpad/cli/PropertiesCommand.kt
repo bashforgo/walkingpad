@@ -4,8 +4,8 @@ import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.arguments.multiple
 import com.github.ajalt.clikt.parameters.types.choice
+import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.properties
 
 // The default connect read (`F7 B1 06 07 15 16 08 18 1E 27 FD`).
@@ -31,8 +31,8 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
         .choice(Property.entries.associateBy(Property<*>::name), ignoreCase = true)
         .multiple(default = DEFAULT_PROPERTIES)
 
-    override suspend fun run(walkingPad: WalkingPad) {
-        val values = walkingPad.properties(properties.toSet(), retries)
+    override suspend fun run(connection: Connection) {
+        val values = connection.properties(properties.toSet(), retries)
         properties.distinct().forEach { property ->
             echo("$property = ${values[property] ?: "not reported"}")
         }

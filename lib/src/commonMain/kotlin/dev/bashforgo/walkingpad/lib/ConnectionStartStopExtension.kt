@@ -11,7 +11,7 @@ import dev.bashforgo.walkingpad.lib.model.Status
  * treadmill's reply. Otherwise sends nothing and returns null. Two calls close together act
  * once: both see the same state, so both want the same change.
  */
-public suspend fun WalkingPad.toggleStartStop(): Status? =
+public suspend fun Connection.toggleStartStop(): Status? =
     sendIf(startStopRequest) { status -> canStart(status) || canStop(status) }
 
 /**
@@ -25,7 +25,7 @@ public suspend fun WalkingPad.toggleStartStop(): Status? =
  *
  * Two toggles queued at the same time are sent once. See also [toggleStartStop].
  */
-public suspend fun WalkingPad.rawToggleStartStop() {
+public suspend fun Connection.rawToggleStartStop() {
     enqueue(startStopRequest)
 }
 
@@ -33,13 +33,13 @@ public suspend fun WalkingPad.rawToggleStartStop() {
  * Starts the belt if it's ready in manual mode, with [toggleStartStop], and returns the
  * treadmill's reply. Otherwise sends nothing and returns null.
  */
-public suspend fun WalkingPad.start(): Status? = sendIf(startStopRequest, ::canStart)
+public suspend fun Connection.start(): Status? = sendIf(startStopRequest, ::canStart)
 
 /**
  * Stops the belt if it's running, with [toggleStartStop], and returns the treadmill's reply.
  * Otherwise sends nothing and returns null.
  */
-public suspend fun WalkingPad.stop(): Status? = sendIf(startStopRequest, ::canStop)
+public suspend fun Connection.stop(): Status? = sendIf(startStopRequest, ::canStop)
 
 private fun canStart(status: Status) =
     status.beltState == BeltState.READY && status.mode == Mode.MANUAL
