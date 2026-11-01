@@ -4,7 +4,7 @@ import com.juul.kable.NotConnectedException
 import com.juul.kable.WriteType
 import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.utilities.hex
-import io.github.oshai.kotlinlogging.KLogger
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.PriorityQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -17,6 +17,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
+
+private val logger = KotlinLogging.logger {}
 
 /** Hands a connection's requests to its sender; [writes] emits each request once written. */
 internal class Transmitter(
@@ -52,7 +54,7 @@ internal fun transmitter(walkingPad: WalkingPad, connectionScope: CoroutineScope
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-    val writeQueue = WriteQueue(walkingPad.logger)
+    val writeQueue = WriteQueue()
     connectionScope.launch {
         while (true) {
             if (writeQueue.isEmpty()) writeQueue.add(pendingWrites.receive())
@@ -67,7 +69,10 @@ internal fun transmitter(walkingPad: WalkingPad, connectionScope: CoroutineScope
         // gets in after the drain.
         pendingWrites.close(DisconnectedException())
         drainPendingWrites(pendingWrites, writeQueue)
-        generateSequence(writeQueue::poll).forEach { item -> item.fail(DisconnectedException()) }
+        val numberOfFailedRequests = generateSequence(writeQueue::poll)
+            .onEach { item -> item.fail(DisconnectedException()) }
+            .count()
+        logger.debug { "Stopped sending; failed $numberOfFailedRequests queued requests" }
     }
     return Transmitter(pendingWrites, writes)
 }
@@ -89,10 +94,16 @@ private suspend fun WalkingPad.maybeWrite(
     item: WriteQueue.Item,
     writes: MutableSharedFlow<Request>
 ): Boolean {
-    if (item.waiters.all { waiter -> waiter.isCancelled }) return false
+    if (item.waiters.all { waiter -> waiter.isCancelled }) {
+        logger.atDebug {
+            message = "Dropped; no caller waits for it any more"
+            payload = item.request.logPayload()
+        }
+        return false
+    }
     logger.atDebug {
         message = "Sent"
-        payload = mapOf("hex" to hex(item.request.frame))
+        payload = item.request.logPayload() + ("numberOfCallers" to item.waiters.size)
     }
     // FE02 only supports write without response.
     runCatching {
@@ -101,6 +112,11 @@ private suspend fun WalkingPad.maybeWrite(
         item.waiters.forEach { waiter -> waiter.complete(Unit) }
         writes.tryEmit(item.request)
     }.onFailure { cause ->
+        logger.atWarn {
+            message = "Not written"
+            payload = item.request.logPayload()
+            this.cause = cause
+        }
         // The link can drop before Kable ends the connection.
         item.fail(
             if (cause is NotConnectedException) {
@@ -118,7 +134,7 @@ private suspend fun WalkingPad.maybeWrite(
 private const val NUMBER_OF_REQUESTS_TO_WARN = 5
 
 // Owned by the sender alone, so it needs no locking.
-private class WriteQueue(private val logger: KLogger) {
+private class WriteQueue {
     /** A [request] waiting to be written, [sequence]th in line, for the callers in [waiters]. */
     class Item(val request: Request, val sequence: Long) {
         val waiters = mutableListOf<CompletableDeferred<Unit>>()
@@ -136,9 +152,15 @@ private class WriteQueue(private val logger: KLogger) {
     fun isEmpty(): Boolean = priorityQueue.isEmpty()
 
     fun add(pendingWrite: PendingWrite) {
+        val joined = pendingWrite.request in itemsByRequest
         itemsByRequest.getOrPut(pendingWrite.request) {
             Item(pendingWrite.request, nextSequence++).also(priorityQueue::add)
         }.waiters += pendingWrite.waiter
+        logger.atTrace {
+            message = if (joined) "Joined an equal queued request" else "Queued"
+            payload = pendingWrite.request.logPayload() +
+                ("numberOfQueuedRequests" to priorityQueue.size)
+        }
         if (priorityQueue.size >= NUMBER_OF_REQUESTS_TO_WARN) {
             logger.warn { "${priorityQueue.size} requests queued; sending falls behind" }
         }

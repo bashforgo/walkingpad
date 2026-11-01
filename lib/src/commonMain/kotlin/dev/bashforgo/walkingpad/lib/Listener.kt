@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.frames
 import dev.bashforgo.walkingpad.lib.utilities.hex
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 internal class Listener(val replies: SharedFlow<ByteArray>)
 
+private val logger = KotlinLogging.logger {}
+
 /**
  * Subscribes to notifications and emits every reply frame on the returned [Listener] while
  * [connectionScope] lasts, suspending until subscribed. Starts only after the characteristic
@@ -31,19 +34,27 @@ internal suspend fun listener(walkingPad: WalkingPad, connectionScope: Coroutine
         walkingPad.peripheral.observe(NOTIFY_CHARACTERISTIC) { listening.complete(Unit) }
             .onEach { notification ->
                 // A notification can hold several frames or part of one, so it's logged unparsed.
-                walkingPad.logger.atDebug {
+                logger.atDebug {
                     message = "Received"
                     payload = mapOf("hex" to hex(notification))
                 }
             }
             .frames()
+            .onEach { frame ->
+                logger.atTrace {
+                    message = "Reassembled"
+                    payload = mapOf("hex" to hex(frame))
+                }
+            }
             .collect(replies)
     }.invokeOnCompletion { cause ->
+        logger.debug { "Stopped listening: ${cause?.message ?: "notifications ended"}" }
         listening.completeExceptionally(cause ?: IllegalStateException("Stopped listening"))
     }
     // Kable's JVM backend only logs a failure to start observing, so it may never subscribe.
     withTimeoutOrNull(SUBSCRIBE_TIMEOUT) { listening.await() }
         ?: error("Notifications didn't start within $SUBSCRIBE_TIMEOUT")
+    logger.debug { "Listening" }
     return Listener(replies)
 }
 

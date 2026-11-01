@@ -9,6 +9,9 @@ internal class Request(val frame: ByteArray, val priority: Priority) {
     override fun hashCode(): Int = frame.contentHashCode()
 
     override fun toString(): String = hex(frame)
+
+    /** Key-values that identify this request in a log event. */
+    fun logPayload(): Map<String, Any?> = mapOf("hex" to hex(frame), "priority" to priority)
 }
 
 private const val REQUEST_START: Byte = 0xF7.toByte()

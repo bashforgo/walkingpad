@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.lib
 import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Status
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineStart
@@ -11,6 +12,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withTimeoutOrNull
+
+private val logger = KotlinLogging.logger {}
 
 // Replies come within ~300 ms of the request.
 private val EXCHANGE_TIMEOUT = 3.seconds
@@ -35,7 +38,17 @@ internal suspend fun <T : Any> Connection.exchangeOrNull(
         listener.replies.mapNotNull(parse).first()
     }
     enqueue(request)
-    withTimeoutOrNull(timeout) { reply.await() }.also { reply.cancel() }
+    withTimeoutOrNull(timeout) { reply.await() }.also { parsed ->
+        reply.cancel()
+        logger.atDebug {
+            message = if (parsed != null) {
+                "Reply: $parsed"
+            } else {
+                "No reply within $timeout"
+            }
+            payload = request.logPayload()
+        }
+    }
 }
 
 /**
@@ -43,5 +56,12 @@ internal suspend fun <T : Any> Connection.exchangeOrNull(
  * reply; otherwise sends nothing and returns null. The treadmill replies to every control frame
  * with a status frame, as it does to a status poll.
  */
-internal suspend fun Connection.sendIf(request: Request, condition: (Status) -> Boolean): Status? =
-    if (condition(exchangeStatus(statusRequest))) exchangeStatus(request) else null
+internal suspend fun Connection.sendIf(request: Request, condition: (Status) -> Boolean): Status? {
+    val status = exchangeStatus(statusRequest)
+    if (condition(status)) return exchangeStatus(request)
+    logger.atDebug {
+        message = "Not sent; the status doesn't allow it: $status"
+        payload = request.logPayload()
+    }
+    return null
+}

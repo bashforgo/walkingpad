@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.fx.coroutines.raceN
 import arrow.resilience.Schedule
 import arrow.resilience.ScheduleStep
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -120,6 +121,8 @@ public fun WalkingPad.link(
     }
 }
 
+private val logger = KotlinLogging.logger {}
+
 private tailrec suspend fun FlowCollector<Link>.keepUp(
     walkingPad: WalkingPad,
     silenceTimeout: Duration,
@@ -132,6 +135,7 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
     val cause = connected.fold(
         ifLeft = { cause -> cause },
         ifRight = { connection ->
+            logger.info { "Link up" }
             emit(Link.Up(connection))
             connection.awaitEnd(silenceTimeout)
         }
@@ -148,8 +152,9 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
                 connected.fold(ifLeft = { numberOfFailures + 1 }, ifRight = { 1 }),
                 decision.delay
             )
-            walkingPad.logger.warn {
-                "Link down: ${cause.message}; reconnecting in ${down.retryIn}"
+            logger.warn {
+                "Link down: ${cause.message}; reconnecting in ${down.retryIn} " +
+                    "(${down.numberOfFailures} failures in a row)"
             }
             emit(down)
             delay(down.retryIn)

@@ -4,7 +4,6 @@ import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.logs.Logging
 import dev.bashforgo.walkingpad.lib.kable.KableLogEngine
-import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.StateFlow
@@ -16,8 +15,17 @@ import kotlinx.coroutines.flow.StateFlow
  * Sends at most one frame per [throttleInterval], through a queue: belt control first, then
  * settings, then reads.
  *
- * Logs through kotlin-logging (SLF4J on the JVM): every packet sent and received at debug level,
- * raw and before parsing, with its bytes in the `hex` key-value; Kable's events under its own tags.
+ * Logs through kotlin-logging (SLF4J on the JVM), one logger per area, named after its file
+ * (`dev.bashforgo.walkingpad.lib.Transmitter`, `…Listener`, `…WalkingPadConnectExtension`, …), so
+ * the host can set a level per area. Frames carry their bytes in the `hex` key-value.
+ * - error: nothing; failures go to the caller.
+ * - warn: connect retries, link drops, writes that fail, sending that falls behind.
+ * - info: found, connecting, connected, disconnecting, link up.
+ * - debug: every packet sent and received, raw and before parsing; each parsed reply with its
+ *   request, requests that got no reply or weren't sent, listening started and stopped.
+ * - trace: each request queued, each frame reassembled, each scanned advertisement.
+ *
+ * Kable's events go to loggers named after its tags.
  */
 public class WalkingPad internal constructor(
     internal val peripheral: Peripheral,
@@ -44,8 +52,6 @@ public class WalkingPad internal constructor(
             "Throttle interval must be positive: $throttleInterval"
         }
     }
-
-    internal val logger = KotlinLogging.logger {}
 
     public val connectionState: StateFlow<State> = peripheral.state
 

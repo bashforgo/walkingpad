@@ -5,6 +5,7 @@ import arrow.resilience.retry
 import com.juul.kable.Characteristic
 import com.juul.kable.DiscoveredService
 import com.juul.kable.State
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +14,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+
+private val logger = KotlinLogging.logger {}
 
 /**
  * Connects, runs [block] with the [Connection] and disconnects, suspending until disconnected.
@@ -34,6 +37,7 @@ public suspend fun <T> WalkingPad.withConnection(block: suspend (Connection) -> 
  * current [Connection].
  */
 public suspend fun WalkingPad.disconnect() {
+    logger.info { "Disconnecting" }
     peripheral.disconnect()
 }
 
@@ -42,9 +46,11 @@ public suspend fun WalkingPad.disconnect() {
  * connecting still fails after a few attempts; the caller disconnects.
  */
 internal suspend fun WalkingPad.connect(): Connection = try {
+    logger.info { "Connecting" }
     val connectionScope = connectWithRetries(this)
     val transmitter = transmitter(this, connectionScope)
     val listener = listener(this, connectionScope)
+    logger.info { "Connected" }
     Connection(this, connectionScope, transmitter, listener)
 } catch (cause: CancellationException) {
     // A link that drops while connecting cancels the connection's scope, and that cancellation
@@ -64,7 +70,7 @@ private val CONNECT_RETRY_SCHEDULE: Schedule<MissingCharacteristicsException, Lo
 
 private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope =
     CONNECT_RETRY_SCHEDULE
-        .log { cause, _ -> walkingPad.logger.warn { "${cause.message}; reconnecting" } }
+        .log { cause, _ -> logger.warn { "${cause.message}; reconnecting" } }
         .retry { connectOnce(walkingPad) }
 
 // A normal connect takes 0.3–11 s. One can also block with no end, e.g. on BlueZ when the device
