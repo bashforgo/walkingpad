@@ -1,0 +1,42 @@
+package dev.bashforgo.walkingpad.lib
+
+import dev.bashforgo.walkingpad.lib.frames.RecordReply
+import dev.bashforgo.walkingpad.lib.frames.Request
+import dev.bashforgo.walkingpad.lib.frames.firstRecordRequest
+import dev.bashforgo.walkingpad.lib.frames.nextRecordRequest
+import dev.bashforgo.walkingpad.lib.frames.parseRecordReply
+import dev.bashforgo.walkingpad.lib.frames.statusRequest
+import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flow
+
+/**
+ * The workouts stored on the connected treadmill, one at a time, then completes. The current
+ * workout counts as stored once its duration, distance and steps are all non-zero, also while it
+ * goes on. Records survive standby, but not a power cut. Each record is acknowledged only after
+ * it has been emitted, and the treadmill never sends an acknowledged record again, from any app:
+ * store it before returning from the collector.
+ *
+ * Fails, sending nothing more, unless the belt speed is 0: records are never synced while the
+ * belt moves. Fails if a reply doesn't come in time.
+ */
+public fun Connection.workoutRecords(): Flow<WorkoutRecord> = flow {
+    val status = exchangeStatus(statusRequest)
+    check(status.speed.kmh == 0.0) { "Records can't be read while the belt moves: $status" }
+    syncRecords(this@workoutRecords, firstRecordRequest, previous = null)
+}
+
+// The treadmill may repeat a record; the same acknowledgment is never sent twice in a row.
+private tailrec suspend fun FlowCollector<WorkoutRecord>.syncRecords(
+    connection: Connection,
+    request: Request,
+    previous: RecordReply?
+) {
+    val reply = connection.exchange(request, { frame ->
+        parseRecordReply(frame)?.takeIf { reply -> reply != previous }
+    })
+    if (reply !is RecordReply.Found) return
+    emit(reply.workoutRecord)
+    syncRecords(connection, nextRecordRequest(reply.numberOfRecordsLeft), reply)
+}

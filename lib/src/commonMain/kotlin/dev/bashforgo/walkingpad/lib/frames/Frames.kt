@@ -49,7 +49,6 @@ private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
     buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
     buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
 
-private const val RECORD_COMMAND_BYTE: Byte = 0xA7.toByte()
 private val FIXED_LENGTH_REPLIES = setOf(
     STATUS_COMMAND_BYTE,
     DEVICE_INFO_COMMAND_BYTE,

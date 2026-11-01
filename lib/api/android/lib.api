@@ -63,6 +63,10 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionStatusExtensionKt {
 	public static synthetic fun status-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/Connection;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
+public final class dev/bashforgo/walkingpad/lib/ConnectionWorkoutRecordsExtensionKt {
+	public static final fun workoutRecords (Ldev/bashforgo/walkingpad/lib/Connection;)Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class dev/bashforgo/walkingpad/lib/DisconnectedException : java/lang/IllegalStateException {
 }
 
@@ -443,5 +447,24 @@ public final class dev/bashforgo/walkingpad/lib/model/UnitSystem : java/lang/Enu
 
 public final class dev/bashforgo/walkingpad/lib/model/UnitSystem$Companion {
 	public final fun getWRITABLE ()Ljava/util/Set;
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/WorkoutRecord {
+	public synthetic fun <init> (Lkotlin/time/Instant;JIIDLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lkotlin/time/Instant;
+	public final fun component2-UwyO8pc ()J
+	public final fun component3-Dis94vw ()I
+	public final fun component4-pVg5ArA ()I
+	public final fun component5-Wmk1muo ()D
+	public final fun copy-xn9HORw (Lkotlin/time/Instant;JIID)Ldev/bashforgo/walkingpad/lib/model/WorkoutRecord;
+	public static synthetic fun copy-xn9HORw$default (Ldev/bashforgo/walkingpad/lib/model/WorkoutRecord;Lkotlin/time/Instant;JIIDILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/WorkoutRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDistance-Dis94vw ()I
+	public final fun getDuration-UwyO8pc ()J
+	public final fun getEnergy-Wmk1muo ()D
+	public final fun getNumberOfSteps-pVg5ArA ()I
+	public final fun getTime ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

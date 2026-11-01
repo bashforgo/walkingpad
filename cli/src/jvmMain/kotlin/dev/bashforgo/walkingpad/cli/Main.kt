@@ -25,6 +25,7 @@ fun main(args: Array<String>) {
         ParametersCommand(),
         PowerCommand(),
         PropertiesCommand(),
+        RecordsCommand(),
         ScanCommand(),
         SetLegacyParameterCommand(),
         SetPropertyCommand(),

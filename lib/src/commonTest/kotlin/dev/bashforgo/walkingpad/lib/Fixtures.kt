@@ -60,3 +60,14 @@ internal fun bytes(hex: String): ByteArray =
 internal fun value(hex: String) = bytes(hex).asList()
 
 internal fun rawValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
+
+// Captured from the treadmill: a sync of two one-minute walks, each ended with standby.
+internal val firstRecordReply = bytes("F8 A7 6A E7 AA BE 00 4C 00 07 00 63 00 00 01 C3 00 01 DB FD")
+internal val lastRecordReply = bytes("F8 A7 6A E7 AB 17 00 3B 00 05 00 49 00 00 01 46 00 00 8A FD")
+
+// Captured from the treadmill: its only record, 69 s, 60 m and 82 steps into a workout.
+internal val recordReply = bytes("F8 A7 6A E7 A8 3E 00 45 00 06 00 52 00 00 01 7D 00 00 F9 FD")
+
+// Captured from the treadmill: its reply to the first record request, with no records stored.
+internal val noMoreRecordsReply =
+    bytes("F8 A7 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 A7 FD")
