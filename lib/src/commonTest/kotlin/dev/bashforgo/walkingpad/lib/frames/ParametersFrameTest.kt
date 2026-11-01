@@ -19,8 +19,8 @@ import kotlin.test.assertNull
 
 class ParametersFrameTest {
     @Test
-    fun parametersQueryAsksForAll() {
-        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), parametersQuery.frame)
+    fun parametersRequestAsksForAll() {
+        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), parametersRequest.frame)
     }
 
     @Test

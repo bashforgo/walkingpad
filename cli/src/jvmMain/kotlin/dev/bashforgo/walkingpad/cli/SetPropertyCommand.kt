@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.cli
 
+import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
@@ -24,7 +25,12 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
     override suspend fun run(connection: Connection) {
         suspend fun <T> set(property: WritableProperty<T>, value: T?) {
             if (value == null) return
-            echo("$property = ${connection.setProperty(property, value) ?: "not reported"}")
+            val reported = try {
+                connection.setProperty(property, value)
+            } catch (e: IllegalArgumentException) {
+                throw CliktError(e.message, e)
+            }
+            echo("$property = ${reported ?: "not reported"}")
         }
         set(Property.MAX_SPEED, maxSpeed)
         set(Property.MAX_WALKING_SPEED, maxWalkingSpeed)

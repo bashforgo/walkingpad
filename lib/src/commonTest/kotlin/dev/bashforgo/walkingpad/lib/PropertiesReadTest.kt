@@ -139,7 +139,7 @@ class PropertiesReadTest {
 
     // `F8 B2 N ID1 V1… CHK FD`; parsing doesn't check the checksum.
     private fun frame(values: RawPropertyValues): ByteArray {
-        val payload = values.flatMap { (property, value) -> listOf(property.id.toByte()) + value }
+        val payload = values.flatMap { (property, value) -> listOf(property.id) + value }
         return byteArrayOf(0xF8.toByte(), PROPERTY_VALUES_COMMAND_BYTE, payload.size.toByte()) +
             payload + byteArrayOf(0, 0xFD.toByte())
     }

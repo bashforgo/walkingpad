@@ -6,9 +6,9 @@ import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.startCalibration
 import dev.bashforgo.walkingpad.lib.stopCalibration
 
-private val ACTIONS = mapOf<String, suspend Connection.() -> Unit>(
-    "start" to { startCalibration() },
-    "stop" to { stopCalibration() }
+private val CALIBRATION_ACTIONS: Map<String, suspend (Connection) -> Unit> = mapOf(
+    "start" to Connection::startCalibration,
+    "stop" to Connection::stopCalibration
 )
 
 internal class CalibrateCommand :
@@ -16,8 +16,11 @@ internal class CalibrateCommand :
         "calibrate",
         "Start or stop the belt calibration; the treadmill likely runs the belt. Unchecked."
     ) {
-    private val action by argument(name = "ACTION", help = ACTIONS.keys.joinToString(" or "))
-        .choice(ACTIONS, ignoreCase = true)
+    private val action by argument(
+        name = "ACTION",
+        help = "One of: ${CALIBRATION_ACTIONS.keys.joinToString()}"
+    )
+        .choice(CALIBRATION_ACTIONS, ignoreCase = true)
 
-    override suspend fun send(connection: Connection) = connection.action()
+    override suspend fun send(connection: Connection) = action(connection)
 }

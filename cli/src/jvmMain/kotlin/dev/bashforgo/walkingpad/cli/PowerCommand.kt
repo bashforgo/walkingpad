@@ -24,7 +24,7 @@ internal class PowerCommand :
         name = "ACTION",
         help = "One of: ${POWER_ACTIONS.keys.joinToString()}"
     )
-        .choice(POWER_ACTIONS)
+        .choice(POWER_ACTIONS, ignoreCase = true)
 
     override suspend fun send(connection: Connection) = report(action(connection))
 }

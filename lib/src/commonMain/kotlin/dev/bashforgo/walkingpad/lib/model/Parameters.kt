@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.lib.model
 
 /**
  * The settings the treadmill reports in reply to the parameters query and to every parameter it
- * is given. Only the library makes these (`WalkingPad.parameters()`), so what they hold came from
+ * is given. Only the library makes these (`Connection.parameters()`), so what they hold came from
  * the treadmill.
  */
 @ConsistentCopyVisibility

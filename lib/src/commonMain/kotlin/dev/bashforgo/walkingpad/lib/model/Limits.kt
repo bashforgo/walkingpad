@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /**
- * A range of speeds that is safe to send: for the belt (`WalkingPad.limits(deviceInfo)`) or for a
- * speed setting (`WalkingPad.speedSettingLimits(deviceInfo)`). Only the library makes these, from
+ * A range of speeds that is safe to send: for the belt (`Connection.limits(deviceInfo)`) or for a
+ * speed setting (`Connection.speedSettingLimits(deviceInfo)`). Only the library makes these, from
  * what the treadmill reports.
  */
 @ConsistentCopyVisibility

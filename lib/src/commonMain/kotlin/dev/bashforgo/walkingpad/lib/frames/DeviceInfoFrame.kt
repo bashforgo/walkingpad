@@ -2,11 +2,14 @@ package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+import dev.bashforgo.walkingpad.lib.extensions.toBytes
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.time.Instant
 
 internal const val DEVICE_INFO_COMMAND_BYTE: Byte = 0xA5.toByte()
+
+private const val NUMBER_OF_TIME_BYTES = 4
 
 /**
  * `F7 A5 <u32 UTC seconds> 00 00 CHK FD`. The trailing u16
@@ -14,7 +17,7 @@ internal const val DEVICE_INFO_COMMAND_BYTE: Byte = 0xA5.toByte()
  */
 internal fun deviceInfoRequest(now: Instant): Request = request(
     DEVICE_INFO_COMMAND_BYTE,
-    byteArrayFromLong(now.epochSeconds) + byteArrayOf(0, 0),
+    now.epochSeconds.toUInt().toBytes(NUMBER_OF_TIME_BYTES) + byteArrayOf(0, 0),
     Priority.SETTING
 )
 
@@ -36,11 +39,4 @@ internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? {
         firmwareVersion = UInt.fromByte(frame[INDEX_OF_FIRMWARE_VERSION_BYTE]),
         protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE])
     )
-}
-
-private const val NUMBER_OF_U32_BYTES = 4
-
-// The low four bytes, big-endian: a u32.
-private fun byteArrayFromLong(value: Long): ByteArray = ByteArray(NUMBER_OF_U32_BYTES) { index ->
-    (value shr (Byte.SIZE_BITS * (NUMBER_OF_U32_BYTES - 1 - index))).toByte()
 }

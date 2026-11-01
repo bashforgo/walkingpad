@@ -40,6 +40,6 @@ class RequestTest {
     @Test
     fun givesReadsTheReadPriority() {
         assertEquals(Priority.READ, statusRequest.priority)
-        assertEquals(Priority.READ, parametersQuery.priority)
+        assertEquals(Priority.READ, parametersRequest.priority)
     }
 }

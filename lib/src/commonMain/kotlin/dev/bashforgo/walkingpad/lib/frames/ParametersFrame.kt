@@ -17,7 +17,7 @@ private const val QUERY: Byte = 0
 /**
  * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [Parameters] frame.
  */
-internal val parametersQuery: Request =
+internal val parametersRequest: Request =
     request(PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
 
 /** `F7 A6 02 00 00 00 01 A9 FD`: starts the belt calibration. */

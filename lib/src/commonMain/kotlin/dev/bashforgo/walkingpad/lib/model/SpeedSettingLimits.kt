@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.lib.model
 
 /**
  * The values the speed settings can safely be set to. Only
- * the library makes these (`WalkingPad.speedSettingLimits(deviceInfo)`), from what the treadmill
+ * the library makes these (`Connection.speedSettingLimits(deviceInfo)`), from what the treadmill
  * reports.
  */
 @ConsistentCopyVisibility

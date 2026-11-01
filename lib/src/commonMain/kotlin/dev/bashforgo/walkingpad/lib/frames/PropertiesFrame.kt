@@ -4,6 +4,7 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.RawPropertyValues
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+import dev.bashforgo.walkingpad.lib.extensions.toBytes
 
 /**
  * The most IDs one `B1` frame can carry: 15 make a 20-byte frame, the most one write holds at the
@@ -22,7 +23,7 @@ internal fun propertiesRequest(properties: Set<Property<*>>): Request {
     }
     return request(
         READ_PROPERTIES_COMMAND_BYTE,
-        byteArrayOf(properties.size.toByte()) + properties.map { property -> property.id.toByte() },
+        byteArrayOf(properties.size.toByte()) + properties.map { property -> property.id },
         Priority.READ
     )
 }
@@ -34,13 +35,13 @@ internal const val WRITE_PROPERTY_COMMAND_BYTE: Byte = 0xB3.toByte()
  * `L`; higher bytes are refused.
  */
 internal fun propertyWriteRequest(property: Property<*>, code: UInt): Request {
-    val value = (property.length - 1 downTo 0).map { byteIndex ->
-        (code shr byteIndex * Byte.SIZE_BITS).toByte()
+    val value = code.toBytes(property.length)
+    require(UInt.fromBytes(value.asList()) == code) {
+        "$property value doesn't fit in a frame: $code"
     }
-    require(UInt.fromBytes(value) == code) { "$property value doesn't fit in a frame: $code" }
     return request(
         WRITE_PROPERTY_COMMAND_BYTE,
-        byteArrayOf((property.length + 1).toByte(), property.id.toByte()) + value,
+        byteArrayOf((property.length + 1).toByte(), property.id) + value,
         Priority.SETTING
     )
 }
