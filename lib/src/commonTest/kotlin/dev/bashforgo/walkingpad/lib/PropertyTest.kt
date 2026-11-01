@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.lib
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
@@ -20,13 +21,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class PropertyTest {
-    // Captured from the treadmill: walking at 4.0 km/h in manual mode, 35 s in.
-    private val walkingReply = listOf(
-        bytes("F8 B2 0F 01 01 09 01 0C 28 0D 00 23 07 3C 11 28 03 07 B7 FD"),
-        bytes("F8 B2 0E 02 00 03 0B 00 00 CA 05 00 00 44 FD 06 00 E6 FD"),
-        bytes("F8 B2 08 04 00 00 19 6A E4 A1 A8 6E FD")
-    )
-
     @Test
     fun decodesTheConnectRead() {
         val values = decoded(connectReadReply)
@@ -46,7 +40,7 @@ class PropertyTest {
         assertEquals(Speed(4.0), values[Property.SPEED])
         assertEquals(35.seconds, values[Property.TIME])
         assertEquals(Distance(30u), values[Property.DISTANCE])
-        assertEquals(2.02, values[Property.CALORIES])
+        assertEquals(Energy(2.02), values[Property.CALORIES])
         assertEquals(Speed(4.0), values[Property.STARTUP_SPEED])
         assertEquals(RemoteKey.NONE, values[Property.REMOTE_KEY])
         assertEquals(Instant.fromEpochSeconds(1793368488), values[Property.RECORD_ID])

@@ -16,12 +16,6 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
-// Captured from the treadmill; the countdown one is the answer to a start/stop toggle.
-private val readyManualReply = bytes("F8 A2 00 00 01 00 00 BE 00 00 0A 00 00 BF 00 00 00 00 2A FD")
-private val readyAutoReply = bytes("F8 A2 00 00 00 00 00 AE 00 00 09 00 00 AF 00 00 00 00 08 FD")
-private val standbyReply = bytes("F8 A2 04 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 A8 FD")
-private val countdownReply = bytes("F8 A2 09 00 01 00 00 00 00 00 00 00 00 00 01 00 03 00 B0 FD")
-
 class ControlTest {
     @Test
     fun startTogglesWhenReadyInManualMode() = runTest {

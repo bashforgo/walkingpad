@@ -1,6 +1,8 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
+import dev.bashforgo.walkingpad.lib.calibrationStartReply
+import dev.bashforgo.walkingpad.lib.childLockReply
 import dev.bashforgo.walkingpad.lib.infoReply
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -19,12 +21,6 @@ import kotlin.time.Duration.Companion.seconds
 private const val STATUS_BELT_STATE = 2
 private const val STATUS_MODE = 4
 private const val STATUS_REMOTE_KEY = 16
-
-// Captured from the treadmill: the answer to starting the calibration, and a poll reply while
-// the child lock is on.
-private val calibrationStartReply =
-    bytes("F8 A2 09 00 04 00 00 00 00 00 00 00 00 00 01 00 11 00 C1 FD")
-private val childLockReply = bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 01 00 00 00 A8 FD")
 
 class StatusFrameTest {
     @Test

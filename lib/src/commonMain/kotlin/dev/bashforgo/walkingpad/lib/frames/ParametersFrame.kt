@@ -10,17 +10,9 @@ import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 private const val PARAMETERS: Byte = 0xA6.toByte()
-private const val QUERY: Byte = 0
 private const val CALIBRATION: Byte = 2
 
-private const val MAX_SPEED = 7
-private const val STARTUP_SPEED = 8
-private const val STARTUP_TYPE = 9
-private const val SENSITIVITY = 10
-private const val PANEL = 11
-private const val CHILD_LOCK = 12
-private const val UNIT_SYSTEM = 13
-private const val MAX_WALKING_SPEED = 14
+private const val QUERY: Byte = 0
 
 /**
  * `F7 A6 00 00 00 00 00 A6 FD`: read-only, answered by an `A6` [Parameters] frame.
@@ -42,6 +34,15 @@ internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T)
     require(code <= UByte.MAX_VALUE) { "$parameter value doesn't fit in a frame: $value" }
     return request(PARAMETERS, byteArrayOf(parameter.key, 0, 0, 0, code.toByte()), Priority.SETTING)
 }
+
+private const val MAX_SPEED = 7
+private const val STARTUP_SPEED = 8
+private const val STARTUP_TYPE = 9
+private const val SENSITIVITY = 10
+private const val PANEL = 11
+private const val CHILD_LOCK = 12
+private const val UNIT_SYSTEM = 13
+private const val MAX_WALKING_SPEED = 14
 
 /**
  * The [Parameters] in an `A6` frame, or null for any other frame.

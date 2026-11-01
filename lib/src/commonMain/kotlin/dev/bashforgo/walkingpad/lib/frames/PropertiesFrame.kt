@@ -5,18 +5,13 @@ import dev.bashforgo.walkingpad.lib.RawPropertyValues
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
-private const val READ_PROPERTIES: Byte = 0xB1.toByte()
-private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
-private const val WRITE_PROPERTY: Byte = 0xB3.toByte()
-
-private const val FIRST_PROPERTY = 3
-private const val CHECKSUM_AND_END = 2
-
 /**
  * The most IDs one `B1` frame can carry: 15 make a 20-byte frame, the most one write holds at the
  * default BLE MTU. A 15-ID read is answered; a 30-ID (35-byte) one gets nothing.
  */
 internal const val MAX_PROPERTIES_PER_REQUEST = 15
+
+private const val READ_PROPERTIES: Byte = 0xB1.toByte()
 
 /**
  * `F7 B1 N ID1 … IDN CHK FD`: read-only, answered by `B2` frames.
@@ -32,6 +27,8 @@ internal fun propertiesRequest(properties: Set<Property<*>>): Request {
     )
 }
 
+private const val WRITE_PROPERTY: Byte = 0xB3.toByte()
+
 /**
  * `F7 B3 (L+1) ID V… CHK FD`: sets [property] to [code], sent big-endian in the property's length
  * `L`; higher bytes are refused.
@@ -45,6 +42,10 @@ internal fun propertyWriteRequest(property: Property<*>, code: UInt): Request {
         Priority.SETTING
     )
 }
+
+private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
+private const val FIRST_PROPERTY = 3
+private const val CHECKSUM_AND_END = 2
 
 /**
  * The property values in a `B2` frame, or null for any other frame. Read

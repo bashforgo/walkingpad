@@ -19,12 +19,12 @@ public data class DeviceInfo internal constructor(
     /** Decides which commands the treadmill understands for settings. */
     val protocolVersion: UInt
 ) {
-    /** [minimumSpeed], but never below 0.5 km/h. */
-    internal val flooredMinimumSpeed: Speed
-        get() = Speed(maxOf(minimumSpeed.kmh, MINIMUM_SPEED_FLOOR.kmh))
-
     private companion object {
         // Never below it, whatever the device says.
         val MINIMUM_SPEED_FLOOR = Speed(0.5)
     }
+
+    /** [minimumSpeed], but never below 0.5 km/h. */
+    internal val flooredMinimumSpeed: Speed
+        get() = Speed(maxOf(minimumSpeed.kmh, MINIMUM_SPEED_FLOOR.kmh))
 }

@@ -5,17 +5,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.transform
 
-private const val REQUEST_START: Byte = 0xF7.toByte()
-private const val REPLY_START: Byte = 0xF8.toByte()
 private const val END: Byte = 0xFD.toByte()
-
-private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
-private val FIXED_LENGTH_REPLIES = setOf(0xA2, 0xA5, 0xA6, 0xA7).map(Int::toByte).toSet()
-
-private const val FIXED_LENGTH = 20
 private const val PROPERTY_VALUES_OVERHEAD = 5
-private const val MIN_LENGTH = 4
-private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
 /**
  * The valid reply frames in a stream of notifications. A notification can hold several frames
@@ -39,6 +30,9 @@ private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteA
     }
 }
 
+private const val REPLY_START: Byte = 0xF8.toByte()
+private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
+
 private tailrec fun resync(buffer: List<Byte>): List<Byte> {
     val start = buffer.dropWhile { it != REPLY_START }
     return if (start.size >
@@ -50,10 +44,16 @@ private tailrec fun resync(buffer: List<Byte>): List<Byte> {
     }
 }
 
+private const val MIN_LENGTH = 4
+
 private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
     buffer.last() == END &&
     buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
     buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
+
+private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
+private val FIXED_LENGTH_REPLIES = setOf(0xA2, 0xA5, 0xA6, 0xA7).map(Int::toByte).toSet()
+private const val FIXED_LENGTH = 20
 
 // A-frame lengths are fixed. B2 (`F8 B2 N … CHK FD`) carries N payload bytes; seen on the
 // treadmill.
@@ -70,6 +70,8 @@ private fun getExpectedLength(buffer: List<Byte>): Int? {
         else -> null
     }
 }
+
+private const val REQUEST_START: Byte = 0xF7.toByte()
 
 internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
     val body = byteArrayOf(command) + payload

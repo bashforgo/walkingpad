@@ -209,6 +209,20 @@ public final class dev/bashforgo/walkingpad/lib/model/Distance {
 	public final synthetic fun unbox-impl ()I
 }
 
+public final class dev/bashforgo/walkingpad/lib/model/Energy {
+	public static final synthetic fun box-impl (D)Ldev/bashforgo/walkingpad/lib/model/Energy;
+	public static fun constructor-impl (D)D
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (DLjava/lang/Object;)Z
+	public static final fun equals-impl0 (DD)Z
+	public final fun getKcal ()D
+	public fun hashCode ()I
+	public static fun hashCode-impl (D)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (D)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()D
+}
+
 public final class dev/bashforgo/walkingpad/lib/model/Handrail : java/lang/Enum {
 	public static final field DOWN Ldev/bashforgo/walkingpad/lib/model/Handrail;
 	public static final field UNKNOWN Ldev/bashforgo/walkingpad/lib/model/Handrail;

@@ -12,6 +12,11 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val STATUS: Byte = 0xA2.toByte()
 
+/**
+ * `F7 A2 00 00 A2 FD`: read-only, answered by an `A2` [Status] frame.
+ */
+internal val statusRequest: Request = request(STATUS, byteArrayOf(0, 0), Priority.READ)
+
 private const val BELT_STATE = 2
 private const val SPEED = 3
 private const val MODE = 4
@@ -20,11 +25,6 @@ private val DISTANCE = 8..10
 private val STEPS = 11..13
 private const val ERROR_CODE = 15
 private const val REMOTE_KEY = 16
-
-/**
- * `F7 A2 00 00 A2 FD`: read-only, answered by an `A2` [Status] frame.
- */
-internal val statusRequest: Request = request(STATUS, byteArrayOf(0, 0), Priority.READ)
 
 /**
  * The [Status] in an `A2` frame, or null for any other frame.

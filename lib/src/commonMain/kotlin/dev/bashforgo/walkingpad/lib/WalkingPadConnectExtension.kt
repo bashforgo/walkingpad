@@ -20,9 +20,6 @@ import kotlinx.coroutines.withContext
 internal val NOTIFY_CHARACTERISTIC =
     characteristicOf(WALKINGPAD_SERVICE, Bluetooth.BaseUuid + 0xfe01)
 
-private const val CONNECT_ATTEMPTS = 3
-private val RECONNECT_PAUSE = 1.seconds
-
 /**
  * Connects and starts listening for notifications, suspending until both are done. Returns at
  * once if already connected. Fails if the WalkingPad characteristics are still missing after a
@@ -83,6 +80,9 @@ private suspend fun listen(walkingPad: WalkingPad, connection: CoroutineScope) {
     }
     listening.await()
 }
+
+private const val CONNECT_ATTEMPTS = 3
+private val RECONNECT_PAUSE = 1.seconds
 
 private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope {
     repeat(CONNECT_ATTEMPTS - 1) { attempt ->

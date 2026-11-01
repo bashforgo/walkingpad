@@ -17,9 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-// Reply frames come within ~300 ms of the request.
-private val REPLY_TIMEOUT = 1.seconds
-
 /** How often [WalkingPad.properties] asks again for properties left out of a reply. */
 public val WalkingPad.Companion.DEFAULT_PROPERTY_RETRIES: Int get() = 3
 
@@ -38,6 +35,9 @@ public suspend fun WalkingPad.properties(
         "No reply to reading $properties"
     }
 }
+
+// Reply frames come within ~300 ms of the request.
+private val REPLY_TIMEOUT = 1.seconds
 
 /** [properties], or null if nothing replies. */
 internal suspend fun WalkingPad.reportedProperties(

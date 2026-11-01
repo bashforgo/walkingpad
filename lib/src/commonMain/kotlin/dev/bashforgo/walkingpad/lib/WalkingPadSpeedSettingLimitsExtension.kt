@@ -5,9 +5,6 @@ import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 
-// The highest top walking speed that can be set.
-private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
-
 private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
     setOf(Property.MAX_SPEED, Property.MAX_WALKING_SPEED, Property.STARTUP_SPEED)
 
@@ -19,6 +16,9 @@ private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
  */
 public suspend fun WalkingPad.speedSettingLimits(deviceInfo: DeviceInfo): SpeedSettingLimits =
     speedSettingLimitsOf(deviceInfo, properties(SPEED_SETTING_PROPERTIES))
+
+// The highest top walking speed that can be set.
+private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
 
 // The speed settings' bounds: the top speed goes up to the
 // sport speed, the startup speed up to the lower top speed (the top speed if the top walking

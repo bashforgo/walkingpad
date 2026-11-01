@@ -5,6 +5,7 @@ import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
@@ -16,8 +17,6 @@ import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-
-private const val CENTI_KCAL_PER_KCAL = 100.0
 
 /**
  * A value the treadmill reports by ID (read with `B1`, reported in `B2`),
@@ -108,13 +107,9 @@ public open class Property<out T> internal constructor(
         public val STEPS: Property<UInt> =
             Property("STEPS", 0x0Au, 2, decode = UInt::fromBytes)
 
-        /** Calories in the current workout, kcal (sent in 0.01 kcal). */
-        public val CALORIES: Property<Double> = Property(
-            "CALORIES",
-            0x0Bu,
-            3,
-            decode = { UInt.fromBytes(it).toDouble() / CENTI_KCAL_PER_KCAL }
-        )
+        /** Calories in the current workout. */
+        public val CALORIES: Property<Energy> =
+            Property("CALORIES", 0x0Bu, 3, decode = Energy::fromBytes)
 
         /** The belt speed. Set with `WalkingPad.setSpeed`. */
         public val SPEED: Property<Speed> =

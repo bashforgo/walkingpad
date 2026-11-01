@@ -15,14 +15,14 @@ import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-private val DEFAULT_SCAN_TIMEOUT = 10.seconds
-
 internal fun SuspendingCliktCommand.macAddress() = option(
     "-d",
     "--device",
     envvar = "WALKINGPAD_DEVICE",
     help = "MAC address of the WalkingPad, as listed by scan"
 ).required()
+
+private val DEFAULT_SCAN_TIMEOUT = 10.seconds
 
 internal fun SuspendingCliktCommand.scanTimeout() =
     option("-t", "--timeout", help = "Seconds to scan for")
