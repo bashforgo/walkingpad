@@ -6,8 +6,6 @@ import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.utilities.hex
 import io.github.oshai.kotlinlogging.KLogger
 import java.util.PriorityQueue
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -20,33 +18,19 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 
-/**
- * The default [WalkingPad.throttleInterval]. One frame per 1000 ms tick is known to
- * work; frames a few milliseconds apart can get lost.
- */
-public val WalkingPad.Companion.DEFAULT_THROTTLE_INTERVAL: Duration get() = 200.milliseconds
-
-/**
- * Queues [request] and suspends until it's written. Fails with [DisconnectedException] when the
- * connection has ended, or ends before it's written.
- */
-internal suspend fun Connection.enqueue(request: Request) {
-    transmitter.enqueue(request)
-}
-
 /** Hands a connection's requests to its sender; [writes] emits each request once written. */
 internal class Transmitter(
     private val pendingWrites: SendChannel<PendingWrite>,
     val writes: SharedFlow<Request>
 ) {
     suspend fun enqueue(request: Request) {
-        val written = CompletableDeferred<Unit>()
+        val waiter = CompletableDeferred<Unit>()
         try {
-            pendingWrites.send(PendingWrite(request, written))
-            written.await()
+            pendingWrites.send(PendingWrite(request, waiter))
+            waiter.await()
         } finally {
             // Tells the sender this caller gave up; does nothing once written.
-            written.cancel()
+            waiter.cancel()
         }
     }
 }
@@ -57,11 +41,11 @@ internal class Transmitter(
  * each in the order they came. A request equal to one already queued joins it; one whose callers
  * all gave up isn't written. When the connection ends, fails whatever is still queued.
  */
-internal fun transmit(walkingPad: WalkingPad, connectionScope: CoroutineScope): Transmitter {
-    // A cancelled receive can drop the pending write it took; its caller mustn't wait forever.
+internal fun transmitter(walkingPad: WalkingPad, connectionScope: CoroutineScope): Transmitter {
+    // A canceled receive can drop the pending write it took; its caller must not wait forever.
     val pendingWrites =
         Channel<PendingWrite>(Channel.UNLIMITED) { pendingWrite ->
-            pendingWrite.written.completeExceptionally(DisconnectedException())
+            pendingWrite.waiter.completeExceptionally(DisconnectedException())
         }
     // Never holds up the sender: a listener that falls behind only misses writes.
     val writes = MutableSharedFlow<Request>(
@@ -88,8 +72,8 @@ internal fun transmit(walkingPad: WalkingPad, connectionScope: CoroutineScope): 
     return Transmitter(pendingWrites, writes)
 }
 
-/** A caller's [request] handed to the sender, which completes [written] once it's written. */
-internal class PendingWrite(val request: Request, val written: CompletableDeferred<Unit>)
+/** A caller's [request] handed to the sender, which completes [waiter] once it's written. */
+internal class PendingWrite(val request: Request, val waiter: CompletableDeferred<Unit>)
 
 private fun drainPendingWrites(
     pendingWrites: ReceiveChannel<PendingWrite>,
@@ -144,21 +128,21 @@ private class WriteQueue(private val logger: KLogger) {
         }
     }
 
-    private val heap =
+    private val priorityQueue =
         PriorityQueue(compareBy<Item>({ item -> item.request.priority.rank }, Item::sequence))
     private val itemsByRequest = HashMap<Request, Item>()
     private var nextSequence = 0L
 
-    fun isEmpty(): Boolean = heap.isEmpty()
+    fun isEmpty(): Boolean = priorityQueue.isEmpty()
 
     fun add(pendingWrite: PendingWrite) {
         itemsByRequest.getOrPut(pendingWrite.request) {
-            Item(pendingWrite.request, nextSequence++).also(heap::add)
-        }.waiters += pendingWrite.written
-        if (heap.size >= NUMBER_OF_REQUESTS_TO_WARN) {
-            logger.warn { "${heap.size} requests queued; sending falls behind" }
+            Item(pendingWrite.request, nextSequence++).also(priorityQueue::add)
+        }.waiters += pendingWrite.waiter
+        if (priorityQueue.size >= NUMBER_OF_REQUESTS_TO_WARN) {
+            logger.warn { "${priorityQueue.size} requests queued; sending falls behind" }
         }
     }
 
-    fun poll(): Item? = heap.poll()?.also { item -> itemsByRequest -= item.request }
+    fun poll(): Item? = priorityQueue.poll()?.also { item -> itemsByRequest -= item.request }
 }

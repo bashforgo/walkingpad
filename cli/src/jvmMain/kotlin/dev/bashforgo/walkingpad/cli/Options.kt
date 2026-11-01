@@ -10,7 +10,6 @@ import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
 import dev.bashforgo.walkingpad.lib.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
-import dev.bashforgo.walkingpad.lib.DEFAULT_THROTTLE_INTERVAL
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

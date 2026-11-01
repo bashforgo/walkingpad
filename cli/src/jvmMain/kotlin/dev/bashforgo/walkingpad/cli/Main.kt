@@ -48,7 +48,7 @@ private class WalkingPadCli : SuspendingCliktCommand(name = "walkingpad") {
 
 /**
  * Runs [block] until it completes or the JVM shuts down (e.g. Ctrl-C). On shutdown, [block] is
- * cancelled and the JVM waits for it to finish, so its `finally` cleanup (disconnecting) runs.
+ * canceled and the JVM waits for it to finish, so its `finally` cleanup (disconnecting) runs.
  */
 private fun runUntilShutdown(block: suspend CoroutineScope.() -> Unit) = runBlocking {
     val job = launch(block = block)

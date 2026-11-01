@@ -44,7 +44,7 @@ internal suspend fun Connection.reportedProperties(
     properties: Set<Property<*>>,
     numberOfRetries: Int = WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
 ): PropertyValues? =
-    readProperties(replies, this::enqueue, properties, numberOfRetries, REPLY_TIMEOUT)
+    readProperties(listener.replies, this::enqueue, properties, numberOfRetries, REPLY_TIMEOUT)
 
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among

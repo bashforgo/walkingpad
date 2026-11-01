@@ -5,24 +5,18 @@ import arrow.resilience.retry
 import com.juul.kable.Characteristic
 import com.juul.kable.DiscoveredService
 import com.juul.kable.State
-import dev.bashforgo.walkingpad.lib.frames.frames
-import dev.bashforgo.walkingpad.lib.utilities.hex
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Connects, runs [block] with the [Connection] and disconnects, suspending until disconnected.
- * Disconnects also when connecting or [block] fails or is cancelled. Fails if already connected,
+ * Disconnects also when connecting or [block] fails or is canceled. Fails if already connected,
  * and if connecting still fails after a few attempts.
  */
 public suspend fun <T> WalkingPad.withConnection(block: suspend (Connection) -> T): T {
@@ -49,47 +43,15 @@ public suspend fun WalkingPad.disconnect() {
  */
 internal suspend fun WalkingPad.connect(): Connection = try {
     val connectionScope = connectWithRetries(this)
-    val replies = MutableSharedFlow<ByteArray>()
-    val transmitter = transmit(this, connectionScope)
-    listen(this, connectionScope, replies)
-    Connection(this, connectionScope, transmitter, replies)
+    val transmitter = transmitter(this, connectionScope)
+    val listener = listener(this, connectionScope)
+    Connection(this, connectionScope, transmitter, listener)
 } catch (cause: CancellationException) {
     // A link that drops while connecting cancels the connection's scope, and that cancellation
     // surfaces here. Only the caller's own cancellation may pass as one.
     currentCoroutineContext().ensureActive()
     throw DisconnectedException(cause)
 }
-
-// Starts only after the characteristic check: an observation that exists during connect()
-// makes Kable fail the connection when discovery comes back empty, defeating the retries.
-// Emits every reply frame to [replies] while [connectionScope] lasts.
-private suspend fun listen(
-    walkingPad: WalkingPad,
-    connectionScope: CoroutineScope,
-    replies: MutableSharedFlow<ByteArray>
-) {
-    val listening = CompletableDeferred<Unit>()
-    connectionScope.launch {
-        walkingPad.peripheral.observe(NOTIFY_CHARACTERISTIC) { listening.complete(Unit) }
-            .onEach { notification ->
-                // A notification can hold several frames or part of one, so it's logged unparsed.
-                walkingPad.logger.atDebug {
-                    message = "Received"
-                    payload = mapOf("hex" to hex(notification))
-                }
-            }
-            .frames()
-            .collect(replies)
-    }.invokeOnCompletion { cause ->
-        listening.completeExceptionally(cause ?: IllegalStateException("Stopped listening"))
-    }
-    // Kable's JVM backend only logs a failure to start observing, so it may never subscribe.
-    withTimeoutOrNull(SUBSCRIBE_TIMEOUT) { listening.await() }
-        ?: error("Notifications didn't start within $SUBSCRIBE_TIMEOUT")
-}
-
-// Notifications normally start within ~100 ms of connecting.
-private val SUBSCRIBE_TIMEOUT = 5.seconds
 
 private const val NUMBER_OF_CONNECT_RETRIES = 2L
 

@@ -32,7 +32,7 @@ internal suspend fun <T : Any> Connection.exchangeOrNull(
     timeout: Duration = EXCHANGE_TIMEOUT
 ): T? = coroutineScope {
     val reply = async(start = CoroutineStart.UNDISPATCHED) {
-        replies.mapNotNull(parse).first()
+        listener.replies.mapNotNull(parse).first()
     }
     enqueue(request)
     withTimeoutOrNull(timeout) { reply.await() }.also { reply.cancel() }

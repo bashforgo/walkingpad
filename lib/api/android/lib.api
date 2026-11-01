@@ -63,10 +63,6 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionStatusExtensionKt {
 	public static synthetic fun status-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/Connection;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
-public final class dev/bashforgo/walkingpad/lib/ConnectionWriteQueueExtensionKt {
-	public static final fun getDEFAULT_THROTTLE_INTERVAL (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
-}
-
 public final class dev/bashforgo/walkingpad/lib/DisconnectedException : java/lang/IllegalStateException {
 }
 
@@ -159,6 +155,7 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPad : java/lang/AutoClose
 }
 
 public final class dev/bashforgo/walkingpad/lib/WalkingPad$Companion {
+	public final fun getDEFAULT_THROTTLE_INTERVAL-UwyO8pc ()J
 }
 
 public final class dev/bashforgo/walkingpad/lib/WalkingPadConnectExtensionKt {

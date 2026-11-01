@@ -34,7 +34,7 @@ public fun Connection.status(
     return channelFlow {
         // Undispatched, so it subscribes to the replies before the first poll goes out.
         val listening = launch(start = CoroutineStart.UNDISPATCHED) {
-            replies.mapNotNull(::parseStatus).collect(::send)
+            listener.replies.mapNotNull(::parseStatus).collect(::send)
         }
         pollStatus(this@status, pollInterval)
         listening.cancel()

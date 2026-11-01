@@ -179,7 +179,7 @@ private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = r
 // Emits once a request written since the last reply has had none for [timeout].
 @OptIn(FlowPreview::class)
 private fun Connection.silence(timeout: Duration): Flow<Unit> =
-    merge(transmitter.writes.map { true }, replies.map { false })
+    merge(transmitter.writes.map { true }, listener.replies.map { false })
         .distinctUntilChanged()
         .debounce(timeout)
         .filter { awaitingReply -> awaitingReply }

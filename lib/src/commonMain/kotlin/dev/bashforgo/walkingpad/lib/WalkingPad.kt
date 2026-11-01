@@ -6,6 +6,7 @@ import com.juul.kable.logs.Logging
 import dev.bashforgo.walkingpad.lib.kable.KableLogEngine
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -53,5 +54,11 @@ public class WalkingPad internal constructor(
     }
 
     /** Extended with [scan], [find] and the defaults of the capabilities. */
-    public companion object
+    public companion object {
+        /**
+         * The default [throttleInterval]. One frame per 1000 ms tick is known to
+         * work; frames a few milliseconds apart can get lost.
+         */
+        public val DEFAULT_THROTTLE_INTERVAL: Duration = 200.milliseconds
+    }
 }

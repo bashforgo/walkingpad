@@ -246,7 +246,7 @@ class WriteQueueTest {
         val endedConnectionScope =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
 
-        val transmitter = transmit(walkingPad, endedConnectionScope)
+        val transmitter = transmitter(walkingPad, endedConnectionScope)
 
         assertFailsWith<DisconnectedException> { transmitter.enqueue(statusRequest) }
     }
