@@ -49,9 +49,9 @@ class ExchangeTest {
 
     private fun TestScope.walkingPad(
         throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
-        answer: (ByteArray) -> List<ByteArray>
+        reply: (ByteArray) -> List<ByteArray>
     ) = WalkingPad(
-        FakePeripheral(backgroundScope.coroutineContext, answer = answer),
+        FakePeripheral(backgroundScope.coroutineContext, reply = reply),
         throttleInterval
     )
 }

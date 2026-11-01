@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 
 /**
  * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
- * and each write is answered on the notify characteristic with the notifications [answer] gives,
+ * and each write gets the notifications [reply] gives as its reply on the notify characteristic,
  * later, as BLE does. A write [failure] picks fails instead.
  */
 @OptIn(ExperimentalKableApi::class)
@@ -34,7 +34,7 @@ internal class FakePeripheral(
     context: CoroutineContext,
     private val discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices),
     private val failure: (ByteArray) -> Throwable? = { null },
-    private val answer: (ByteArray) -> List<ByteArray>
+    private val reply: (ByteArray) -> List<ByteArray>
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
     override val state = MutableStateFlow<State>(State.Disconnected())
@@ -47,7 +47,16 @@ internal class FakePeripheral(
     private var connectionCount = 0
 
     val writes: List<ByteArray> get() = written
+
+    /** The frames written, to compare with [frames]. */
+    val writtenFrames: List<List<Byte>> get() = written.map(ByteArray::asList)
     val connections: Int get() = connectionCount
+
+    /** Runs [block] on a [WalkingPad] connected through this fake. */
+    suspend fun <T> withConnection(block: suspend WalkingPad.() -> T): T {
+        val walkingPad = WalkingPad(this)
+        return walkingPad.withConnection { walkingPad.block() }
+    }
 
     override suspend fun connect(): CoroutineScope {
         (state.value as? State.Connected)?.let { return it.scope }
@@ -83,7 +92,7 @@ internal class FakePeripheral(
         val connection = checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
         failure(data)?.let { throw it }
         written += data
-        connection.launch { answer(data).forEach { notifications.emit(it) } }
+        connection.launch { reply(data).forEach { notifications.emit(it) } }
     }
 
     override suspend fun maximumWriteValueLengthForType(writeType: WriteType): Int = 20
@@ -100,15 +109,6 @@ internal class FakePeripheral(
         scope.cancel()
     }
 }
-
-/** Runs [block] on a [WalkingPad] connected through this fake. */
-internal suspend fun <T> FakePeripheral.withConnection(block: suspend WalkingPad.() -> T): T {
-    val walkingPad = WalkingPad(this)
-    return walkingPad.withConnection { walkingPad.block() }
-}
-
-/** The frames written, to compare with [frames]. */
-internal fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 
 internal fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
 

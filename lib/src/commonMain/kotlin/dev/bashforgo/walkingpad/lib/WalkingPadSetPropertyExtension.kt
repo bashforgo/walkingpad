@@ -9,8 +9,8 @@ private val ECHO_TIMEOUT = 1.seconds
 
 /**
  * Sets [property] to [value] and returns the value the treadmill then reports: the treadmill
- * answers an applied write with the new value, beeps, and sends nothing for one it lost. Without
- * that answer, reads the value instead; null if the treadmill doesn't report it. Fails without
+ * replies to an applied write with the new value, beeps, and sends nothing for one it lost. Without
+ * that reply, reads the value instead; null if the treadmill doesn't report it. Fails without
  * sending anything if [property] refuses [value] or it doesn't fit in a frame.
  */
 public suspend fun <T> WalkingPad.setProperty(property: WritableProperty<T>, value: T): T? {

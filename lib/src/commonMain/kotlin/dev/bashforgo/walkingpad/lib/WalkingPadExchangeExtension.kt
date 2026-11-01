@@ -32,7 +32,7 @@ internal suspend fun <T : Any> WalkingPad.exchangeOrNull(
     timeout: Duration = EXCHANGE_TIMEOUT
 ): T? = coroutineScope {
     val reply = async(start = CoroutineStart.UNDISPATCHED) {
-        replies.mapNotNull { parse(it) }.first()
+        replies.mapNotNull(parse).first()
     }
     enqueue(request)
     withTimeoutOrNull(timeout) { reply.await() }.also { reply.cancel() }
@@ -40,8 +40,8 @@ internal suspend fun <T : Any> WalkingPad.exchangeOrNull(
 
 /**
  * Polls the status and, if [condition] holds for it, sends [request] and returns the treadmill's
- * answer; otherwise sends nothing and returns null. The treadmill answers every control frame with
- * a status frame, as it does a status poll.
+ * reply; otherwise sends nothing and returns null. The treadmill replies to every control frame
+ * with a status frame, as it does to a status poll.
  */
 internal suspend fun WalkingPad.sendIf(request: Request, condition: (Status) -> Boolean): Status? =
     if (condition(exchangeStatus(statusRequest))) exchangeStatus(request) else null

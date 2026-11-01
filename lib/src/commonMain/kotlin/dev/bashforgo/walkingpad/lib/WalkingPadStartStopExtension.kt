@@ -8,7 +8,7 @@ import dev.bashforgo.walkingpad.lib.model.Status
 
 /**
  * [start] if the belt is ready in manual mode, [stop] if it's running, and returns the
- * treadmill's answer. Otherwise sends nothing and returns null. Two calls close together act
+ * treadmill's reply. Otherwise sends nothing and returns null. Two calls close together act
  * once: both see the same state, so both want the same change.
  */
 public suspend fun WalkingPad.toggleStartStop(): Status? =
@@ -16,7 +16,7 @@ public suspend fun WalkingPad.toggleStartStop(): Status? =
 
 /**
  * Sends the start/stop toggle unchecked, as the remote's start/stop key does. The treadmill
- * beeps and answers with a [Status] whose [Status.remoteKey] is [RemoteKey.STOP], whatever the
+ * beeps and replies with a [Status] whose [Status.remoteKey] is [RemoteKey.STOP], whatever the
  * toggle did:
  * - ready in manual mode, it starts the belt (countdown, then up to the startup speed);
  * - running, in either mode, it stops the belt;
@@ -31,12 +31,12 @@ public suspend fun WalkingPad.rawToggleStartStop() {
 
 /**
  * Starts the belt if it's ready in manual mode, with [toggleStartStop], and returns the
- * treadmill's answer. Otherwise sends nothing and returns null.
+ * treadmill's reply. Otherwise sends nothing and returns null.
  */
 public suspend fun WalkingPad.start(): Status? = sendIf(startStopRequest, ::canStart)
 
 /**
- * Stops the belt if it's running, with [toggleStartStop], and returns the treadmill's answer.
+ * Stops the belt if it's running, with [toggleStartStop], and returns the treadmill's reply.
  * Otherwise sends nothing and returns null.
  */
 public suspend fun WalkingPad.stop(): Status? = sendIf(startStopRequest, ::canStop)

@@ -6,8 +6,6 @@ import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.parametersReply
-import dev.bashforgo.walkingpad.lib.requests
-import dev.bashforgo.walkingpad.lib.withConnection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -26,7 +24,7 @@ class LegacyParametersTest {
         assertEquals(parseParameters(parametersReply), parameters)
         assertEquals(
             frames(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)),
-            peripheral.requests()
+            peripheral.writtenFrames
         )
     }
 
@@ -39,10 +37,10 @@ class LegacyParametersTest {
                 setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.UNKNOWN)
             }
         }
-        assertEquals(emptyList(), peripheral.requests())
+        assertEquals(emptyList(), peripheral.writtenFrames)
     }
 
-    // Answers every A6 frame with the parameters.
+    // Replies to every A6 frame with the parameters.
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xA6.toByte()) listOf(parametersReply) else emptyList()

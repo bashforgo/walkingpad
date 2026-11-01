@@ -42,6 +42,6 @@ private suspend fun pollStatus(walkingPad: WalkingPad, pollInterval: Duration): 
     }
 }
 
-/** Sends [request] and returns the [Status] the treadmill answers with. */
+/** Sends [request] and returns the [Status] the treadmill replies with. */
 internal suspend fun WalkingPad.exchangeStatus(request: Request): Status =
     exchange(request, ::parseStatus)

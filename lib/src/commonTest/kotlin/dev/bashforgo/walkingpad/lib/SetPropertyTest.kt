@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 
 class SetPropertyTest {
     @Test
-    fun setPropertyTakesTheTreadmillsAnswerAsTheReadBack() = runTest {
+    fun setPropertyTakesTheTreadmillsReplyAsTheReadBack() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xB3.toByte()) listOf(maxSpeedEcho) else emptyList()
         }
@@ -19,11 +19,11 @@ class SetPropertyTest {
         val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
 
         assertEquals(Speed(12.0), readBack)
-        assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.requests())
+        assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.writtenFrames)
     }
 
     @Test
-    fun setPropertyReadsItBackWithoutAnAnswer() = runTest {
+    fun setPropertyReadsItBackWithoutAReply() = runTest {
         val peripheral = fakePeripheral(startupTypeReply)
 
         val readBack = peripheral.withConnection {
@@ -33,7 +33,7 @@ class SetPropertyTest {
         assertEquals(StartupType.REMOTE_CONTROL, readBack)
         assertEquals(
             listOf(value("F7 B3 02 13 00 C8 FD"), value("F7 B1 01 13 C5 FD")),
-            peripheral.requests()
+            peripheral.writtenFrames
         )
     }
 
@@ -57,7 +57,7 @@ class SetPropertyTest {
                 setProperty(Property.PANEL, emptySet())
             }
         }
-        assertEquals(emptyList(), peripheral.requests())
+        assertEquals(emptyList(), peripheral.writtenFrames)
     }
 
     @Test
@@ -69,7 +69,7 @@ class SetPropertyTest {
         assertEquals(Speed(12.0), readBack)
         assertEquals(
             listOf(value("F7 B3 02 18 78 45 FD"), value("F7 B1 01 18 CA FD")),
-            peripheral.requests()
+            peripheral.writtenFrames
         )
     }
 
@@ -80,10 +80,10 @@ class SetPropertyTest {
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(25.6)) }
         }
-        assertEquals(emptyList(), peripheral.requests())
+        assertEquals(emptyList(), peripheral.writtenFrames)
     }
 
-    // Answers every B1 frame with [reply], and nothing else.
+    // Replies to every B1 frame with [reply], and nothing else.
     private fun TestScope.fakePeripheral(reply: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xB1.toByte()) listOf(reply) else emptyList()

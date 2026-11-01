@@ -15,7 +15,7 @@ private const val CALIBRATION: Byte = 2
 private const val QUERY: Byte = 0
 
 /**
- * `F7 A6 00 00 00 00 00 A6 FD`: read-only, answered by an `A6` [Parameters] frame.
+ * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [Parameters] frame.
  */
 internal val parametersQuery: Request =
     request(PARAMETERS, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)

@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /** Where the handrail is. */
-public enum class Handrail(internal val code: UInt?) {
+public enum class Handrail(internal val codes: Set<UInt> = emptySet()) {
     /** Walking. */
     DOWN(0u),
 
@@ -9,9 +9,11 @@ public enum class Handrail(internal val code: UInt?) {
     UP(1u),
 
     /** A code with no other entry. */
-    UNKNOWN(null);
+    UNKNOWN;
+
+    constructor(code: UInt) : this(setOf(code))
 
     internal companion object {
-        fun fromCode(code: UInt): Handrail = entries.firstOrNull { it.code == code } ?: UNKNOWN
+        fun fromCode(code: UInt): Handrail = entryOf(code, UNKNOWN, Handrail::codes)
     }
 }

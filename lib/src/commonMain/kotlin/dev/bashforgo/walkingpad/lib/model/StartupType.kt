@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /** How the belt is started. */
-public enum class StartupType(internal val code: UInt?) {
+public enum class StartupType(internal val codes: Set<UInt> = emptySet()) {
     /** With the remote or the app. */
     REMOTE_CONTROL(0u),
 
@@ -9,19 +9,17 @@ public enum class StartupType(internal val code: UInt?) {
     INTELLIGENT(1u),
 
     /** A code with no other entry. */
-    UNKNOWN(null);
+    UNKNOWN;
+
+    constructor(code: UInt) : this(setOf(code))
 
     /** This entry's code; fails if it isn't in [WRITABLE]. */
-    internal fun writableCode(): UInt {
-        require(this in WRITABLE) { "Can't set startup type $this" }
-        return checkNotNull(code)
-    }
+    internal fun writableCode(): UInt = writableCodeOf(this, WRITABLE, StartupType::codes)
 
     public companion object {
         /** The startup types the treadmill can be set to. */
         public val WRITABLE: Set<StartupType> = setOf(REMOTE_CONTROL, INTELLIGENT)
 
-        internal fun fromCode(code: UInt): StartupType =
-            entries.firstOrNull { it.code == code } ?: UNKNOWN
+        internal fun fromCode(code: UInt): StartupType = entryOf(code, UNKNOWN, StartupType::codes)
     }
 }

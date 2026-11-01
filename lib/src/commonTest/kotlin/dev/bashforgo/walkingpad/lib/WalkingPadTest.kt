@@ -67,7 +67,7 @@ class WalkingPadTest {
         assertFailsWith<IllegalArgumentException> { WalkingPad(fakePeripheral(), Duration.ZERO) }
     }
 
-    // Answers like the treadmill did in the captures, the info reply split over notifications.
+    // Replies like the treadmill did in the captures, the info reply split over notifications.
     private fun TestScope.fakePeripheral(
         discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices)
     ) = FakePeripheral(backgroundScope.coroutineContext, discoveries) { request ->

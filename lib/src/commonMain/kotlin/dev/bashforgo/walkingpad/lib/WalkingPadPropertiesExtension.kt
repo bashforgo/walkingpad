@@ -48,7 +48,7 @@ internal suspend fun WalkingPad.reportedProperties(
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
  * [replies]. Every frame that comes during the read fills in values, whichever request it
- * answers. Each round asks for all properties still missing, in as few requests as fit; each
+ * replies to. Each round asks for all properties still missing, in as few requests as fit; each
  * request waits until its properties are in, or for [replyTimeout]. After the first round, up to
  * [retries] more. Null if no `B2` frame comes at all.
  */

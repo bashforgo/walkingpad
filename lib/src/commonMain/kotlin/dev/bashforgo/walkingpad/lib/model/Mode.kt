@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /** How the belt speed is controlled. */
-public enum class Mode(internal val code: UInt?) {
+public enum class Mode(internal val codes: Set<UInt> = emptySet()) {
     /** The belt follows the user's position on it. */
     AUTO(0u),
 
@@ -24,18 +24,17 @@ public enum class Mode(internal val code: UInt?) {
     CHILD_LOCK(5u),
 
     /** A code with no other entry. */
-    UNKNOWN(null);
+    UNKNOWN;
+
+    constructor(code: UInt) : this(setOf(code))
 
     /** This entry's code; fails if it isn't in [WRITABLE]. */
-    internal fun writableCode(): UInt {
-        require(this in WRITABLE) { "Can't set mode $this" }
-        return checkNotNull(code)
-    }
+    internal fun writableCode(): UInt = writableCodeOf(this, WRITABLE, Mode::codes)
 
     public companion object {
         /** The modes the treadmill can be set to. */
         public val WRITABLE: Set<Mode> = setOf(AUTO, MANUAL, STANDBY)
 
-        internal fun fromCode(code: UInt): Mode = entries.firstOrNull { it.code == code } ?: UNKNOWN
+        internal fun fromCode(code: UInt): Mode = entryOf(code, UNKNOWN, Mode::codes)
     }
 }

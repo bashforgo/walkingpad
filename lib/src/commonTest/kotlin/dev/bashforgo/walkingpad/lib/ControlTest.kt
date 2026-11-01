@@ -20,10 +20,10 @@ class ControlTest {
     fun startTogglesWhenReadyInManualMode() = runTest {
         val peripheral = fakePeripheral(readyManualReply)
 
-        val answer = peripheral.withConnection { start() }
+        val reply = peripheral.withConnection { start() }
 
-        assertEquals(parseStatus(readyManualReply), answer)
-        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+        assertEquals(parseStatus(readyManualReply), reply)
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -31,7 +31,7 @@ class ControlTest {
         val peripheral = fakePeripheral(readyAutoReply)
 
         assertNull(peripheral.withConnection { start() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -40,7 +40,7 @@ class ControlTest {
 
         peripheral.withConnection { stop() }
 
-        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -48,7 +48,7 @@ class ControlTest {
         val peripheral = fakePeripheral(readyManualReply)
 
         assertNull(peripheral.withConnection { stop() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -56,7 +56,7 @@ class ControlTest {
         val peripheral = fakePeripheral(countdownReply)
 
         assertNull(peripheral.withConnection { stop() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -64,7 +64,7 @@ class ControlTest {
         val peripheral = fakePeripheral(countdownReply)
 
         assertNull(peripheral.withConnection { start() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -73,7 +73,7 @@ class ControlTest {
 
         peripheral.withConnection { toggleStartStop() }
 
-        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -82,7 +82,7 @@ class ControlTest {
 
         peripheral.withConnection { toggleStartStop() }
 
-        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -90,7 +90,7 @@ class ControlTest {
         val peripheral = fakePeripheral(readyAutoReply)
 
         assertNull(peripheral.withConnection { toggleStartStop() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -99,7 +99,7 @@ class ControlTest {
 
         peripheral.withConnection { rawToggleStartStop() }
 
-        assertEquals(frames(startStopRequest), peripheral.requests())
+        assertEquals(frames(startStopRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -108,7 +108,7 @@ class ControlTest {
 
         peripheral.withConnection { powerOn() }
 
-        assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.requests())
+        assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.writtenFrames)
     }
 
     @Test
@@ -116,7 +116,7 @@ class ControlTest {
         val peripheral = fakePeripheral(readyManualReply)
 
         assertNull(peripheral.withConnection { powerOn() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -124,7 +124,7 @@ class ControlTest {
         val peripheral = fakePeripheral(standbyReply)
 
         assertNull(peripheral.withConnection { powerOff() })
-        assertEquals(frames(statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -133,7 +133,7 @@ class ControlTest {
 
         peripheral.withConnection { togglePower() }
 
-        assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.requests())
+        assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.writtenFrames)
     }
 
     @Test
@@ -142,7 +142,7 @@ class ControlTest {
 
         peripheral.withConnection { togglePower() }
 
-        assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.requests())
+        assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.writtenFrames)
     }
 
     @Test
@@ -151,7 +151,7 @@ class ControlTest {
 
         peripheral.withConnection { setSafeSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
 
-        assertEquals(frames(speedRequest(Speed(5.0))), peripheral.requests())
+        assertEquals(frames(speedRequest(Speed(5.0))), peripheral.writtenFrames)
     }
 
     @Test
@@ -161,10 +161,10 @@ class ControlTest {
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection { setSafeSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
         }
-        assertEquals(frames(), peripheral.requests())
+        assertEquals(frames(), peripheral.writtenFrames)
     }
 
-    // Answers every A2 frame, poll or control, with this status, as the treadmill does.
+    // Replies to every A2 frame, poll or control, with this status, as the treadmill does.
     private fun TestScope.fakePeripheral(status: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xA2.toByte()) listOf(status) else emptyList()

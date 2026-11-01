@@ -55,7 +55,7 @@ class SendQueueTest {
 
         assertEquals(
             frames(statusRequest, speed, mode, unitWrite, modeRead, speedRead),
-            peripheral.requests()
+            peripheral.writtenFrames
         )
     }
 
@@ -70,7 +70,7 @@ class SendQueueTest {
             enqueueAll(walkingPad, *reads.toTypedArray())
         }
 
-        assertEquals(frames(statusRequest, *reads.toTypedArray()), peripheral.requests())
+        assertEquals(frames(statusRequest, *reads.toTypedArray()), peripheral.writtenFrames)
     }
 
     @Test
@@ -88,7 +88,7 @@ class SendQueueTest {
             }
         }
 
-        assertEquals(frames(statusRequest, speed, modeRead, speedRead), peripheral.requests())
+        assertEquals(frames(statusRequest, speed, modeRead, speedRead), peripheral.writtenFrames)
     }
 
     // Pacing
@@ -156,7 +156,7 @@ class SendQueueTest {
             List(2) { async { walkingPad.enqueue(statusRequest) } }.awaitAll()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.requests())
+        assertEquals(frames(speed, statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -169,7 +169,7 @@ class SendQueueTest {
             walkingPad.enqueue(statusRequest)
         }
 
-        assertEquals(frames(statusRequest, statusRequest), peripheral.requests())
+        assertEquals(frames(statusRequest, statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -186,7 +186,7 @@ class SendQueueTest {
             waits.await()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.requests())
+        assertEquals(frames(speed, statusRequest), peripheral.writtenFrames)
     }
 
     // Giving up
@@ -204,7 +204,7 @@ class SendQueueTest {
             walkingPad.enqueue(mode)
         }
 
-        assertEquals(frames(speed, mode), peripheral.requests())
+        assertEquals(frames(speed, mode), peripheral.writtenFrames)
     }
 
     // Failures
@@ -221,7 +221,7 @@ class SendQueueTest {
             walkingPad.enqueue(mode)
         }
 
-        assertEquals(frames(mode), peripheral.requests())
+        assertEquals(frames(mode), peripheral.writtenFrames)
     }
 
     @Test
@@ -274,7 +274,7 @@ class SendQueueTest {
         runCurrent()
         walkingPad.withConnection { walkingPad.enqueue(mode) }
 
-        assertEquals(frames(speed, mode), peripheral.requests())
+        assertEquals(frames(speed, mode), peripheral.writtenFrames)
     }
 
     // Concurrency
@@ -292,10 +292,10 @@ class SendQueueTest {
         }
 
         assertEquals(requests.size, peripheral.writes.size)
-        assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.requests().toSet())
+        assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.writtenFrames.toSet())
     }
 
-    // Answers nothing; notes the virtual time of each written frame.
+    // Sends no replies; notes the virtual time of each written frame.
     private fun TestScope.fakePeripheral(failure: (ByteArray) -> Throwable? = { null }) =
         FakePeripheral(backgroundScope.coroutineContext, failure = failure) {
             writtenAt += currentTime

@@ -13,7 +13,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val STATUS: Byte = 0xA2.toByte()
 
 /**
- * `F7 A2 00 00 A2 FD`: read-only, answered by an `A2` [Status] frame.
+ * `F7 A2 00 00 A2 FD`: read-only; the reply is an `A2` [Status] frame.
  */
 internal val statusRequest: Request = request(STATUS, byteArrayOf(0, 0), Priority.READ)
 

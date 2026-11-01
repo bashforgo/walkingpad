@@ -109,18 +109,18 @@ class PropertiesReadTest {
         assertNull(read(backgroundScope, wanted) { emptyList() })
     }
 
-    // A fake treadmill: answers each request with the frames [answer] gives, REPLY_DELAY later.
+    // A fake treadmill: replies to each request with the frames [reply] gives, REPLY_DELAY later.
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
         retries: Int = 3,
-        answer: (Set<Property<*>>) -> List<RawPropertyValues>
+        reply: (Set<Property<*>>) -> List<RawPropertyValues>
     ): PropertyValues? = readProperties(
         replies,
         { request ->
             val asked = requested(request)
             requests += asked
-            val frames = answer(asked)
+            val frames = reply(asked)
             scope.launch {
                 delay(REPLY_DELAY)
                 frames.forEach { replies.emit(frame(it)) }

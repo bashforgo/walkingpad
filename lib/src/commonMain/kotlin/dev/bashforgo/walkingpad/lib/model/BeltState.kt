@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /** What the belt is doing. */
-public enum class BeltState(internal val code: UInt?, internal val otherCode: UInt? = null) {
+public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     READY(0u),
     RUNNING(1u),
     PAUSED(2u),
@@ -26,13 +26,14 @@ public enum class BeltState(internal val code: UInt?, internal val otherCode: UI
     OTHER(10u),
 
     /** The safety pin is out (sent as `0xFF`). */
-    LOCK_OFF(11u, 0xFFu),
+    LOCK_OFF(setOf(11u, 0xFFu)),
 
     /** A code with no other entry. */
-    UNKNOWN(null);
+    UNKNOWN;
+
+    constructor(code: UInt) : this(setOf(code))
 
     internal companion object {
-        fun fromCode(code: UInt): BeltState =
-            entries.firstOrNull { code == it.code || code == it.otherCode } ?: UNKNOWN
+        fun fromCode(code: UInt): BeltState = entryOf(code, UNKNOWN, BeltState::codes)
     }
 }

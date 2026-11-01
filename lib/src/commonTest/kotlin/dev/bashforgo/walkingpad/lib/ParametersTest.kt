@@ -16,6 +16,6 @@ class ParametersTest {
         val parameters = peripheral.withConnection { parameters() }
 
         assertEquals(parseParameters(parametersReply), parameters)
-        assertEquals(frames(parametersQuery), peripheral.requests())
+        assertEquals(frames(parametersQuery), peripheral.writtenFrames)
     }
 }
