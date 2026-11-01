@@ -16,7 +16,7 @@ class DeviceInfoFrameTest {
     fun deviceInfoRequestCarriesUtcSecondsAndChecksum() {
         assertContentEquals(
             bytes("F7 A5 6A E3 C8 03 00 00 BD FD"),
-            deviceInfoRequest(Instant.fromEpochSeconds(0x6AE3C803))
+            deviceInfoRequest(Instant.fromEpochSeconds(0x6AE3C803)).frame
         )
     }
 

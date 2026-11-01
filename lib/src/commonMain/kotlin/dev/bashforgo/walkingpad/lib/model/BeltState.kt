@@ -8,8 +8,9 @@ public enum class BeltState(internal val code: UInt?, internal val otherCode: UI
     STOPPED(3u),
 
     /**
-     * Soft powered off, with the treadmill's power button or after some idle time; this resets
-     * the workout counters. Not an error by itself:
+     * Soft powered off, with the treadmill's power button or after some minutes ready; this
+     * resets the workout counters. Polling the status doesn't keep the treadmill out of it, and
+     * it comes straight from ready, with no [SLEEP] first. Not an error by itself:
      * [Status.errorCode] tells one.
      */
     STANDBY(4u),

@@ -10,7 +10,7 @@ private const val REPLY_START: Byte = 0xF8.toByte()
 private const val END: Byte = 0xFD.toByte()
 
 private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
-private val FIXED_LENGTH_REPLIES = setOf(0xA2, 0xA5, 0xA6, 0xA7).map { it.toByte() }.toSet()
+private val FIXED_LENGTH_REPLIES = setOf(0xA2, 0xA5, 0xA6, 0xA7).map(Int::toByte).toSet()
 
 private const val FIXED_LENGTH = 20
 private const val PROPERTY_VALUES_OVERHEAD = 5
@@ -71,9 +71,9 @@ private fun getExpectedLength(buffer: List<Byte>): Int? {
     }
 }
 
-internal fun request(command: Byte, payload: ByteArray): ByteArray {
+internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
     val body = byteArrayOf(command) + payload
-    return byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + END
+    return Request(byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + END, priority)
 }
 
-private fun checksum(body: List<Byte>): Byte = body.sumOf { it.toInt() }.toByte()
+private fun checksum(body: List<Byte>): Byte = body.sumOf(Byte::toInt).toByte()

@@ -30,19 +30,20 @@ internal class PropertiesCommand : SuspendingCliktCommand(name = "properties") {
 
     private val macAddress by macAddress()
     private val scanTimeout by scanTimeout()
+    private val throttleInterval by throttleInterval()
     private val retries by retries()
     private val properties by argument(
         name = "PROPERTY",
         help = "One of: ${Property.entries.joinToString()}"
     )
-        .choice(Property.entries.associateBy { it.name }, ignoreCase = true)
+        .choice(Property.entries.associateBy(Property<*>::name), ignoreCase = true)
         .multiple(default = DEFAULT_PROPERTIES)
 
     override suspend fun run() {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
         echo("Connecting to $candidate")
-        WalkingPad.withConnection(candidate) { walkingPad ->
+        WalkingPad.withConnection(candidate, throttleInterval) { walkingPad ->
             val values = walkingPad.properties(properties.toSet(), retries)
             properties.distinct().forEach { echo("$it = ${values[it] ?: "not reported"}") }
         }

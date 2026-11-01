@@ -25,21 +25,22 @@ private const val MAX_WALKING_SPEED = 14
 /**
  * `F7 A6 00 00 00 00 00 A6 FD`: read-only, answered by an `A6` [Parameters] frame.
  */
-internal val parametersQuery: ByteArray = request(PARAMETERS, byteArrayOf(QUERY, 0, 0, 0, 0))
+internal val parametersQuery: Request =
+    request(PARAMETERS, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
 
 /** `F7 A6 02 00 00 00 01 A9 FD`: starts the belt calibration. */
-internal val calibrationStartRequest: ByteArray =
-    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 1))
+internal val calibrationStartRequest: Request =
+    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 1), Priority.CONTROL)
 
 /** `F7 A6 02 00 00 00 00 A8 FD`: ends the belt calibration. */
-internal val calibrationStopRequest: ByteArray =
-    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 0))
+internal val calibrationStopRequest: Request =
+    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 0), Priority.CONTROL)
 
 /** `F7 A6 <key> 00 00 00 <value> CHK FD`. */
-internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T): ByteArray {
+internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T): Request {
     val code = parameter.encode(value)
     require(code <= UByte.MAX_VALUE) { "$parameter value doesn't fit in a frame: $value" }
-    return request(PARAMETERS, byteArrayOf(parameter.key, 0, 0, 0, code.toByte()))
+    return request(PARAMETERS, byteArrayOf(parameter.key, 0, 0, 0, code.toByte()), Priority.SETTING)
 }
 
 /**
@@ -54,7 +55,7 @@ internal fun parseParameters(frame: ByteArray): Parameters? =
             startupType = StartupType.fromCode(UInt.fromByte(it[STARTUP_TYPE])),
             sensitivity = Sensitivity.fromCode(UInt.fromByte(it[SENSITIVITY])),
             panel = PanelReadout.fromBitmask(UInt.fromByte(it[PANEL])),
-            childLock = UInt.fromByte(it[CHILD_LOCK]) != 0u,
+            childLock = Boolean.fromByte(it[CHILD_LOCK]),
             unitSystem = UnitSystem.fromCode(UInt.fromByte(it[UNIT_SYSTEM])),
             maxWalkingSpeed = Speed.fromCode(UInt.fromByte(it[MAX_WALKING_SPEED]))
         )

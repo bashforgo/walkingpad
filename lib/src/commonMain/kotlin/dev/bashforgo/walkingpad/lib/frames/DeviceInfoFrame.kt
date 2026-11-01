@@ -19,8 +19,11 @@ private const val U32_BYTES = 4
  * `F7 A5 <u32 UTC seconds> 00 00 CHK FD`. The trailing u16
  * is a user ID; zero is fine.
  */
-internal fun deviceInfoRequest(now: Instant): ByteArray =
-    request(DEVICE_INFO, byteArrayFromLong(now.epochSeconds) + byteArrayOf(0, 0))
+internal fun deviceInfoRequest(now: Instant): Request = request(
+    DEVICE_INFO,
+    byteArrayFromLong(now.epochSeconds) + byteArrayOf(0, 0),
+    Priority.SETTING
+)
 
 /**
  * The [DeviceInfo] in an `A5` frame, or null for any other frame.

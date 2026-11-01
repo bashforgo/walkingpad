@@ -21,10 +21,6 @@ import dev.bashforgo.walkingpad.lib.parameters
 import dev.bashforgo.walkingpad.lib.withConnection
 import kotlinx.coroutines.withTimeoutOrNull
 
-private val SETTABLE_STARTUP_TYPES = listOf(StartupType.REMOTE_CONTROL, StartupType.INTELLIGENT)
-private val SETTABLE_SENSITIVITIES = listOf(Sensitivity.HIGH, Sensitivity.MEDIUM, Sensitivity.LOW)
-private val SETTABLE_UNIT_SYSTEMS = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL)
-
 internal class SetLegacyParameterCommand : SuspendingCliktCommand(name = "set-legacy-parameter") {
     override fun help(context: Context) =
         "Connect to a WalkingPad, set the given parameters with the legacy A6 command one by " +
@@ -32,23 +28,24 @@ internal class SetLegacyParameterCommand : SuspendingCliktCommand(name = "set-le
 
     private val macAddress by macAddress()
     private val scanTimeout by scanTimeout()
+    private val throttleInterval by throttleInterval()
     private val maxSpeed by option(help = "Top speed in km/h, e.g. 12.0")
         .double()
         .convert { Speed(it) }
     private val startupSpeed by option(help = "Startup speed in km/h, e.g. 4.0")
         .double()
         .convert { Speed(it) }
-    private val startupType by option(help = "One of: ${SETTABLE_STARTUP_TYPES.joinToString()}")
-        .choice(SETTABLE_STARTUP_TYPES.associateBy { it.name }, ignoreCase = true)
-    private val sensitivity by option(help = "One of: ${SETTABLE_SENSITIVITIES.joinToString()}")
-        .choice(SETTABLE_SENSITIVITIES.associateBy { it.name }, ignoreCase = true)
+    private val startupType by option(help = "One of: ${StartupType.WRITABLE.joinToString()}")
+        .choice(StartupType.WRITABLE.associateBy(StartupType::name), ignoreCase = true)
+    private val sensitivity by option(help = "One of: ${Sensitivity.WRITABLE.joinToString()}")
+        .choice(Sensitivity.WRITABLE.associateBy(Sensitivity::name), ignoreCase = true)
     private val panel by option(
-        help = "At least three of: ${PanelReadout.entries.joinToString()}, comma-separated"
+        help = "One or more of: ${PanelReadout.entries.joinToString()}, comma-separated"
     )
-        .choice(PanelReadout.entries.associateBy { it.name }, ignoreCase = true)
+        .choice(PanelReadout.entries.associateBy(PanelReadout::name), ignoreCase = true)
         .split(",")
-    private val unitSystem by option("--unit", help = SETTABLE_UNIT_SYSTEMS.joinToString())
-        .choice(SETTABLE_UNIT_SYSTEMS.associateBy { it.name }, ignoreCase = true)
+    private val unitSystem by option("--unit", help = UnitSystem.WRITABLE.joinToString())
+        .choice(UnitSystem.WRITABLE.associateBy(UnitSystem::name), ignoreCase = true)
     private val childLock by option(help = "on or off")
         .choice("on" to true, "off" to false, ignoreCase = true)
 
@@ -56,7 +53,7 @@ internal class SetLegacyParameterCommand : SuspendingCliktCommand(name = "set-le
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
         echo("Connecting to $candidate")
-        WalkingPad.withConnection(candidate) { walkingPad ->
+        WalkingPad.withConnection(candidate, throttleInterval) { walkingPad ->
             echo(walkingPad.parameters())
             suspend fun <T> set(parameter: LegacyParameter<T>, value: T?) {
                 if (value == null) return

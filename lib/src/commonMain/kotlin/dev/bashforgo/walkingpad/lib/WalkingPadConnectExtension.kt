@@ -2,10 +2,12 @@ package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.Bluetooth
 import com.juul.kable.Characteristic
+import com.juul.kable.DiscoveredService
 import com.juul.kable.State
 import com.juul.kable.characteristicOf
 import dev.bashforgo.walkingpad.lib.frames.frames
 import dev.bashforgo.walkingpad.lib.utilities.hex
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +30,9 @@ private val RECONNECT_PAUSE = 1.seconds
  */
 public suspend fun WalkingPad.connect() {
     if (connectionState.value is State.Connected) return
-    listen(this, connectWithRetries(this))
+    val connection = connectWithRetries(this)
+    transmit(this, connection)
+    listen(this, connection)
 }
 
 /** Disconnects, or cancels a connection attempt, suspending until disconnected. */
@@ -53,8 +57,11 @@ public suspend fun <T> WalkingPad.withConnection(block: suspend () -> T): T = tr
  */
 public suspend fun <T> WalkingPad.Companion.withConnection(
     candidate: Candidate,
+    throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
     block: suspend (WalkingPad) -> T
-): T = WalkingPad(candidate).use { walkingPad -> walkingPad.withConnection { block(walkingPad) } }
+): T = WalkingPad(candidate, throttleInterval).use { walkingPad ->
+    walkingPad.withConnection { block(walkingPad) }
+}
 
 // Starts only after the characteristic check: an observation that exists during connect()
 // makes Kable fail the connection when discovery comes back empty, defeating the retries.
@@ -70,7 +77,7 @@ private suspend fun listen(walkingPad: WalkingPad, connection: CoroutineScope) {
                 }
             }
             .frames()
-            .collect { walkingPad.replies.emit(it) }
+            .collect(walkingPad.replies)
     }.invokeOnCompletion { cause ->
         listening.completeExceptionally(cause ?: IllegalStateException("Stopped listening"))
     }
@@ -84,7 +91,7 @@ private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope {
         if (missing.isEmpty()) return connection
         walkingPad.logger.warn {
             "Connection ${attempt + 1}: service discovery missed " +
-                "${missing.map { it.characteristicUuid }}; reconnecting"
+                "${missing.map(Characteristic::characteristicUuid)}; reconnecting"
         }
         walkingPad.peripheral.disconnect()
         // Kable's JVM backend cancels the current connection when BlueZ reports a disconnect.
@@ -94,7 +101,7 @@ private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope {
     val connection = walkingPad.peripheral.connect()
     val missing = missingCharacteristics(walkingPad)
     check(missing.isEmpty()) {
-        "Service discovery missed ${missing.map { it.characteristicUuid }} " +
+        "Service discovery missed ${missing.map(Characteristic::characteristicUuid)} " +
             "after $CONNECT_ATTEMPTS connections"
     }
     return connection
@@ -103,7 +110,9 @@ private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope {
 // On the CLI host, BlueZ often finishes service discovery with no services at all. Kable
 // discovers once per connection, so reconnect.
 private fun missingCharacteristics(walkingPad: WalkingPad): List<Characteristic> {
-    val discovered = walkingPad.peripheral.services.value.orEmpty().flatMap { it.characteristics }
+    val discovered = walkingPad.peripheral.services.value.orEmpty().flatMap(
+        DiscoveredService::characteristics
+    )
     return listOf(NOTIFY_CHARACTERISTIC, WRITE_CHARACTERISTIC).filter { wanted ->
         discovered.none {
             it.serviceUuid == wanted.serviceUuid &&

@@ -1,9 +1,10 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
@@ -99,13 +100,13 @@ class PropertiesReadTest {
     @Test
     fun splitsIntoRequestsThatFit() = runTest {
         val all = Property.entries.toSet()
-        assertEquals(all, read(backgroundScope, all) { listOf(zeros(it)) }.properties)
+        assertEquals(all, read(backgroundScope, all) { listOf(zeros(it)) }?.properties)
         assertEquals(listOf(15, 15), requests.map { it.size })
     }
 
     @Test
-    fun failsWhenNothingReplies() = runTest {
-        assertFailsWith<IllegalStateException> { read(backgroundScope, wanted) { emptyList() } }
+    fun isNullWhenNothingReplies() = runTest {
+        assertNull(read(backgroundScope, wanted) { emptyList() })
     }
 
     // A fake treadmill: answers each request with the frames [answer] gives, REPLY_DELAY later.
@@ -114,7 +115,7 @@ class PropertiesReadTest {
         properties: Set<Property<*>>,
         retries: Int = 3,
         answer: (Set<Property<*>>) -> List<RawPropertyValues>
-    ): PropertyValues = readProperties(
+    ): PropertyValues? = readProperties(
         replies,
         { request ->
             val asked = requested(request)
@@ -131,7 +132,7 @@ class PropertiesReadTest {
     )
 
     // `F7 B1 N ID1 … IDN CHK FD`
-    private fun requested(request: ByteArray) = request.drop(3).take(request[2].toInt())
+    private fun requested(request: Request) = request.frame.drop(3).take(request.frame[2].toInt())
         .mapNotNull { Property.fromId(UInt.fromByte(it)) }
         .toSet()
 

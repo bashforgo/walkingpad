@@ -10,12 +10,12 @@ import kotlin.test.assertFailsWith
 class ControlFrameTest {
     @Test
     fun speedRequestCarriesTenthsKmh() {
-        assertContentEquals(bytes("F7 A2 01 1E C1 FD"), speedRequest(Speed(3.0)))
+        assertContentEquals(bytes("F7 A2 01 1E C1 FD"), speedRequest(Speed(3.0)).frame)
     }
 
     @Test
     fun speedRequestRoundsToTenths() {
-        assertContentEquals(speedRequest(Speed(3.0)), speedRequest(Speed(2.96)))
+        assertContentEquals(speedRequest(Speed(3.0)).frame, speedRequest(Speed(2.96)).frame)
     }
 
     @Test
@@ -30,7 +30,7 @@ class ControlFrameTest {
 
     @Test
     fun modeRequestCarriesModeCode() {
-        assertContentEquals(bytes("F7 A2 02 01 A5 FD"), modeRequest(Mode.MANUAL))
+        assertContentEquals(bytes("F7 A2 02 01 A5 FD"), modeRequest(Mode.MANUAL).frame)
     }
 
     @Test
@@ -40,6 +40,6 @@ class ControlFrameTest {
 
     @Test
     fun startStopRequestIsTheToggle() {
-        assertContentEquals(bytes("F7 A2 04 01 A7 FD"), startStopRequest)
+        assertContentEquals(bytes("F7 A2 04 01 A7 FD"), startStopRequest.frame)
     }
 }

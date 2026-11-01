@@ -1,0 +1,20 @@
+package dev.bashforgo.walkingpad.lib
+
+import dev.bashforgo.walkingpad.lib.frames.parseProperties
+import dev.bashforgo.walkingpad.lib.frames.propertyWriteRequest
+import kotlin.time.Duration.Companion.seconds
+
+// The treadmill echoes an applied write within ~200 ms.
+private val ECHO_TIMEOUT = 1.seconds
+
+/**
+ * Sets [property] to [value] and returns the value the treadmill then reports: the treadmill
+ * answers an applied write with the new value, beeps, and sends nothing for one it lost. Without
+ * that answer, reads the value instead; null if the treadmill doesn't report it. Fails without
+ * sending anything if [property] refuses [value] or it doesn't fit in a frame.
+ */
+public suspend fun <T> WalkingPad.setProperty(property: WritableProperty<T>, value: T): T? {
+    val request = propertyWriteRequest(property, property.encode(value))
+    val echo = exchangeOrNull(request, { parseProperties(it)?.get(property) }, ECHO_TIMEOUT)
+    return echo?.let(property.decode) ?: reportedProperties(setOf(property))?.get(property)
+}

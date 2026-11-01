@@ -29,7 +29,7 @@ private val childLockReply = bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 01
 class StatusFrameTest {
     @Test
     fun statusRequestIsTheReadOnlyPoll() {
-        assertContentEquals(bytes("F7 A2 00 00 A2 FD"), statusRequest)
+        assertContentEquals(bytes("F7 A2 00 00 A2 FD"), statusRequest.frame)
     }
 
     @Test

@@ -15,11 +15,12 @@ internal class ParametersCommand : SuspendingCliktCommand(name = "parameters") {
 
     private val macAddress by macAddress()
     private val scanTimeout by scanTimeout()
+    private val throttleInterval by throttleInterval()
 
     override suspend fun run() {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
         echo("Connecting to $candidate")
-        WalkingPad.withConnection(candidate) { echo(it.parameters()) }
+        WalkingPad.withConnection(candidate, throttleInterval) { echo(it.parameters()) }
     }
 }

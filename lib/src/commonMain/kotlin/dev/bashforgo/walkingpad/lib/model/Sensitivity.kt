@@ -11,7 +11,17 @@ public enum class Sensitivity(internal val code: UInt?) {
     /** A code with no other entry. */
     UNKNOWN(null);
 
-    internal companion object {
-        fun fromCode(code: UInt): Sensitivity = entries.firstOrNull { it.code == code } ?: UNKNOWN
+    /** This entry's code; fails if it isn't in [WRITABLE]. */
+    internal fun writableCode(): UInt {
+        require(this in WRITABLE) { "Can't set sensitivity $this" }
+        return checkNotNull(code)
+    }
+
+    public companion object {
+        /** The sensitivities the treadmill can be set to. */
+        public val WRITABLE: Set<Sensitivity> = setOf(HIGH, MEDIUM, LOW)
+
+        internal fun fromCode(code: UInt): Sensitivity =
+            entries.firstOrNull { it.code == code } ?: UNKNOWN
     }
 }

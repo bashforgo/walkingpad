@@ -3,9 +3,11 @@ package dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.RawPropertyValues
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
 private const val READ_PROPERTIES: Byte = 0xB1.toByte()
 private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
+private const val WRITE_PROPERTY: Byte = 0xB3.toByte()
 
 private const val FIRST_PROPERTY = 3
 private const val CHECKSUM_AND_END = 2
@@ -19,13 +21,28 @@ internal const val MAX_PROPERTIES_PER_REQUEST = 15
 /**
  * `F7 B1 N ID1 … IDN CHK FD`: read-only, answered by `B2` frames.
  */
-internal fun propertiesRequest(properties: Set<Property<*>>): ByteArray {
+internal fun propertiesRequest(properties: Set<Property<*>>): Request {
     require(properties.size in 1..MAX_PROPERTIES_PER_REQUEST) {
         "Can read 1 to $MAX_PROPERTIES_PER_REQUEST properties per request: $properties"
     }
     return request(
         READ_PROPERTIES,
-        byteArrayOf(properties.size.toByte()) + properties.map { it.id.toByte() }
+        byteArrayOf(properties.size.toByte()) + properties.map { it.id.toByte() },
+        Priority.READ
+    )
+}
+
+/**
+ * `F7 B3 (L+1) ID V… CHK FD`: sets [property] to [code], sent big-endian in the property's length
+ * `L`; higher bytes are refused.
+ */
+internal fun propertyWriteRequest(property: Property<*>, code: UInt): Request {
+    val value = (property.length - 1 downTo 0).map { (code shr it * Byte.SIZE_BITS).toByte() }
+    require(UInt.fromBytes(value) == code) { "$property value doesn't fit in a frame: $code" }
+    return request(
+        WRITE_PROPERTY,
+        byteArrayOf((property.length + 1).toByte(), property.id.toByte()) + value,
+        Priority.SETTING
     )
 }
 

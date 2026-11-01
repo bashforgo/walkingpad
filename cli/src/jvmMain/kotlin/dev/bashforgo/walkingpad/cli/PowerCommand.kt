@@ -9,9 +9,9 @@ import dev.bashforgo.walkingpad.lib.powerOn
 import dev.bashforgo.walkingpad.lib.togglePower
 
 private val POWER_ACTIONS: Map<String, suspend (WalkingPad) -> Status?> = mapOf(
-    "on" to { it.powerOn() },
-    "off" to { it.powerOff() },
-    "toggle" to { it.togglePower() }
+    "on" to WalkingPad::powerOn,
+    "off" to WalkingPad::powerOff,
+    "toggle" to WalkingPad::togglePower
 )
 
 internal class PowerCommand :

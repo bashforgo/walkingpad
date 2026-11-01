@@ -1,0 +1,57 @@
+package dev.bashforgo.walkingpad.lib
+
+import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.frames.speedRequest
+import dev.bashforgo.walkingpad.lib.frames.statusRequest
+import dev.bashforgo.walkingpad.lib.model.Speed
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+
+class ExchangeTest {
+    @Test
+    fun returnsTheFirstReplyParseAccepts() = runTest {
+        val walkingPad = treadmill { listOf(parametersReply, statusReply) }
+
+        val status = walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
+
+        assertEquals(parseStatus(statusReply), status)
+    }
+
+    @Test
+    fun failsWhenNoReplyComesInTime() = runTest {
+        val walkingPad = treadmill { emptyList() }
+
+        assertFailsWith<IllegalStateException> {
+            walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
+        }
+    }
+
+    @Test
+    fun countsTheTimeoutFromTheWriteNotTheQueue() = runTest {
+        val walkingPad = treadmill(throttleInterval = 500.milliseconds) { request ->
+            if (request.contentEquals(statusRequest.frame)) listOf(statusReply) else emptyList()
+        }
+
+        val status = walkingPad.withConnection {
+            launch { walkingPad.enqueue(speedRequest(Speed(2.0))) }
+            launch { walkingPad.enqueue(speedRequest(Speed(3.0))) }
+            walkingPad.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
+        }
+
+        assertEquals(parseStatus(statusReply), status)
+    }
+
+    private fun TestScope.treadmill(
+        throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
+        answer: (ByteArray) -> List<ByteArray>
+    ) = WalkingPad(
+        FakePeripheral(backgroundScope.coroutineContext, answer = answer),
+        throttleInterval
+    )
+}

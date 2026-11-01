@@ -18,7 +18,7 @@ internal class ScanCommand : SuspendingCliktCommand(name = "scan") {
             echo("No WalkingPad candidates found within $scanTimeout", err = true)
             return
         }
-        candidates.sortedByDescending { it.rssi }.forEach { echo(it) }
+        candidates.sortedByDescending(Candidate::rssi).forEach(::echo)
     }
 
     private suspend fun collectCandidates(): Collection<Candidate> {

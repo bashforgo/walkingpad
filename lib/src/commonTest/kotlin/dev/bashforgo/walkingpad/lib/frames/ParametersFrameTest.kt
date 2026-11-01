@@ -20,24 +20,24 @@ import kotlin.test.assertNull
 class ParametersFrameTest {
     @Test
     fun parametersQueryAsksForAll() {
-        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), parametersQuery)
+        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), parametersQuery.frame)
     }
 
     @Test
     fun calibrationStartRequestSendsOne() {
-        assertContentEquals(bytes("F7 A6 02 00 00 00 01 A9 FD"), calibrationStartRequest)
+        assertContentEquals(bytes("F7 A6 02 00 00 00 01 A9 FD"), calibrationStartRequest.frame)
     }
 
     @Test
     fun calibrationStopRequestSendsZero() {
-        assertContentEquals(bytes("F7 A6 02 00 00 00 00 A8 FD"), calibrationStopRequest)
+        assertContentEquals(bytes("F7 A6 02 00 00 00 00 A8 FD"), calibrationStopRequest.frame)
     }
 
     @Test
     fun legacyParameterRequestCarriesKeyAndValue() {
         assertContentEquals(
             bytes("F7 A6 09 00 00 00 01 B0 FD"),
-            legacyParameterRequest(LegacyParameter.CHILD_LOCK, true)
+            legacyParameterRequest(LegacyParameter.CHILD_LOCK, true).frame
         )
     }
 
@@ -45,7 +45,7 @@ class ParametersFrameTest {
     fun startupSpeedIsSentInTenthsKmh() {
         assertContentEquals(
             bytes("F7 A6 04 00 00 00 28 D2 FD"),
-            legacyParameterRequest(LegacyParameter.STARTUP_SPEED, Speed(4.0))
+            legacyParameterRequest(LegacyParameter.STARTUP_SPEED, Speed(4.0)).frame
         )
     }
 
@@ -60,7 +60,7 @@ class ParametersFrameTest {
     fun sensitivityIsSentAsItsCode() {
         assertContentEquals(
             bytes("F7 A6 06 00 00 00 01 AD FD"),
-            legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.HIGH)
+            legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.HIGH).frame
         )
     }
 
@@ -82,7 +82,7 @@ class ParametersFrameTest {
     fun panelIsSentAsBitmask() {
         assertContentEquals(
             bytes("F7 A6 07 00 00 00 1F CC FD"),
-            legacyParameterRequest(LegacyParameter.PANEL, PanelReadout.entries.toSet())
+            legacyParameterRequest(LegacyParameter.PANEL, PanelReadout.entries.toSet()).frame
         )
     }
 

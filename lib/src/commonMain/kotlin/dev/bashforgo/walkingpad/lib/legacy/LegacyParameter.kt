@@ -1,6 +1,8 @@
 package dev.bashforgo.walkingpad.lib.legacy
 
 import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.WritableProperty
+import dev.bashforgo.walkingpad.lib.extensions.fromBoolean
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
@@ -11,9 +13,9 @@ import dev.bashforgo.walkingpad.lib.model.UnitSystem
 /**
  * A setting written with the legacy parameter command (`A6`), as a [T]. Meant only for
  * devices with protocolVersion below 20, and for max speed only for devices that report no
- * handrail; the others get [Property] writes. The treadmill still applies it. The entries are in
- * the companion object, e.g. [LegacyParameter.UNIT_SYSTEM]. Unchecked: each one only refuses
- * values that have no code.
+ * handrail; the others get [WritableProperty] writes. The treadmill still
+ * applies it. The entries are in the companion object, e.g. [LegacyParameter.UNIT_SYSTEM].
+ * Unchecked: each one only refuses values that have no code.
  */
 public class LegacyParameter<T> private constructor(
     /** The entry's name, e.g. `UNIT_SYSTEM`. */
@@ -29,30 +31,19 @@ public class LegacyParameter<T> private constructor(
          * up, the treadmill caps belt speeds there.
          */
         public val MAX_SPEED: LegacyParameter<Speed> =
-            LegacyParameter("MAX_SPEED", 0x03) { it.toCode() }
+            LegacyParameter("MAX_SPEED", 0x03, Speed::toCode)
 
         /** The speed the belt ramps to when it starts, 0 to 25.5 km/h. */
         public val STARTUP_SPEED: LegacyParameter<Speed> =
-            LegacyParameter("STARTUP_SPEED", 0x04) { it.toCode() }
+            LegacyParameter("STARTUP_SPEED", 0x04, Speed::toCode)
 
-        /** How the belt is started: [StartupType.REMOTE_CONTROL] or [StartupType.INTELLIGENT]. */
+        /** How the belt is started; [StartupType.WRITABLE] only. */
         public val STARTUP_TYPE: LegacyParameter<StartupType> =
-            LegacyParameter("STARTUP_TYPE", 0x05) {
-                require(it != StartupType.UNKNOWN) { "Can't set startup type $it" }
-                checkNotNull(it.code)
-            }
+            LegacyParameter("STARTUP_TYPE", 0x05, StartupType::writableCode)
 
-        /**
-         * How strongly the belt follows the user in [Mode.AUTO]: [Sensitivity.HIGH],
-         * [Sensitivity.MEDIUM] or [Sensitivity.LOW].
-         */
+        /** How strongly the belt follows the user in [Mode.AUTO]; [Sensitivity.WRITABLE] only. */
         public val SENSITIVITY: LegacyParameter<Sensitivity> =
-            LegacyParameter("SENSITIVITY", 0x06) {
-                require(it in setOf(Sensitivity.HIGH, Sensitivity.MEDIUM, Sensitivity.LOW)) {
-                    "Can't set sensitivity $it"
-                }
-                checkNotNull(it.code)
-            }
+            LegacyParameter("SENSITIVITY", 0x06, Sensitivity::writableCode)
 
         /**
          * The readouts shown on the console, at least one. None
@@ -63,15 +54,12 @@ public class LegacyParameter<T> private constructor(
             PanelReadout.toBitmask(it)
         }
 
-        /** The units the console shows: [UnitSystem.METRIC] or [UnitSystem.IMPERIAL]. */
+        /** The units the console shows; [UnitSystem.WRITABLE] only. */
         public val UNIT_SYSTEM: LegacyParameter<UnitSystem> =
-            LegacyParameter("UNIT_SYSTEM", 0x08) {
-                require(it != UnitSystem.UNKNOWN) { "Can't set unit system $it" }
-                checkNotNull(it.code)
-            }
+            LegacyParameter("UNIT_SYSTEM", 0x08, UnitSystem::writableCode)
 
         /** While it is on, the treadmill ignores the remote and the start/stop toggle. */
         public val CHILD_LOCK: LegacyParameter<Boolean> =
-            LegacyParameter("CHILD_LOCK", 0x09) { if (it) 1u else 0u }
+            LegacyParameter("CHILD_LOCK", 0x09, UInt::fromBoolean)
     }
 }

@@ -41,6 +41,7 @@ fun main(args: Array<String>) {
         PropertiesCommand(),
         ScanCommand(),
         SetLegacyParameterCommand(),
+        SetPropertyCommand(),
         SpeedCommand(),
         StartCommand(),
         StatusCommand(),

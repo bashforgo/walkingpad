@@ -10,7 +10,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
  * counters stay 0. Unchecked: doesn't check the child lock.
  */
 public suspend fun WalkingPad.startCalibration() {
-    write(calibrationStartRequest)
+    enqueue(calibrationStartRequest)
 }
 
 /**
@@ -19,5 +19,5 @@ public suspend fun WalkingPad.startCalibration() {
  * also while the belt runs.
  */
 public suspend fun WalkingPad.stopCalibration() {
-    write(calibrationStopRequest)
+    enqueue(calibrationStopRequest)
 }

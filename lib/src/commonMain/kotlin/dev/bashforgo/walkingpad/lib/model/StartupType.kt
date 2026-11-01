@@ -11,7 +11,17 @@ public enum class StartupType(internal val code: UInt?) {
     /** A code with no other entry. */
     UNKNOWN(null);
 
-    internal companion object {
-        fun fromCode(code: UInt): StartupType = entries.firstOrNull { it.code == code } ?: UNKNOWN
+    /** This entry's code; fails if it isn't in [WRITABLE]. */
+    internal fun writableCode(): UInt {
+        require(this in WRITABLE) { "Can't set startup type $this" }
+        return checkNotNull(code)
+    }
+
+    public companion object {
+        /** The startup types the treadmill can be set to. */
+        public val WRITABLE: Set<StartupType> = setOf(REMOTE_CONTROL, INTELLIGENT)
+
+        internal fun fromCode(code: UInt): StartupType =
+            entries.firstOrNull { it.code == code } ?: UNKNOWN
     }
 }

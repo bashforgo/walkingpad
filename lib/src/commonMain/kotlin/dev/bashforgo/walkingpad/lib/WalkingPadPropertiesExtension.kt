@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.MAX_PROPERTIES_PER_REQUEST
+import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.frames
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.propertiesRequest
@@ -33,23 +34,31 @@ public suspend fun WalkingPad.properties(
 ): PropertyValues {
     require(properties.isNotEmpty()) { "No properties to read" }
     require(retries >= 0) { "Retries must not be negative: $retries" }
-    return readProperties(replies, { write(it) }, properties, retries, REPLY_TIMEOUT)
+    return checkNotNull(reportedProperties(properties, retries)) {
+        "No reply to reading $properties"
+    }
 }
 
+/** [properties], or null if nothing replies. */
+internal suspend fun WalkingPad.reportedProperties(
+    properties: Set<Property<*>>,
+    retries: Int = WalkingPad.DEFAULT_PROPERTY_RETRIES
+): PropertyValues? = readProperties(replies, this::enqueue, properties, retries, REPLY_TIMEOUT)
+
 /**
- * Reads these [properties] by [write]ing `B1` requests and collecting the `B2` frames among
+ * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
  * [replies]. Every frame that comes during the read fills in values, whichever request it
  * answers. Each round asks for all properties still missing, in as few requests as fit; each
  * request waits until its properties are in, or for [replyTimeout]. After the first round, up to
- * [retries] more. Fails only if no `B2` frame comes at all.
+ * [retries] more. Null if no `B2` frame comes at all.
  */
 internal suspend fun readProperties(
     replies: Flow<ByteArray>,
-    write: suspend (ByteArray) -> Unit,
+    enqueue: suspend (Request) -> Unit,
     properties: Set<Property<*>>,
     retries: Int,
     replyTimeout: Duration
-): PropertyValues = coroutineScope {
+): PropertyValues? = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
     // Undispatched, so it subscribes to the replies before the first request goes out.
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
@@ -60,7 +69,7 @@ internal suspend fun readProperties(
         val missing = properties - values.value.keys
         if (missing.isEmpty() || retriesLeft < 0) return
         missing.chunked(MAX_PROPERTIES_PER_REQUEST).forEach { chunk ->
-            write(propertiesRequest(chunk.toSet()))
+            enqueue(propertiesRequest(chunk.toSet()))
             withTimeoutOrNull(replyTimeout) { values.first { it.keys.containsAll(chunk) } }
         }
         ask(retriesLeft - 1)
@@ -68,6 +77,6 @@ internal suspend fun readProperties(
 
     ask(retries)
     listening.cancel()
-    check(values.value.isNotEmpty()) { "No reply to reading $properties" }
-    PropertyValues(values.value.filterKeys { it in properties })
+    values.value.takeIf { it.isNotEmpty() }
+        ?.let { reported -> PropertyValues(reported.filterKeys { it in properties }) }
 }

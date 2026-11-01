@@ -10,7 +10,7 @@ import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
 import dev.bashforgo.walkingpad.lib.DEFAULT_PROPERTY_RETRIES
-import dev.bashforgo.walkingpad.lib.DEFAULT_STATUS_POLL_INTERVAL
+import dev.bashforgo.walkingpad.lib.DEFAULT_THROTTLE_INTERVAL
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -30,14 +30,20 @@ internal fun SuspendingCliktCommand.scanTimeout() =
         .convert { it.seconds }
         .default(DEFAULT_SCAN_TIMEOUT)
 
+internal fun SuspendingCliktCommand.throttleInterval() = option(
+    "--throttle",
+    help = "Least time between two frames sent, e.g. 200ms"
+)
+    .duration()
+    .default(WalkingPad.DEFAULT_THROTTLE_INTERVAL)
+    .check("must be positive", Duration::isPositive)
+
 internal fun SuspendingCliktCommand.pollInterval() = option(
     "-i",
     "--interval",
-    help = "How often to poll, e.g. 500ms or 2s"
+    help = "How often to poll, e.g. 500ms or 2s; at least the throttle (default: 1.5 times it)"
 )
     .duration()
-    .default(WalkingPad.DEFAULT_STATUS_POLL_INTERVAL)
-    .check("must be positive") { it.isPositive() }
 
 internal fun SuspendingCliktCommand.watch(default: Duration) = option(
     "-w",

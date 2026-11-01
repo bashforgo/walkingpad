@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.command.SuspendingCliktCommand
 import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.defaultStatusPollInterval
 import dev.bashforgo.walkingpad.lib.find
 import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.withConnection
@@ -17,6 +18,7 @@ internal class StatusCommand : SuspendingCliktCommand(name = "status") {
 
     private val macAddress by macAddress()
     private val scanTimeout by scanTimeout()
+    private val throttleInterval by throttleInterval()
     private val pollInterval by pollInterval()
     private val watch by watch(Duration.INFINITE)
 
@@ -24,8 +26,9 @@ internal class StatusCommand : SuspendingCliktCommand(name = "status") {
         val candidate = withTimeoutOrNull(scanTimeout) { WalkingPad.find(macAddress) }
             ?: throw CliktError("WalkingPad $macAddress not found within $scanTimeout")
         echo("Connecting to $candidate")
-        WalkingPad.withConnection(candidate) { walkingPad ->
-            withTimeoutOrNull(watch) { walkingPad.status(pollInterval).collect { echo(it) } }
+        WalkingPad.withConnection(candidate, throttleInterval) { walkingPad ->
+            val interval = pollInterval ?: walkingPad.defaultStatusPollInterval
+            withTimeoutOrNull(watch) { walkingPad.status(interval).collect(::echo) }
         }
     }
 }

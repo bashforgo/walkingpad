@@ -28,7 +28,7 @@ class PropertiesFrameTest {
                     Property.MAX_SPEED,
                     Property.NO_LOAD_STOP
                 )
-            )
+            ).frame
         )
     }
 
@@ -36,7 +36,7 @@ class PropertiesFrameTest {
     fun propertiesRequestFitsOneWrite() {
         assertEquals(
             20,
-            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST).toSet()).size
+            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST).toSet()).frame.size
         )
     }
 
@@ -106,5 +106,21 @@ class PropertiesFrameTest {
     @Test
     fun ignoresOtherFramesForProperties() {
         assertNull(parseProperties(statusReply))
+    }
+
+    // The frame for imperial.
+    @Test
+    fun propertyWriteRequestCarriesLengthIdAndValue() {
+        assertContentEquals(
+            bytes("F7 B3 02 17 01 CD FD"),
+            propertyWriteRequest(Property.UNIT_SYSTEM, 1u).frame
+        )
+    }
+
+    @Test
+    fun propertyWriteRequestRefusesAValueOverItsLength() {
+        assertFailsWith<IllegalArgumentException> {
+            propertyWriteRequest(Property.MAX_SPEED, 256u)
+        }
     }
 }

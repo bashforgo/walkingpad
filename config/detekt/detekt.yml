@@ -5,3 +5,7 @@ style:
   MagicNumber:
     # Enum arguments are wire codes, already named by their entry.
     ignoreEnums: true
+coroutines:
+  InjectDispatcher:
+    # Tests that need real threads take a real dispatcher; the rule is for production code.
+    excludes: ['**/commonTest/**', '**/jvmTest/**', '**/androidHostTest/**']

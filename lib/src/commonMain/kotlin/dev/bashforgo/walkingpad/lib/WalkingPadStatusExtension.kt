@@ -4,7 +4,6 @@ import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -12,30 +11,32 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 
-/**
- * How often [WalkingPad.status] polls unless told otherwise. One frame per 1000 ms
- * tick, a status poll when nothing else is queued, is known to work.
- */
-public val WalkingPad.Companion.DEFAULT_STATUS_POLL_INTERVAL: Duration get() = 1.seconds
+// Leaves room in the queue for other requests between polls.
+private const val DEFAULT_POLL_TO_THROTTLE = 1.5
+
+/** How often [status] polls unless told otherwise: 1.5 times the [WalkingPad.throttleInterval]. */
+public val WalkingPad.defaultStatusPollInterval: Duration
+    get() = throttleInterval * DEFAULT_POLL_TO_THROTTLE
 
 /**
- * The connected treadmill's [Status], polled every [pollInterval] while collected. Polling only
- * reads; it never changes the belt.
+ * The connected treadmill's [Status], polled every [pollInterval] while collected, never more
+ * often than the [WalkingPad.throttleInterval]. Polls wait behind belt control and settings.
+ * Polling only reads; it never changes the belt.
  */
-public fun WalkingPad.status(
-    pollInterval: Duration = WalkingPad.DEFAULT_STATUS_POLL_INTERVAL
-): Flow<Status> {
-    require(pollInterval.isPositive()) { "Poll interval must be positive: $pollInterval" }
+public fun WalkingPad.status(pollInterval: Duration = defaultStatusPollInterval): Flow<Status> {
+    require(pollInterval >= throttleInterval) {
+        "Poll interval $pollInterval is shorter than the throttle interval $throttleInterval"
+    }
     return channelFlow {
         replies.onSubscription { launch { pollStatus(this@status, pollInterval) } }
             .mapNotNull(::parseStatus)
-            .collect { send(it) }
+            .collect(::send)
     }
 }
 
 private suspend fun pollStatus(walkingPad: WalkingPad, pollInterval: Duration): Nothing {
     while (true) {
-        walkingPad.write(statusRequest)
+        walkingPad.enqueue(statusRequest)
         delay(pollInterval)
     }
 }

@@ -24,7 +24,12 @@ class LegacyParametersTest {
 
         assertEquals(parseParameters(parametersReply), parameters)
         assertEquals(
-            listOf(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC).asList()),
+            listOf(
+                legacyParameterRequest(
+                    LegacyParameter.UNIT_SYSTEM,
+                    UnitSystem.METRIC
+                ).frame.asList()
+            ),
             peripheral.requests()
         )
     }
@@ -52,5 +57,5 @@ class LegacyParametersTest {
         return walkingPad.withConnection { walkingPad.block() }
     }
 
-    private fun FakePeripheral.requests() = writes.map { it.asList() }
+    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 }

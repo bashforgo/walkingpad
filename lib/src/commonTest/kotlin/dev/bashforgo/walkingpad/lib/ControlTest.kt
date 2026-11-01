@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
@@ -71,6 +72,41 @@ class ControlTest {
 
         assertNull(peripheral.connected { start() })
         assertEquals(frames(statusRequest), peripheral.requests())
+    }
+
+    @Test
+    fun toggleStartsWhenReadyInManualMode() = runTest {
+        val peripheral = treadmill(readyManualReply)
+
+        peripheral.connected { toggleStartStop() }
+
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+    }
+
+    @Test
+    fun toggleStopsWhenRunning() = runTest {
+        val peripheral = treadmill(statusReply)
+
+        peripheral.connected { toggleStartStop() }
+
+        assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
+    }
+
+    @Test
+    fun toggleDoesNothingInAutoMode() = runTest {
+        val peripheral = treadmill(readyAutoReply)
+
+        assertNull(peripheral.connected { toggleStartStop() })
+        assertEquals(frames(statusRequest), peripheral.requests())
+    }
+
+    @Test
+    fun rawToggleSendsTheToggleUnchecked() = runTest {
+        val peripheral = treadmill(readyAutoReply)
+
+        peripheral.connected { rawToggleStartStop() }
+
+        assertEquals(frames(startStopRequest), peripheral.requests())
     }
 
     @Test
@@ -146,7 +182,7 @@ class ControlTest {
         return walkingPad.withConnection { walkingPad.block() }
     }
 
-    private fun FakePeripheral.requests() = writes.map { it.asList() }
+    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 
-    private fun frames(vararg frames: ByteArray) = frames.map { it.asList() }
+    private fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
 }

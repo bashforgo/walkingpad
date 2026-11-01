@@ -17,7 +17,7 @@ class ParametersTest {
         val parameters = peripheral.connected { parameters() }
 
         assertEquals(parseParameters(parametersReply), parameters)
-        assertEquals(listOf(parametersQuery.asList()), peripheral.requests())
+        assertEquals(listOf(parametersQuery.frame.asList()), peripheral.requests())
     }
 
     @Test
@@ -30,7 +30,7 @@ class ParametersTest {
         }
 
         assertEquals(
-            listOf(calibrationStartRequest.asList(), calibrationStopRequest.asList()),
+            listOf(calibrationStartRequest.frame.asList(), calibrationStopRequest.frame.asList()),
             peripheral.requests()
         )
     }
@@ -46,5 +46,5 @@ class ParametersTest {
         return walkingPad.withConnection { walkingPad.block() }
     }
 
-    private fun FakePeripheral.requests() = writes.map { it.asList() }
+    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 }

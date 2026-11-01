@@ -7,6 +7,8 @@ public enum class Mode(internal val code: UInt?) {
 
     /** The belt runs at the speed it's given. */
     MANUAL(1u),
+
+    /** Soft powered off; see `BeltState.STANDBY`. */
     STANDBY(2u),
 
     /** Meaning unknown. */
@@ -24,7 +26,16 @@ public enum class Mode(internal val code: UInt?) {
     /** A code with no other entry. */
     UNKNOWN(null);
 
-    internal companion object {
-        fun fromCode(code: UInt): Mode = entries.firstOrNull { it.code == code } ?: UNKNOWN
+    /** This entry's code; fails if it isn't in [WRITABLE]. */
+    internal fun writableCode(): UInt {
+        require(this in WRITABLE) { "Can't set mode $this" }
+        return checkNotNull(code)
+    }
+
+    public companion object {
+        /** The modes the treadmill can be set to. */
+        public val WRITABLE: Set<Mode> = setOf(AUTO, MANUAL, STANDBY)
+
+        internal fun fromCode(code: UInt): Mode = entries.firstOrNull { it.code == code } ?: UNKNOWN
     }
 }

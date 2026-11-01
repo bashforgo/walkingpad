@@ -34,12 +34,13 @@ internal val walkingPadServices: List<DiscoveredService> = listOf(
 /**
  * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
  * and each write is answered on the notify characteristic with the notifications [answer] gives,
- * later, as BLE does.
+ * later, as BLE does. A write [failure] picks fails instead.
  */
 @OptIn(ExperimentalKableApi::class)
 internal class FakePeripheral(
     context: CoroutineContext,
     private val discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices),
+    private val failure: (ByteArray) -> Throwable? = { null },
     private val answer: (ByteArray) -> List<ByteArray>
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
@@ -87,6 +88,7 @@ internal class FakePeripheral(
         require(characteristic == WRITE_CHARACTERISTIC) { "Wrote to $characteristic" }
         require(writeType == WriteType.WithoutResponse) { "Wrote $writeType" }
         val connection = checkNotNull(state.value as? State.Connected) { "Not connected" }.scope
+        failure(data)?.let { throw it }
         written += data
         connection.launch { answer(data).forEach { notifications.emit(it) } }
     }
