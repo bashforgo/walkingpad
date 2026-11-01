@@ -6,7 +6,13 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.transform
 
 private const val END: Byte = 0xFD.toByte()
-private const val PROPERTY_VALUES_OVERHEAD = 5
+
+private const val REQUEST_START: Byte = 0xF7.toByte()
+
+internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
+    val body = byteArrayOf(command) + payload
+    return Request(byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + END, priority)
+}
 
 /**
  * The valid reply frames in a stream of notifications. A notification can hold several frames
@@ -31,6 +37,7 @@ private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteA
 }
 
 private const val REPLY_START: Byte = 0xF8.toByte()
+private const val PROPERTY_VALUES_OVERHEAD = 5
 private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
 private tailrec fun resync(buffer: List<Byte>): List<Byte> {
@@ -69,13 +76,6 @@ private fun getExpectedLength(buffer: List<Byte>): Int? {
 
         else -> null
     }
-}
-
-private const val REQUEST_START: Byte = 0xF7.toByte()
-
-internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
-    val body = byteArrayOf(command) + payload
-    return Request(byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + END, priority)
 }
 
 private fun checksum(body: List<Byte>): Byte = body.sumOf(Byte::toInt).toByte()

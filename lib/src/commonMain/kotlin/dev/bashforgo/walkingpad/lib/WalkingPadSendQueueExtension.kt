@@ -26,9 +26,6 @@ internal val WRITE_CHARACTERISTIC =
  */
 public val WalkingPad.Companion.DEFAULT_THROTTLE_INTERVAL: Duration get() = 200.milliseconds
 
-/** A caller's [request] handed to the sender, which completes [sent] once it's written. */
-internal class Submission(val request: Request, val sent: CompletableDeferred<Unit>)
-
 /**
  * Queues [request] and suspends until it's written. Fails at once when not connected, and when
  * the connection ends before it's written.
@@ -74,6 +71,9 @@ internal fun transmit(walkingPad: WalkingPad, connection: CoroutineScope) {
         generateSequence(sendQueue::poll).forEach { item -> item.fail(disconnected()) }
     }
 }
+
+/** A caller's [request] handed to the sender, which completes [sent] once it's written. */
+internal class Submission(val request: Request, val sent: CompletableDeferred<Unit>)
 
 private fun disconnected() = IllegalStateException("Disconnected")
 

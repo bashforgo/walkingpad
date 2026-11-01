@@ -23,14 +23,6 @@ import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
-/** Both WalkingPad characteristics, as service discovery finds them. */
-internal val walkingPadServices: List<DiscoveredService> = listOf(
-    FakeService(
-        WALKINGPAD_SERVICE,
-        listOf(FakeCharacteristic(NOTIFY_CHARACTERISTIC), FakeCharacteristic(WRITE_CHARACTERISTIC))
-    )
-)
-
 /**
  * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
  * and each write is answered on the notify characteristic with the notifications [answer] gives,
@@ -107,6 +99,14 @@ internal class FakePeripheral(
         scope.cancel()
     }
 }
+
+/** Both WalkingPad characteristics, as service discovery finds them. */
+internal val walkingPadServices: List<DiscoveredService> = listOf(
+    FakeService(
+        WALKINGPAD_SERVICE,
+        listOf(FakeCharacteristic(NOTIFY_CHARACTERISTIC), FakeCharacteristic(WRITE_CHARACTERISTIC))
+    )
+)
 
 internal class FakeService(
     override val serviceUuid: Uuid,
