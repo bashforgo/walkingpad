@@ -16,7 +16,7 @@ class SetPropertyTest {
             if (request[1] == 0xB3.toByte()) listOf(maxSpeedEcho) else emptyList()
         }
 
-        val readBack = peripheral.connected { setProperty(Property.MAX_SPEED, Speed(12.0)) }
+        val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
 
         assertEquals(Speed(12.0), readBack)
         assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.requests())
@@ -24,9 +24,9 @@ class SetPropertyTest {
 
     @Test
     fun setPropertyReadsItBackWithoutAnAnswer() = runTest {
-        val peripheral = treadmill(startupTypeReply)
+        val peripheral = fakePeripheral(startupTypeReply)
 
-        val readBack = peripheral.connected {
+        val readBack = peripheral.withConnection {
             setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)
         }
 
@@ -41,7 +41,7 @@ class SetPropertyTest {
     fun setPropertyReadsBackNullWhenNothingReplies() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { emptyList() }
 
-        val readBack = peripheral.connected {
+        val readBack = peripheral.withConnection {
             setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)
         }
 
@@ -50,10 +50,10 @@ class SetPropertyTest {
 
     @Test
     fun setPropertySendsNothingForAValueItRefuses() = runTest {
-        val peripheral = treadmill(startupTypeReply)
+        val peripheral = fakePeripheral(startupTypeReply)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.connected {
+            peripheral.withConnection {
                 setProperty(Property.PANEL, emptySet())
             }
         }
@@ -62,9 +62,9 @@ class SetPropertyTest {
 
     @Test
     fun speedsAreSentInTenthsKmh() = runTest {
-        val peripheral = treadmill(connectReadReply)
+        val peripheral = fakePeripheral(connectReadReply)
 
-        val readBack = peripheral.connected { setProperty(Property.MAX_SPEED, Speed(12.0)) }
+        val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
 
         assertEquals(Speed(12.0), readBack)
         assertEquals(
@@ -75,24 +75,17 @@ class SetPropertyTest {
 
     @Test
     fun speedsOverOneByteCantBeSet() = runTest {
-        val peripheral = treadmill(connectReadReply)
+        val peripheral = fakePeripheral(connectReadReply)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.connected { setProperty(Property.MAX_SPEED, Speed(25.6)) }
+            peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(25.6)) }
         }
         assertEquals(emptyList(), peripheral.requests())
     }
 
     // Answers every B1 frame with [reply], and nothing else.
-    private fun TestScope.treadmill(reply: ByteArray) =
+    private fun TestScope.fakePeripheral(reply: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xB1.toByte()) listOf(reply) else emptyList()
         }
-
-    private suspend fun <T> FakePeripheral.connected(block: suspend WalkingPad.() -> T): T {
-        val walkingPad = WalkingPad(this)
-        return walkingPad.withConnection { walkingPad.block() }
-    }
-
-    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 }

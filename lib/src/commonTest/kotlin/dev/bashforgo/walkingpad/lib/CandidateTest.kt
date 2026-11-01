@@ -1,11 +1,11 @@
-package dev.bashforgo.walkingpad.lib.utilities
+package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.ManufacturerData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class MacAddressTest {
+class CandidateTest {
     @Test
     fun readsMacFromScannedManufacturerData() {
         assertEquals(

@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.runTest
 class ExchangeTest {
     @Test
     fun returnsTheFirstReplyParseAccepts() = runTest {
-        val walkingPad = treadmill { listOf(parametersReply, statusReply) }
+        val walkingPad = walkingPad { listOf(parametersReply, statusReply) }
 
         val status = walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
 
@@ -25,7 +25,7 @@ class ExchangeTest {
 
     @Test
     fun failsWhenNoReplyComesInTime() = runTest {
-        val walkingPad = treadmill { emptyList() }
+        val walkingPad = walkingPad { emptyList() }
 
         assertFailsWith<IllegalStateException> {
             walkingPad.withConnection { walkingPad.exchange(statusRequest, ::parseStatus) }
@@ -34,7 +34,7 @@ class ExchangeTest {
 
     @Test
     fun countsTheTimeoutFromTheWriteNotTheQueue() = runTest {
-        val walkingPad = treadmill(throttleInterval = 500.milliseconds) { request ->
+        val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
             if (request.contentEquals(statusRequest.frame)) listOf(statusReply) else emptyList()
         }
 
@@ -47,7 +47,7 @@ class ExchangeTest {
         assertEquals(parseStatus(statusReply), status)
     }
 
-    private fun TestScope.treadmill(
+    private fun TestScope.walkingPad(
         throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
         answer: (ByteArray) -> List<ByteArray>
     ) = WalkingPad(

@@ -5,15 +5,6 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.transform
 
-private const val END: Byte = 0xFD.toByte()
-
-private const val REQUEST_START: Byte = 0xF7.toByte()
-
-internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
-    val body = byteArrayOf(command) + payload
-    return Request(byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + END, priority)
-}
-
 /**
  * The valid reply frames in a stream of notifications. A notification can hold several frames
  * (the treadmill sends `A5` and `B2` in one), so frames are reassembled byte by byte.
@@ -54,7 +45,7 @@ private tailrec fun resync(buffer: List<Byte>): List<Byte> {
 private const val MIN_LENGTH = 4
 
 private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
-    buffer.last() == END &&
+    buffer.last() == FRAME_END &&
     buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
     buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
 
@@ -77,5 +68,3 @@ private fun getExpectedLength(buffer: List<Byte>): Int? {
         else -> null
     }
 }
-
-private fun checksum(body: List<Byte>): Byte = body.sumOf(Byte::toInt).toByte()

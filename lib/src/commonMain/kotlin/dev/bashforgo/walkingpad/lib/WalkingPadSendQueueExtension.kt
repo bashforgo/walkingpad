@@ -1,8 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
-import com.juul.kable.Bluetooth
 import com.juul.kable.WriteType
-import com.juul.kable.characteristicOf
 import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.utilities.hex
 import io.github.oshai.kotlinlogging.KLogger
@@ -16,9 +14,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-internal val WRITE_CHARACTERISTIC =
-    characteristicOf(WALKINGPAD_SERVICE, Bluetooth.BaseUuid + 0xfe02)
 
 /**
  * The default [WalkingPad.throttleInterval]. One frame per 1000 ms tick is known to

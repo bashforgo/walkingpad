@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -40,3 +41,7 @@ private suspend fun pollStatus(walkingPad: WalkingPad, pollInterval: Duration): 
         delay(pollInterval)
     }
 }
+
+/** Sends [request] and returns the [Status] the treadmill answers with. */
+internal suspend fun WalkingPad.exchangeStatus(request: Request): Status =
+    exchange(request, ::parseStatus)

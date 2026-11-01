@@ -1,10 +1,8 @@
 package dev.bashforgo.walkingpad.lib
 
-import com.juul.kable.Bluetooth
 import com.juul.kable.Characteristic
 import com.juul.kable.DiscoveredService
 import com.juul.kable.State
-import com.juul.kable.characteristicOf
 import dev.bashforgo.walkingpad.lib.frames.frames
 import dev.bashforgo.walkingpad.lib.utilities.hex
 import kotlin.time.Duration
@@ -16,9 +14,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-internal val NOTIFY_CHARACTERISTIC =
-    characteristicOf(WALKINGPAD_SERVICE, Bluetooth.BaseUuid + 0xfe01)
 
 /**
  * Connects and starts listening for notifications, suspending until both are done. Returns at

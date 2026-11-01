@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +45,8 @@ class SendQueueTest {
 
     @Test
     fun sendsControlThenSettingsThenReadsEachInTheOrderTheyCame() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(statusRequest)
@@ -55,13 +55,14 @@ class SendQueueTest {
 
         assertEquals(
             frames(statusRequest, speed, mode, unitWrite, modeRead, speedRead),
-            peripheral.frames()
+            peripheral.requests()
         )
     }
 
     @Test
     fun keepsTheOrderTheyCameWithinAPriority() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
         val reads = Property.entries.take(3).map { propertiesRequest(setOf(it)) }
 
         walkingPad.withConnection {
@@ -69,12 +70,13 @@ class SendQueueTest {
             enqueueAll(walkingPad, *reads.toTypedArray())
         }
 
-        assertEquals(frames(statusRequest, *reads.toTypedArray()), peripheral.frames())
+        assertEquals(frames(statusRequest, *reads.toTypedArray()), peripheral.requests())
     }
 
     @Test
     fun letsControlOvertakeReadsThatCameEarlier() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(statusRequest)
@@ -86,14 +88,14 @@ class SendQueueTest {
             }
         }
 
-        assertEquals(frames(statusRequest, speed, modeRead, speedRead), peripheral.frames())
+        assertEquals(frames(statusRequest, speed, modeRead, speedRead), peripheral.requests())
     }
 
     // Pacing
 
     @Test
     fun sendsAtMostOneFramePerThrottleInterval() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection {
             repeat(3) { walkingPad.enqueue(speedRequest(Speed(2.0 + it))) }
@@ -104,7 +106,7 @@ class SendQueueTest {
 
     @Test
     fun usesTheThrottleIntervalItIsGiven() = runTest {
-        val (_, walkingPad) = treadmill(throttleInterval = 500.milliseconds)
+        val walkingPad = WalkingPad(fakePeripheral(), 500.milliseconds)
 
         walkingPad.withConnection {
             repeat(3) { walkingPad.enqueue(speedRequest(Speed(2.0 + it))) }
@@ -115,7 +117,7 @@ class SendQueueTest {
 
     @Test
     fun sendsAtOnceAfterBeingIdle() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
@@ -128,7 +130,7 @@ class SendQueueTest {
 
     @Test
     fun spendsNoThrottleIntervalOnADroppedRequest() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
@@ -146,31 +148,34 @@ class SendQueueTest {
 
     @Test
     fun sendsARequestQueuedTwiceOnce() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
             List(2) { async { walkingPad.enqueue(statusRequest) } }.awaitAll()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.frames())
+        assertEquals(frames(speed, statusRequest), peripheral.requests())
     }
 
     @Test
     fun sendsARequestAgainOnceTheFirstWasWritten() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(statusRequest)
             walkingPad.enqueue(statusRequest)
         }
 
-        assertEquals(frames(statusRequest, statusRequest), peripheral.frames())
+        assertEquals(frames(statusRequest, statusRequest), peripheral.requests())
     }
 
     @Test
     fun sendsAMergedRequestWhileOneOfItsCallersStillWaits() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
@@ -181,14 +186,15 @@ class SendQueueTest {
             waits.await()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.frames())
+        assertEquals(frames(speed, statusRequest), peripheral.requests())
     }
 
     // Giving up
 
     @Test
     fun dropsARequestAllItsCallersGaveUpOn() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
@@ -198,30 +204,29 @@ class SendQueueTest {
             walkingPad.enqueue(mode)
         }
 
-        assertEquals(frames(speed, mode), peripheral.frames())
+        assertEquals(frames(speed, mode), peripheral.requests())
     }
 
     // Failures
 
     @Test
     fun failsOnlyTheCallersOfAFailedWrite() = runTest {
-        val (peripheral, walkingPad) = treadmill(
-            failure = { frame ->
-                IllegalStateException("BLE").takeIf { frame.contentEquals(speed.frame) }
-            }
-        )
+        val peripheral = fakePeripheral { frame ->
+            IllegalStateException("BLE").takeIf { frame.contentEquals(speed.frame) }
+        }
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection {
             assertFailsWith<IllegalStateException> { walkingPad.enqueue(speed) }
             walkingPad.enqueue(mode)
         }
 
-        assertEquals(frames(mode), peripheral.frames())
+        assertEquals(frames(mode), peripheral.requests())
     }
 
     @Test
     fun failsWhatIsQueuedOnDisconnect() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection {
             walkingPad.enqueue(speed)
@@ -234,7 +239,7 @@ class SendQueueTest {
 
     @Test
     fun failsWhatIsQueuedWhenTheConnectionEndedBeforeSendingStarted() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
         val endedConnection =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
 
@@ -245,14 +250,14 @@ class SendQueueTest {
 
     @Test
     fun failsAtOnceWhenNeverConnected() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         assertFailsWith<IllegalStateException> { walkingPad.enqueue(statusRequest) }
     }
 
     @Test
     fun failsAtOnceAfterDisconnecting() = runTest {
-        val (_, walkingPad) = treadmill()
+        val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { walkingPad.enqueue(speed) }
         runCurrent()
@@ -262,20 +267,22 @@ class SendQueueTest {
 
     @Test
     fun sendsAgainAfterReconnecting() = runTest {
-        val (peripheral, walkingPad) = treadmill()
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { walkingPad.enqueue(speed) }
         runCurrent()
         walkingPad.withConnection { walkingPad.enqueue(mode) }
 
-        assertEquals(frames(speed, mode), peripheral.frames())
+        assertEquals(frames(speed, mode), peripheral.requests())
     }
 
     // Concurrency
 
     @Test
     fun sendsEachOfManyRequestsFromManyThreadsOnce() = runTest {
-        val (peripheral, walkingPad) = treadmill(throttleInterval = 1.milliseconds)
+        val peripheral = fakePeripheral()
+        val walkingPad = WalkingPad(peripheral, 1.milliseconds)
         val requests = (0 until 100).map { speedRequest(Speed(it / 10.0)) }
 
         walkingPad.withConnection {
@@ -285,47 +292,17 @@ class SendQueueTest {
         }
 
         assertEquals(requests.size, peripheral.writes.size)
-        assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.frames().toSet())
-    }
-
-    // Settings
-
-    @Test
-    fun refusesAThrottleIntervalThatIsNotPositive() = runTest {
-        assertFailsWith<IllegalArgumentException> { treadmill(throttleInterval = Duration.ZERO) }
-    }
-
-    @Test
-    fun pollsEveryOneAndAHalfThrottleIntervalsByDefault() = runTest {
-        val (_, walkingPad) = treadmill(throttleInterval = 500.milliseconds)
-
-        assertEquals(750.milliseconds, walkingPad.defaultStatusPollInterval)
-    }
-
-    @Test
-    fun refusesToPollMoreOftenThanTheThrottleAllows() = runTest {
-        val (_, walkingPad) = treadmill()
-
-        assertFailsWith<IllegalArgumentException> { walkingPad.status(100.milliseconds) }
+        assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.requests().toSet())
     }
 
     // Answers nothing; notes the virtual time of each written frame.
-    private fun TestScope.treadmill(
-        throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
-        failure: (ByteArray) -> Throwable? = { null }
-    ): Pair<FakePeripheral, WalkingPad> {
-        val peripheral = FakePeripheral(backgroundScope.coroutineContext, failure = failure) {
+    private fun TestScope.fakePeripheral(failure: (ByteArray) -> Throwable? = { null }) =
+        FakePeripheral(backgroundScope.coroutineContext, failure = failure) {
             writtenAt += currentTime
             emptyList()
         }
-        return peripheral to WalkingPad(peripheral, throttleInterval)
-    }
 
     // Queues all of [requests] at once and waits until they're written.
     private suspend fun enqueueAll(walkingPad: WalkingPad, vararg requests: Request) =
         coroutineScope { requests.forEach { launch { walkingPad.enqueue(it) } } }
-
-    private fun FakePeripheral.frames() = writes.map(ByteArray::asList)
-
-    private fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
 }

@@ -1,8 +1,9 @@
 package dev.bashforgo.walkingpad.lib.legacy
 
 import dev.bashforgo.walkingpad.lib.WalkingPad
-import dev.bashforgo.walkingpad.lib.exchangeParameters
+import dev.bashforgo.walkingpad.lib.exchange
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
+import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import dev.bashforgo.walkingpad.lib.model.Parameters
 
 /**
@@ -13,4 +14,4 @@ import dev.bashforgo.walkingpad.lib.model.Parameters
 public suspend fun <T> WalkingPad.setLegacyParameter(
     parameter: LegacyParameter<T>,
     value: T
-): Parameters = exchangeParameters(legacyParameterRequest(parameter, value))
+): Parameters = exchange(legacyParameterRequest(parameter, value), ::parseParameters)

@@ -1,7 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.Request
-import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Duration
@@ -46,7 +45,3 @@ internal suspend fun <T : Any> WalkingPad.exchangeOrNull(
  */
 internal suspend fun WalkingPad.sendIf(request: Request, condition: (Status) -> Boolean): Status? =
     if (condition(exchangeStatus(statusRequest))) exchangeStatus(request) else null
-
-/** Sends [request] and returns the [Status] the treadmill answers with. */
-internal suspend fun WalkingPad.exchangeStatus(request: Request): Status =
-    exchange(request, ::parseStatus)

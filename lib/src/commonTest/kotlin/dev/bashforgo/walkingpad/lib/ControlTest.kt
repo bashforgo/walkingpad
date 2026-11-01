@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.lib
 
-import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
@@ -19,9 +18,9 @@ import kotlinx.coroutines.test.runTest
 class ControlTest {
     @Test
     fun startTogglesWhenReadyInManualMode() = runTest {
-        val peripheral = treadmill(readyManualReply)
+        val peripheral = fakePeripheral(readyManualReply)
 
-        val answer = peripheral.connected { start() }
+        val answer = peripheral.withConnection { start() }
 
         assertEquals(parseStatus(readyManualReply), answer)
         assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
@@ -29,154 +28,145 @@ class ControlTest {
 
     @Test
     fun startDoesNothingInAutoMode() = runTest {
-        val peripheral = treadmill(readyAutoReply)
+        val peripheral = fakePeripheral(readyAutoReply)
 
-        assertNull(peripheral.connected { start() })
+        assertNull(peripheral.withConnection { start() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun stopTogglesWhenRunning() = runTest {
-        val peripheral = treadmill(statusReply)
+        val peripheral = fakePeripheral(statusReply)
 
-        peripheral.connected { stop() }
+        peripheral.withConnection { stop() }
 
         assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
     }
 
     @Test
     fun stopDoesNothingWhenReady() = runTest {
-        val peripheral = treadmill(readyManualReply)
+        val peripheral = fakePeripheral(readyManualReply)
 
-        assertNull(peripheral.connected { stop() })
+        assertNull(peripheral.withConnection { stop() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun stopDoesNothingDuringTheCountdown() = runTest {
-        val peripheral = treadmill(countdownReply)
+        val peripheral = fakePeripheral(countdownReply)
 
-        assertNull(peripheral.connected { stop() })
+        assertNull(peripheral.withConnection { stop() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun startDoesNothingDuringTheCountdown() = runTest {
-        val peripheral = treadmill(countdownReply)
+        val peripheral = fakePeripheral(countdownReply)
 
-        assertNull(peripheral.connected { start() })
+        assertNull(peripheral.withConnection { start() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun toggleStartsWhenReadyInManualMode() = runTest {
-        val peripheral = treadmill(readyManualReply)
+        val peripheral = fakePeripheral(readyManualReply)
 
-        peripheral.connected { toggleStartStop() }
+        peripheral.withConnection { toggleStartStop() }
 
         assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
     }
 
     @Test
     fun toggleStopsWhenRunning() = runTest {
-        val peripheral = treadmill(statusReply)
+        val peripheral = fakePeripheral(statusReply)
 
-        peripheral.connected { toggleStartStop() }
+        peripheral.withConnection { toggleStartStop() }
 
         assertEquals(frames(statusRequest, startStopRequest), peripheral.requests())
     }
 
     @Test
     fun toggleDoesNothingInAutoMode() = runTest {
-        val peripheral = treadmill(readyAutoReply)
+        val peripheral = fakePeripheral(readyAutoReply)
 
-        assertNull(peripheral.connected { toggleStartStop() })
+        assertNull(peripheral.withConnection { toggleStartStop() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun rawToggleSendsTheToggleUnchecked() = runTest {
-        val peripheral = treadmill(readyAutoReply)
+        val peripheral = fakePeripheral(readyAutoReply)
 
-        peripheral.connected { rawToggleStartStop() }
+        peripheral.withConnection { rawToggleStartStop() }
 
         assertEquals(frames(startStopRequest), peripheral.requests())
     }
 
     @Test
     fun powerOnWakesIntoManualMode() = runTest {
-        val peripheral = treadmill(standbyReply)
+        val peripheral = fakePeripheral(standbyReply)
 
-        peripheral.connected { powerOn() }
+        peripheral.withConnection { powerOn() }
 
         assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.requests())
     }
 
     @Test
     fun powerOnDoesNothingWhenOn() = runTest {
-        val peripheral = treadmill(readyManualReply)
+        val peripheral = fakePeripheral(readyManualReply)
 
-        assertNull(peripheral.connected { powerOn() })
+        assertNull(peripheral.withConnection { powerOn() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun powerOffDoesNothingInStandby() = runTest {
-        val peripheral = treadmill(standbyReply)
+        val peripheral = fakePeripheral(standbyReply)
 
-        assertNull(peripheral.connected { powerOff() })
+        assertNull(peripheral.withConnection { powerOff() })
         assertEquals(frames(statusRequest), peripheral.requests())
     }
 
     @Test
     fun togglePowerPutsARunningTreadmillInStandby() = runTest {
-        val peripheral = treadmill(statusReply)
+        val peripheral = fakePeripheral(statusReply)
 
-        peripheral.connected { togglePower() }
+        peripheral.withConnection { togglePower() }
 
         assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.requests())
     }
 
     @Test
     fun togglePowerWakesAStandbyTreadmillIntoManualMode() = runTest {
-        val peripheral = treadmill(standbyReply)
+        val peripheral = fakePeripheral(standbyReply)
 
-        peripheral.connected { togglePower() }
+        peripheral.withConnection { togglePower() }
 
         assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.requests())
     }
 
     @Test
     fun setSafeSpeedSendsASpeedWithinTheLimits() = runTest {
-        val peripheral = treadmill(statusReply)
+        val peripheral = fakePeripheral(statusReply)
 
-        peripheral.connected { setSafeSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
+        peripheral.withConnection { setSafeSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
 
         assertEquals(frames(speedRequest(Speed(5.0))), peripheral.requests())
     }
 
     @Test
     fun setSafeSpeedSendsNothingOutsideTheLimits() = runTest {
-        val peripheral = treadmill(statusReply)
+        val peripheral = fakePeripheral(statusReply)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.connected { setSafeSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
+            peripheral.withConnection { setSafeSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
         }
         assertEquals(frames(), peripheral.requests())
     }
 
     // Answers every A2 frame, poll or control, with this status, as the treadmill does.
-    private fun TestScope.treadmill(status: ByteArray) =
+    private fun TestScope.fakePeripheral(status: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xA2.toByte()) listOf(status) else emptyList()
         }
-
-    private suspend fun <T> FakePeripheral.connected(block: suspend WalkingPad.() -> T): T {
-        val walkingPad = WalkingPad(this)
-        return walkingPad.withConnection { walkingPad.block() }
-    }
-
-    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
-
-    private fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
 }

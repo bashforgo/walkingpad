@@ -10,6 +10,7 @@ import com.juul.kable.Identifier
 import com.juul.kable.Peripheral
 import com.juul.kable.State
 import com.juul.kable.WriteType
+import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.coroutines.CoroutineContext
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
@@ -99,6 +100,17 @@ internal class FakePeripheral(
         scope.cancel()
     }
 }
+
+/** Runs [block] on a [WalkingPad] connected through this fake. */
+internal suspend fun <T> FakePeripheral.withConnection(block: suspend WalkingPad.() -> T): T {
+    val walkingPad = WalkingPad(this)
+    return walkingPad.withConnection { walkingPad.block() }
+}
+
+/** The frames written, to compare with [frames]. */
+internal fun FakePeripheral.requests() = writes.map(ByteArray::asList)
+
+internal fun frames(vararg requests: Request) = requests.map { it.frame.asList() }
 
 /** Both WalkingPad characteristics, as service discovery finds them. */
 internal val walkingPadServices: List<DiscoveredService> = listOf(

@@ -1,7 +1,8 @@
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.Advertisement
-import dev.bashforgo.walkingpad.lib.utilities.macAddress
+import com.juul.kable.ManufacturerData
+import dev.bashforgo.walkingpad.lib.utilities.hex
 
 /** A scanned device that advertises the WalkingPad service. */
 public class Candidate internal constructor(internal val advertisement: Advertisement) {
@@ -13,4 +14,20 @@ public class Candidate internal constructor(internal val advertisement: Advertis
     public val rssi: Int get() = advertisement.rssi
 
     override fun toString(): String = "Candidate(name=$name, macAddress=$macAddress, rssi=$rssi)"
+}
+
+private const val MAC_BYTES = 6
+private const val COMPANY_CODE_BYTES = 2
+
+/**
+ * The treadmill puts its MAC address in the manufacturer data: the little-endian "company
+ * identifier" holds the first two bytes and the data the other four. Confirmed against the
+ * address BlueZ shows.
+ */
+internal fun macAddress(manufacturerData: ManufacturerData): String? = with(manufacturerData) {
+    val companyBytes =
+        ByteArray(COMPANY_CODE_BYTES) { (code shr (Byte.SIZE_BITS * it)).toByte() }
+    (companyBytes + data)
+        .takeIf { it.size == MAC_BYTES }
+        ?.let { hex(it, separator = ":") }
 }

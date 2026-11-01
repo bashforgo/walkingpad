@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -59,6 +60,11 @@ class WalkingPadTest {
 
         assertEquals(3, peripheral.connections)
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
+    }
+
+    @Test
+    fun refusesAThrottleIntervalThatIsNotPositive() = runTest {
+        assertFailsWith<IllegalArgumentException> { WalkingPad(fakePeripheral(), Duration.ZERO) }
     }
 
     // Answers like the treadmill did in the captures, the info reply split over notifications.

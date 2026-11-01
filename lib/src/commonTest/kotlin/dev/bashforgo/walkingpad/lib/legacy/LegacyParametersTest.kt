@@ -1,11 +1,12 @@
 package dev.bashforgo.walkingpad.lib.legacy
 
 import dev.bashforgo.walkingpad.lib.FakePeripheral
-import dev.bashforgo.walkingpad.lib.WalkingPad
+import dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.parametersReply
+import dev.bashforgo.walkingpad.lib.requests
 import dev.bashforgo.walkingpad.lib.withConnection
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,30 +17,25 @@ import kotlinx.coroutines.test.runTest
 class LegacyParametersTest {
     @Test
     fun setLegacyParameterSendsItAndReturnsTheReply() = runTest {
-        val peripheral = treadmill()
+        val peripheral = fakePeripheral()
 
-        val parameters = peripheral.connected {
+        val parameters = peripheral.withConnection {
             setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)
         }
 
         assertEquals(parseParameters(parametersReply), parameters)
         assertEquals(
-            listOf(
-                legacyParameterRequest(
-                    LegacyParameter.UNIT_SYSTEM,
-                    UnitSystem.METRIC
-                ).frame.asList()
-            ),
+            frames(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)),
             peripheral.requests()
         )
     }
 
     @Test
     fun setLegacyParameterSendsNothingForAValueItRefuses() = runTest {
-        val peripheral = treadmill()
+        val peripheral = fakePeripheral()
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.connected {
+            peripheral.withConnection {
                 setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.UNKNOWN)
             }
         }
@@ -47,15 +43,8 @@ class LegacyParametersTest {
     }
 
     // Answers every A6 frame with the parameters.
-    private fun TestScope.treadmill() =
+    private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request[1] == 0xA6.toByte()) listOf(parametersReply) else emptyList()
         }
-
-    private suspend fun <T> FakePeripheral.connected(block: suspend WalkingPad.() -> T): T {
-        val walkingPad = WalkingPad(this)
-        return walkingPad.withConnection { walkingPad.block() }
-    }
-
-    private fun FakePeripheral.requests() = writes.map(ByteArray::asList)
 }

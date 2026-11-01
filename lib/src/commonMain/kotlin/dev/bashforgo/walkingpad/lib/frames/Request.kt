@@ -11,6 +11,16 @@ internal class Request(val frame: ByteArray, val priority: Priority) {
     override fun toString(): String = hex(frame)
 }
 
+private const val REQUEST_START: Byte = 0xF7.toByte()
+
+internal fun request(command: Byte, payload: ByteArray, priority: Priority): Request {
+    val body = byteArrayOf(command) + payload
+    return Request(
+        byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + FRAME_END,
+        priority
+    )
+}
+
 /** How soon a queued request is sent: the lowest [rank] first. */
 internal enum class Priority(val rank: Int) {
     /** Starts, stops or changes the belt; never waits behind settings or reads. */
