@@ -24,6 +24,13 @@ public val WalkingPad.Companion.DEFAULT_NUMBER_OF_PROPERTY_RETRIES: Int get() = 
  * Reads these [properties] from the connected treadmill. Read-only. The treadmill often
  * leaves some out of a reply, so those still missing are asked for again, up to [numberOfRetries]
  * times; any still missing then are missing from the values. Fails only if nothing replies.
+ *
+ * **After the treadmill is powered on, this gets no reply until something has asked for
+ * [deviceInfo].** The treadmill ignores property reads until it has answered one device info
+ * request since power-on, on any connection, from any app. But asking for [deviceInfo] while
+ * the belt is stopped ends the workout, so decide which matters more before reading properties
+ * after a power cycle. The same goes for everything built on this: [limits],
+ * [speedSettingLimits] and [setProperty]'s read-back.
  */
 public suspend fun Connection.properties(
     properties: Set<Property<*>>,

@@ -12,6 +12,10 @@ private val ECHO_TIMEOUT = 1.seconds
  * replies to an applied write with the new value, beeps, and sends nothing for one it lost. Without
  * that reply, reads the value instead; null if the treadmill doesn't report it. Fails without
  * sending anything if [property] refuses [value] or it doesn't fit in a frame.
+ *
+ * **Until something has asked for [deviceInfo] since the treadmill was powered on, null doesn't
+ * mean the write was lost.** The treadmill then applies writes and beeps, but sends neither the
+ * reply nor the read value (see [properties]).
  */
 public suspend fun <T> Connection.setProperty(property: WritableProperty<T>, value: T): T? {
     val request = propertyWriteRequest(property, property.encode(value))
