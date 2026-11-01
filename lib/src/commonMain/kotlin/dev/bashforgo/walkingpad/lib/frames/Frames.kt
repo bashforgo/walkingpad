@@ -49,18 +49,23 @@ private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
     buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
     buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
 
-private const val PROPERTY_VALUES: Byte = 0xB2.toByte()
-private val FIXED_LENGTH_REPLIES = setOf(0xA2, 0xA5, 0xA6, 0xA7).map(Int::toByte).toSet()
+private const val RECORD_COMMAND_BYTE: Byte = 0xA7.toByte()
+private val FIXED_LENGTH_REPLIES = setOf(
+    STATUS_COMMAND_BYTE,
+    DEVICE_INFO_COMMAND_BYTE,
+    PARAMETERS_COMMAND_BYTE,
+    RECORD_COMMAND_BYTE
+)
 private const val FIXED_LENGTH = 20
 
 // A-frame lengths are fixed. B2 (`F8 B2 N … CHK FD`) carries N payload bytes; seen on the
 // treadmill.
 private fun getExpectedLength(buffer: List<Byte>): Int? {
-    val command = buffer.getOrNull(1) ?: return null
+    val command = buffer.command ?: return null
     return when (command) {
         in FIXED_LENGTH_REPLIES -> FIXED_LENGTH
 
-        PROPERTY_VALUES -> buffer.getOrNull(2)?.let { payloadLength ->
+        PROPERTY_VALUES_COMMAND_BYTE -> buffer.getOrNull(2)?.let { payloadLength ->
             payloadLength.toUByte().toInt() + PROPERTY_VALUES_OVERHEAD
         }
 

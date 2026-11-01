@@ -37,7 +37,7 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionParametersExtensionKt 
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionPropertiesExtensionKt {
-	public static final fun getDEFAULT_PROPERTY_RETRIES (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)I
+	public static final fun getDEFAULT_NUMBER_OF_PROPERTY_RETRIES (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)I
 	public static final fun properties (Ldev/bashforgo/walkingpad/lib/Connection;Ljava/util/Set;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun properties$default (Ldev/bashforgo/walkingpad/lib/Connection;Ljava/util/Set;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -426,9 +426,9 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getDistance-Dis94vw ()I
 	public final fun getErrorCode-pVg5ArA ()I
 	public final fun getMode ()Ldev/bashforgo/walkingpad/lib/model/Mode;
+	public final fun getNumberOfSteps-pVg5ArA ()I
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public final fun getSpeed-z22dpgQ ()D
-	public final fun getSteps-pVg5ArA ()I
 	public final fun getTime-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

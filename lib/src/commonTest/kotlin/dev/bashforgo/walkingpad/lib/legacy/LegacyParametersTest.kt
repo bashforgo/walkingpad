@@ -2,6 +2,8 @@ package dev.bashforgo.walkingpad.lib.legacy
 
 import dev.bashforgo.walkingpad.lib.FakePeripheral
 import dev.bashforgo.walkingpad.lib.frames
+import dev.bashforgo.walkingpad.lib.frames.PARAMETERS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
@@ -43,6 +45,6 @@ class LegacyParametersTest {
     // Replies to every A6 frame with the parameters.
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request[1] == 0xA6.toByte()) listOf(parametersReply) else emptyList()
+            if (request.command == PARAMETERS_COMMAND_BYTE) listOf(parametersReply) else emptyList()
         }
 }

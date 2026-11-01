@@ -16,8 +16,8 @@ public class Candidate internal constructor(internal val advertisement: Advertis
     override fun toString(): String = "Candidate(name=$name, macAddress=$macAddress, rssi=$rssi)"
 }
 
-private const val MAC_BYTES = 6
-private const val COMPANY_CODE_BYTES = 2
+private const val NUMBER_OF_MAC_BYTES = 6
+private const val NUMBER_OF_COMPANY_CODE_BYTES = 2
 
 /**
  * The treadmill puts its MAC address in the manufacturer data: the little-endian "company
@@ -26,8 +26,10 @@ private const val COMPANY_CODE_BYTES = 2
  */
 internal fun macAddress(manufacturerData: ManufacturerData): String? = with(manufacturerData) {
     val companyBytes =
-        ByteArray(COMPANY_CODE_BYTES) { index -> (code shr (Byte.SIZE_BITS * index)).toByte() }
+        ByteArray(NUMBER_OF_COMPANY_CODE_BYTES) { index ->
+            (code shr (Byte.SIZE_BITS * index)).toByte()
+        }
     (companyBytes + data)
-        .takeIf { bytes -> bytes.size == MAC_BYTES }
+        .takeIf { bytes -> bytes.size == NUMBER_OF_MAC_BYTES }
         ?.let { bytes -> hex(bytes, separator = ":") }
 }

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
+import dev.bashforgo.walkingpad.lib.frames.PROPERTY_VALUES_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,7 +82,7 @@ class PropertiesReadTest {
             testTimeSource.measureTime {
                 assertEquals(
                     PropertyValues(rawValues(handrail, maxSpeed)),
-                    read(backgroundScope, wanted, retries = 2) {
+                    read(backgroundScope, wanted, numberOfRetries = 2) {
                         listOf(rawValues(handrail, maxSpeed))
                     }
                 )
@@ -113,7 +114,7 @@ class PropertiesReadTest {
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
-        retries: Int = 3,
+        numberOfRetries: Int = 3,
         reply: (Set<Property<*>>) -> List<RawPropertyValues>
     ): PropertyValues? = readProperties(
         replies,
@@ -127,7 +128,7 @@ class PropertiesReadTest {
             }
         },
         properties,
-        retries,
+        numberOfRetries,
         REPLY_TIMEOUT
     )
 
@@ -139,7 +140,7 @@ class PropertiesReadTest {
     // `F8 B2 N ID1 V1… CHK FD`; parsing doesn't check the checksum.
     private fun frame(values: RawPropertyValues): ByteArray {
         val payload = values.flatMap { (property, value) -> listOf(property.id.toByte()) + value }
-        return byteArrayOf(0xF8.toByte(), 0xB2.toByte(), payload.size.toByte()) +
+        return byteArrayOf(0xF8.toByte(), PROPERTY_VALUES_COMMAND_BYTE, payload.size.toByte()) +
             payload + byteArrayOf(0, 0xFD.toByte())
     }
 

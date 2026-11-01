@@ -36,14 +36,18 @@ class PropertiesFrameTest {
     fun propertiesRequestFitsOneWrite() {
         assertEquals(
             20,
-            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST).toSet()).frame.size
+            propertiesRequest(
+                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).toSet()
+            ).frame.size
         )
     }
 
     @Test
     fun propertiesRequestRefusesMoreThanFitsOneWrite() {
         assertFailsWith<IllegalArgumentException> {
-            propertiesRequest(Property.entries.take(MAX_PROPERTIES_PER_REQUEST + 1).toSet())
+            propertiesRequest(
+                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet()
+            )
         }
     }
 

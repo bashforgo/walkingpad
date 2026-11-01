@@ -3,6 +3,8 @@ package dev.bashforgo.walkingpad.lib
 import arrow.resilience.Schedule
 import com.juul.kable.DiscoveredService
 import com.juul.kable.State
+import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -48,7 +50,7 @@ class LinkTest {
 
         assertEquals(listOf("Connecting", "Up", "Down", "Connecting", "Up"), links.map(::kind))
         assertEquals(Link.Down(down().cause, 1, 1.seconds), down())
-        assertEquals(2, peripheral.connections)
+        assertEquals(2, peripheral.numberOfConnections)
     }
 
     @Test
@@ -62,10 +64,8 @@ class LinkTest {
         advanceTimeBy(5.seconds)
 
         assertEquals(
-            setOf(0xA2),
-            peripheral.writes.map { frame ->
-                frame[1].toUByte().toInt()
-            }.toSet()
+            setOf(STATUS_COMMAND_BYTE),
+            peripheral.writes.map(ByteArray::command).toSet()
         )
     }
 

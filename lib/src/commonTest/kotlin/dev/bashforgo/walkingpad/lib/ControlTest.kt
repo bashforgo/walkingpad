@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
@@ -167,6 +169,6 @@ class ControlTest {
     // Replies to every A2 frame, poll or control, with this status, as the treadmill does.
     private fun TestScope.fakePeripheral(status: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request[1] == 0xA2.toByte()) listOf(status) else emptyList()
+            if (request.command == STATUS_COMMAND_BYTE) listOf(status) else emptyList()
         }
 }

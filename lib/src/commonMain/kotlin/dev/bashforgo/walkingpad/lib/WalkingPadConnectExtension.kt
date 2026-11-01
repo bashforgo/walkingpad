@@ -96,13 +96,14 @@ private const val NUMBER_OF_CONNECT_RETRIES = 2L
 // Retries only missing characteristics; any other failure goes to the caller at once. Kable's JVM
 // backend cancels the current connection when BlueZ reports a disconnect. That report can arrive
 // after disconnect() returns and would cancel the next one, hence the pause.
-private val CONNECT_RETRIES: Schedule<MissingCharacteristicsException, Long> =
+private val CONNECT_RETRY_SCHEDULE: Schedule<MissingCharacteristicsException, Long> =
     Schedule.spaced<MissingCharacteristicsException>(1.seconds) zipLeft
         Schedule.recurs(NUMBER_OF_CONNECT_RETRIES)
 
-private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope = CONNECT_RETRIES
-    .log { cause, _ -> walkingPad.logger.warn { "${cause.message}; reconnecting" } }
-    .retry { connectOnce(walkingPad) }
+private suspend fun connectWithRetries(walkingPad: WalkingPad): CoroutineScope =
+    CONNECT_RETRY_SCHEDULE
+        .log { cause, _ -> walkingPad.logger.warn { "${cause.message}; reconnecting" } }
+        .retry { connectOnce(walkingPad) }
 
 // A normal connect takes 0.3–11 s. One can also block with no end, e.g. on BlueZ when the device
 // went away meanwhile.

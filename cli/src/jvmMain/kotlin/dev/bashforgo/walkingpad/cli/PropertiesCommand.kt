@@ -23,7 +23,7 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
         "Connect to a WalkingPad, print the values of these properties and disconnect. " +
             "Read-only. Without properties, reads the default connect set."
 
-    private val retries by retries()
+    private val numberOfRetries by numberOfRetries()
     private val properties by argument(
         name = "PROPERTY",
         help = "One of: ${Property.entries.joinToString()}"
@@ -32,7 +32,7 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
         .multiple(default = DEFAULT_PROPERTIES)
 
     override suspend fun run(connection: Connection) {
-        val values = connection.properties(properties.toSet(), retries)
+        val values = connection.properties(properties.toSet(), numberOfRetries)
         properties.distinct().forEach { property ->
             echo("$property = ${values[property] ?: "not reported"}")
         }

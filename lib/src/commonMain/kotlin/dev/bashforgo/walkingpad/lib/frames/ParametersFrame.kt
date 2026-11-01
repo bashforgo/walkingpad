@@ -9,7 +9,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
-private const val PARAMETERS: Byte = 0xA6.toByte()
+internal const val PARAMETERS_COMMAND_BYTE: Byte = 0xA6.toByte()
 private const val CALIBRATION: Byte = 2
 
 private const val QUERY: Byte = 0
@@ -18,46 +18,50 @@ private const val QUERY: Byte = 0
  * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [Parameters] frame.
  */
 internal val parametersQuery: Request =
-    request(PARAMETERS, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
+    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
 
 /** `F7 A6 02 00 00 00 01 A9 FD`: starts the belt calibration. */
 internal val calibrationStartRequest: Request =
-    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 1), Priority.CONTROL)
+    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 1), Priority.CONTROL)
 
 /** `F7 A6 02 00 00 00 00 A8 FD`: ends the belt calibration. */
 internal val calibrationStopRequest: Request =
-    request(PARAMETERS, byteArrayOf(CALIBRATION, 0, 0, 0, 0), Priority.CONTROL)
+    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 0), Priority.CONTROL)
 
 /** `F7 A6 <key> 00 00 00 <value> CHK FD`. */
 internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T): Request {
     val code = parameter.encode(value)
     require(code <= UByte.MAX_VALUE) { "$parameter value doesn't fit in a frame: $value" }
-    return request(PARAMETERS, byteArrayOf(parameter.key, 0, 0, 0, code.toByte()), Priority.SETTING)
+    return request(
+        PARAMETERS_COMMAND_BYTE,
+        byteArrayOf(parameter.key, 0, 0, 0, code.toByte()),
+        Priority.SETTING
+    )
 }
 
-private const val MAX_SPEED = 7
-private const val STARTUP_SPEED = 8
-private const val STARTUP_TYPE = 9
-private const val SENSITIVITY = 10
-private const val PANEL = 11
-private const val CHILD_LOCK = 12
-private const val UNIT_SYSTEM = 13
-private const val MAX_WALKING_SPEED = 14
+private const val INDEX_OF_MAX_SPEED_BYTE = 7
+private const val INDEX_OF_STARTUP_SPEED_BYTE = 8
+private const val INDEX_OF_STARTUP_TYPE_BYTE = 9
+private const val INDEX_OF_SENSITIVITY_BYTE = 10
+private const val INDEX_OF_PANEL_BYTE = 11
+private const val INDEX_OF_CHILD_LOCK_BYTE = 12
+private const val INDEX_OF_UNIT_SYSTEM_BYTE = 13
+private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
 
 /**
  * The [Parameters] in an `A6` frame, or null for any other frame.
  * The goal (bytes 2–5) and calibration (byte 6) are left out.
  */
 internal fun parseParameters(frame: ByteArray): Parameters? {
-    if (frame[1] != PARAMETERS) return null
+    if (frame.command != PARAMETERS_COMMAND_BYTE) return null
     return Parameters(
-        maxSpeed = Speed.fromByte(frame[MAX_SPEED]),
-        startupSpeed = Speed.fromByte(frame[STARTUP_SPEED]),
-        startupType = StartupType.fromByte(frame[STARTUP_TYPE]),
-        sensitivity = Sensitivity.fromByte(frame[SENSITIVITY]),
-        panel = PanelReadout.fromByte(frame[PANEL]),
-        childLock = Boolean.fromByte(frame[CHILD_LOCK]),
-        unitSystem = UnitSystem.fromByte(frame[UNIT_SYSTEM]),
-        maxWalkingSpeed = Speed.fromByte(frame[MAX_WALKING_SPEED])
+        maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
+        startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
+        startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),
+        sensitivity = Sensitivity.fromByte(frame[INDEX_OF_SENSITIVITY_BYTE]),
+        panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
+        childLock = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
+        unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
+        maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE])
     )
 }

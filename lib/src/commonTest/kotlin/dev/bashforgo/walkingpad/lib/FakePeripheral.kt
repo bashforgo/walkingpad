@@ -50,13 +50,13 @@ internal class FakePeripheral(
 
     private val notifications = MutableSharedFlow<ByteArray>()
     private val written = mutableListOf<ByteArray>()
-    private var connectionCount = 0
+    var numberOfConnections = 0
+        private set
 
     val writes: List<ByteArray> get() = written
 
     /** The frames written, to compare with [frames]. */
     val writtenFrames: List<List<Byte>> get() = written.map(ByteArray::asList)
-    val connections: Int get() = connectionCount
 
     /** Runs [block] on a [Connection] through this fake. */
     suspend fun <T> withConnection(block: suspend Connection.() -> T): T =
@@ -67,11 +67,11 @@ internal class FakePeripheral(
         val connectionScope =
             CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
         if (connectHangs) {
-            connectionCount++
+            numberOfConnections++
             awaitCancellation()
         }
-        services.value = discoveries[minOf(connectionCount, discoveries.lastIndex)]
-        connectionCount++
+        services.value = discoveries[minOf(numberOfConnections, discoveries.lastIndex)]
+        numberOfConnections++
         state.value = State.Connected(connectionScope)
         return connectionScope
     }

@@ -9,7 +9,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.long
-import dev.bashforgo.walkingpad.lib.DEFAULT_PROPERTY_RETRIES
+import dev.bashforgo.walkingpad.lib.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
 import dev.bashforgo.walkingpad.lib.DEFAULT_THROTTLE_INTERVAL
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
@@ -53,14 +53,14 @@ internal fun SuspendingCliktCommand.watch(default: Duration) = option(
     .duration()
     .default(default)
 
-internal fun SuspendingCliktCommand.retries() = option(
+internal fun SuspendingCliktCommand.numberOfRetries() = option(
     "-r",
     "--retries",
     help = "How often to ask again for properties left out of a reply"
 )
     .int()
-    .default(WalkingPad.DEFAULT_PROPERTY_RETRIES)
-    .check("must not be negative") { retries -> retries >= 0 }
+    .default(WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES)
+    .check("must not be negative") { numberOfRetries -> numberOfRetries >= 0 }
 
 private fun RawOption.duration() =
     convert("duration") { text -> Duration.parseOrNull(text) ?: fail("Not a duration: $text") }

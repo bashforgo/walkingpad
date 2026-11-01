@@ -131,7 +131,7 @@ private suspend fun WalkingPad.maybeWrite(
 }
 
 // That many requests queued means falling that many throttle intervals behind.
-private const val PRESSURE_WARNING = 5
+private const val NUMBER_OF_REQUESTS_TO_WARN = 5
 
 // Owned by the sender alone, so it needs no locking.
 private class WriteQueue(private val logger: KLogger) {
@@ -155,7 +155,7 @@ private class WriteQueue(private val logger: KLogger) {
         itemsByRequest.getOrPut(pendingWrite.request) {
             Item(pendingWrite.request, nextSequence++).also(heap::add)
         }.waiters += pendingWrite.written
-        if (heap.size >= PRESSURE_WARNING) {
+        if (heap.size >= NUMBER_OF_REQUESTS_TO_WARN) {
             logger.warn { "${heap.size} requests queued; sending falls behind" }
         }
     }

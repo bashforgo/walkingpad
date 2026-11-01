@@ -37,7 +37,7 @@ class StatusFrameTest {
                 mode = Mode.MANUAL,
                 time = 1900.seconds,
                 distance = Distance(2100u),
-                steps = 2864u,
+                numberOfSteps = 2864u,
                 errorCode = 0u,
                 remoteKey = RemoteKey.NONE
             ),

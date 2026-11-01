@@ -2,6 +2,10 @@ package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.DiscoveredService
 import com.juul.kable.State
+import dev.bashforgo.walkingpad.lib.frames.DEVICE_INFO_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
@@ -43,10 +47,8 @@ class WalkingPadTest {
 
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
         assertEquals(
-            listOf(0xA5, 0xB1, 0xA2),
-            peripheral.writes.map { frame ->
-                frame[1].toUByte().toInt()
-            }
+            listOf(DEVICE_INFO_COMMAND_BYTE, READ_PROPERTIES_COMMAND_BYTE, STATUS_COMMAND_BYTE),
+            peripheral.writes.map(ByteArray::command)
         )
     }
 
@@ -56,7 +58,7 @@ class WalkingPadTest {
 
         WalkingPad(peripheral).withConnection {}
 
-        assertEquals(2, peripheral.connections)
+        assertEquals(2, peripheral.numberOfConnections)
     }
 
     @Test
@@ -66,7 +68,7 @@ class WalkingPadTest {
 
         assertFailsWith<IllegalStateException> { walkingPad.withConnection {} }
 
-        assertEquals(3, peripheral.connections)
+        assertEquals(3, peripheral.numberOfConnections)
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
     }
 
@@ -109,7 +111,7 @@ class WalkingPadTest {
         }
 
         assertEquals("Connecting took over 15s", failure.message)
-        assertEquals(1, peripheral.connections)
+        assertEquals(1, peripheral.numberOfConnections)
     }
 
     @Test
@@ -121,15 +123,15 @@ class WalkingPadTest {
     private fun TestScope.fakePeripheral(
         discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices)
     ) = FakePeripheral(backgroundScope.coroutineContext, discoveries) { request ->
-        when (request[1]) {
-            0xA5.toByte() -> listOf(
+        when (request.command) {
+            DEVICE_INFO_COMMAND_BYTE -> listOf(
                 infoReply.copyOfRange(0, 7),
                 infoReply.copyOfRange(7, 20) + recordId
             )
 
-            0xB1.toByte() -> listOf(connectReadReply)
+            READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadReply)
 
-            0xA2.toByte() -> listOf(statusReply)
+            STATUS_COMMAND_BYTE -> listOf(statusReply)
 
             else -> emptyList()
         }

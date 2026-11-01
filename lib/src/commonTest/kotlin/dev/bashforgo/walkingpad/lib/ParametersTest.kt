@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.PARAMETERS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parametersQuery
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import kotlin.test.Test
@@ -10,7 +12,7 @@ class ParametersTest {
     @Test
     fun parametersQueriesAndReturnsTheReply() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request[1] == 0xA6.toByte()) listOf(parametersReply) else emptyList()
+            if (request.command == PARAMETERS_COMMAND_BYTE) listOf(parametersReply) else emptyList()
         }
 
         val parameters = peripheral.withConnection { parameters() }

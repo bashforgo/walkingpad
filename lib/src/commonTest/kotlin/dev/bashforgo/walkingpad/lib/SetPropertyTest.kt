@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.WRITE_PROPERTY_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import kotlin.test.Test
@@ -13,7 +16,11 @@ class SetPropertyTest {
     @Test
     fun setPropertyTakesTheTreadmillsReplyAsTheReadBack() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request[1] == 0xB3.toByte()) listOf(maxSpeedEcho) else emptyList()
+            if (request.command == WRITE_PROPERTY_COMMAND_BYTE) {
+                listOf(maxSpeedEcho)
+            } else {
+                emptyList()
+            }
         }
 
         val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
@@ -86,6 +93,6 @@ class SetPropertyTest {
     // Replies to every B1 frame with [reply], and nothing else.
     private fun TestScope.fakePeripheral(reply: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request[1] == 0xB1.toByte()) listOf(reply) else emptyList()
+            if (request.command == READ_PROPERTIES_COMMAND_BYTE) listOf(reply) else emptyList()
         }
 }
