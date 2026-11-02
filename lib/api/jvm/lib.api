@@ -70,6 +70,10 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionWorkoutRecordsExtensio
 public final class dev/bashforgo/walkingpad/lib/DisconnectedException : java/lang/IllegalStateException {
 }
 
+public final class dev/bashforgo/walkingpad/lib/GattKt {
+	public static final fun getWALKINGPAD_SERVICE ()Lkotlin/uuid/Uuid;
+}
+
 public abstract interface class dev/bashforgo/walkingpad/lib/Link {
 }
 
@@ -81,12 +85,9 @@ public final class dev/bashforgo/walkingpad/lib/Link$Connecting : dev/bashforgo/
 }
 
 public final class dev/bashforgo/walkingpad/lib/Link$Down : dev/bashforgo/walkingpad/lib/Link {
-	public synthetic fun <init> (Ljava/lang/Throwable;IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Throwable;
 	public final fun component2 ()I
 	public final fun component3-UwyO8pc ()J
-	public final fun copy-SxA4cEA (Ljava/lang/Throwable;IJ)Ldev/bashforgo/walkingpad/lib/Link$Down;
-	public static synthetic fun copy-SxA4cEA$default (Ldev/bashforgo/walkingpad/lib/Link$Down;Ljava/lang/Throwable;IJILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/Link$Down;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Ljava/lang/Throwable;
 	public final fun getNumberOfFailures ()I

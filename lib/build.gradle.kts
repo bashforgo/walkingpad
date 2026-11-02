@@ -9,7 +9,11 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(
+        libs.versions.jvm.toolchain
+            .get()
+            .toInt()
+    )
     explicitApi()
 
     compilerOptions {

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.Peripheral
+import com.juul.kable.PeripheralBuilder
 import com.juul.kable.State
 import com.juul.kable.logs.Logging
 import dev.bashforgo.walkingpad.lib.kable.KableLogEngine
@@ -35,17 +36,7 @@ public class WalkingPad internal constructor(
     public constructor(
         candidate: Candidate,
         throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL
-    ) : this(
-        Peripheral(candidate.advertisement) {
-            logging {
-                engine = KableLogEngine
-                // Data would repeat every packet as hex; the packet logs already carry the bytes.
-                level = Logging.Level.Events
-                format = Logging.Format.Compact
-            }
-        },
-        throttleInterval
-    )
+    ) : this(Peripheral(candidate.advertisement, configurePeripheral), throttleInterval)
 
     init {
         require(throttleInterval.isPositive()) {
@@ -66,5 +57,14 @@ public class WalkingPad internal constructor(
          * work; frames a few milliseconds apart can get lost.
          */
         public val DEFAULT_THROTTLE_INTERVAL: Duration = 200.milliseconds
+    }
+}
+
+internal val configurePeripheral: PeripheralBuilder.() -> Unit = {
+    logging {
+        engine = KableLogEngine
+        // Data would repeat every packet as hex; the packet logs already carry the bytes.
+        level = Logging.Level.Events
+        format = Logging.Format.Compact
     }
 }

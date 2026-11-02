@@ -1,0 +1,71 @@
+import dev.detekt.gradle.Detekt
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
+}
+
+android {
+    namespace = "dev.bashforgo.walkingpad.app"
+    compileSdk =
+        libs.versions.android.compileSdk
+            .get()
+            .toInt()
+
+    defaultConfig {
+        applicationId = "dev.bashforgo.walkingpad"
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+        targetSdk =
+            libs.versions.android.targetSdk
+                .get()
+                .toInt()
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+kotlin {
+    jvmToolchain(
+        libs.versions.jvm.toolchain
+            .get()
+            .toInt()
+    )
+
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
+dependencies {
+    implementation(project(":lib"))
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.service)
+    implementation(libs.kotlin.logging)
+    // The SLF4J backend for the library's kotlin-logging: logcat, with key-values. Neither
+    // kotlin-logging nor logback-android brings the SLF4J API at runtime.
+    runtimeOnly(libs.slf4j.api)
+    runtimeOnly(libs.logback.android)
+    // Android unit tests run on JUnit 4; without the KMP plugin, kotlin-test needs it named.
+    testImplementation(kotlin("test-junit"))
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+}
+
+tasks.named("check") {
+    dependsOn(tasks.withType<Detekt>().matching { task -> task.name != "detekt" })
+}

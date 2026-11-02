@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 
 include(":lib")
 include(":cli")
+include(":app")

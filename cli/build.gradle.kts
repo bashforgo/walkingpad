@@ -9,7 +9,11 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(25)
+    jvmToolchain(
+        libs.versions.jvm.toolchain
+            .get()
+            .toInt()
+    )
 
     compilerOptions {
         allWarningsAsErrors = true

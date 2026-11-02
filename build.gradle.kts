@@ -1,7 +1,9 @@
 plugins {
+    alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.android.lint) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.spotless)
 }
@@ -12,7 +14,10 @@ spotless {
     val ktlintVersion = libs.versions.ktlint.get()
     kotlin {
         target(subprojects.map { project -> fileTree(project.file("src")) { include("**/*.kt") } })
-        ktlint(ktlintVersion)
+        ktlint(ktlintVersion).editorConfigOverride(
+            // Composables are named like classes.
+            mapOf("ktlint_function_naming_ignore_when_annotated_with" to "Composable")
+        )
     }
     kotlinGradle {
         target(allprojects.map { project -> project.buildFile } + file("settings.gradle.kts"))

@@ -1,0 +1,18 @@
+<configuration>
+    <!--
+        Every event to logcat, tagged with the logger's short name. logback-android has no %kvp;
+        it puts the key-values in front of the message itself.
+    -->
+    <appender name="LOGCAT" class="ch.qos.logback.classic.android.LogcatAppender">
+        <tagEncoder>
+            <pattern>%logger{0}</pattern>
+        </tagEncoder>
+        <encoder>
+            <pattern>%message</pattern>
+        </encoder>
+    </appender>
+
+    <root level="TRACE">
+        <appender-ref ref="LOGCAT" />
+    </root>
+</configuration>

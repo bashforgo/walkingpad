@@ -16,6 +16,10 @@ public sealed interface Link {
      * Down for [cause]: connecting failed, or the link dropped or went silent. The next attempt
      * comes in [retryIn]. [numberOfFailures] counts the [Down]s in a row since the last [Up].
      */
-    public data class Down(val cause: Throwable, val numberOfFailures: Int, val retryIn: Duration) :
-        Link
+    @ConsistentCopyVisibility
+    public data class Down internal constructor(
+        val cause: Throwable,
+        val numberOfFailures: Int,
+        val retryIn: Duration
+    ) : Link
 }
