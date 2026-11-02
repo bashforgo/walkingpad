@@ -2,8 +2,8 @@ package dev.bashforgo.walkingpad.cli
 
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.lib.Connection
-import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.limits
+import dev.bashforgo.walkingpad.lib.rawDeviceInfo
 import dev.bashforgo.walkingpad.lib.speedSettingLimits
 
 internal class LimitsCommand : ConnectedCommand("limits") {
@@ -13,7 +13,7 @@ internal class LimitsCommand : ConnectedCommand("limits") {
             "is stopped."
 
     override suspend fun run(connection: Connection) {
-        val deviceInfo = connection.deviceInfo()
+        val deviceInfo = connection.rawDeviceInfo()
         echo(connection.limits(deviceInfo))
         echo(connection.speedSettingLimits(deviceInfo))
     }

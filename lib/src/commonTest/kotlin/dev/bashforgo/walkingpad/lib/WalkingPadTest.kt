@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.lib
 
-import com.juul.kable.DiscoveredService
 import com.juul.kable.State
 import dev.bashforgo.walkingpad.lib.frames.DEVICE_INFO_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
@@ -37,7 +36,7 @@ class WalkingPadTest {
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            assertEquals(parseDeviceInfo(infoReply), connection.deviceInfo())
+            assertEquals(parseDeviceInfo(infoReply), connection.rawDeviceInfo())
             assertEquals(
                 PropertyValues(assertNotNull(parseProperties(connectReadReply))),
                 connection.properties(connectRead)
@@ -53,36 +52,14 @@ class WalkingPadTest {
     }
 
     @Test
-    fun reconnectsWhenDiscoveryMissesTheCharacteristics() = runTest {
-        val peripheral = fakePeripheral(listOf(emptyList(), walkingPadServices))
-
-        WalkingPad(peripheral).withConnection {}
-
-        assertEquals(2, peripheral.numberOfConnections)
-    }
-
-    @Test
-    fun failsAndDisconnectsWhenDiscoveryKeepsMissingThem() = runTest {
-        val peripheral = fakePeripheral(listOf(emptyList()))
+    fun failsAndDisconnectsWhenConnectingFails() = runTest {
+        val peripheral =
+            FakePeripheral(backgroundScope.coroutineContext, failsToConnect = true) { emptyList() }
         val walkingPad = WalkingPad(peripheral)
 
         assertFailsWith<IllegalStateException> { walkingPad.withConnection {} }
 
-        assertEquals(3, peripheral.numberOfConnections)
-        assertIs<State.Disconnected>(walkingPad.connectionState.value)
-    }
-
-    @Test
-    fun failsAndDisconnectsWhenNotificationsDontStart() = runTest {
-        val walkingPad = WalkingPad(
-            FakePeripheral(backgroundScope.coroutineContext, startsNotifying = false) {
-                emptyList()
-            }
-        )
-
-        val failure = assertFailsWith<IllegalStateException> { walkingPad.withConnection {} }
-
-        assertEquals("Notifications didn't start within 5s", failure.message)
+        assertEquals(1, peripheral.numberOfConnections)
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
     }
 
@@ -102,38 +79,24 @@ class WalkingPadTest {
     }
 
     @Test
-    fun failsWithoutRetryingAConnectThatNeverEnds() = runTest {
-        val peripheral =
-            FakePeripheral(backgroundScope.coroutineContext, connectHangs = true) { emptyList() }
-
-        val failure = assertFailsWith<IllegalStateException> {
-            WalkingPad(peripheral).withConnection {}
-        }
-
-        assertEquals("Connecting took over 15s", failure.message)
-        assertEquals(1, peripheral.numberOfConnections)
-    }
-
-    @Test
     fun refusesAThrottleIntervalThatIsNotPositive() = runTest {
         assertFailsWith<IllegalArgumentException> { WalkingPad(fakePeripheral(), Duration.ZERO) }
     }
 
     // Replies like the treadmill did in the captures, the info reply split over notifications.
-    private fun TestScope.fakePeripheral(
-        discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices)
-    ) = FakePeripheral(backgroundScope.coroutineContext, discoveries) { request ->
-        when (request.command) {
-            DEVICE_INFO_COMMAND_BYTE -> listOf(
-                infoReply.copyOfRange(0, 7),
-                infoReply.copyOfRange(7, 20) + recordId
-            )
+    private fun TestScope.fakePeripheral() =
+        FakePeripheral(backgroundScope.coroutineContext) { request ->
+            when (request.command) {
+                DEVICE_INFO_COMMAND_BYTE -> listOf(
+                    infoReply.copyOfRange(0, 7),
+                    infoReply.copyOfRange(7, 20) + recordId
+                )
 
-            READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadReply)
+                READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadReply)
 
-            STATUS_COMMAND_BYTE -> listOf(statusReply)
+                STATUS_COMMAND_BYTE -> listOf(statusReply)
 
-            else -> emptyList()
+                else -> emptyList()
+            }
         }
-    }
 }

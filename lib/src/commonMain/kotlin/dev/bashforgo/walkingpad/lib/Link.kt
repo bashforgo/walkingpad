@@ -1,7 +1,5 @@
 package dev.bashforgo.walkingpad.lib
 
-import kotlin.time.Duration
-
 /** The state of the link [WalkingPad.link] keeps up. */
 public sealed interface Link {
     /** Connecting. */
@@ -14,12 +12,8 @@ public sealed interface Link {
 
     /**
      * Down for [cause]: connecting failed, or the link dropped or went silent. The next attempt
-     * comes in [retryIn]. [numberOfFailures] counts the [Down]s in a row since the last [Up].
+     * comes a second later.
      */
     @ConsistentCopyVisibility
-    public data class Down internal constructor(
-        val cause: Throwable,
-        val numberOfFailures: Int,
-        val retryIn: Duration
-    ) : Link
+    public data class Down internal constructor(val cause: Throwable) : Link
 }

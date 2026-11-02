@@ -9,14 +9,13 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 class LinkStateTest {
     @Test
-    fun describesADownLinkWithItsCauseAndRetryDelay() {
+    fun describesADownLinkWithItsCause() {
         assertEquals(
-            "Link down (No reply for 6s), retrying in 2s",
-            LinkState.Down(IllegalStateException("No reply for 6s"), 2.seconds).description
+            "Link down (No reply for 6s), retrying",
+            LinkState.Down(IllegalStateException("No reply for 6s")).description
         )
     }
 

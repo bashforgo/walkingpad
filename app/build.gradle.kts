@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.service)
+    implementation(libs.lifecycle.process)
     implementation(libs.kotlin.logging)
     // The SLF4J backend for the library's kotlin-logging: logcat, with key-values. Neither
     // kotlin-logging nor logback-android brings the SLF4J API at runtime.

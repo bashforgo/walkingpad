@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.lib.model
 
 /**
  * What the treadmill reports about itself in reply to the device info request. Only the library
- * makes these (`Connection.deviceInfo()`), so what they hold came from the treadmill.
+ * makes these (`Connection.deviceInfo`), so what they hold came from the treadmill.
  */
 @ConsistentCopyVisibility
 public data class DeviceInfo internal constructor(

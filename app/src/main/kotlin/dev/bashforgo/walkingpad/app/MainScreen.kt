@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -45,23 +46,20 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                 ) { Text("Find treadmill") }
 
                 is MainUiState.Associated -> {
-                    Text("Treadmill ${mainUiState.macAddress}")
-                    Text(mainUiState.linkState.description)
-                    when (mainUiState.linkState) {
-                        LinkState.Stopped -> Button(
-                            onClick = {
-                                permissions.launch(
-                                    arrayOf(
-                                        Manifest.permission.BLUETOOTH_CONNECT,
-                                        Manifest.permission.POST_NOTIFICATIONS
-                                    )
-                                )
-                            }
-                        ) { Text("Connect") }
-
-                        LinkState.Connecting, is LinkState.Down, is LinkState.Up ->
-                            Button(onClick = viewModel::disconnect) { Text("Disconnect") }
+                    // Connects each time the app comes to the foreground; granted permissions
+                    // return at once.
+                    LifecycleStartEffect(Unit) {
+                        permissions.launch(
+                            arrayOf(
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            )
+                        )
+                        onStopOrDispose {}
                     }
+                    Text("Treadmill ${mainUiState.macAddress}")
+                    mainUiState.deviceInfo?.let { deviceInfo -> Text(deviceInfo.model) }
+                    Text(mainUiState.linkState.description)
                 }
             }
         }

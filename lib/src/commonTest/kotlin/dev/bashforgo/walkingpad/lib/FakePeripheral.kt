@@ -2,8 +2,6 @@ package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.Characteristic
 import com.juul.kable.Descriptor
-import com.juul.kable.DiscoveredCharacteristic
-import com.juul.kable.DiscoveredDescriptor
 import com.juul.kable.DiscoveredService
 import com.juul.kable.ExperimentalKableApi
 import com.juul.kable.Identifier
@@ -12,7 +10,6 @@ import com.juul.kable.State
 import com.juul.kable.WriteType
 import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.coroutines.CoroutineContext
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
@@ -27,19 +24,16 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /**
- * A fake treadmill: each connection discovers the next of [discoveries] (the last one repeats),
- * and each write gets the notifications [reply] gives as its reply on the notify characteristic,
- * later, as BLE does. A write [failure] picks fails instead. Without [startsNotifying], observing
- * never starts, as when Kable's JVM backend only logs a failure to enable notifications. With
- * [connectHangs], connecting never ends, as BlueZ's can when the device went away.
+ * A fake treadmill: each write gets the notifications [reply] gives as its reply on the notify
+ * characteristic, later, as BLE does. A write [failure] picks fails instead. Without
+ * [startsNotifying], observing never starts. With [failsToConnect], every connect fails.
  */
 @OptIn(ExperimentalKableApi::class)
 internal class FakePeripheral(
     context: CoroutineContext,
-    private val discoveries: List<List<DiscoveredService>> = listOf(walkingPadServices),
     private val failure: (ByteArray) -> Throwable? = { null },
     private val startsNotifying: Boolean = true,
-    private val connectHangs: Boolean = false,
+    private val failsToConnect: Boolean = false,
     private val reply: (ByteArray) -> List<ByteArray>
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
@@ -64,21 +58,16 @@ internal class FakePeripheral(
 
     override suspend fun connect(): CoroutineScope {
         (state.value as? State.Connected)?.let { connected -> return connected.scope }
+        numberOfConnections++
+        check(!failsToConnect) { "Connecting failed" }
         val connectionScope =
             CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
-        if (connectHangs) {
-            numberOfConnections++
-            awaitCancellation()
-        }
-        services.value = discoveries[minOf(numberOfConnections, discoveries.lastIndex)]
-        numberOfConnections++
         state.value = State.Connected(connectionScope)
         return connectionScope
     }
 
     override suspend fun disconnect() {
         (state.value as? State.Connected)?.scope?.cancel()
-        services.value = null
         state.value = State.Disconnected()
     }
 
@@ -126,24 +115,3 @@ internal class FakePeripheral(
 }
 
 internal fun frames(vararg requests: Request) = requests.map { request -> request.frame.asList() }
-
-/** Both WalkingPad characteristics, as service discovery finds them. */
-internal val walkingPadServices: List<DiscoveredService> = listOf(
-    FakeService(
-        WALKINGPAD_SERVICE,
-        listOf(FakeCharacteristic(NOTIFY_CHARACTERISTIC), FakeCharacteristic(WRITE_CHARACTERISTIC))
-    )
-)
-
-internal class FakeService(
-    override val serviceUuid: Uuid,
-    override val characteristics: List<DiscoveredCharacteristic>
-) : DiscoveredService
-
-@OptIn(ExperimentalKableApi::class)
-internal class FakeCharacteristic(characteristic: Characteristic) :
-    DiscoveredCharacteristic,
-    Characteristic by characteristic {
-    override val descriptors: List<DiscoveredDescriptor> = emptyList()
-    override val properties = Characteristic.Properties(0)
-}

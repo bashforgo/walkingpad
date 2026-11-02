@@ -25,7 +25,8 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionControlExtensionKt {
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionDeviceInfoExtensionKt {
-	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/Status;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun rawDeviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionLimitsExtensionKt {
@@ -86,12 +87,8 @@ public final class dev/bashforgo/walkingpad/lib/Link$Connecting : dev/bashforgo/
 
 public final class dev/bashforgo/walkingpad/lib/Link$Down : dev/bashforgo/walkingpad/lib/Link {
 	public final fun component1 ()Ljava/lang/Throwable;
-	public final fun component2 ()I
-	public final fun component3-UwyO8pc ()J
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCause ()Ljava/lang/Throwable;
-	public final fun getNumberOfFailures ()I
-	public final fun getRetryIn-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -169,14 +166,9 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPadConnectExtensionKt {
 }
 
 public final class dev/bashforgo/walkingpad/lib/WalkingPadLinkExtensionKt {
-	public static final fun getDEFAULT_GIVE_UP_AFTER (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
-	public static final fun getDEFAULT_INITIAL_RECONNECT_DELAY (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
-	public static final fun getDEFAULT_MAX_RECONNECT_DELAY (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
 	public static final fun getDEFAULT_SILENCE_TIMEOUT (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;)J
-	public static final fun link-8Mi8wO0 (Ldev/bashforgo/walkingpad/lib/WalkingPad;JLarrow/resilience/Schedule;)Lkotlinx/coroutines/flow/Flow;
-	public static synthetic fun link-8Mi8wO0$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;JLarrow/resilience/Schedule;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-	public static final fun reconnectSchedule-oW5mbrw (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;JJJ)Larrow/resilience/Schedule;
-	public static synthetic fun reconnectSchedule-oW5mbrw$default (Ldev/bashforgo/walkingpad/lib/WalkingPad$Companion;JJJILjava/lang/Object;)Larrow/resilience/Schedule;
+	public static final fun link-HG0u8IE (Ldev/bashforgo/walkingpad/lib/WalkingPad;J)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun link-HG0u8IE$default (Ldev/bashforgo/walkingpad/lib/WalkingPad;JILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 }
 
 public final class dev/bashforgo/walkingpad/lib/WalkingPadScanExtensionKt {
@@ -238,6 +230,27 @@ public final class dev/bashforgo/walkingpad/lib/model/DeviceInfo {
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getProtocolVersion-pVg5ArA ()I
 	public final fun getSportSpeed-z22dpgQ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class dev/bashforgo/walkingpad/lib/model/DeviceInfoResult {
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/DeviceInfoResult$Received : dev/bashforgo/walkingpad/lib/model/DeviceInfoResult {
+	public fun <init> (Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;)V
+	public final fun component1 ()Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;
+	public final fun copy (Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;)Ldev/bashforgo/walkingpad/lib/model/DeviceInfoResult$Received;
+	public static synthetic fun copy$default (Ldev/bashforgo/walkingpad/lib/model/DeviceInfoResult$Received;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/DeviceInfoResult$Received;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDeviceInfo ()Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/DeviceInfoResult$WouldEndWorkout : dev/bashforgo/walkingpad/lib/model/DeviceInfoResult {
+	public static final field INSTANCE Ldev/bashforgo/walkingpad/lib/model/DeviceInfoResult$WouldEndWorkout;
+	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -427,12 +440,14 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getBeltState ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public final fun getDistance-Dis94vw ()I
 	public final fun getErrorCode-pVg5ArA ()I
+	public final fun getHasWorkout ()Z
 	public final fun getMode ()Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public final fun getNumberOfSteps-pVg5ArA ()I
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public final fun getSpeed-z22dpgQ ()D
 	public final fun getTime-UwyO8pc ()J
 	public fun hashCode ()I
+	public final fun isIdle ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

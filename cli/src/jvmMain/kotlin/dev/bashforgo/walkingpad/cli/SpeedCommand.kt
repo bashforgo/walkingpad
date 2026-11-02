@@ -7,9 +7,9 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
 import dev.bashforgo.walkingpad.lib.Connection
-import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.rawDeviceInfo
 import dev.bashforgo.walkingpad.lib.setSafeSpeed
 import dev.bashforgo.walkingpad.lib.setSpeed
 
@@ -25,7 +25,7 @@ internal class SpeedCommand :
         .flag()
 
     override suspend fun send(connection: Connection) = if (safe) {
-        val limits = connection.limits(connection.deviceInfo())
+        val limits = connection.limits(connection.rawDeviceInfo())
         echo(limits)
         try {
             connection.setSafeSpeed(speed, limits)
