@@ -8,7 +8,6 @@ import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.defaultStatusPollInterval
 import dev.bashforgo.walkingpad.lib.link
 import dev.bashforgo.walkingpad.lib.status
-import dev.bashforgo.walkingpad.lib.withConnection
 import kotlin.time.Duration
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterIsInstance
@@ -43,7 +42,7 @@ internal class StatusCommand : DeviceCommand("status") {
                     .collect(::echo)
             }
         } else {
-            walkingPad.withConnection { connection ->
+            withRetriedConnection(walkingPad) { connection ->
                 withTimeoutOrNull(watch) { connection.status(interval).collect(::echo) }
             }
         }
