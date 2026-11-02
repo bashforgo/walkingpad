@@ -5,11 +5,14 @@ style:
   MagicNumber:
     # Enum arguments are wire codes, already named by their entry.
     ignoreEnums: true
+  UnusedPrivateFunction:
+    # Previews are called by the IDE.
+    ignoreAnnotated: ["Preview", "PreviewLightDark"]
 naming:
   FunctionNaming:
     # Composables are named like classes.
-    ignoreAnnotated: ['Composable']
+    ignoreAnnotated: ["Composable"]
 coroutines:
   InjectDispatcher:
     # Tests that need real threads take a real dispatcher; the rule is for production code.
-    excludes: ['**/commonTest/**', '**/jvmTest/**', '**/androidHostTest/**']
+    excludes: ["**/commonTest/**", "**/jvmTest/**", "**/androidHostTest/**"]

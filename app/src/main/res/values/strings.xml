@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WalkingPad</string>
+
+    <string name="init_hint">Turn the treadmill on, then pair it.</string>
+    <string name="init_pair">Pair treadmill</string>
+    <string name="init_location_off">Location is off. Turn it on to pair: Android finds no Bluetooth devices without it. Only pairing needs it.</string>
+
+    <string name="main_treadmill">Treadmill %1$s</string>
+
+    <string name="link_channel">Treadmill link</string>
+    <string name="link_stopped">Not connected</string>
+    <string name="link_connecting">Connecting…</string>
+    <!-- %1$s: the cause's message. -->
+    <string name="link_down">Link down (%1$s), retrying</string>
+    <string name="link_up">Connected</string>
+    <!-- %1$s: the belt state, %2$s: the speed with its unit. -->
+    <string name="link_up_status">%1$s, %2$s</string>
+</resources>

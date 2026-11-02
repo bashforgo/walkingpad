@@ -61,11 +61,15 @@ class LinkService : LifecycleService() {
         super.onCreate()
         val notificationManager = getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Treadmill link", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.link_channel),
+                NotificationManager.IMPORTANCE_LOW
+            )
         )
         startForeground(
             NOTIFICATION_ID,
-            notification(LinkState.Stopped.description),
+            notification(LinkState.Stopped.description(resources)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         )
         val macAddress = associatedMacAddress()
@@ -80,7 +84,7 @@ class LinkService : LifecycleService() {
                 walkingPad.linkStates()
                     .catch { cause -> logger.error(cause) { "Link failed" } }
                     .onEach { linkState -> mutableState.value = linkState }
-                    .map { linkState -> linkState.description }
+                    .map { linkState -> linkState.description(resources) }
                     // Status changes at every poll; repost only when the text does.
                     .distinctUntilChanged()
                     .collect { description ->
@@ -118,7 +122,7 @@ class LinkService : LifecycleService() {
     private fun notification(description: String): Notification =
         Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("WalkingPad")
+            .setContentTitle(getString(R.string.app_name))
             .setContentText(description)
             .setOnlyAlertOnce(true)
             .setContentIntent(

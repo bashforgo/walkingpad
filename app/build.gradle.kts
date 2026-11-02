@@ -27,8 +27,11 @@ android {
         versionName = "0.1"
     }
 
-    buildFeatures {
-        compose = true
+    // AGP registers a Compose Preview task (Layoutlib runfiles) for every Compose variant; it fails
+    // to configure, and breaks `./gradlew tasks`, unless the variant has unit tests that include
+    // Android resources. Release unit tests: gradle.properties.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -48,6 +51,8 @@ dependencies {
     implementation(project(":lib"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
@@ -70,3 +75,6 @@ detekt {
 tasks.named("check") {
     dependsOn(tasks.withType<Detekt>().matching { task -> task.name != "detekt" })
 }
+
+// Release unit tests exist only for the Compose Preview task (gradle.properties); debug runs them.
+tasks.matching { task -> task.name == "testReleaseUnitTest" }.configureEach { enabled = false }
