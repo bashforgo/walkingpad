@@ -35,7 +35,7 @@ public val WalkingPad.Companion.DEFAULT_NUMBER_OF_PROPERTY_RETRIES: Int get() = 
  */
 public suspend fun Connection.properties(
     properties: Set<Property<*>>,
-    numberOfRetries: Int = WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
+    numberOfRetries: Int = WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES,
 ): Reply<PropertyValues> {
     require(properties.isNotEmpty()) { "No properties to read" }
     require(numberOfRetries >= 0) { "Retries must not be negative: $numberOfRetries" }
@@ -44,7 +44,7 @@ public suspend fun Connection.properties(
         this::enqueue,
         properties,
         numberOfRetries,
-        REPLY_TIMEOUT
+        REPLY_TIMEOUT,
     )
 }
 
@@ -64,7 +64,7 @@ internal suspend fun readProperties(
     enqueue: suspend (Request) -> Reply<Unit>,
     properties: Set<Property<*>>,
     numberOfRetries: Int,
-    replyTimeout: Duration
+    replyTimeout: Duration,
 ): Reply<PropertyValues> = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
     // Undispatched, so it subscribes to the replies before the first request goes out.

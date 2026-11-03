@@ -62,7 +62,7 @@ class LinkTest {
 
         assertEquals(
             setOf(STATUS_COMMAND_BYTE),
-            peripheral.writes.map(ByteArray::command).toSet()
+            peripheral.writes.map(ByteArray::command).toSet(),
         )
     }
 
@@ -82,7 +82,7 @@ class LinkTest {
     fun reconnectsWhenWritesFail() = runTest {
         val peripheral = FakePeripheral(
             backgroundScope.coroutineContext,
-            failure = { IllegalStateException("Write failed") }
+            failure = { IllegalStateException("Write failed") },
         ) { listOf(statusReply) }
 
         collectStatus(WalkingPad(peripheral).link())
@@ -128,7 +128,7 @@ class LinkTest {
 
         assertEquals(
             listOf("Connecting", "Down", "Connecting", "Down", "Connecting", "Down"),
-            links.map(::kind)
+            links.map(::kind),
         )
         assertEquals("Connecting failed", down().cause.message)
         assertEquals(3, peripheral.numberOfConnections)
@@ -168,10 +168,10 @@ class LinkTest {
 
     private fun TestScope.fakePeripheral(
         failsToConnect: Boolean = false,
-        reply: (ByteArray) -> List<ByteArray>
+        reply: (ByteArray) -> List<ByteArray>,
     ) = FakePeripheral(
         backgroundScope.coroutineContext,
         failsToConnect = failsToConnect,
-        reply = reply
+        reply = reply,
     )
 }

@@ -39,11 +39,12 @@ class PropertiesReadTest {
         assertEquals(
             REPLY_DELAY,
             testTimeSource.measureTime {
+                val all = rawValues(handrail, maxSpeed, initial)
                 assertEquals(
-                    Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
-                    read(backgroundScope, wanted) { listOf(rawValues(handrail, maxSpeed, initial)) }
+                    Reply.Received(PropertyValues(all)),
+                    read(backgroundScope, wanted) { listOf(all) },
                 )
-            }
+            },
         )
         assertEquals(listOf(wanted), requests)
     }
@@ -54,7 +55,7 @@ class PropertiesReadTest {
             Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
             read(backgroundScope, wanted) {
                 listOf(rawValues(handrail, mode), rawValues(maxSpeed), rawValues(initial))
-            }
+            },
         )
     }
 
@@ -65,7 +66,7 @@ class PropertiesReadTest {
             read(backgroundScope, wanted) {
                 val isFirstRequest = requests.size == 1
                 listOf(if (isFirstRequest) rawValues(handrail, maxSpeed) else rawValues(initial))
-            }
+            },
         )
         assertEquals(listOf(wanted, setOf<Property<*>>(Property.INITIAL)), requests)
     }
@@ -79,17 +80,17 @@ class PropertiesReadTest {
                     Reply.Received(PropertyValues(rawValues(handrail, maxSpeed))),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
                         listOf(rawValues(handrail, maxSpeed))
-                    }
+                    },
                 )
-            }
+            },
         )
         assertEquals(
             listOf(
                 wanted,
                 setOf<Property<*>>(Property.INITIAL),
-                setOf<Property<*>>(Property.INITIAL)
+                setOf<Property<*>>(Property.INITIAL),
             ),
-            requests
+            requests,
         )
     }
 
@@ -112,7 +113,7 @@ class PropertiesReadTest {
 
         assertEquals(
             Reply.Disconnected,
-            read(backgroundScope, all, written = Reply.Disconnected) { emptyList() }
+            read(backgroundScope, all, written = Reply.Disconnected) { emptyList() },
         )
         assertEquals(1, requests.size)
     }
@@ -124,7 +125,7 @@ class PropertiesReadTest {
         properties: Set<Property<*>>,
         numberOfRetries: Int = 3,
         written: Reply<Unit> = Reply.Received(Unit),
-        reply: (Set<Property<*>>) -> List<RawPropertyValues>
+        reply: (Set<Property<*>>) -> List<RawPropertyValues>,
     ): Reply<PropertyValues> = readProperties(
         replies,
         { request ->
@@ -139,7 +140,7 @@ class PropertiesReadTest {
         },
         properties,
         numberOfRetries,
-        REPLY_TIMEOUT
+        REPLY_TIMEOUT,
     )
 
     // `F7 B1 N ID1 … IDN CHK FD`

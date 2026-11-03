@@ -46,7 +46,7 @@ class PropertyTest {
         assertEquals(Instant.fromEpochSeconds(1793368488), values[Property.RECORD_ID])
         assertEquals(
             setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
-            values[Property.PANEL]
+            values[Property.PANEL],
         )
     }
 
@@ -59,14 +59,14 @@ class PropertyTest {
     fun decodesTheLargestRecordId() {
         assertEquals(
             Instant.fromEpochSeconds(4_294_967_295),
-            decodedValue(Property.RECORD_ID, "FF FF FF FF")
+            decodedValue(Property.RECORD_ID, "FF FF FF FF"),
         )
     }
 
     @Test
     fun decodesSettings() {
         val values = decoded(
-            bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD")
+            bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
         )
         assertEquals(Sensitivity.MEDIUM, values[Property.SENSITIVITY])
         assertEquals(StartupType.REMOTE_CONTROL, values[Property.STARTUP_TYPE])
@@ -88,6 +88,6 @@ class PropertyTest {
             assertNotNull(parseProperties(frame))
         }.reduce { merged, values ->
             merged + values
-        }
+        },
     )
 }

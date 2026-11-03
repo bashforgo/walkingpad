@@ -53,7 +53,7 @@ fun LongPressButton(
     onLongPressLabel: String? = null,
     onLongPressRelease: () -> Unit = {},
     onLongPressChange: (Boolean) -> Unit = {},
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val currentOnTap by rememberUpdatedState(onTap)
@@ -67,10 +67,10 @@ fun LongPressButton(
         ButtonDefaults.filledTonalButtonColors()
     }
     val containerColor by animateColorAsState(
-        if (enabled) colors.containerColor else colors.disabledContainerColor
+        if (enabled) colors.containerColor else colors.disabledContainerColor,
     )
     val contentColor by animateColorAsState(
-        if (enabled) colors.contentColor else colors.disabledContentColor
+        if (enabled) colors.contentColor else colors.disabledContentColor,
     )
     val scale by animateFloatAsState(if (isLongPressed) LONG_PRESSED_SCALE else 1f)
     Surface(
@@ -81,7 +81,7 @@ fun LongPressButton(
                 enabled,
                 onTap = { currentOnTap() },
                 onLongPress = { currentOnLongPress() },
-                onLongPressLabel
+                onLongPressLabel,
             )
             .then(
                 if (enabled) {
@@ -93,16 +93,16 @@ fun LongPressButton(
                         onLongPressChange = { isLongPressing ->
                             isLongPressed = isLongPressing
                             currentOnLongPressChange(isLongPressing)
-                        }
+                        },
                     )
                 } else {
                     Modifier
-                }
+                },
             )
             .indication(interactionSource, ripple()),
         shape = shape,
         color = containerColor,
-        contentColor = contentColor
+        contentColor = contentColor,
     ) {
         Box(contentAlignment = Alignment.Center) {
             content()
@@ -117,7 +117,7 @@ private fun Modifier.buttonSemantics(
     enabled: Boolean,
     onTap: () -> Unit,
     onLongPress: () -> Unit,
-    onLongPressLabel: String?
+    onLongPressLabel: String?,
 ): Modifier = semantics {
     role = Role.Button
     onClick {
@@ -139,7 +139,7 @@ private fun Modifier.longPressGestures(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     onLongPressRelease: () -> Unit,
-    onLongPressChange: (Boolean) -> Unit
+    onLongPressChange: (Boolean) -> Unit,
 ): Modifier = pointerInput(Unit) {
     var isLongPressed = false
     detectTapGestures(
@@ -167,7 +167,7 @@ private fun Modifier.longPressGestures(
             onLongPressChange(true)
             onLongPress()
         },
-        onTap = { onTap() }
+        onTap = { onTap() },
     )
 }
 
@@ -177,12 +177,12 @@ private fun LongPressButtonPreview() = Theme {
     LongPressButton(
         onTap = {},
         onLongPress = {},
-        modifier = Modifier.size(120.dp)
+        modifier = Modifier.size(120.dp),
     ) {
         Text(
             stringResource(R.string.workout_faster_label),
             Modifier.padding(16.dp),
-            style = MaterialTheme.typography.displayMedium
+            style = MaterialTheme.typography.displayMedium,
         )
     }
 }

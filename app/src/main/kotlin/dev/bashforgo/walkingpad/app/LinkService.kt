@@ -73,13 +73,13 @@ class LinkService : LifecycleService() {
             NotificationChannel(
                 CHANNEL_ID,
                 getString(R.string.link_channel),
-                NotificationManager.IMPORTANCE_LOW
-            )
+                NotificationManager.IMPORTANCE_LOW,
+            ),
         )
         startForeground(
             NOTIFICATION_ID,
             notification(LinkState.Stopped.description(resources)),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
         )
         val macAddress = associatedMacAddress()
         if (macAddress == null) {
@@ -136,8 +136,8 @@ class LinkService : LifecycleService() {
                     this,
                     0,
                     Intent(this, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE
-                )
+                    PendingIntent.FLAG_IMMUTABLE,
+                ),
             )
             .build()
 
@@ -238,7 +238,7 @@ private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.CALORIES,
     Property.VOLTAGE,
     Property.ELECTRIC_CURRENT,
-    Property.RECORD_ID
+    Property.RECORD_ID,
 )
 
 // Each poll waits for its reply first, so a status comes about every 400 ms.

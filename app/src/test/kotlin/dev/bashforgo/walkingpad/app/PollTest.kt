@@ -14,7 +14,7 @@ class PollTest {
             Reply.NoReply,
             Reply.Received(1),
             Reply.Received(2),
-            Reply.Disconnected
+            Reply.Disconnected,
         )
 
         assertEquals(listOf(1, 2), poll(1.seconds) { replies.removeFirst() }.toList())

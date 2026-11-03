@@ -15,7 +15,7 @@ private val DEFAULT_PROPERTIES = listOf(
     Property.MCU_VERSION,
     Property.INITIAL,
     Property.MAX_SPEED,
-    Property.NO_LOAD_STOP
+    Property.NO_LOAD_STOP,
 )
 
 internal class PropertiesCommand : ConnectedCommand("properties") {
@@ -26,7 +26,7 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
     private val numberOfRetries by numberOfRetries()
     private val properties by argument(
         name = "PROPERTY",
-        help = "One of: ${Property.entries.joinToString()}"
+        help = "One of: ${Property.entries.joinToString()}",
     )
         .choice(Property.entries.associateBy(Property<*>::name), ignoreCase = true)
         .multiple(default = DEFAULT_PROPERTIES)

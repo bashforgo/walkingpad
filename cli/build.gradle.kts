@@ -12,7 +12,7 @@ kotlin {
     jvmToolchain(
         libs.versions.jvm.toolchain
             .get()
-            .toInt()
+            .toInt(),
     )
 
     compilerOptions {
@@ -57,6 +57,6 @@ tasks.named("check") {
         tasks.withType<Detekt>().matching { task ->
             task.name != "detekt" &&
                 !task.name.endsWith("SourceSet")
-        }
+        },
     )
 }

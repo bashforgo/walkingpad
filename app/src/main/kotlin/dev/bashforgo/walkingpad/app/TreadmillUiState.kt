@@ -30,7 +30,7 @@ sealed interface TreadmillUiState {
             readings: Readings,
             isRampingDown: Boolean,
             limits: Limits?,
-            selectedSpeed: Speed?
+            selectedSpeed: Speed?,
         ): TreadmillUiState {
             val status = readings.status ?: return Unknown
             val belt = if (status.mode == Mode.STANDBY) {
@@ -45,7 +45,7 @@ sealed interface TreadmillUiState {
                     recordId = propertyValues?.get(Property.RECORD_ID),
                     startStop = StartStop.fromStatus(status, isRampingDown),
                     canChangeSpeed = !isRampingDown && limits != null && status.takesSpeed,
-                    selectedSpeed = selectedSpeed
+                    selectedSpeed = selectedSpeed,
                 )
             }
             return if (linkState.isLive) Live(belt) else LastSeen(belt)
@@ -71,7 +71,7 @@ sealed interface Belt {
         val recordId: Instant?,
         val startStop: StartStop,
         val canChangeSpeed: Boolean,
-        val selectedSpeed: Speed?
+        val selectedSpeed: Speed?,
     ) : Belt
 }
 
@@ -111,5 +111,5 @@ private val NUMBERS_OF_SECONDS_TO_START = mapOf(
     BeltState.COUNTDOWN_3 to 3,
     BeltState.COUNTDOWN_2 to 2,
     BeltState.COUNTDOWN_1 to 1,
-    BeltState.COUNTDOWN_0 to 0
+    BeltState.COUNTDOWN_0 to 0,
 )

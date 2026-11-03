@@ -24,7 +24,7 @@ internal class StatusCommand : DeviceCommand("status") {
     private val keepConnected by option(
         "-k",
         "--keep-connected",
-        help = "Reconnect when the link drops or goes silent, and print each link state"
+        help = "Reconnect when the link drops or goes silent, and print each link state",
     ).flag()
 
     // flatMapLatest is experimental.

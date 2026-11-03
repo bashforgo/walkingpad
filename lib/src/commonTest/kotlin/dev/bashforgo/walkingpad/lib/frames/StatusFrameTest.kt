@@ -39,9 +39,9 @@ class StatusFrameTest {
                 distance = Distance(2100u),
                 numberOfSteps = 2864u,
                 errorCode = 0u,
-                remoteKey = RemoteKey.NONE
+                remoteKey = RemoteKey.NONE,
             ),
-            parseStatus(statusReply)
+            parseStatus(statusReply),
         )
     }
 

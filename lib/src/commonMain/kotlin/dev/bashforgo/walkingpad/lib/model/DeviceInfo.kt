@@ -17,7 +17,7 @@ public data class DeviceInfo internal constructor(
     val minimumSpeed: Speed,
     val firmwareVersion: UInt,
     /** Decides which commands the treadmill understands for settings. */
-    val protocolVersion: UInt
+    val protocolVersion: UInt,
 ) {
     private companion object {
         // Never below it, whatever the device says.

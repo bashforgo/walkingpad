@@ -18,7 +18,7 @@ private const val NUMBER_OF_TIME_BYTES = 4
 internal fun deviceInfoRequest(now: Instant): Request = request(
     DEVICE_INFO_COMMAND_BYTE,
     now.epochSeconds.toUInt().toBytes(NUMBER_OF_TIME_BYTES) + byteArrayOf(0, 0),
-    Priority.SETTING
+    Priority.SETTING,
 )
 
 private val INDEXES_OF_MODEL_BYTES = 3..4
@@ -39,6 +39,6 @@ internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
             sportSpeed = Speed.fromByte(frame[INDEX_OF_SPORT_SPEED_BYTE]),
             minimumSpeed = Speed.fromByte(frame[INDEX_OF_MINIMUM_SPEED_BYTE]),
             firmwareVersion = UInt.fromByte(frame[INDEX_OF_FIRMWARE_VERSION_BYTE]),
-            protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE])
+            protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE]),
         )
     }

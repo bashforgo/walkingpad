@@ -5,5 +5,5 @@ internal fun hex(data: ByteArray, separator: String = " "): String = data.toHexS
     HexFormat {
         upperCase = true
         bytes.byteSeparator = separator
-    }
+    },
 )

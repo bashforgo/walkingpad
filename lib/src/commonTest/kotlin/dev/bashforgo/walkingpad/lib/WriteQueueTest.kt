@@ -55,7 +55,7 @@ class WriteQueueTest {
 
         assertEquals(
             frames(statusRequest, speed, mode, unitWrite, modeRead, speedRead),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 
@@ -257,7 +257,7 @@ class WriteQueueTest {
             failure = {
                 awaitingReplyDuringWrites += connection.awaitingReply.value
                 null
-            }
+            },
         ) { listOf(statusReply) }
 
         WalkingPad(peripheral).withConnection { connected ->

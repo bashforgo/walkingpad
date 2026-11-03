@@ -24,7 +24,7 @@ internal fun propertiesRequest(properties: Set<Property<*>>): Request {
     return request(
         READ_PROPERTIES_COMMAND_BYTE,
         byteArrayOf(properties.size.toByte()) + properties.map { property -> property.id },
-        Priority.READ
+        Priority.READ,
     )
 }
 
@@ -42,7 +42,7 @@ internal fun propertyWriteRequest(property: Property<*>, code: UInt): Request {
     return request(
         WRITE_PROPERTY_COMMAND_BYTE,
         byteArrayOf((property.length + 1).toByte(), property.id) + value,
-        Priority.SETTING
+        Priority.SETTING,
     )
 }
 
@@ -62,15 +62,15 @@ internal fun parseProperties(frame: ByteArray): RawPropertyValues? =
         parsePayload(
             frame.asList().subList(
                 INDEX_OF_FIRST_PROPERTY_BYTE,
-                frame.size - NUMBER_OF_CHECKSUM_AND_END_BYTES
+                frame.size - NUMBER_OF_CHECKSUM_AND_END_BYTES,
             ),
-            emptyMap()
+            emptyMap(),
         )
     }
 
 private tailrec fun parsePayload(
     payload: List<Byte>,
-    values: RawPropertyValues
+    values: RawPropertyValues,
 ): RawPropertyValues {
     val property = payload.firstOrNull()?.let(Property.Companion::fromId)
         ?: return values

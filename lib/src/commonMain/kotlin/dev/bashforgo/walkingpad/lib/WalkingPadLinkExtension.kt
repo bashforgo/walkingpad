@@ -51,7 +51,7 @@ public val WalkingPad.Companion.DEFAULT_SILENCE_TIMEOUT: Duration get() = 6.seco
  * ```
  */
 public fun WalkingPad.link(
-    silenceTimeout: Duration = WalkingPad.DEFAULT_SILENCE_TIMEOUT
+    silenceTimeout: Duration = WalkingPad.DEFAULT_SILENCE_TIMEOUT,
 ): Flow<Link> {
     require(silenceTimeout.isPositive()) { "Silence timeout must be positive: $silenceTimeout" }
     return flow {
@@ -70,7 +70,7 @@ private val RECONNECT_DELAY = 1.seconds
 
 private tailrec suspend fun FlowCollector<Link>.keepUp(
     walkingPad: WalkingPad,
-    silenceTimeout: Duration
+    silenceTimeout: Duration,
 ): Nothing {
     emit(Link.Connecting)
     val cause = runCatching { walkingPad.connect() }.fold(
@@ -83,7 +83,7 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
         onFailure = { cause ->
             if (cause is CancellationException || cause !is Exception) throw cause
             cause
-        }
+        },
     )
     walkingPad.disconnect()
     logger.warn { "Link down: ${cause.message}; reconnecting in $RECONNECT_DELAY" }
@@ -98,7 +98,7 @@ private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = m
         scope.coroutineContext.job.join()
         emit(IllegalStateException("Connection lost"))
     },
-    silence(silenceTimeout).map { IllegalStateException("No reply for $silenceTimeout") }
+    silence(silenceTimeout).map { IllegalStateException("No reply for $silenceTimeout") },
 ).first()
 
 // Emits once a request written since the last reply has had none for [timeout].

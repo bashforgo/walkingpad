@@ -19,9 +19,9 @@ class SpeedSettingLimitsTest {
             SpeedSettingLimits(
                 maxSpeed = Limits(Speed(4.0), Speed(12.0)),
                 maxWalkingSpeed = Limits(Speed(4.0), Speed(6.0)),
-                startupSpeed = Limits(Speed(0.5), Speed(6.0))
+                startupSpeed = Limits(Speed(0.5), Speed(6.0)),
             ),
-            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "3C"))
+            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "3C")),
         )
     }
 
@@ -30,7 +30,7 @@ class SpeedSettingLimitsTest {
         assertEquals(
             Limits(Speed(0.5), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
-                ?.startupSpeed
+                ?.startupSpeed,
         )
     }
 
@@ -42,10 +42,10 @@ class SpeedSettingLimitsTest {
                 PropertyValues(
                     rawValues(
                         Property.MAX_SPEED to value("78"),
-                        Property.MAX_WALKING_SPEED to value("3C")
-                    )
-                )
-            )
+                        Property.MAX_WALKING_SPEED to value("3C"),
+                    ),
+                ),
+            ),
         )
     }
 
@@ -53,7 +53,7 @@ class SpeedSettingLimitsTest {
         rawValues(
             Property.MAX_SPEED to value(max),
             Property.MAX_WALKING_SPEED to value(maxWalking),
-            Property.STARTUP_SPEED to value("28")
-        )
+            Property.STARTUP_SPEED to value("28"),
+        ),
     )
 }

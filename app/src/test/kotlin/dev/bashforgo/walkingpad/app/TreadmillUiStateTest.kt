@@ -22,7 +22,7 @@ class TreadmillUiStateTest {
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = 0u,
-        remoteKey = RemoteKey.NONE
+        remoteKey = RemoteKey.NONE,
     )
 
     @Test
@@ -100,7 +100,7 @@ class TreadmillUiStateTest {
             Readings(walking),
             isRampingDown = false,
             limits = null,
-            selectedSpeed = Speed(4.2)
+            selectedSpeed = Speed(4.2),
         )
         val belt = assertIs<TreadmillUiState.Live>(treadmill).belt
 
@@ -115,12 +115,12 @@ class TreadmillUiStateTest {
     private fun treadmillUiState(
         status: Status?,
         linkState: LinkState = LinkState.Up(status),
-        isRampingDown: Boolean = false
+        isRampingDown: Boolean = false,
     ): TreadmillUiState = TreadmillUiState.fromReadings(
         linkState,
         Readings(status),
         isRampingDown,
         limits = null,
-        selectedSpeed = null
+        selectedSpeed = null,
     )
 }

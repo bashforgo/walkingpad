@@ -44,7 +44,7 @@ fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = v
         onStop = viewModel::stop,
         onPowerOff = viewModel::powerOff,
         onPowerOn = viewModel::powerOn,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -62,7 +62,7 @@ private fun WorkoutContent(
     onStop: () -> Unit,
     onPowerOff: () -> Unit,
     onPowerOn: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val treadmill = state.treadmill
     val belt = when (treadmill) {
@@ -73,7 +73,7 @@ private fun WorkoutContent(
     val isLive = treadmill is TreadmillUiState.Live
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         LinkIndicator(state.linkState)
         when (belt) {
@@ -82,7 +82,7 @@ private fun WorkoutContent(
             Belt.Standby -> PowerButton(
                 enabled = isLive,
                 onPowerOn,
-                Modifier.weight(1f).fillMaxWidth()
+                Modifier.weight(1f).fillMaxWidth(),
             )
 
             is Belt.Awake -> {
@@ -95,7 +95,7 @@ private fun WorkoutContent(
                     onSendTargetSpeed,
                     onStart,
                     onStop,
-                    onPowerOff
+                    onPowerOff,
                 )
             }
         }
@@ -116,7 +116,7 @@ private fun WorkoutContentPreview(state: WorkoutUiState) = Theme {
             onStart = {},
             onStop = {},
             onPowerOff = {},
-            onPowerOn = {}
+            onPowerOn = {},
         )
     }
 }
@@ -124,7 +124,7 @@ private fun WorkoutContentPreview(state: WorkoutUiState) = Theme {
 @PreviewLightDark
 @Composable
 private fun WalkingPreview() = WorkoutContentPreview(
-    WorkoutUiState(LinkState.Up(previewStatus), TreadmillUiState.Live(previewAwake))
+    WorkoutUiState(LinkState.Up(previewStatus), TreadmillUiState.Live(previewAwake)),
 )
 
 @PreviewLightDark
@@ -139,10 +139,10 @@ private fun ReadyPreview() {
                     status = ready,
                     calories = null,
                     startStop = StartStop.Start,
-                    canChangeSpeed = false
-                )
-            )
-        )
+                    canChangeSpeed = false,
+                ),
+            ),
+        ),
     )
 }
 
@@ -151,7 +151,7 @@ private fun ReadyPreview() {
 private fun StandbyPreview() {
     val standby = previewStatus.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
     WorkoutContentPreview(
-        WorkoutUiState(LinkState.Up(standby), TreadmillUiState.Live(Belt.Standby))
+        WorkoutUiState(LinkState.Up(standby), TreadmillUiState.Live(Belt.Standby)),
     )
 }
 
@@ -160,6 +160,6 @@ private fun StandbyPreview() {
 private fun LinkDownPreview() = WorkoutContentPreview(
     WorkoutUiState(
         LinkState.Down(IllegalStateException("GATT 133")),
-        TreadmillUiState.LastSeen(previewAwake)
-    )
+        TreadmillUiState.LastSeen(previewAwake),
+    ),
 )

@@ -12,7 +12,9 @@ public enum class Sensitivity(internal val codes: Set<UInt> = emptySet()) {
     LOW(3u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

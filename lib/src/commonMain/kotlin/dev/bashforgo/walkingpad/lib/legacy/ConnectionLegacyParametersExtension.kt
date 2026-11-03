@@ -14,5 +14,5 @@ import dev.bashforgo.walkingpad.lib.model.Parameters
  */
 public suspend fun <T> Connection.setLegacyParameter(
     parameter: LegacyParameter<T>,
-    value: T
+    value: T,
 ): Reply<Parameters> = exchange(legacyParameterRequest(parameter, value), ::parseParameters)

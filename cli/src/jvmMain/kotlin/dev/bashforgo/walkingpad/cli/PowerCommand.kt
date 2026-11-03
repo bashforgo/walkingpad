@@ -12,18 +12,18 @@ import dev.bashforgo.walkingpad.lib.togglePower
 private val POWER_ACTIONS: Map<String, suspend (Connection) -> Reply<Status>> = mapOf(
     "on" to Connection::powerOn,
     "off" to Connection::powerOff,
-    "toggle" to Connection::togglePower
+    "toggle" to Connection::togglePower,
 )
 
 internal class PowerCommand :
     ControlCommand(
         "power",
         "Wake from standby into manual mode (on), go to standby (off: ends the workout), or " +
-            "switch between them (toggle). On and off do nothing if already there."
+            "switch between them (toggle). On and off do nothing if already there.",
     ) {
     private val action by argument(
         name = "ACTION",
-        help = "One of: ${POWER_ACTIONS.keys.joinToString()}"
+        help = "One of: ${POWER_ACTIONS.keys.joinToString()}",
     )
         .choice(POWER_ACTIONS, ignoreCase = true)
 

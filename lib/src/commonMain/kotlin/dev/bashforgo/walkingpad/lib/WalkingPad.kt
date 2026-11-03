@@ -31,11 +31,11 @@ import kotlinx.coroutines.flow.StateFlow
 public class WalkingPad internal constructor(
     internal val peripheral: Peripheral,
     /** The least time between two frames sent. */
-    public val throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL
+    public val throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL,
 ) : AutoCloseable {
     public constructor(
         candidate: Candidate,
-        throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL
+        throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL,
     ) : this(Peripheral(candidate.advertisement, configurePeripheral), throttleInterval)
 
     init {

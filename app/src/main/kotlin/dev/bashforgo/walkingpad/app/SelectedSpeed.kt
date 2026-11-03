@@ -18,12 +18,12 @@ fun SelectedSpeed(speed: Speed, modifier: Modifier = Modifier) {
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.inverseSurface,
-        shadowElevation = 4.dp
+        shadowElevation = 4.dp,
     ) {
         Text(
             stringResource(R.string.workout_speed, speed.kmh),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
         )
     }
 }

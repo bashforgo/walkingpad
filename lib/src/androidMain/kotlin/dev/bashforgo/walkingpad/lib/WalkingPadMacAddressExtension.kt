@@ -12,7 +12,7 @@ import kotlin.time.Duration
  */
 public fun WalkingPad.Companion.fromMacAddress(
     macAddress: String,
-    throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL
+    throttleInterval: Duration = DEFAULT_THROTTLE_INTERVAL,
 ): WalkingPad = WalkingPad(
     Peripheral(macAddress) {
         configurePeripheral()
@@ -21,7 +21,7 @@ public fun WalkingPad.Companion.fromMacAddress(
         // several frames into one notification, so everything past byte 20 would be lost.
         onServicesDiscovered { requestMtu(MAX_MTU) }
     },
-    throttleInterval
+    throttleInterval,
 )
 
 // The most Android asks for; the treadmill answers with its own maximum.

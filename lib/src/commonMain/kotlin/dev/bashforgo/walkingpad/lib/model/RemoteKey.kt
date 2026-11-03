@@ -16,7 +16,9 @@ public enum class RemoteKey(internal val codes: Set<UInt> = emptySet()) {
     CALIBRATION(0x11u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

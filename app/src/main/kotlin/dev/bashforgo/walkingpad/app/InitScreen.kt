@@ -22,13 +22,13 @@ import androidx.compose.ui.unit.dp
 fun InitScreen(
     state: MainUiState.NotAssociated,
     onPair: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().padding(16.dp)) {
         Column(
             modifier = Modifier.align(Alignment.Center),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(stringResource(R.string.init_hint), textAlign = TextAlign.Center)
             Button(onClick = onPair) { Text(stringResource(R.string.init_pair)) }
@@ -38,7 +38,7 @@ fun InitScreen(
                 stringResource(R.string.init_location_off),
                 modifier = Modifier.align(Alignment.BottomCenter),
                 color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }

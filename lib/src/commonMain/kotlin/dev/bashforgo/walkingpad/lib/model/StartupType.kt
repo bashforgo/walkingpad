@@ -12,7 +12,9 @@ public enum class StartupType(internal val codes: Set<UInt> = emptySet()) {
     INTELLIGENT(1u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

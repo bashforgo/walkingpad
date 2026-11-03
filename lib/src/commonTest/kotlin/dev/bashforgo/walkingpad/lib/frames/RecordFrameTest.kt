@@ -40,11 +40,11 @@ class RecordFrameTest {
                     duration = 69.seconds,
                     distance = Distance(60u),
                     numberOfSteps = 82u,
-                    energy = Energy(3.81)
+                    energy = Energy(3.81),
                 ),
-                numberOfRecordsLeft = 0u
+                numberOfRecordsLeft = 0u,
             ),
-            parseRecordReply(recordReply)
+            parseRecordReply(recordReply),
         )
     }
 

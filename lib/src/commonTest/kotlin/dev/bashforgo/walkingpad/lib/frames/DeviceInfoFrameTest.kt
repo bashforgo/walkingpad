@@ -16,7 +16,7 @@ class DeviceInfoFrameTest {
     fun deviceInfoRequestCarriesUtcSecondsAndChecksum() {
         assertContentEquals(
             bytes("F7 A5 6A E3 C8 03 00 00 BD FD"),
-            deviceInfoRequest(Instant.fromEpochSeconds(0x6AE3C803)).frame
+            deviceInfoRequest(Instant.fromEpochSeconds(0x6AE3C803)).frame,
         )
     }
 
@@ -28,9 +28,9 @@ class DeviceInfoFrameTest {
                 sportSpeed = Speed(12.0),
                 minimumSpeed = Speed(0.5),
                 firmwareVersion = 9u,
-                protocolVersion = 30u
+                protocolVersion = 30u,
             ),
-            parseDeviceInfo(infoReply)
+            parseDeviceInfo(infoReply),
         )
     }
 

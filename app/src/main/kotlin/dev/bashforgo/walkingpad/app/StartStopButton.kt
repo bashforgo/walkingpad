@@ -20,7 +20,7 @@ fun StartStopButton(
     enabled: Boolean,
     onTap: () -> Unit,
     onLongPress: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val holdForStandby = stringResource(R.string.workout_hold_for_standby)
     LongPressButton(
@@ -28,11 +28,11 @@ fun StartStopButton(
         onLongPress = onLongPress,
         modifier = modifier.fillMaxWidth().height(BELT_BUTTON_HEIGHT),
         enabled = enabled,
-        onLongPressLabel = holdForStandby
+        onLongPressLabel = holdForStandby,
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val label = when (startStop) {
                 StartStop.Start -> stringResource(R.string.workout_start)
@@ -59,6 +59,6 @@ private fun StartStopButtonPreview() = Theme {
         StartStop.fromStatus(previewStatus.copy(beltState = BeltState.COUNTDOWN_2), false),
         enabled = false,
         onTap = {},
-        onLongPress = {}
+        onLongPress = {},
     )
 }

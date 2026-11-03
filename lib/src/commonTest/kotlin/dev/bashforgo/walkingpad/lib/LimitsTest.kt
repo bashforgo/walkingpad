@@ -56,10 +56,10 @@ class LimitsTest {
                 PropertyValues(
                     rawValues(
                         Property.MAX_WALKING_SPEED to value("3C"),
-                        Property.MAX_SPEED to value("78")
-                    )
-                )
-            )
+                        Property.MAX_SPEED to value("78"),
+                    ),
+                ),
+            ),
         )
     }
 
@@ -72,15 +72,15 @@ class LimitsTest {
         parseDeviceInfo(
             infoReply.copyOf().also { frame ->
                 frame[DEVICE_INFO_MINIMUM_SPEED] = tenthsKmh.toByte()
-            }
-        )
+            },
+        ),
     )
 
     private fun maximumsWithHandrail(handrail: String) = PropertyValues(
         rawValues(
             Property.HANDRAIL to value(handrail),
             Property.MAX_WALKING_SPEED to value("3C"),
-            Property.MAX_SPEED to value("78")
-        )
+            Property.MAX_SPEED to value("78"),
+        ),
     )
 }

@@ -19,7 +19,7 @@ internal fun SuspendingCliktCommand.macAddress() = option(
     "-d",
     "--device",
     envvar = "WALKINGPAD_DEVICE",
-    help = "MAC address of the WalkingPad, as listed by scan"
+    help = "MAC address of the WalkingPad, as listed by scan",
 ).required()
 
 private val DEFAULT_SCAN_TIMEOUT = 10.seconds
@@ -32,7 +32,7 @@ internal fun SuspendingCliktCommand.scanTimeout() =
 
 internal fun SuspendingCliktCommand.throttleInterval() = option(
     "--throttle",
-    help = "Least time between two frames sent, e.g. 200ms"
+    help = "Least time between two frames sent, e.g. 200ms",
 )
     .duration()
     .default(WalkingPad.DEFAULT_THROTTLE_INTERVAL)
@@ -43,7 +43,7 @@ private val DEFAULT_POLL_INTERVAL = 300.milliseconds
 internal fun SuspendingCliktCommand.pollInterval() = option(
     "-i",
     "--interval",
-    help = "How long to wait after each poll's reply, e.g. 500ms or 2s"
+    help = "How long to wait after each poll's reply, e.g. 500ms or 2s",
 )
     .duration()
     .default(DEFAULT_POLL_INTERVAL)
@@ -51,7 +51,7 @@ internal fun SuspendingCliktCommand.pollInterval() = option(
 internal fun SuspendingCliktCommand.watch(default: Duration) = option(
     "-w",
     "--watch",
-    help = "How long to print the status, e.g. 30s, or Infinity to keep going until Ctrl-C"
+    help = "How long to print the status, e.g. 30s, or Infinity to keep going until Ctrl-C",
 )
     .duration()
     .default(default)
@@ -59,7 +59,7 @@ internal fun SuspendingCliktCommand.watch(default: Duration) = option(
 internal fun SuspendingCliktCommand.numberOfRetries() = option(
     "-r",
     "--retries",
-    help = "How often to ask again for properties left out of a reply"
+    help = "How often to ask again for properties left out of a reply",
 )
     .int()
     .default(WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES)

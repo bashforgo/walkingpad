@@ -36,7 +36,7 @@ private fun <T> Reply<T>.received(): T = when (this) {
 private tailrec suspend fun FlowCollector<WorkoutRecord>.syncRecords(
     connection: Connection,
     request: Request,
-    previous: RecordReply?
+    previous: RecordReply?,
 ) {
     val reply = connection.exchange(request, { frame ->
         parseRecordReply(frame)?.takeIf { reply -> reply != previous }

@@ -33,7 +33,7 @@ class ExchangeTest {
             Reply.NoReply,
             walkingPad.withConnection { connection ->
                 connection.exchange(statusRequest, ::parseStatus)
-            }
+            },
         )
     }
 
@@ -54,9 +54,9 @@ class ExchangeTest {
 
     private fun TestScope.walkingPad(
         throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
-        reply: (ByteArray) -> List<ByteArray>
+        reply: (ByteArray) -> List<ByteArray>,
     ) = WalkingPad(
         FakePeripheral(backgroundScope.coroutineContext, reply = reply),
-        throttleInterval
+        throttleInterval,
     )
 }

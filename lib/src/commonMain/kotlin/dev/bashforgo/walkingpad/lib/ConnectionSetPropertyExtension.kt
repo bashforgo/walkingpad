@@ -22,7 +22,7 @@ public suspend fun <T> Connection.setProperty(property: WritableProperty<T>, val
     val echo = exchange(
         request,
         { frame -> parseProperties(frame)?.get(property) },
-        ECHO_TIMEOUT
+        ECHO_TIMEOUT,
     ).map(property.decode)
     return if (echo != Reply.NoReply) {
         echo

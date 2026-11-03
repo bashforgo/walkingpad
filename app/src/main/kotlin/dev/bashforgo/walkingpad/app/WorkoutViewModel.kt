@@ -44,7 +44,7 @@ class WorkoutViewModel : ViewModel() {
             isRampingDown,
             LinkService.limits,
             combine(targetSpeed, requestedSpeed) { target, requested -> target ?: requested },
-            ::workoutUiState
+            ::workoutUiState,
         ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
@@ -53,8 +53,8 @@ class WorkoutViewModel : ViewModel() {
                 LinkService.readings.value,
                 isRampingDown.value,
                 LinkService.limits.value,
-                targetSpeed.value ?: requestedSpeed.value
-            )
+                targetSpeed.value ?: requestedSpeed.value,
+            ),
         )
 
     init {
@@ -151,7 +151,7 @@ internal fun Speed.steppedBy(
     numberOfSteps: Int,
     tenthsPerStep: Int,
     minimumSpeed: Speed,
-    maximumSpeed: Speed
+    maximumSpeed: Speed,
 ): Speed {
     fun tenths(speed: Speed) = (speed.kmh * TENTHS_PER_KMH).roundToInt()
     // Onto the step grid on the side away from the direction of travel, then whole steps.
@@ -193,8 +193,8 @@ internal fun workoutUiState(
     readings: Readings,
     isRampingDown: Boolean,
     limits: Limits?,
-    selectedSpeed: Speed?
+    selectedSpeed: Speed?,
 ): WorkoutUiState = WorkoutUiState(
     linkState,
-    TreadmillUiState.fromReadings(linkState, readings, isRampingDown, limits, selectedSpeed)
+    TreadmillUiState.fromReadings(linkState, readings, isRampingDown, limits, selectedSpeed),
 )

@@ -20,7 +20,7 @@ internal fun request(command: Byte, payload: ByteArray, priority: Priority): Req
     val body = byteArrayOf(command) + payload
     return Request(
         byteArrayOf(REQUEST_START) + body + checksum(body.asList()) + FRAME_END,
-        priority
+        priority,
     )
 }
 
@@ -33,5 +33,5 @@ internal enum class Priority(val rank: Int) {
     SETTING(1),
 
     /** Reads only. */
-    READ(2)
+    READ(2),
 }

@@ -14,7 +14,7 @@ internal fun speedRequest(speed: Speed): Request {
     return request(
         CONTROL_COMMAND_BYTE,
         byteArrayOf(SET_SPEED, code.toByte()),
-        Priority.CONTROL
+        Priority.CONTROL,
     )
 }
 
@@ -24,7 +24,7 @@ private const val SET_MODE: Byte = 2
 internal fun modeRequest(mode: Mode): Request = request(
     CONTROL_COMMAND_BYTE,
     byteArrayOf(SET_MODE, mode.writableCode().toByte()),
-    Priority.CONTROL
+    Priority.CONTROL,
 )
 
 private const val START_STOP: Byte = 4

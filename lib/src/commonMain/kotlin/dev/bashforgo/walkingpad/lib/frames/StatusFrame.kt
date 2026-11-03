@@ -41,6 +41,6 @@ internal fun parseStatus(frame: ByteArray): Status? = if (frame.command != STATU
         distance = Distance.fromBytes(frame.slice(INDEXES_OF_DISTANCE_BYTES)),
         numberOfSteps = UInt.fromBytes(frame.slice(INDEXES_OF_NUMBER_OF_STEPS_BYTES)),
         errorCode = UInt.fromByte(frame[INDEX_OF_ERROR_CODE_BYTE]),
-        remoteKey = RemoteKey.fromByte(frame[INDEX_OF_REMOTE_KEY_BYTE])
+        remoteKey = RemoteKey.fromByte(frame[INDEX_OF_REMOTE_KEY_BYTE]),
     )
 }

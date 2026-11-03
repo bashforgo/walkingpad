@@ -24,7 +24,7 @@ class WorkoutViewModelTest {
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = 0u,
-        remoteKey = RemoteKey.NONE
+        remoteKey = RemoteKey.NONE,
     )
 
     @Test
@@ -121,7 +121,7 @@ class WorkoutViewModelTest {
             Readings(walking),
             isRampingDown = false,
             limits = null,
-            selectedSpeed = null
+            selectedSpeed = null,
         )
 
         assertIs<TreadmillUiState.LastSeen>(state.treadmill)

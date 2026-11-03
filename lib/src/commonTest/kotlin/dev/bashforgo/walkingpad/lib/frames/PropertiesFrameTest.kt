@@ -26,9 +26,9 @@ class PropertiesFrameTest {
                     Property.MCU_VERSION,
                     Property.INITIAL,
                     Property.MAX_SPEED,
-                    Property.NO_LOAD_STOP
-                )
-            ).frame
+                    Property.NO_LOAD_STOP,
+                ),
+            ).frame,
         )
     }
 
@@ -37,8 +37,8 @@ class PropertiesFrameTest {
         assertEquals(
             20,
             propertiesRequest(
-                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).toSet()
-            ).frame.size
+                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).toSet(),
+            ).frame.size,
         )
     }
 
@@ -46,7 +46,7 @@ class PropertiesFrameTest {
     fun propertiesRequestRefusesMoreThanFitsOneWrite() {
         assertFailsWith<IllegalArgumentException> {
             propertiesRequest(
-                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet()
+                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet(),
             )
         }
     }
@@ -55,7 +55,7 @@ class PropertiesFrameTest {
     fun parsesPropertyValues() {
         assertEquals(
             rawValues(Property.RECORD_ID to value("6A E3 C5 BC")),
-            parseProperties(recordId)
+            parseProperties(recordId),
         )
     }
 
@@ -67,9 +67,9 @@ class PropertiesFrameTest {
                 Property.MAX_WALKING_SPEED to value("3C"),
                 Property.MAX_SPEED to value("78"),
                 Property.MCU_VERSION to value("00 09"),
-                Property.NO_LOAD_STOP to value("01")
+                Property.NO_LOAD_STOP to value("01"),
             ),
-            parseProperties(connectReadReply)
+            parseProperties(connectReadReply),
         )
     }
 
@@ -80,9 +80,9 @@ class PropertiesFrameTest {
                 Property.DISTANCE to value("00 00"),
                 Property.CALORIES to value("00 00 00"),
                 Property.PANEL to value("07"),
-                Property.TARGET to value("00 00 44 FD")
+                Property.TARGET to value("00 00 44 FD"),
             ),
-            parseProperties(splitReply[1])
+            parseProperties(splitReply[1]),
         )
     }
 
@@ -90,7 +90,7 @@ class PropertiesFrameTest {
     fun parsesSeveralPropertyValues() {
         assertEquals(
             rawValues(Property.MODE to value("02"), Property.TIME to value("02 48")),
-            parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD"))
+            parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD")),
         )
     }
 
@@ -98,7 +98,7 @@ class PropertiesFrameTest {
     fun stopsPropertyValuesAtAnUnknownId() {
         assertEquals(
             rawValues(Property.TIME to value("02 48")),
-            parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD"))
+            parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD")),
         )
     }
 
@@ -117,7 +117,7 @@ class PropertiesFrameTest {
     fun propertyWriteRequestCarriesLengthIdAndValue() {
         assertContentEquals(
             bytes("F7 B3 02 17 01 CD FD"),
-            propertyWriteRequest(Property.UNIT_SYSTEM, 1u).frame
+            propertyWriteRequest(Property.UNIT_SYSTEM, 1u).frame,
         )
     }
 

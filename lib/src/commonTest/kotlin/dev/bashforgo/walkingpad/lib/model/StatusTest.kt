@@ -15,7 +15,7 @@ class StatusTest {
         distance = Distance(0u),
         numberOfSteps = 0u,
         errorCode = 0u,
-        remoteKey = RemoteKey.NONE
+        remoteKey = RemoteKey.NONE,
     )
 
     @Test

@@ -28,7 +28,7 @@ class LegacyParametersTest {
         assertEquals(Reply.Received(assertNotNull(parseParameters(parametersReply))), parameters)
         assertEquals(
             frames(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 

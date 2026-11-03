@@ -9,5 +9,5 @@ public class WritableProperty<T> internal constructor(
     id: Byte,
     length: Int,
     decode: (List<Byte>) -> T,
-    internal val encode: (T) -> UInt
+    internal val encode: (T) -> UInt,
 ) : Property<T>(name, id, length, decode)

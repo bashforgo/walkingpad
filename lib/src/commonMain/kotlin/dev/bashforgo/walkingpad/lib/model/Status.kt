@@ -15,7 +15,7 @@ public data class Status(
     /** Raw fault code; 0 when there is no fault. */
     val errorCode: UInt,
     /** The remote button pressed since the previous status, set in one status per press. */
-    val remoteKey: RemoteKey
+    val remoteKey: RemoteKey,
 ) {
     /** Whether a workout is on the counters: time, distance or steps above 0. */
     val hasWorkout: Boolean
@@ -42,5 +42,5 @@ private val BELT_MOVING = setOf(
     BeltState.COUNTDOWN_0,
     BeltState.COUNTDOWN_1,
     BeltState.COUNTDOWN_2,
-    BeltState.COUNTDOWN_3
+    BeltState.COUNTDOWN_3,
 )

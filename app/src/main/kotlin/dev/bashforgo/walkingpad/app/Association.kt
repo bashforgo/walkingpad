@@ -30,9 +30,9 @@ fun Context.associate(onPending: (IntentSender) -> Unit, onCreated: (String) -> 
                 .setScanFilter(
                     ScanFilter.Builder()
                         .setServiceUuid(ParcelUuid(WALKINGPAD_SERVICE.toJavaUuid()))
-                        .build()
+                        .build(),
                 )
-                .build()
+                .build(),
         )
         .setSingleDevice(true)
         .build()
@@ -49,6 +49,6 @@ fun Context.associate(onPending: (IntentSender) -> Unit, onCreated: (String) -> 
             override fun onFailure(error: CharSequence?) {
                 logger.warn { "Association failed: $error" }
             }
-        }
+        },
     )
 }

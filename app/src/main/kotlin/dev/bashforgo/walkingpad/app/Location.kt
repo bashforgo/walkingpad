@@ -25,7 +25,7 @@ fun Context.locationEnabledChanges(): Flow<Boolean> = callbackFlow {
     registerReceiver(
         receiver,
         IntentFilter(LocationManager.MODE_CHANGED_ACTION),
-        Context.RECEIVER_NOT_EXPORTED
+        Context.RECEIVER_NOT_EXPORTED,
     )
     send(isLocationEnabled)
     awaitClose { unregisterReceiver(receiver) }

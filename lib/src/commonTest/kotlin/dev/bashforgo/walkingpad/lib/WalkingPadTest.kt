@@ -26,7 +26,7 @@ class WalkingPadTest {
         Property.MAX_WALKING_SPEED,
         Property.MAX_SPEED,
         Property.MCU_VERSION,
-        Property.NO_LOAD_STOP
+        Property.NO_LOAD_STOP,
     )
 
     @Test
@@ -37,22 +37,22 @@ class WalkingPadTest {
         walkingPad.withConnection { connection ->
             assertEquals(
                 Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-                connection.rawDeviceInfo()
+                connection.rawDeviceInfo(),
             )
             assertEquals(
                 Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadReply)))),
-                connection.properties(connectRead)
+                connection.properties(connectRead),
             )
             assertEquals(
                 Reply.Received(assertNotNull(parseStatus(statusReply))),
-                connection.status()
+                connection.status(),
             )
         }
 
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
         assertEquals(
             listOf(DEVICE_INFO_COMMAND_BYTE, READ_PROPERTIES_COMMAND_BYTE, STATUS_COMMAND_BYTE),
-            peripheral.writes.map(ByteArray::command)
+            peripheral.writes.map(ByteArray::command),
         )
     }
 
@@ -73,7 +73,7 @@ class WalkingPadTest {
         val walkingPad = WalkingPad(
             FakePeripheral(backgroundScope.coroutineContext, startsNotifying = false) {
                 emptyList()
-            }
+            },
         )
         launch {
             delay(1.seconds)
@@ -94,7 +94,7 @@ class WalkingPadTest {
             when (request.command) {
                 DEVICE_INFO_COMMAND_BYTE -> listOf(
                     infoReply.copyOfRange(0, 7),
-                    infoReply.copyOfRange(7, 20) + recordId
+                    infoReply.copyOfRange(7, 20) + recordId,
                 )
 
                 READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadReply)

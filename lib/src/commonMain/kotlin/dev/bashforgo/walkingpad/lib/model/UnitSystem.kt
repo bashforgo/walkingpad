@@ -12,7 +12,9 @@ public enum class UnitSystem(internal val codes: Set<UInt> = emptySet()) {
     IMPERIAL(1u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

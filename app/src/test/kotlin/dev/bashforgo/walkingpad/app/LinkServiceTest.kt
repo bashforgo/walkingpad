@@ -21,12 +21,12 @@ class LinkServiceTest {
         distance = Distance(0u),
         numberOfSteps = 0u,
         errorCode = 0u,
-        remoteKey = RemoteKey.NONE
+        remoteKey = RemoteKey.NONE,
     )
     private val paused = idle.copy(
         time = 45.minutes,
         distance = Distance(2320u),
-        numberOfSteps = 3534u
+        numberOfSteps = 3534u,
     )
 
     @Test
@@ -60,7 +60,7 @@ class LinkServiceTest {
     fun stopsAfterTheReconnectTimeoutWhenHiddenWithTheLinkDown() {
         assertEquals(
             HIDDEN_RECONNECT_TIMEOUT,
-            stopAfter(isAppVisible = false, isLinkUp = false, lastStatus = paused)
+            stopAfter(isAppVisible = false, isLinkUp = false, lastStatus = paused),
         )
     }
 }

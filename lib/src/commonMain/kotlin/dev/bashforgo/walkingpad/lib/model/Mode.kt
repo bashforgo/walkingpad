@@ -27,7 +27,9 @@ public enum class Mode(internal val codes: Set<UInt> = emptySet()) {
     CHILD_LOCK(5u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

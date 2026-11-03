@@ -48,11 +48,11 @@ fun SpeedButtons(
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
     onSendTargetSpeed: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     fun pressed(isAtLimit: Boolean) = hapticFeedback.performHapticFeedback(
-        if (isAtLimit) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey
+        if (isAtLimit) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
     )
     // The buttons the speed floats above and that is long-pressed.
     var popupOwner by remember { mutableStateOf<SpeedDirection?>(null) }
@@ -101,7 +101,7 @@ fun SpeedButtons(
             onLongPressChange = { isLongPressing ->
                 longPressedButton = if (isLongPressing) direction else null
                 if (isLongPressing) showPopup(direction) else hidePopupLater()
-            }
+            },
         ) {
             Text(stringResource(direction.label), style = MaterialTheme.typography.displayMedium)
             if (popupOwner == direction) {
@@ -121,10 +121,10 @@ fun SpeedButtons(
 private enum class SpeedDirection(
     val numberOfSteps: Int,
     @StringRes val label: Int,
-    @StringRes val description: Int
+    @StringRes val description: Int,
 ) {
     SLOWER(-1, R.string.workout_slower_label, R.string.workout_slower),
-    FASTER(1, R.string.workout_faster_label, R.string.workout_faster)
+    FASTER(1, R.string.workout_faster_label, R.string.workout_faster),
 }
 
 @PreviewLightDark
@@ -136,7 +136,7 @@ private fun SpeedButtonsPreview() = Theme {
             enabled = true,
             onStepSpeed = { false },
             onStepTargetSpeed = { false },
-            onSendTargetSpeed = {}
+            onSendTargetSpeed = {},
         )
     }
 }
@@ -148,5 +148,5 @@ private const val LONG_PRESS_ACCELERATION = 0.85
 /** The delay after [numberOfRepeats] repeats of a long press: shorter the longer it lasts. */
 internal fun longPressRepeatDelay(numberOfRepeats: Int): Duration = maxOf(
     MINIMUM_LONG_PRESS_REPEAT_DELAY,
-    INITIAL_LONG_PRESS_REPEAT_DELAY * LONG_PRESS_ACCELERATION.pow(numberOfRepeats)
+    INITIAL_LONG_PRESS_REPEAT_DELAY * LONG_PRESS_ACCELERATION.pow(numberOfRepeats),
 )

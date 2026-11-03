@@ -20,14 +20,14 @@ internal val startupTypeReply = bytes("F8 B2 02 13 00 C7 FD")
 internal val splitReply = listOf(
     bytes("F8 B2 0F 01 02 09 00 0C 00 0D 00 00 15 00 07 3C 11 28 77 FD"),
     bytes("F8 B2 0E 02 00 00 0B 00 00 00 03 07 05 00 00 44 FD 1D FD"),
-    bytes("F8 B2 0D 06 00 04 00 00 16 00 09 19 6A E4 8C 29 04 FD")
+    bytes("F8 B2 0D 06 00 04 00 00 16 00 09 19 6A E4 8C 29 04 FD"),
 )
 
 // Captured from the treadmill: walking at 4.0 km/h in manual mode, 35 s in.
 internal val walkingReply = listOf(
     bytes("F8 B2 0F 01 01 09 01 0C 28 0D 00 23 07 3C 11 28 03 07 B7 FD"),
     bytes("F8 B2 0E 02 00 03 0B 00 00 CA 05 00 00 44 FD 06 00 E6 FD"),
-    bytes("F8 B2 08 04 00 00 19 6A E4 A1 A8 6E FD")
+    bytes("F8 B2 08 04 00 00 19 6A E4 A1 A8 6E FD"),
 )
 
 // Captured from the treadmill, running in manual mode.

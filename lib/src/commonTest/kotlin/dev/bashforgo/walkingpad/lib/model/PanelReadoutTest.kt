@@ -8,7 +8,7 @@ class PanelReadoutTest {
     fun decodesPanelReadouts() {
         assertEquals(
             setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
-            PanelReadout.fromBitmask(0b00111u)
+            PanelReadout.fromBitmask(0b00111u),
         )
     }
 
@@ -16,7 +16,7 @@ class PanelReadoutTest {
     fun stepsComeBeforeCalories() {
         assertEquals(
             setOf(PanelReadout.TIME, PanelReadout.DISTANCE, PanelReadout.STEPS),
-            PanelReadout.fromBitmask(0b01011u)
+            PanelReadout.fromBitmask(0b01011u),
         )
     }
 

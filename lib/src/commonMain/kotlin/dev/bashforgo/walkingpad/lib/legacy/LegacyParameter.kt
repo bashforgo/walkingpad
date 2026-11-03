@@ -21,7 +21,7 @@ public class LegacyParameter<T> private constructor(
     /** The entry's name, e.g. `UNIT_SYSTEM`. */
     public val name: String,
     internal val key: Byte,
-    internal val encode: (T) -> UInt
+    internal val encode: (T) -> UInt,
 ) {
     override fun toString(): String = name
 

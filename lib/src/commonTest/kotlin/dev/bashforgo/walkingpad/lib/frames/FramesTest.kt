@@ -50,7 +50,7 @@ class FramesTest {
     private suspend fun assertFrames(expected: List<ByteArray>, vararg notifications: ByteArray) {
         assertEquals(
             expected.map(ByteArray::toList),
-            flowOf(*notifications).frames().toList().map(ByteArray::toList)
+            flowOf(*notifications).frames().toList().map(ByteArray::toList),
         )
     }
 }

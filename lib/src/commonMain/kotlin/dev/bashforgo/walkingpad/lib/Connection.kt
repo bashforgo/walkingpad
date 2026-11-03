@@ -18,7 +18,7 @@ public class Connection internal constructor(
     internal val listener: Listener,
     // Whether a request was written since the last reply. Set at the source, so no write or
     // reply is missed, however late someone starts watching.
-    internal val awaitingReply: StateFlow<Boolean>
+    internal val awaitingReply: StateFlow<Boolean>,
 )
 
 /** Connecting failed because the link dropped before the [Connection] was up. */

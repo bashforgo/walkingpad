@@ -26,7 +26,7 @@ class RequestTest {
     fun ranksControlBeforeSettingsBeforeReads() {
         assertEquals(
             listOf(Priority.CONTROL, Priority.SETTING, Priority.READ),
-            Priority.entries.sortedBy(Priority::rank)
+            Priority.entries.sortedBy(Priority::rank),
         )
     }
 

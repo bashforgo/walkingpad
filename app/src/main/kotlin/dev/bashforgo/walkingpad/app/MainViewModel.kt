@@ -27,11 +27,11 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
         combine(
             macAddress,
             application.locationEnabledChanges(),
-            ::mainUiState
+            ::mainUiState,
         ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
-            mainUiState(macAddress.value, application.isLocationEnabled)
+            mainUiState(macAddress.value, application.isLocationEnabled),
         )
 
     fun associate(onPending: (IntentSender) -> Unit) =

@@ -33,7 +33,7 @@ internal abstract class DeviceCommand(name: String) : SuspendingCliktCommand(nam
      */
     protected suspend fun <T> withRetriedConnection(
         walkingPad: WalkingPad,
-        block: suspend (Connection) -> T
+        block: suspend (Connection) -> T,
     ): T {
         repeat(NUMBER_OF_CONNECT_RETRIES) {
             var isConnected = false

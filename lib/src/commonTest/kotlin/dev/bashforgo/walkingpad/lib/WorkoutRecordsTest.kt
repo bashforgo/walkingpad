@@ -25,19 +25,19 @@ class WorkoutRecordsTest {
             mapOf(
                 0xFF.toByte() to listOf(firstRecordReply),
                 1.toByte() to listOf(lastRecordReply),
-                0.toByte() to listOf(noMoreRecordsReply)
-            )
+                0.toByte() to listOf(noMoreRecordsReply),
+            ),
         )
 
         val workoutRecords = peripheral.withConnection { workoutRecords().toList() }
 
         assertEquals(
             listOf(firstRecordReply, lastRecordReply).map(::workoutRecordOf),
-            workoutRecords
+            workoutRecords,
         )
         assertEquals(
             frames(statusRequest, firstRecordRequest, nextRecordRequest(1u), nextRecordRequest(0u)),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 
@@ -47,8 +47,8 @@ class WorkoutRecordsTest {
             readyManualReply,
             mapOf(
                 0xFF.toByte() to listOf(firstRecordReply),
-                1.toByte() to listOf(firstRecordReply, noMoreRecordsReply)
-            )
+                1.toByte() to listOf(firstRecordReply, noMoreRecordsReply),
+            ),
         )
 
         val workoutRecords = peripheral.withConnection { workoutRecords().toList() }
@@ -56,7 +56,7 @@ class WorkoutRecordsTest {
         assertEquals(listOf(workoutRecordOf(firstRecordReply)), workoutRecords)
         assertEquals(
             frames(statusRequest, firstRecordRequest, nextRecordRequest(1u)),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 

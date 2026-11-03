@@ -19,5 +19,5 @@ public data class Parameters internal constructor(
     val childLock: Boolean,
     val unitSystem: UnitSystem,
     /** Top walking speed (handrail down). */
-    val maxWalkingSpeed: Speed
+    val maxWalkingSpeed: Speed,
 )

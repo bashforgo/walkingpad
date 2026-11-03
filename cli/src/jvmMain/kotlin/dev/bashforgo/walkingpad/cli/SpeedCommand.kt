@@ -21,7 +21,7 @@ internal class SpeedCommand :
         .convert { kmh -> Speed(kmh) }
     private val safe by option(
         "--safe",
-        help = "Read the limits first (ends a stopped workout); refuse speeds outside"
+        help = "Read the limits first (ends a stopped workout); refuse speeds outside",
     )
         .flag()
 

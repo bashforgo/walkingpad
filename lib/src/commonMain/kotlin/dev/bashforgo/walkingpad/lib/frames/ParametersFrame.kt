@@ -35,7 +35,7 @@ internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T)
     return request(
         PARAMETERS_COMMAND_BYTE,
         byteArrayOf(parameter.key, 0, 0, 0, code.toByte()),
-        Priority.SETTING
+        Priority.SETTING,
     )
 }
 
@@ -64,6 +64,6 @@ internal fun parseParameters(frame: ByteArray): Parameters? =
             panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
             childLock = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
             unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
-            maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE])
+            maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE]),
         )
     }

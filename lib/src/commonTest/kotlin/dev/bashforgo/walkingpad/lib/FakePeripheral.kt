@@ -34,7 +34,7 @@ internal class FakePeripheral(
     private val failure: (ByteArray) -> Throwable? = { null },
     private val startsNotifying: Boolean = true,
     private val failsToConnect: Boolean = false,
-    private val reply: (ByteArray) -> List<ByteArray>
+    private val reply: (ByteArray) -> List<ByteArray>,
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
     override val state = MutableStateFlow<State>(State.Disconnected())
@@ -73,7 +73,7 @@ internal class FakePeripheral(
 
     override fun observe(
         characteristic: Characteristic,
-        onSubscription: suspend () -> Unit
+        onSubscription: suspend () -> Unit,
     ): Flow<ByteArray> {
         require(characteristic == NOTIFY_CHARACTERISTIC) { "Observed $characteristic" }
         return if (startsNotifying) {
@@ -86,7 +86,7 @@ internal class FakePeripheral(
     override suspend fun write(
         characteristic: Characteristic,
         data: ByteArray,
-        writeType: WriteType
+        writeType: WriteType,
     ) {
         require(characteristic == WRITE_CHARACTERISTIC) { "Wrote to $characteristic" }
         require(writeType == WriteType.WithoutResponse) { "Wrote $writeType" }

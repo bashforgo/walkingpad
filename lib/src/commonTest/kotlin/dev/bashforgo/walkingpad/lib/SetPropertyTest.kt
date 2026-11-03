@@ -39,7 +39,7 @@ class SetPropertyTest {
         assertEquals(Reply.Received(StartupType.REMOTE_CONTROL), readBack)
         assertEquals(
             listOf(value("F7 B3 02 13 00 C8 FD"), value("F7 B1 01 13 C5 FD")),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 
@@ -75,7 +75,7 @@ class SetPropertyTest {
         assertEquals(Reply.Received(Speed(12.0)), readBack)
         assertEquals(
             listOf(value("F7 B3 02 18 78 45 FD"), value("F7 B1 01 18 CA FD")),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 

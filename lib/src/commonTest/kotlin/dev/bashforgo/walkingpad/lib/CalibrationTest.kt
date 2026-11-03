@@ -18,7 +18,7 @@ class CalibrationTest {
 
         assertEquals(
             frames(calibrationStartRequest, calibrationStopRequest),
-            peripheral.writtenFrames
+            peripheral.writtenFrames,
         )
     }
 }

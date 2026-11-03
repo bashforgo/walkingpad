@@ -32,7 +32,9 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     LOCK_OFF(setOf(11u, 0xFFu)),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

@@ -15,7 +15,7 @@ private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
  * after setting one. [Reply.NoReply] if the treadmill doesn't report them.
  */
 public suspend fun Connection.speedSettingLimits(
-    deviceInfo: DeviceInfo
+    deviceInfo: DeviceInfo,
 ): Reply<SpeedSettingLimits> = properties(SPEED_SETTING_PROPERTIES).mapNotNull { values ->
     speedSettingLimitsOf(deviceInfo, values)
 }
@@ -29,7 +29,7 @@ private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
 // Null if the treadmill didn't report one of them.
 internal fun speedSettingLimitsOf(
     deviceInfo: DeviceInfo,
-    values: PropertyValues
+    values: PropertyValues,
 ): SpeedSettingLimits? {
     val minimum = deviceInfo.flooredMinimumSpeed
     val maxSpeed = values[Property.MAX_SPEED]
@@ -42,6 +42,6 @@ internal fun speedSettingLimitsOf(
     return SpeedSettingLimits(
         maxSpeed = Limits(floor, deviceInfo.sportSpeed),
         maxWalkingSpeed = Limits(floor, MAX_WALKING_SPEED_CEILING),
-        startupSpeed = Limits(minimum, if (maxWalkingSpeed.kmh > 0) lowerMaxSpeed else maxSpeed)
+        startupSpeed = Limits(minimum, if (maxWalkingSpeed.kmh > 0) lowerMaxSpeed else maxSpeed),
     )
 }

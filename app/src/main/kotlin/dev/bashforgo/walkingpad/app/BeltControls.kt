@@ -29,7 +29,7 @@ fun BeltControls(
     onStart: () -> Unit,
     onStop: () -> Unit,
     onPowerOff: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -38,7 +38,7 @@ fun BeltControls(
             enabled = enabled && belt.canChangeSpeed,
             onStepSpeed,
             onStepTargetSpeed,
-            onSendTargetSpeed
+            onSendTargetSpeed,
         )
         StartStopButton(
             belt.startStop,
@@ -54,7 +54,7 @@ fun BeltControls(
             onLongPress = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                 onPowerOff()
-            }
+            },
         )
     }
 }
@@ -71,7 +71,7 @@ private fun BeltControlsPreview() = Theme {
             onSendTargetSpeed = {},
             onStart = {},
             onStop = {},
-            onPowerOff = {}
+            onPowerOff = {},
         )
     }
 }

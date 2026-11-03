@@ -20,7 +20,7 @@ internal val previewStatus = Status(
     distance = Distance(1340u),
     numberOfSteps = 2051u,
     errorCode = 0u,
-    remoteKey = RemoteKey.NONE
+    remoteKey = RemoteKey.NONE,
 )
 
 internal val previewAwake = Belt.Awake(
@@ -31,5 +31,5 @@ internal val previewAwake = Belt.Awake(
     recordId = Instant.parse("2026-11-03T08:12:40Z"),
     startStop = StartStop.Stop,
     canChangeSpeed = true,
-    selectedSpeed = null
+    selectedSpeed = null,
 )

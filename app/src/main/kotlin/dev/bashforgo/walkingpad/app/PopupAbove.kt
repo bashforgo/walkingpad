@@ -29,10 +29,10 @@ private object Above : PopupPositionProvider {
         anchorBounds: IntRect,
         windowSize: IntSize,
         layoutDirection: LayoutDirection,
-        popupContentSize: IntSize
+        popupContentSize: IntSize,
     ): IntOffset = IntOffset(
         anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2,
-        anchorBounds.top - popupContentSize.height
+        anchorBounds.top - popupContentSize.height,
     )
 }
 

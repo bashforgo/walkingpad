@@ -21,11 +21,11 @@ fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
     val noValue = stringResource(R.string.workout_no_value)
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             stringResource(R.string.workout_speed, status.speed.kmh),
-            style = MaterialTheme.typography.displayLarge
+            style = MaterialTheme.typography.displayLarge,
         )
         val time = status.time.toComponents { hours, minutes, seconds, _ ->
             stringResource(R.string.workout_time, hours, minutes, seconds)
@@ -34,12 +34,12 @@ fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
             time,
             stringResource(
                 R.string.workout_distance,
-                status.distance.meters.toDouble() / METERS_PER_KM
+                status.distance.meters.toDouble() / METERS_PER_KM,
             ),
             stringResource(R.string.workout_steps, status.numberOfSteps),
             belt.calories?.let { calories ->
                 stringResource(R.string.workout_calories, calories.kcal)
-            } ?: noValue
+            } ?: noValue,
         ).forEach { readout -> Text(readout, style = MaterialTheme.typography.headlineSmall) }
         listOf(
             R.string.workout_belt_state to status.beltState.toString(),
@@ -48,11 +48,11 @@ fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
             R.string.workout_remote_key to status.remoteKey.toString(),
             R.string.workout_voltage to belt.voltage?.toString(),
             R.string.workout_electric_current to belt.electricCurrent?.toString(),
-            R.string.workout_record_id to belt.recordId?.toString()
+            R.string.workout_record_id to belt.recordId?.toString(),
         ).forEach { (label, value) ->
             Text(
                 stringResource(R.string.workout_detail, stringResource(label), value ?: noValue),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }

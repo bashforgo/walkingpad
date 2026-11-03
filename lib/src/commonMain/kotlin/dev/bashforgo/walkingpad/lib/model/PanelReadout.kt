@@ -14,7 +14,8 @@ public enum class PanelReadout(internal val mask: UInt) {
     DISTANCE(0b00010u),
     SPEED(0b00100u),
     STEPS(0b01000u),
-    CALORIES(0b10000u);
+    CALORIES(0b10000u),
+    ;
 
     internal companion object {
         // Unknown bits are ignored.

@@ -19,7 +19,7 @@ private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteA
         val buffer = resync(pending + byte)
         return if (isFrame(buffer)) {
             Reassembly(
-                frame = buffer.toByteArray()
+                frame = buffer.toByteArray(),
             )
         } else {
             Reassembly(buffer)
@@ -52,7 +52,7 @@ private val FIXED_LENGTH_REPLIES = setOf(
     STATUS_COMMAND_BYTE,
     DEVICE_INFO_COMMAND_BYTE,
     PARAMETERS_COMMAND_BYTE,
-    RECORD_COMMAND_BYTE
+    RECORD_COMMAND_BYTE,
 )
 private val REPLY_COMMANDS = FIXED_LENGTH_REPLIES + PROPERTY_VALUES_COMMAND_BYTE
 private const val FIXED_LENGTH = 20

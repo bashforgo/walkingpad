@@ -30,7 +30,7 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
         Text(
             linkState.description(LocalResources.current),
             modifier = Modifier.padding(start = 8.dp),
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }

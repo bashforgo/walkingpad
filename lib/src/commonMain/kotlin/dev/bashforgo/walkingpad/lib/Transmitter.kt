@@ -43,7 +43,7 @@ internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>)
 internal fun transmitter(
     walkingPad: WalkingPad,
     connectionScope: CoroutineScope,
-    awaitingReply: MutableStateFlow<Boolean>
+    awaitingReply: MutableStateFlow<Boolean>,
 ): Transmitter {
     // A canceled receive can drop the pending write it took; its caller must not wait forever.
     val pendingWrites =
@@ -78,7 +78,7 @@ internal class PendingWrite(val request: Request, val waiter: CompletableDeferre
 
 private fun drainPendingWrites(
     pendingWrites: ReceiveChannel<PendingWrite>,
-    writeQueue: WriteQueue
+    writeQueue: WriteQueue,
 ) {
     generateSequence { pendingWrites.tryReceive().getOrNull() }.forEach(writeQueue::add)
 }
@@ -88,7 +88,7 @@ private fun drainPendingWrites(
 // set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes on.
 private suspend fun WalkingPad.maybeWrite(
     item: WriteQueue.Item,
-    awaitingReply: MutableStateFlow<Boolean>
+    awaitingReply: MutableStateFlow<Boolean>,
 ): Boolean {
     if (item.waiters.all { waiter -> waiter.isCancelled }) {
         logger.atDebug {

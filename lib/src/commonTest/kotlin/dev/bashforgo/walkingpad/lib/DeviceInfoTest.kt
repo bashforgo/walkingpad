@@ -21,7 +21,7 @@ class DeviceInfoTest {
         assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(infoReply))), deviceInfo)
         assertEquals(
             listOf(STATUS_COMMAND_BYTE, DEVICE_INFO_COMMAND_BYTE),
-            peripheral.writes.map(ByteArray::command)
+            peripheral.writes.map(ByteArray::command),
         )
     }
 
@@ -29,7 +29,7 @@ class DeviceInfoTest {
     fun asksWithNoWorkoutToEnd() = runTest {
         assertEquals(
             Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            fakePeripheral(standbyReply).withConnection { deviceInfo() }
+            fakePeripheral(standbyReply).withConnection { deviceInfo() },
         )
     }
 
@@ -48,7 +48,7 @@ class DeviceInfoTest {
 
         assertEquals(
             Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            peripheral.withConnection { rawDeviceInfo() }
+            peripheral.withConnection { rawDeviceInfo() },
         )
         assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }

@@ -22,7 +22,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     val permissions =
         rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
+            ActivityResultContracts.RequestMultiplePermissions(),
         ) { grants ->
             // Without notifications the service still runs; only its notification is hidden.
             if (grants[Manifest.permission.BLUETOOTH_CONNECT] == true) viewModel.connect()
@@ -34,8 +34,8 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
             permissions.launch(
                 arrayOf(
                     Manifest.permission.BLUETOOTH_CONNECT,
-                    Manifest.permission.POST_NOTIFICATIONS
-                )
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ),
             )
             onStopOrDispose {}
         }
@@ -47,7 +47,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
                 picker.launch(IntentSenderRequest.Builder(intentSender).build())
             }
         },
-        modifier = modifier
+        modifier = modifier,
     )
 }
 

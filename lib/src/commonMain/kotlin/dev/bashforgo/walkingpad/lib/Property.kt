@@ -27,7 +27,7 @@ public open class Property<out T> internal constructor(
     public val name: String,
     internal val id: Byte,
     internal val length: Int,
-    internal val decode: (List<Byte>) -> T
+    internal val decode: (List<Byte>) -> T,
 ) {
     override fun toString(): String = name
 
@@ -41,7 +41,7 @@ public open class Property<out T> internal constructor(
             "DISTANCE",
             0x02,
             2,
-            decode = Distance::fromBytes
+            decode = Distance::fromBytes,
         )
 
         /**
@@ -54,7 +54,7 @@ public open class Property<out T> internal constructor(
             0x03,
             1,
             decode = PanelReadout::fromBytes,
-            encode = PanelReadout::toWritableBitmask
+            encode = PanelReadout::toWritableBitmask,
         )
 
         /** The remote button pressed. */
@@ -62,7 +62,7 @@ public open class Property<out T> internal constructor(
             "REMOTE_KEY",
             0x04,
             2,
-            decode = RemoteKey::fromBytes
+            decode = RemoteKey::fromBytes,
         )
 
         /** Goal, raw. */
@@ -84,7 +84,7 @@ public open class Property<out T> internal constructor(
             0x07,
             1,
             decode = Speed::fromBytes,
-            encode = Speed::toCode
+            encode = Speed::toCode,
         )
 
         /** Meaning unknown, raw. Often left out of replies. */
@@ -96,7 +96,7 @@ public open class Property<out T> internal constructor(
             "BELT_STATE",
             0x09,
             1,
-            decode = BeltState::fromBytes
+            decode = BeltState::fromBytes,
         )
 
         /** Steps in the current workout. Often left out of big reads. */
@@ -130,7 +130,7 @@ public open class Property<out T> internal constructor(
                 0x10,
                 1,
                 decode = Boolean::fromBytes,
-                encode = UInt::fromBoolean
+                encode = UInt::fromBoolean,
             )
 
         /**
@@ -142,7 +142,7 @@ public open class Property<out T> internal constructor(
             0x11,
             1,
             decode = Speed::fromBytes,
-            encode = Speed::toCode
+            encode = Speed::toCode,
         )
 
         /**
@@ -154,7 +154,7 @@ public open class Property<out T> internal constructor(
             0x12,
             1,
             decode = Sensitivity::fromBytes,
-            encode = Sensitivity::writableCode
+            encode = Sensitivity::writableCode,
         )
 
         /** How the belt is started. Can be set to [StartupType.WRITABLE] only. */
@@ -163,7 +163,7 @@ public open class Property<out T> internal constructor(
             0x13,
             1,
             decode = StartupType::fromBytes,
-            encode = StartupType::writableCode
+            encode = StartupType::writableCode,
         )
 
         /** Raw fault code. */
@@ -186,7 +186,7 @@ public open class Property<out T> internal constructor(
             0x17,
             1,
             decode = UnitSystem::fromBytes,
-            encode = UnitSystem::writableCode
+            encode = UnitSystem::writableCode,
         )
 
         /**
@@ -199,7 +199,7 @@ public open class Property<out T> internal constructor(
             0x18,
             1,
             decode = Speed::fromBytes,
-            encode = Speed::toCode
+            encode = Speed::toCode,
         )
 
         /**
@@ -211,7 +211,7 @@ public open class Property<out T> internal constructor(
             "RECORD_ID",
             0x19,
             4,
-            decode = Instant::fromBytes
+            decode = Instant::fromBytes,
         )
 
         public val ASCENSION: Property<Boolean> =
@@ -236,7 +236,7 @@ public open class Property<out T> internal constructor(
                 0x1E,
                 1,
                 decode = Boolean::fromBytes,
-                encode = UInt::fromBoolean
+                encode = UInt::fromBoolean,
             )
 
         // Left out on purpose: boot logo data, 0xFC–0xFF. The treadmill
@@ -249,7 +249,7 @@ public open class Property<out T> internal constructor(
             BELT_STATE, STEPS, CALORIES, SPEED, TIME, CADENCE, HEART_RATE, CHILD_LOCK,
             STARTUP_SPEED, SENSITIVITY, STARTUP_TYPE, ERROR_CODE, HANDRAIL, MCU_VERSION,
             UNIT_SYSTEM, MAX_SPEED, RECORD_ID, ASCENSION, VOLTAGE, ELECTRIC_CURRENT, BOOT_LOGO,
-            NO_LOAD_STOP
+            NO_LOAD_STOP,
         )
 
         /** The entry with this [id], or null if there is none. */

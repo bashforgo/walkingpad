@@ -39,7 +39,7 @@ kotlin {
     jvmToolchain(
         libs.versions.jvm.toolchain
             .get()
-            .toInt()
+            .toInt(),
     )
 
     compilerOptions {

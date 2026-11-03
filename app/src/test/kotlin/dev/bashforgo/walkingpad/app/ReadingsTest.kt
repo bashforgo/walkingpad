@@ -19,7 +19,7 @@ class ReadingsTest {
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = 0u,
-        remoteKey = RemoteKey.NONE
+        remoteKey = RemoteKey.NONE,
     )
 
     @Test

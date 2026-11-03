@@ -31,11 +31,11 @@ fun PowerButton(enabled: Boolean, onPowerOn: () -> Unit, modifier: Modifier = Mo
             modifier = Modifier.size(POWER_BUTTON_SIZE),
             enabled = enabled,
             shape = CircleShape,
-            onLongPressLabel = stringResource(R.string.workout_power)
+            onLongPressLabel = stringResource(R.string.workout_power),
         ) {
             Text(
                 stringResource(R.string.workout_hold_to_wake),
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall,
             )
         }
     }

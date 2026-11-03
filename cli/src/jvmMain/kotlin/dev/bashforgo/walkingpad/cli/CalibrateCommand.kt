@@ -9,17 +9,17 @@ import dev.bashforgo.walkingpad.lib.stopCalibration
 
 private val CALIBRATION_ACTIONS: Map<String, suspend (Connection) -> Reply<Unit>> = mapOf(
     "start" to Connection::startCalibration,
-    "stop" to Connection::stopCalibration
+    "stop" to Connection::stopCalibration,
 )
 
 internal class CalibrateCommand :
     ControlCommand(
         "calibrate",
-        "Start or stop the belt calibration; the treadmill likely runs the belt. Unchecked."
+        "Start or stop the belt calibration; the treadmill likely runs the belt. Unchecked.",
     ) {
     private val action by argument(
         name = "ACTION",
-        help = "One of: ${CALIBRATION_ACTIONS.keys.joinToString()}"
+        help = "One of: ${CALIBRATION_ACTIONS.keys.joinToString()}",
     )
         .choice(CALIBRATION_ACTIONS, ignoreCase = true)
 

@@ -12,5 +12,5 @@ public data class SpeedSettingLimits internal constructor(
     /** For the top walking speed: from the startup speed up to 6.0 km/h. */
     val maxWalkingSpeed: Limits,
     /** For the startup speed: up to the lower top speed, or the top speed if the other is 0. */
-    val startupSpeed: Limits
+    val startupSpeed: Limits,
 )

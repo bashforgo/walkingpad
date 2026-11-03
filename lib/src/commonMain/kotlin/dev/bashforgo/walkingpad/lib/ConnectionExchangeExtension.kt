@@ -24,7 +24,7 @@ private val EXCHANGE_TIMEOUT = 3.seconds
 internal suspend fun <T : Any> Connection.exchange(
     request: Request,
     parse: (ByteArray) -> T?,
-    timeout: Duration = EXCHANGE_TIMEOUT
+    timeout: Duration = EXCHANGE_TIMEOUT,
 ): Reply<T> = coroutineScope {
     val parsed = async(start = CoroutineStart.UNDISPATCHED) {
         listener.replies.mapNotNull(parse).first()
@@ -47,7 +47,7 @@ internal suspend fun <T : Any> Connection.exchange(
 internal suspend fun <T : Any> Connection.sendIf(
     request: Request,
     parse: (ByteArray) -> T?,
-    condition: (Status) -> Boolean
+    condition: (Status) -> Boolean,
 ): Reply<T> = status().then { status ->
     if (condition(status)) {
         exchange(request, parse)

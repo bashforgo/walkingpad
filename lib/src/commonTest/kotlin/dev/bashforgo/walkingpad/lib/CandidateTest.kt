@@ -10,7 +10,7 @@ class CandidateTest {
     fun readsMacFromScannedManufacturerData() {
         assertEquals(
             "82:20:00:7E:57:ED",
-            macAddress(ManufacturerData(0x2082, byteArrayOf(0x00, 0x7E, 0x57, 0xED.toByte())))
+            macAddress(ManufacturerData(0x2082, byteArrayOf(0x00, 0x7E, 0x57, 0xED.toByte()))),
         )
     }
 

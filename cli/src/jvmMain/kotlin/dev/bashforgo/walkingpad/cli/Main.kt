@@ -33,7 +33,7 @@ fun main(args: Array<String>) {
         StartCommand(),
         StatusCommand(),
         StopCommand(),
-        ToggleCommand()
+        ToggleCommand(),
     )
     try {
         runUntilShutdown { cli.parse(args) }
@@ -52,7 +52,8 @@ private class WalkingPadCli : SuspendingCliktCommand(name = "walkingpad") {
     private val verbosity by option(
         "-v",
         "--verbose",
-        help = "Log more to stderr: -v info, -vv debug, -vvv trace (overrides WALKINGPAD_LOG_LEVEL)"
+        help = "Log more to stderr: -v info, -vv debug, -vvv trace " +
+            "(overrides WALKINGPAD_LOG_LEVEL)",
     ).counted(limit = VERBOSE_LEVELS.size)
 
     override suspend fun run() {

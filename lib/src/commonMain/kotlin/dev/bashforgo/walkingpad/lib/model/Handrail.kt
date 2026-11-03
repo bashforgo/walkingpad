@@ -11,7 +11,9 @@ public enum class Handrail(internal val codes: Set<UInt> = emptySet()) {
     UP(1u),
 
     /** A code with no other entry. */
-    UNKNOWN;
+    UNKNOWN,
+
+    ;
 
     constructor(code: UInt) : this(setOf(code))
 

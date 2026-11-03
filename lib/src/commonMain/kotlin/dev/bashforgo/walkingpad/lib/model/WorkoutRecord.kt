@@ -14,5 +14,5 @@ public data class WorkoutRecord(
     val duration: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,
-    val energy: Energy
+    val energy: Energy,
 )

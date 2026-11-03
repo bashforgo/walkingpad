@@ -27,7 +27,7 @@ internal fun nextRecordRequest(numberOfRecordsLeft: UInt): Request {
     return request(
         RECORD_COMMAND_BYTE,
         byteArrayOf(RECORD_REQUEST, numberOfRecordsLeft.toByte()),
-        Priority.READ
+        Priority.READ,
     )
 }
 
@@ -62,8 +62,8 @@ internal fun parseRecordReply(frame: ByteArray): RecordReply? = when {
             duration = Duration.fromBytes(frame.slice(INDEXES_OF_DURATION_BYTES)),
             distance = Distance.fromBytes(frame.slice(INDEXES_OF_DISTANCE_BYTES)),
             numberOfSteps = UInt.fromBytes(frame.slice(INDEXES_OF_NUMBER_OF_STEPS_BYTES)),
-            energy = Energy.fromBytes(frame.slice(INDEXES_OF_ENERGY_BYTES))
+            energy = Energy.fromBytes(frame.slice(INDEXES_OF_ENERGY_BYTES)),
         ),
-        numberOfRecordsLeft = UInt.fromByte(frame[INDEX_OF_NUMBER_OF_RECORDS_LEFT_BYTE])
+        numberOfRecordsLeft = UInt.fromByte(frame[INDEX_OF_NUMBER_OF_RECORDS_LEFT_BYTE]),
     )
 }

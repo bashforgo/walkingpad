@@ -37,7 +37,7 @@ class ParametersFrameTest {
     fun legacyParameterRequestCarriesKeyAndValue() {
         assertContentEquals(
             bytes("F7 A6 09 00 00 00 01 B0 FD"),
-            legacyParameterRequest(LegacyParameter.CHILD_LOCK, true).frame
+            legacyParameterRequest(LegacyParameter.CHILD_LOCK, true).frame,
         )
     }
 
@@ -45,7 +45,7 @@ class ParametersFrameTest {
     fun startupSpeedIsSentInTenthsKmh() {
         assertContentEquals(
             bytes("F7 A6 04 00 00 00 28 D2 FD"),
-            legacyParameterRequest(LegacyParameter.STARTUP_SPEED, Speed(4.0)).frame
+            legacyParameterRequest(LegacyParameter.STARTUP_SPEED, Speed(4.0)).frame,
         )
     }
 
@@ -60,7 +60,7 @@ class ParametersFrameTest {
     fun sensitivityIsSentAsItsCode() {
         assertContentEquals(
             bytes("F7 A6 06 00 00 00 01 AD FD"),
-            legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.HIGH).frame
+            legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.HIGH).frame,
         )
     }
 
@@ -82,7 +82,7 @@ class ParametersFrameTest {
     fun panelIsSentAsBitmask() {
         assertContentEquals(
             bytes("F7 A6 07 00 00 00 1F CC FD"),
-            legacyParameterRequest(LegacyParameter.PANEL, PanelReadout.entries.toSet()).frame
+            legacyParameterRequest(LegacyParameter.PANEL, PanelReadout.entries.toSet()).frame,
         )
     }
 
@@ -104,9 +104,9 @@ class ParametersFrameTest {
                 panel = setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
                 childLock = false,
                 unitSystem = UnitSystem.METRIC,
-                maxWalkingSpeed = Speed(6.0)
+                maxWalkingSpeed = Speed(6.0),
             ),
-            parseParameters(parametersReply)
+            parseParameters(parametersReply),
         )
     }
 

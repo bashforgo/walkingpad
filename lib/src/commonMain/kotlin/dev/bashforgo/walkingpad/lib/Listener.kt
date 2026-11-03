@@ -27,7 +27,7 @@ private val logger = KotlinLogging.logger {}
 internal suspend fun listener(
     walkingPad: WalkingPad,
     connectionScope: CoroutineScope,
-    awaitingReply: MutableStateFlow<Boolean>
+    awaitingReply: MutableStateFlow<Boolean>,
 ): Listener {
     val replies = MutableSharedFlow<ByteArray>()
     val listening = CompletableDeferred<Unit>()
