@@ -12,7 +12,6 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import dev.bashforgo.walkingpad.lib.utilities.hex
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.lib
 
-import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.frames.PROPERTY_VALUES_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.test.Test

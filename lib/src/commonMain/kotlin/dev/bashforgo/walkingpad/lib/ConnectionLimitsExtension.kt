@@ -3,7 +3,6 @@ package dev.bashforgo.walkingpad.lib
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Speed
 
 private val LIMIT_PROPERTIES: Set<Property<*>> =
     setOf(Property.HANDRAIL, Property.MAX_WALKING_SPEED, Property.MAX_SPEED)

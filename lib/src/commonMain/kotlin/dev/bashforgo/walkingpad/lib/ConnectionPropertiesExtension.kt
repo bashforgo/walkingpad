@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.MAX_NUMBER_OF_PROPERTIES_PER_REQUEST
 import dev.bashforgo.walkingpad.lib.frames.Request
-import dev.bashforgo.walkingpad.lib.frames.frames
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.propertiesRequest
 import kotlin.time.Duration

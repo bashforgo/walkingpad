@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.RawPropertyValues
-import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.extensions.toBytes
 

@@ -3,7 +3,6 @@ package dev.bashforgo.walkingpad.lib
 import com.juul.kable.NotConnectedException
 import com.juul.kable.WriteType
 import dev.bashforgo.walkingpad.lib.frames.Request
-import dev.bashforgo.walkingpad.lib.utilities.hex
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.util.PriorityQueue
 import kotlinx.coroutines.CancellationException
