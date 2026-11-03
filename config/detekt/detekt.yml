@@ -8,6 +8,10 @@ style:
   UnusedPrivateFunction:
     # Previews are called by the IDE.
     ignoreAnnotated: ["Preview", "PreviewLightDark"]
+complexity:
+  LongParameterList:
+    # Stateless composables take one callback per action, as Compose does.
+    ignoreAnnotated: ["Composable"]
 naming:
   FunctionNaming:
     # Composables are named like classes.

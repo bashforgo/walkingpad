@@ -6,7 +6,38 @@
     <string name="init_pair">Pair treadmill</string>
     <string name="init_location_off">Location is off. Turn it on to pair: Android finds no Bluetooth devices without it. Only pairing needs it.</string>
 
-    <string name="main_treadmill">Treadmill %1$s</string>
+    <string name="workout_start">Start</string>
+    <string name="workout_stop">Stop</string>
+    <string name="workout_stopping">Stopping…</string>
+    <string name="workout_hold_for_standby">Hold for standby</string>
+    <string name="workout_hold_to_wake">Hold to wake</string>
+    <string name="workout_power">Wake the treadmill</string>
+    <string name="workout_faster">Faster</string>
+    <string name="workout_faster_label">+</string>
+    <string name="workout_slower">Slower</string>
+    <string name="workout_slower_label">−</string>
+    <string name="workout_no_value">–</string>
+    <!-- %1$.1f: km/h. -->
+    <string name="workout_speed">%1$.1f km/h</string>
+    <!-- %1$d: seconds before the belt starts. -->
+    <string name="workout_countdown">%1$d</string>
+    <!-- %1$d: hours, %2$02d: minutes, %3$02d: seconds. -->
+    <string name="workout_time">%1$d:%2$02d:%3$02d</string>
+    <!-- %1$.2f: km. -->
+    <string name="workout_distance">%1$.2f km</string>
+    <!-- %1$s: the number of steps. -->
+    <string name="workout_steps">%1$s steps</string>
+    <!-- %1$.0f: kcal. -->
+    <string name="workout_calories">%1$.0f kcal</string>
+    <!-- %1$s: a label below, %2$s: its value. -->
+    <string name="workout_detail">%1$s: %2$s</string>
+    <string name="workout_belt_state">Belt</string>
+    <string name="workout_mode">Mode</string>
+    <string name="workout_error_code">Error code</string>
+    <string name="workout_remote_key">Remote key</string>
+    <string name="workout_voltage">Voltage</string>
+    <string name="workout_electric_current">Current</string>
+    <string name="workout_record_id">Record ID</string>
 
     <string name="link_channel">Treadmill link</string>
     <string name="link_stopped">Not connected</string>

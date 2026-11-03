@@ -2,8 +2,6 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.startStopRequest
-import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Status
 
@@ -13,7 +11,7 @@ import dev.bashforgo.walkingpad.lib.model.Status
  * together act once: both see the same state, so both want the same change.
  */
 public suspend fun Connection.toggleStartStop(): Reply<Status> =
-    sendIf(startStopRequest, ::parseStatus) { status -> canStart(status) || canStop(status) }
+    sendIf(startStopRequest, ::parseStatus) { status -> status.canStart || status.canStop }
 
 /**
  * Sends the start/stop toggle unchecked, as the remote's start/stop key does. The treadmill
@@ -34,16 +32,11 @@ public suspend fun Connection.rawToggleStartStop(): Reply<Unit> = enqueue(startS
  * treadmill's reply. Otherwise sends nothing and returns [Reply.NotSent].
  */
 public suspend fun Connection.start(): Reply<Status> =
-    sendIf(startStopRequest, ::parseStatus, ::canStart)
+    sendIf(startStopRequest, ::parseStatus, Status::canStart)
 
 /**
  * Stops the belt if it's running, with [toggleStartStop], and returns the treadmill's reply.
  * Otherwise sends nothing and returns [Reply.NotSent].
  */
 public suspend fun Connection.stop(): Reply<Status> =
-    sendIf(startStopRequest, ::parseStatus, ::canStop)
-
-private fun canStart(status: Status) =
-    status.beltState == BeltState.READY && status.mode == Mode.MANUAL
-
-private fun canStop(status: Status) = status.beltState == BeltState.RUNNING
+    sendIf(startStopRequest, ::parseStatus, Status::canStop)

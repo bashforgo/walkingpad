@@ -460,6 +460,8 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public static synthetic fun copy-kIT_J3M$default (Ldev/bashforgo/walkingpad/lib/model/Status;Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIIILdev/bashforgo/walkingpad/lib/model/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/Status;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBeltState ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
+	public final fun getCanStart ()Z
+	public final fun getCanStop ()Z
 	public final fun getDistance-Dis94vw ()I
 	public final fun getErrorCode-pVg5ArA ()I
 	public final fun getHasWorkout ()Z
@@ -467,6 +469,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getNumberOfSteps-pVg5ArA ()I
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public final fun getSpeed-z22dpgQ ()D
+	public final fun getTakesSpeed ()Z
 	public final fun getTime-UwyO8pc ()J
 	public fun hashCode ()I
 	public final fun isIdle ()Z

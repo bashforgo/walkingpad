@@ -20,6 +20,9 @@ sealed interface LinkState {
     data class Up(val status: Status? = null, val propertyValues: PropertyValues? = null) :
         LinkState
 
+    /** Whether the link is up and polled: the status is current, and requests can be sent. */
+    val isLive: Boolean get() = this is Up && status != null
+
     /** The text for the UI and the notification. */
     fun description(resources: Resources): String = when (this) {
         Stopped -> resources.getString(R.string.link_stopped)

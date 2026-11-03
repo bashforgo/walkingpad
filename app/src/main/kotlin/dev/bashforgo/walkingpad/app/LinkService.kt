@@ -18,8 +18,10 @@ import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.fromMacAddress
+import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.link
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
+import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.properties
 import dev.bashforgo.walkingpad.lib.status
@@ -47,9 +49,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
@@ -89,7 +92,7 @@ class LinkService : LifecycleService() {
             try {
                 walkingPad.linkStates()
                     .catch { cause -> logger.error(cause) { "Link failed" } }
-                    .onEach { linkState -> mutableState.value = linkState }
+                    .onEach(::publish)
                     .map { linkState -> linkState.description(resources) }
                     // Status changes at every poll; repost only when the text does.
                     .distinctUntilChanged()
@@ -99,15 +102,12 @@ class LinkService : LifecycleService() {
                 stopSelf()
             } finally {
                 walkingPad.close()
-                mutableState.value = LinkState.Stopped
+                publish(LinkState.Stopped)
             }
         }
         lifecycleScope.launch {
-            val lastStatuses = state.scan(null as Status?) { lastStatus, linkState ->
-                (linkState as? LinkState.Up)?.status ?: lastStatus
-            }
-            combine(isAppVisible(), state, lastStatuses) { isAppVisible, linkState, lastStatus ->
-                stopAfter(isAppVisible, linkState is LinkState.Up, lastStatus)
+            combine(isAppVisible(), state, readings) { isAppVisible, linkState, readings ->
+                stopAfter(isAppVisible, linkState is LinkState.Up, readings.status)
             }
                 .distinctUntilChanged()
                 .collectLatest { stopDelay ->
@@ -142,17 +142,38 @@ class LinkService : LifecycleService() {
             .build()
 
     companion object {
-        private val mutableState = MutableStateFlow<LinkState>(LinkState.Stopped)
-
         /** What the running service is doing, [LinkState.Stopped] while it isn't running. */
         val state: StateFlow<LinkState> = mutableState.asStateFlow()
 
+        /** The latest readings, kept while the link is down and after the service stops. */
+        val readings: StateFlow<Readings> = mutableReadings.asStateFlow()
+
         /** The treadmill's device info, from the latest connection that asked for it. */
         val deviceInfo: StateFlow<DeviceInfo?> = mutableDeviceInfo.asStateFlow()
+
+        /** The treadmill's speed limits, read right after [deviceInfo]. */
+        val limits: StateFlow<Limits?> = mutableLimits.asStateFlow()
+
+        /** The connection while the link is up, for requests from the UI; else null. */
+        val connection: StateFlow<Connection?> = mutableConnection.asStateFlow()
     }
 }
 
+private val mutableState = MutableStateFlow<LinkState>(LinkState.Stopped)
+
+private val mutableReadings = MutableStateFlow(Readings())
+
+// The only write to either, so the readings always follow the state.
+private fun publish(linkState: LinkState) {
+    mutableState.value = linkState
+    mutableReadings.update { readings -> readings.after(linkState) }
+}
+
 private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
+
+private val mutableLimits = MutableStateFlow<Limits?>(null)
+
+private val mutableConnection = MutableStateFlow<Connection?>(null)
 
 // Once per connection, at the first status it can't end the workout at, so the info is current
 // after a power cycle, which also needs one device info request before the treadmill answers
@@ -165,8 +186,20 @@ private suspend fun Connection.syncDeviceInfo(statuses: Flow<Status>) {
         .first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
         mutableDeviceInfo.value = reply.value
+        syncLimits(reply.value)
     } else {
         logger.warn { "No device info: $reply" }
+    }
+}
+
+// shortcut: read once per connection, so a moved handrail or a new top speed shows only on the
+// next one; the treadmill caps the speed itself meanwhile. Read again once the app writes them.
+private suspend fun Connection.syncLimits(deviceInfo: DeviceInfo) {
+    val reply = limits(deviceInfo)
+    if (reply is Reply.Received) {
+        mutableLimits.value = reply.value
+    } else {
+        logger.warn { "No limits: $reply" }
     }
 }
 
@@ -181,6 +214,9 @@ private fun WalkingPad.linkStates(): Flow<LinkState> = link().transformLatest { 
         is Link.Up -> coroutineScope {
             emit(LinkState.Up())
             val connection = link.connection
+            mutableConnection.value = connection
+            // Cleared when this link ends: the next link value cancels this block.
+            coroutineContext.job.invokeOnCompletion { mutableConnection.value = null }
             val statuses =
                 poll(STATUS_POLL_INTERVAL, connection::status)
                     .shareIn(this, SharingStarted.Eagerly)

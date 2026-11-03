@@ -23,6 +23,18 @@ public data class Status(
 
     /** Whether nothing is going on: the belt neither runs nor counts down, and no [hasWorkout]. */
     val isIdle: Boolean get() = beltState !in BELT_MOVING && !hasWorkout
+
+    /** Whether the start/stop toggle starts the belt: only from ready in manual mode. */
+    val canStart: Boolean get() = beltState == BeltState.READY && mode == Mode.MANUAL
+
+    /** Whether the start/stop toggle stops the belt: whenever it runs, in either mode. */
+    val canStop: Boolean get() = beltState == BeltState.RUNNING
+
+    /**
+     * Whether the belt follows a speed set: only while it runs in manual mode. It also runs while
+     * it slows down after a stop, which the status doesn't tell apart.
+     */
+    val takesSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
 }
 
 private val BELT_MOVING = setOf(

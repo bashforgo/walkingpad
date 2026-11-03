@@ -1,0 +1,42 @@
+package dev.bashforgo.walkingpad.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+
+/** A colored dot and the [linkState]'s description. */
+@Composable
+fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
+    val color = when (linkState) {
+        is LinkState.Up -> MaterialTheme.colorScheme.primary
+        LinkState.Connecting -> MaterialTheme.colorScheme.tertiary
+        is LinkState.Down, LinkState.Stopped -> MaterialTheme.colorScheme.error
+    }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+        Text(
+            linkState.description(LocalResources.current),
+            modifier = Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LinkIndicatorPreview() = Theme {
+    Surface { LinkIndicator(LinkState.Connecting) }
+}

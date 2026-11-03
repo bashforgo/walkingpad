@@ -44,4 +44,28 @@ class StatusTest {
     fun notIdleDuringAPause() {
         assertFalse(zero.copy(time = 1.seconds).isIdle)
     }
+
+    @Test
+    fun startsOnlyFromReadyInManual() {
+        assertTrue(zero.canStart)
+        assertFalse(zero.copy(mode = Mode.AUTO).canStart)
+    }
+
+    @Test
+    fun stopsARunningBeltInEitherMode() {
+        val running = zero.copy(beltState = BeltState.RUNNING)
+
+        assertTrue(running.canStop)
+        assertTrue(running.copy(mode = Mode.AUTO).canStop)
+        assertFalse(zero.canStop)
+    }
+
+    @Test
+    fun takesASpeedOnlyRunningInManual() {
+        val running = zero.copy(beltState = BeltState.RUNNING)
+
+        assertTrue(running.takesSpeed)
+        assertFalse(running.copy(mode = Mode.AUTO).takesSpeed)
+        assertFalse(zero.takesSpeed)
+    }
 }
