@@ -31,15 +31,14 @@ private const val REPLY_START: Byte = 0xF8.toByte()
 private const val PROPERTY_VALUES_OVERHEAD = 5
 private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
+// Drops what can't start a frame: a start byte followed by no reply command (one cut off at
+// the end of a notification, whose next one starts a new frame), or a buffer past its length.
 private tailrec fun resync(buffer: List<Byte>): List<Byte> {
     val start = buffer.dropWhile { byte -> byte != REPLY_START }
-    return if (start.size >
-        (getExpectedLength(start) ?: MAX_LENGTH)
-    ) {
-        resync(start.drop(1))
-    } else {
-        start
-    }
+    val command = start.command
+    val isReply = command == null || command in REPLY_COMMANDS
+    val isTooLong = start.size > (getExpectedLength(start) ?: MAX_LENGTH)
+    return if (isReply && !isTooLong) start else resync(start.drop(1))
 }
 
 private const val MIN_LENGTH = 4
@@ -55,6 +54,7 @@ private val FIXED_LENGTH_REPLIES = setOf(
     PARAMETERS_COMMAND_BYTE,
     RECORD_COMMAND_BYTE
 )
+private val REPLY_COMMANDS = FIXED_LENGTH_REPLIES + PROPERTY_VALUES_COMMAND_BYTE
 private const val FIXED_LENGTH = 20
 
 // A-frame lengths are fixed. B2 (`F8 B2 N … CHK FD`) carries N payload bytes; seen on the

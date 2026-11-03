@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WritableProperty
 import dev.bashforgo.walkingpad.lib.setProperty
 
@@ -30,7 +31,8 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
             } catch (e: IllegalArgumentException) {
                 throw CliktError(e.message, e)
             }
-            echo("$property = ${reported ?: "not reported"}")
+            val text = if (reported == Reply.NoReply) "not reported" else reported.orFail()
+            echo("$property = $text")
         }
         set(Property.MAX_SPEED, maxSpeed)
         set(Property.MAX_WALKING_SPEED, maxWalkingSpeed)

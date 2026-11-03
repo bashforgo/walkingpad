@@ -1,7 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.Request
-import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Status
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
@@ -18,50 +17,46 @@ private val logger = KotlinLogging.logger {}
 // Replies come within ~300 ms of the request.
 private val EXCHANGE_TIMEOUT = 3.seconds
 
-/** [exchangeOrNull], but fails if no reply comes in time. */
+/**
+ * Sends [request] and returns the first reply [parse] accepts, or [Reply.NoReply] if none comes
+ * within [timeout] of writing it. Listens from before sending, so a quick reply isn't missed.
+ */
 internal suspend fun <T : Any> Connection.exchange(
     request: Request,
     parse: (ByteArray) -> T?,
     timeout: Duration = EXCHANGE_TIMEOUT
-): T = exchangeOrNull(request, parse, timeout) ?: error("No reply to $request within $timeout")
-
-/**
- * Sends [request] and returns the first reply [parse] accepts, or null if none comes within
- * [timeout] of writing it. Listens from before sending, so a quick reply isn't missed.
- */
-internal suspend fun <T : Any> Connection.exchangeOrNull(
-    request: Request,
-    parse: (ByteArray) -> T?,
-    timeout: Duration = EXCHANGE_TIMEOUT
-): T? = coroutineScope {
-    val reply = async(start = CoroutineStart.UNDISPATCHED) {
+): Reply<T> = coroutineScope {
+    val parsed = async(start = CoroutineStart.UNDISPATCHED) {
         listener.replies.mapNotNull(parse).first()
     }
     enqueue(request)
-    withTimeoutOrNull(timeout) { reply.await() }.also { parsed ->
-        reply.cancel()
-        logger.atDebug {
-            message = if (parsed != null) {
-                "Reply: $parsed"
-            } else {
-                "No reply within $timeout"
+        .mapNotNull { withTimeoutOrNull(timeout) { parsed.await() } }
+        .also { reply ->
+            parsed.cancel()
+            logger.atDebug {
+                message = "Reply: $reply"
+                payload = request.logPayload()
             }
-            payload = request.logPayload()
         }
-    }
 }
 
 /**
- * Polls the status and, if [condition] holds for it, sends [request] and returns the treadmill's
- * reply; otherwise sends nothing and returns null. The treadmill replies to every control frame
- * with a status frame, as it does to a status poll.
+ * Polls the status and, if [condition] holds for it, sends [request] and returns the first reply
+ * [parse] accepts; otherwise sends nothing and returns [Reply.NotSent] with the status.
  */
-internal suspend fun Connection.sendIf(request: Request, condition: (Status) -> Boolean): Status? {
-    val status = exchangeStatus(statusRequest)
-    if (condition(status)) return exchangeStatus(request)
-    logger.atDebug {
-        message = "Not sent; the status doesn't allow it: $status"
-        payload = request.logPayload()
+internal suspend fun <T : Any> Connection.sendIf(
+    request: Request,
+    parse: (ByteArray) -> T?,
+    condition: (Status) -> Boolean
+): Reply<T> = status().then { status ->
+    if (condition(status)) {
+        exchange(request, parse)
+    } else {
+        val notSent = Reply.NotSent("Not sent; the status doesn't allow it: $status")
+        logger.atDebug {
+            message = notSent.message
+            payload = request.logPayload()
+        }
+        notSent
     }
-    return null
 }

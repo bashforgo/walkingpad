@@ -12,6 +12,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.rawDeviceInfo
 import dev.bashforgo.walkingpad.lib.setSafeSpeed
 import dev.bashforgo.walkingpad.lib.setSpeed
+import dev.bashforgo.walkingpad.lib.then
 
 internal class SpeedCommand :
     ControlCommand("speed", "Set the belt speed. Unchecked unless --safe.") {
@@ -25,7 +26,9 @@ internal class SpeedCommand :
         .flag()
 
     override suspend fun send(connection: Connection) = if (safe) {
-        val limits = connection.limits(connection.rawDeviceInfo())
+        val limits = connection.rawDeviceInfo()
+            .then { deviceInfo -> connection.limits(deviceInfo) }
+            .orFail()
         echo(limits)
         try {
             connection.setSafeSpeed(speed, limits)

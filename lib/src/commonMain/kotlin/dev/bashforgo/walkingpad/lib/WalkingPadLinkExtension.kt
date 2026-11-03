@@ -12,12 +12,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 
@@ -32,7 +30,7 @@ public val WalkingPad.Companion.DEFAULT_SILENCE_TIMEOUT: Duration get() = 6.seco
  * connecting fails, the link drops, or requests get no reply for [silenceTimeout] (a link can
  * die silently: writes go out, nothing comes back), it disconnects, emits [Link.Down] and
  * connects again a second later, for as long as it is collected. Silence shows only while
- * requests go out, e.g. while [status] is collected.
+ * requests go out, e.g. while the collector polls [status].
  *
  * It sends nothing itself. In particular it never asks for [deviceInfo], which would end a
  * stopped workout, so a workout goes on across reconnects. Requests on an ended [Connection] fail
@@ -43,7 +41,14 @@ public val WalkingPad.Companion.DEFAULT_SILENCE_TIMEOUT: Duration get() = 6.seco
  * ```
  * walkingPad.link()
  *     .filterIsInstance<Link.Up>()
- *     .flatMapLatest { up -> up.connection.status() }
+ *     .flatMapLatest { up ->
+ *         flow {
+ *             while (true) {
+ *                 emit(up.connection.status())
+ *                 delay(300.milliseconds)
+ *             }
+ *         }
+ *     }
  * ```
  */
 public fun WalkingPad.link(
@@ -98,9 +103,7 @@ private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = r
 
 // Emits once a request written since the last reply has had none for [timeout].
 @OptIn(FlowPreview::class)
-private fun Connection.silence(timeout: Duration): Flow<Unit> =
-    merge(transmitter.writes.map { true }, listener.replies.map { false })
-        .distinctUntilChanged()
-        .debounce(timeout)
-        .filter { awaitingReply -> awaitingReply }
-        .map {}
+private fun Connection.silence(timeout: Duration): Flow<Unit> = awaitingReply
+    .debounce(timeout)
+    .filter { awaitingReply -> awaitingReply }
+    .map {}

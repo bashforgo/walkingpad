@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 private val logger = KotlinLogging.logger {}
@@ -41,10 +42,11 @@ public suspend fun WalkingPad.disconnect() {
 internal suspend fun WalkingPad.connect(): Connection = try {
     logger.info { "Connecting" }
     val connectionScope = peripheral.connect()
-    val transmitter = transmitter(this, connectionScope)
-    val listener = listener(this, connectionScope)
+    val awaitingReply = MutableStateFlow(false)
+    val transmitter = transmitter(this, connectionScope, awaitingReply)
+    val listener = listener(this, connectionScope, awaitingReply)
     logger.info { "Connected" }
-    Connection(this, connectionScope, transmitter, listener)
+    Connection(this, connectionScope, transmitter, listener, awaitingReply)
 } catch (cause: CancellationException) {
     // A link that drops while connecting cancels the connection's scope, and that cancellation
     // surfaces here. Only the caller's own cancellation may pass as one.

@@ -12,6 +12,7 @@ import com.github.ajalt.clikt.parameters.types.long
 import dev.bashforgo.walkingpad.lib.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 internal fun SuspendingCliktCommand.macAddress() = option(
@@ -37,12 +38,15 @@ internal fun SuspendingCliktCommand.throttleInterval() = option(
     .default(WalkingPad.DEFAULT_THROTTLE_INTERVAL)
     .check("must be positive", Duration::isPositive)
 
+private val DEFAULT_POLL_INTERVAL = 300.milliseconds
+
 internal fun SuspendingCliktCommand.pollInterval() = option(
     "-i",
     "--interval",
-    help = "How often to poll, e.g. 500ms or 2s; at least the throttle (default: 1.5 times it)"
+    help = "How long to wait after each poll's reply, e.g. 500ms or 2s"
 )
     .duration()
+    .default(DEFAULT_POLL_INTERVAL)
 
 internal fun SuspendingCliktCommand.watch(default: Duration) = option(
     "-w",

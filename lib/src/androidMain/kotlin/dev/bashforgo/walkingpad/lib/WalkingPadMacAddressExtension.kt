@@ -17,6 +17,12 @@ public fun WalkingPad.Companion.fromMacAddress(
     Peripheral(macAddress) {
         configurePeripheral()
         autoConnectIf { true }
+        // Android starts at the default MTU, 20 bytes per notification, and the treadmill puts
+        // several frames into one notification, so everything past byte 20 would be lost.
+        onServicesDiscovered { requestMtu(MAX_MTU) }
     },
     throttleInterval
 )
+
+// The most Android asks for; the treadmill answers with its own maximum.
+private const val MAX_MTU = 517

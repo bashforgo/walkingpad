@@ -13,7 +13,8 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
@@ -24,7 +25,7 @@ class ControlTest {
 
         val reply = peripheral.withConnection { start() }
 
-        assertEquals(parseStatus(readyManualReply), reply)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(readyManualReply))), reply)
         assertEquals(frames(statusRequest, startStopRequest), peripheral.writtenFrames)
     }
 
@@ -32,7 +33,7 @@ class ControlTest {
     fun startDoesNothingInAutoMode() = runTest {
         val peripheral = fakePeripheral(readyAutoReply)
 
-        assertNull(peripheral.withConnection { start() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { start() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -49,7 +50,7 @@ class ControlTest {
     fun stopDoesNothingWhenReady() = runTest {
         val peripheral = fakePeripheral(readyManualReply)
 
-        assertNull(peripheral.withConnection { stop() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { stop() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -57,7 +58,7 @@ class ControlTest {
     fun stopDoesNothingDuringTheCountdown() = runTest {
         val peripheral = fakePeripheral(countdownReply)
 
-        assertNull(peripheral.withConnection { stop() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { stop() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -65,7 +66,7 @@ class ControlTest {
     fun startDoesNothingDuringTheCountdown() = runTest {
         val peripheral = fakePeripheral(countdownReply)
 
-        assertNull(peripheral.withConnection { start() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { start() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -91,7 +92,7 @@ class ControlTest {
     fun toggleDoesNothingInAutoMode() = runTest {
         val peripheral = fakePeripheral(readyAutoReply)
 
-        assertNull(peripheral.withConnection { toggleStartStop() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { toggleStartStop() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -117,7 +118,7 @@ class ControlTest {
     fun powerOnDoesNothingWhenOn() = runTest {
         val peripheral = fakePeripheral(readyManualReply)
 
-        assertNull(peripheral.withConnection { powerOn() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { powerOn() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -125,7 +126,7 @@ class ControlTest {
     fun powerOffDoesNothingInStandby() = runTest {
         val peripheral = fakePeripheral(standbyReply)
 
-        assertNull(peripheral.withConnection { powerOff() })
+        assertIs<Reply.NotSent>(peripheral.withConnection { powerOff() })
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 

@@ -1,50 +1,31 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
+import kotlin.test.assertNotNull
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class StatusTest {
     @Test
-    fun pollsEveryOneAndAHalfThrottleIntervalsByDefault() = runTest {
-        assertEquals(750.milliseconds, walkingPad(500.milliseconds).defaultStatusPollInterval)
+    fun returnsTheReplyToOnePoll() = runTest {
+        val peripheral = FakePeripheral(backgroundScope.coroutineContext) { listOf(statusReply) }
+
+        val status = WalkingPad(peripheral).withConnection { connection -> connection.status() }
+
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
-    fun refusesToPollMoreOftenThanTheThrottleAllows() = runTest {
-        walkingPad().withConnection { connection ->
-            assertFailsWith<IllegalArgumentException> { connection.status(100.milliseconds) }
-        }
+    fun isDisconnectedOnceTheConnectionHasEnded() = runTest {
+        val connection = walkingPad().withConnection { connection -> connection }
+
+        assertEquals(Reply.Disconnected, connection.status())
     }
 
-    @Test
-    fun completesWhenTheConnectionEnds() = runTest {
-        val walkingPad = walkingPad()
-
-        val statuses = walkingPad.withConnection { connection ->
-            launch {
-                delay(1000.milliseconds)
-                walkingPad.disconnect()
-            }
-            connection.status().toList()
-        }
-
-        // Polls at 0, 300, 600 and 900 ms.
-        assertEquals(List(4) { parseStatus(statusReply) }, statuses)
-    }
-
-    private fun TestScope.walkingPad(
-        throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL
-    ) = WalkingPad(
-        FakePeripheral(backgroundScope.coroutineContext) { listOf(statusReply) },
-        throttleInterval
-    )
+    private fun TestScope.walkingPad() =
+        WalkingPad(FakePeripheral(backgroundScope.coroutineContext) { listOf(statusReply) })
 }

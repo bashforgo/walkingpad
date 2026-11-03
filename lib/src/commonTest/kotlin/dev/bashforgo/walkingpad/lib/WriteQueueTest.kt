@@ -11,8 +11,6 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +21,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -211,48 +210,66 @@ class WriteQueueTest {
     // Failures
 
     @Test
-    fun failsOnlyTheCallersOfAFailedWrite() = runTest {
+    fun repliesNoReplyOnlyToTheCallersOfAFailedWrite() = runTest {
         val peripheral = fakePeripheral { frame ->
             IllegalStateException("BLE").takeIf { frame.contentEquals(speed.frame) }
         }
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            assertFailsWith<IllegalStateException> { connection.enqueue(speed) }
-            connection.enqueue(mode)
+            assertEquals(Reply.NoReply, connection.enqueue(speed))
+            assertEquals(Reply.Received(Unit), connection.enqueue(mode))
         }
 
         assertEquals(frames(mode), peripheral.writtenFrames)
     }
 
     @Test
-    fun failsWhatIsQueuedOnDisconnect() = runTest {
+    fun repliesDisconnectedToWhatIsQueuedOnDisconnect() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
             connection.enqueue(speed)
-            val queued = List(3) { async { runCatching { connection.enqueue(modeRead) } } }
+            val queued = List(3) { async { connection.enqueue(modeRead) } }
             runCurrent()
             walkingPad.disconnect()
-            queued.awaitAll().forEach { result ->
-                assertIs<DisconnectedException>(result.exceptionOrNull())
-            }
+            assertEquals(List(3) { Reply.Disconnected }, queued.awaitAll())
         }
     }
 
     @Test
-    fun failsWhatIsQueuedWhenTheConnectionEndedBeforeSendingStarted() = runTest {
+    fun repliesDisconnectedWhenTheConnectionEndedBeforeSendingStarted() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
         val endedConnectionScope =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
 
-        val transmitter = transmitter(walkingPad, endedConnectionScope)
+        val transmitter = transmitter(walkingPad, endedConnectionScope, MutableStateFlow(false))
 
-        assertFailsWith<DisconnectedException> { transmitter.enqueue(statusRequest) }
+        assertEquals(Reply.Disconnected, transmitter.enqueue(statusRequest))
     }
 
     @Test
-    fun failsAtOnceOnAnEndedConnection() = runTest {
+    fun awaitsAReplyFromBeforeTheWrite() = runTest {
+        lateinit var connection: Connection
+        val awaitingReplyDuringWrites = mutableListOf<Boolean>()
+        val peripheral = FakePeripheral(
+            backgroundScope.coroutineContext,
+            failure = {
+                awaitingReplyDuringWrites += connection.awaitingReply.value
+                null
+            }
+        ) { listOf(statusReply) }
+
+        WalkingPad(peripheral).withConnection { connected ->
+            connection = connected
+            connected.status()
+        }
+
+        assertEquals(listOf(true), awaitingReplyDuringWrites)
+    }
+
+    @Test
+    fun repliesDisconnectedAtOnceOnAnEndedConnection() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         val ended = walkingPad.withConnection { connection ->
@@ -261,7 +278,7 @@ class WriteQueueTest {
         }
         runCurrent()
 
-        assertFailsWith<DisconnectedException> { ended.enqueue(statusRequest) }
+        assertEquals(Reply.Disconnected, ended.enqueue(statusRequest))
     }
 
     @Test
@@ -275,7 +292,7 @@ class WriteQueueTest {
         }
         runCurrent()
         walkingPad.withConnection { connection ->
-            runCatching { ended.enqueue(unitWrite) }
+            ended.enqueue(unitWrite)
             connection.enqueue(mode)
         }
 
@@ -283,13 +300,13 @@ class WriteQueueTest {
     }
 
     @Test
-    fun failsWithDisconnectedWhenTheLinkDropsDuringAWrite() = runTest {
+    fun repliesDisconnectedWhenTheLinkDropsDuringAWrite() = runTest {
         val peripheral = fakePeripheral { frame ->
             NotConnectedException().takeIf { frame.contentEquals(speed.frame) }
         }
 
         peripheral.withConnection {
-            assertFailsWith<DisconnectedException> { enqueue(speed) }
+            assertEquals(Reply.Disconnected, enqueue(speed))
         }
     }
 

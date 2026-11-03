@@ -6,7 +6,7 @@ import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.launch
@@ -22,18 +22,19 @@ class ExchangeTest {
             connection.exchange(statusRequest, ::parseStatus)
         }
 
-        assertEquals(parseStatus(statusReply), status)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
     }
 
     @Test
-    fun failsWhenNoReplyComesInTime() = runTest {
+    fun isNoReplyWhenNoneComesInTime() = runTest {
         val walkingPad = walkingPad { emptyList() }
 
-        assertFailsWith<IllegalStateException> {
+        assertEquals(
+            Reply.NoReply,
             walkingPad.withConnection { connection ->
                 connection.exchange(statusRequest, ::parseStatus)
             }
-        }
+        )
     }
 
     @Test
@@ -48,7 +49,7 @@ class ExchangeTest {
             connection.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
         }
 
-        assertEquals(parseStatus(statusReply), status)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
     }
 
     private fun TestScope.walkingPad(

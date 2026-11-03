@@ -23,7 +23,8 @@ public val WalkingPad.Companion.DEFAULT_NUMBER_OF_PROPERTY_RETRIES: Int get() = 
 /**
  * Reads these [properties] from the connected treadmill. Read-only. The treadmill often
  * leaves some out of a reply, so those still missing are asked for again, up to [numberOfRetries]
- * times; any still missing then are missing from the values. Fails only if nothing replies.
+ * times; any still missing then are missing from the values. [Reply.NoReply] only if nothing
+ * replies.
  *
  * **After the treadmill is powered on, this gets no reply until something has asked for
  * [deviceInfo].** The treadmill ignores property reads until it has answered one device info
@@ -35,38 +36,36 @@ public val WalkingPad.Companion.DEFAULT_NUMBER_OF_PROPERTY_RETRIES: Int get() = 
 public suspend fun Connection.properties(
     properties: Set<Property<*>>,
     numberOfRetries: Int = WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
-): PropertyValues {
+): Reply<PropertyValues> {
     require(properties.isNotEmpty()) { "No properties to read" }
     require(numberOfRetries >= 0) { "Retries must not be negative: $numberOfRetries" }
-    return checkNotNull(reportedProperties(properties, numberOfRetries)) {
-        "No reply to reading $properties"
-    }
+    return readProperties(
+        listener.replies,
+        this::enqueue,
+        properties,
+        numberOfRetries,
+        REPLY_TIMEOUT
+    )
 }
 
 // Reply frames come within ~300 ms of the request.
 private val REPLY_TIMEOUT = 1.seconds
 
-/** [properties], or null if nothing replies. */
-internal suspend fun Connection.reportedProperties(
-    properties: Set<Property<*>>,
-    numberOfRetries: Int = WalkingPad.DEFAULT_NUMBER_OF_PROPERTY_RETRIES
-): PropertyValues? =
-    readProperties(listener.replies, this::enqueue, properties, numberOfRetries, REPLY_TIMEOUT)
-
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
  * [replies]. Every frame that comes during the read fills in values, whichever request it
  * replies to. Each round asks for all properties still missing, in as few requests as fit; each
- * request waits until its properties are in, or for [replyTimeout]. After the first round, up to
- * [numberOfRetries] more. Null if no `B2` frame comes at all.
+ * request waits until its properties are in, or for [replyTimeout]; one not written doesn't wait.
+ * After the first round, up to [numberOfRetries] more. [Reply.NoReply] if no `B2` frame comes at
+ * all, [Reply.Disconnected] as soon as the connection ends.
  */
 internal suspend fun readProperties(
     replies: Flow<ByteArray>,
-    enqueue: suspend (Request) -> Unit,
+    enqueue: suspend (Request) -> Reply<Unit>,
     properties: Set<Property<*>>,
     numberOfRetries: Int,
     replyTimeout: Duration
-): PropertyValues? = coroutineScope {
+): Reply<PropertyValues> = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
     // Undispatched, so it subscribes to the replies before the first request goes out.
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
@@ -75,20 +74,25 @@ internal suspend fun readProperties(
         }
     }
 
-    tailrec suspend fun ask(numberOfRetriesLeft: Int) {
+    tailrec suspend fun ask(numberOfRetriesLeft: Int): Reply<Unit> {
         val missing = properties - values.value.keys
-        if (missing.isEmpty() || numberOfRetriesLeft < 0) return
-        missing.chunked(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).forEach { chunk ->
-            enqueue(propertiesRequest(chunk.toSet()))
-            withTimeoutOrNull(replyTimeout) {
-                values.first { reported -> reported.keys.containsAll(chunk) }
+        if (missing.isEmpty() || numberOfRetriesLeft < 0) return Reply.Received(Unit)
+        val isDisconnected = missing.chunked(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).any { chunk ->
+            val written = enqueue(propertiesRequest(chunk.toSet()))
+            if (written is Reply.Received) {
+                withTimeoutOrNull(replyTimeout) {
+                    values.first { reported -> reported.keys.containsAll(chunk) }
+                }
             }
+            written == Reply.Disconnected
         }
-        ask(numberOfRetriesLeft - 1)
+        return if (isDisconnected) Reply.Disconnected else ask(numberOfRetriesLeft - 1)
     }
 
-    ask(numberOfRetries)
+    val asked = ask(numberOfRetries)
     listening.cancel()
-    values.value.takeIf { reported -> reported.isNotEmpty() }
-        ?.let { reported -> PropertyValues(reported.filterKeys(properties::contains)) }
+    asked.mapNotNull {
+        values.value.takeIf { reported -> reported.isNotEmpty() }
+            ?.let { reported -> PropertyValues(reported.filterKeys(properties::contains)) }
+    }
 }

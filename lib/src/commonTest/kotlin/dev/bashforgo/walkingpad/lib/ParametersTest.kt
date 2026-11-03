@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.lib.frames.parametersRequest
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlinx.coroutines.test.runTest
 
 class ParametersTest {
@@ -17,7 +18,7 @@ class ParametersTest {
 
         val parameters = peripheral.withConnection { parameters() }
 
-        assertEquals(parseParameters(parametersReply), parameters)
+        assertEquals(Reply.Received(assertNotNull(parseParameters(parametersReply))), parameters)
         assertEquals(frames(parametersRequest), peripheral.writtenFrames)
     }
 }

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app
 
 import android.content.res.Resources
+import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.Status
 
 /** What the [LinkService] is doing. */
@@ -12,8 +13,12 @@ sealed interface LinkState {
     /** The link is down for [cause]; the next attempt comes a second later. */
     data class Down(val cause: Throwable) : LinkState
 
-    /** Connected; [status] is the latest poll, null until the first reply. */
-    data class Up(val status: Status? = null) : LinkState
+    /**
+     * Connected; [status] and [propertyValues] are the latest polls, null until the first reply.
+     * A property the treadmill left out of the latest reply is missing.
+     */
+    data class Up(val status: Status? = null, val propertyValues: PropertyValues? = null) :
+        LinkState
 
     /** The text for the UI and the notification. */
     fun description(resources: Resources): String = when (this) {

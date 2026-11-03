@@ -5,7 +5,7 @@ import dev.bashforgo.walkingpad.lib.frames.PROPERTY_VALUES_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.Request
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTime
@@ -40,7 +40,7 @@ class PropertiesReadTest {
             REPLY_DELAY,
             testTimeSource.measureTime {
                 assertEquals(
-                    PropertyValues(rawValues(handrail, maxSpeed, initial)),
+                    Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
                     read(backgroundScope, wanted) { listOf(rawValues(handrail, maxSpeed, initial)) }
                 )
             }
@@ -51,7 +51,7 @@ class PropertiesReadTest {
     @Test
     fun mergesAReplySplitOverFramesAndDropsOthers() = runTest {
         assertEquals(
-            PropertyValues(rawValues(handrail, maxSpeed, initial)),
+            Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
             read(backgroundScope, wanted) {
                 listOf(rawValues(handrail, mode), rawValues(maxSpeed), rawValues(initial))
             }
@@ -61,15 +61,10 @@ class PropertiesReadTest {
     @Test
     fun asksAgainForTheMissingOnes() = runTest {
         assertEquals(
-            PropertyValues(rawValues(handrail, maxSpeed, initial)),
+            Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
             read(backgroundScope, wanted) {
-                if (requests.size ==
-                    1
-                ) {
-                    listOf(rawValues(handrail, maxSpeed))
-                } else {
-                    listOf(rawValues(initial))
-                }
+                val isFirstRequest = requests.size == 1
+                listOf(if (isFirstRequest) rawValues(handrail, maxSpeed) else rawValues(initial))
             }
         )
         assertEquals(listOf(wanted, setOf<Property<*>>(Property.INITIAL)), requests)
@@ -81,7 +76,7 @@ class PropertiesReadTest {
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
                 assertEquals(
-                    PropertyValues(rawValues(handrail, maxSpeed)),
+                    Reply.Received(PropertyValues(rawValues(handrail, maxSpeed))),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
                         listOf(rawValues(handrail, maxSpeed))
                     }
@@ -101,22 +96,36 @@ class PropertiesReadTest {
     @Test
     fun splitsIntoRequestsThatFit() = runTest {
         val all = Property.entries.toSet()
-        assertEquals(all, read(backgroundScope, all) { asked -> listOf(zeros(asked)) }?.properties)
+        val values = read(backgroundScope, all) { asked -> listOf(zeros(asked)) }
+        assertEquals(all, assertIs<Reply.Received<PropertyValues>>(values).value.properties)
         assertEquals(listOf(15, 15), requests.map { request -> request.size })
     }
 
     @Test
-    fun isNullWhenNothingReplies() = runTest {
-        assertNull(read(backgroundScope, wanted) { emptyList() })
+    fun isNoReplyWhenNothingReplies() = runTest {
+        assertEquals(Reply.NoReply, read(backgroundScope, wanted) { emptyList() })
+    }
+
+    @Test
+    fun stopsAtOnceWhenTheConnectionEnds() = runTest {
+        val all = Property.entries.toSet()
+
+        assertEquals(
+            Reply.Disconnected,
+            read(backgroundScope, all, written = Reply.Disconnected) { emptyList() }
+        )
+        assertEquals(1, requests.size)
     }
 
     // A fake treadmill: replies to each request with the frames [reply] gives, REPLY_DELAY later.
+    // Each request is [written].
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
         numberOfRetries: Int = 3,
+        written: Reply<Unit> = Reply.Received(Unit),
         reply: (Set<Property<*>>) -> List<RawPropertyValues>
-    ): PropertyValues? = readProperties(
+    ): Reply<PropertyValues> = readProperties(
         replies,
         { request ->
             val asked = requested(request)
@@ -126,6 +135,7 @@ class PropertiesReadTest {
                 delay(REPLY_DELAY)
                 frames.forEach { values -> replies.emit(frame(values)) }
             }
+            written
         },
         properties,
         numberOfRetries,

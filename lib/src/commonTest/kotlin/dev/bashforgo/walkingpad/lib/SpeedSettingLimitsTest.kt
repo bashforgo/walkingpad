@@ -6,8 +6,8 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 class SpeedSettingLimitsTest {
     // Captured: minimum speed 0.5 km/h, sport speed 12.0 km/h.
@@ -30,13 +30,13 @@ class SpeedSettingLimitsTest {
         assertEquals(
             Limits(Speed(0.5), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
-                .startupSpeed
+                ?.startupSpeed
         )
     }
 
     @Test
-    fun failsWithoutTheStartupSpeed() {
-        assertFailsWith<IllegalStateException> {
+    fun isNullWithoutTheStartupSpeed() {
+        assertNull(
             speedSettingLimitsOf(
                 deviceInfo,
                 PropertyValues(
@@ -46,7 +46,7 @@ class SpeedSettingLimitsTest {
                     )
                 )
             )
-        }
+        )
     }
 
     private fun speedSettings(max: String, maxWalking: String) = PropertyValues(

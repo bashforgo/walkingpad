@@ -5,7 +5,6 @@ import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.firstRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.nextRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.parseRecordReply
-import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -19,12 +18,18 @@ import kotlinx.coroutines.flow.flow
  * store it before returning from the collector.
  *
  * Fails, sending nothing more, unless the belt speed is 0: records are never synced while the
- * belt moves. Fails if a reply doesn't come in time.
+ * belt moves. Fails if a request doesn't get its [Reply.Received], e.g. no reply in time.
  */
 public fun Connection.workoutRecords(): Flow<WorkoutRecord> = flow {
-    val status = exchangeStatus(statusRequest)
+    val status = status().received()
     check(status.speed.kmh == 0.0) { "Records can't be read while the belt moves: $status" }
     syncRecords(this@workoutRecords, firstRecordRequest, previous = null)
+}
+
+// A flow fails by throwing, so a reply that isn't received ends the sync.
+private fun <T> Reply<T>.received(): T = when (this) {
+    is Reply.Received -> value
+    else -> error("Records sync stopped: $this")
 }
 
 // The treadmill may repeat a record; the same acknowledgment is never sent twice in a row.
@@ -35,7 +40,7 @@ private tailrec suspend fun FlowCollector<WorkoutRecord>.syncRecords(
 ) {
     val reply = connection.exchange(request, { frame ->
         parseRecordReply(frame)?.takeIf { reply -> reply != previous }
-    })
+    }).received()
     if (reply !is RecordReply.Found) return
     emit(reply.workoutRecord)
     syncRecords(connection, nextRecordRequest(reply.numberOfRecordsLeft), reply)

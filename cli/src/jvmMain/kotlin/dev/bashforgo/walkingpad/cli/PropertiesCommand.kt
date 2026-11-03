@@ -32,7 +32,7 @@ internal class PropertiesCommand : ConnectedCommand("properties") {
         .multiple(default = DEFAULT_PROPERTIES)
 
     override suspend fun run(connection: Connection) {
-        val values = connection.properties(properties.toSet(), numberOfRetries)
+        val values = connection.properties(properties.toSet(), numberOfRetries).orFail()
         properties.distinct().forEach { property ->
             echo("$property = ${values[property] ?: "not reported"}")
         }

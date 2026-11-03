@@ -5,5 +5,5 @@ import dev.bashforgo.walkingpad.lib.stop
 
 internal class StopCommand :
     ControlCommand("stop", "Stop the belt if it's running; else do nothing.") {
-    override suspend fun send(connection: Connection) = report(connection.stop())
+    override suspend fun send(connection: Connection) = connection.stop()
 }

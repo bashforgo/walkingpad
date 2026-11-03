@@ -8,7 +8,6 @@ import dev.bashforgo.walkingpad.lib.model.StartupType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
@@ -25,7 +24,7 @@ class SetPropertyTest {
 
         val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
 
-        assertEquals(Speed(12.0), readBack)
+        assertEquals(Reply.Received(Speed(12.0)), readBack)
         assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.writtenFrames)
     }
 
@@ -37,7 +36,7 @@ class SetPropertyTest {
             setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)
         }
 
-        assertEquals(StartupType.REMOTE_CONTROL, readBack)
+        assertEquals(Reply.Received(StartupType.REMOTE_CONTROL), readBack)
         assertEquals(
             listOf(value("F7 B3 02 13 00 C8 FD"), value("F7 B1 01 13 C5 FD")),
             peripheral.writtenFrames
@@ -45,14 +44,14 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertyReadsBackNullWhenNothingReplies() = runTest {
+    fun setPropertyIsNoReplyWhenNothingReplies() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { emptyList() }
 
         val readBack = peripheral.withConnection {
             setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)
         }
 
-        assertNull(readBack)
+        assertEquals(Reply.NoReply, readBack)
     }
 
     @Test
@@ -73,7 +72,7 @@ class SetPropertyTest {
 
         val readBack = peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
 
-        assertEquals(Speed(12.0), readBack)
+        assertEquals(Reply.Received(Speed(12.0)), readBack)
         assertEquals(
             listOf(value("F7 B3 02 18 78 45 FD"), value("F7 B1 01 18 CA FD")),
             peripheral.writtenFrames

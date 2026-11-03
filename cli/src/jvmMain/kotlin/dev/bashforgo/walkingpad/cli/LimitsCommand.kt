@@ -13,8 +13,8 @@ internal class LimitsCommand : ConnectedCommand("limits") {
             "is stopped."
 
     override suspend fun run(connection: Connection) {
-        val deviceInfo = connection.rawDeviceInfo()
-        echo(connection.limits(deviceInfo))
-        echo(connection.speedSettingLimits(deviceInfo))
+        val deviceInfo = connection.rawDeviceInfo().orFail()
+        echo(connection.limits(deviceInfo).orFail())
+        echo(connection.speedSettingLimits(deviceInfo).orFail())
     }
 }

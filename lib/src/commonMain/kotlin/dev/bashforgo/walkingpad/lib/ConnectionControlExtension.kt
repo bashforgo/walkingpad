@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
+import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
-import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -16,16 +16,14 @@ import dev.bashforgo.walkingpad.lib.model.Status
  * In any other state, or in auto mode, it ignores the speed. It never starts the belt.
  *
  * At the lowest speeds, [Status.speed] can read higher than the speed set and shown on the
- * console. For a checked speed, see [setSafeSpeed].
+ * console. For a checked speed, see [setSafeSpeed]. [Reply.Received] once written.
  */
-public suspend fun Connection.setSpeed(speed: Speed) {
-    enqueue(speedRequest(speed))
-}
+public suspend fun Connection.setSpeed(speed: Speed): Reply<Unit> = enqueue(speedRequest(speed))
 
 /** [setSpeed], but fails without sending anything if [speed] is outside [limits]. */
-public suspend fun Connection.setSafeSpeed(speed: Speed, limits: Limits) {
+public suspend fun Connection.setSafeSpeed(speed: Speed, limits: Limits): Reply<Unit> {
     require(speed in limits) { "$speed is outside $limits" }
-    setSpeed(speed)
+    return setSpeed(speed)
 }
 
 /**
@@ -37,31 +35,27 @@ public suspend fun Connection.setSafeSpeed(speed: Speed, limits: Limits) {
  *   its speed.
  *
  * It never starts the belt itself, but in auto mode the belt starts when someone steps to the
- * front of it, whatever the startup type. See also [powerOn] and [powerOff].
+ * front of it, whatever the startup type. See also [powerOn] and [powerOff]. [Reply.Received] once
+ * written.
  */
-public suspend fun Connection.setMode(mode: Mode) {
-    enqueue(modeRequest(mode))
-}
+public suspend fun Connection.setMode(mode: Mode): Reply<Unit> = enqueue(modeRequest(mode))
 
 /**
  * Wakes the treadmill from standby into manual mode and returns its reply.
- * Otherwise sends nothing and returns null.
+ * Otherwise sends nothing and returns [Reply.NotSent].
  */
-public suspend fun Connection.powerOn(): Status? =
-    sendIf(modeRequest(Mode.MANUAL)) { status -> status.mode == Mode.STANDBY }
+public suspend fun Connection.powerOn(): Reply<Status> =
+    sendIf(modeRequest(Mode.MANUAL), ::parseStatus) { status -> status.mode == Mode.STANDBY }
 
 /**
  * Puts the treadmill into standby and returns its reply; this stops a running belt and
- * **clears the workout** (see [setMode]). Sends nothing and returns null if it's in standby
- * already.
+ * **clears the workout** (see [setMode]). Sends nothing and returns [Reply.NotSent] if it's in
+ * standby already.
  */
-public suspend fun Connection.powerOff(): Status? =
-    sendIf(modeRequest(Mode.STANDBY)) { status -> status.mode != Mode.STANDBY }
+public suspend fun Connection.powerOff(): Reply<Status> =
+    sendIf(modeRequest(Mode.STANDBY), ::parseStatus) { status -> status.mode != Mode.STANDBY }
 
 /** [powerOn] from standby, else [powerOff]. Returns the treadmill's reply. */
-public suspend fun Connection.togglePower(): Status {
-    val status = exchangeStatus(statusRequest)
-    return exchangeStatus(
-        modeRequest(if (status.mode == Mode.STANDBY) Mode.MANUAL else Mode.STANDBY)
-    )
+public suspend fun Connection.togglePower(): Reply<Status> = status().then { status ->
+    exchangeStatus(modeRequest(if (status.mode == Mode.STANDBY) Mode.MANUAL else Mode.STANDBY))
 }

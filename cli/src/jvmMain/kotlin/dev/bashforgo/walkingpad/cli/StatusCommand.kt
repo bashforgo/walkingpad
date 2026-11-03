@@ -5,7 +5,6 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.WalkingPad
-import dev.bashforgo.walkingpad.lib.defaultStatusPollInterval
 import dev.bashforgo.walkingpad.lib.link
 import dev.bashforgo.walkingpad.lib.status
 import kotlin.time.Duration
@@ -31,19 +30,18 @@ internal class StatusCommand : DeviceCommand("status") {
     // flatMapLatest is experimental.
     @OptIn(ExperimentalCoroutinesApi::class)
     override suspend fun run(walkingPad: WalkingPad) {
-        val interval = pollInterval ?: walkingPad.defaultStatusPollInterval
         if (keepConnected) {
             // The watch covers the whole link, reconnects included.
             withTimeoutOrNull(watch) {
                 walkingPad.link()
                     .onEach { link -> echo(link) }
                     .filterIsInstance<Link.Up>()
-                    .flatMapLatest { up -> up.connection.status(interval) }
+                    .flatMapLatest { up -> poll(pollInterval, up.connection::status) }
                     .collect(::echo)
             }
         } else {
             withRetriedConnection(walkingPad) { connection ->
-                withTimeoutOrNull(watch) { connection.status(interval).collect(::echo) }
+                withTimeoutOrNull(watch) { poll(pollInterval, connection::status).collect(::echo) }
             }
         }
     }

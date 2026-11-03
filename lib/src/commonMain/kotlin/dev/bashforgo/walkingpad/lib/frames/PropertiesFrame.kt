@@ -55,16 +55,18 @@ private const val NUMBER_OF_CHECKSUM_AND_END_BYTES = 2
  * from byte 3: an ID, then its length's worth of value bytes,
  * until the payload ends or an unknown ID shows up.
  */
-internal fun parseProperties(frame: ByteArray): RawPropertyValues? {
-    if (frame.command != PROPERTY_VALUES_COMMAND_BYTE) return null
-    return parsePayload(
-        frame.asList().subList(
-            INDEX_OF_FIRST_PROPERTY_BYTE,
-            frame.size - NUMBER_OF_CHECKSUM_AND_END_BYTES
-        ),
-        emptyMap()
-    )
-}
+internal fun parseProperties(frame: ByteArray): RawPropertyValues? =
+    if (frame.command != PROPERTY_VALUES_COMMAND_BYTE) {
+        null
+    } else {
+        parsePayload(
+            frame.asList().subList(
+                INDEX_OF_FIRST_PROPERTY_BYTE,
+                frame.size - NUMBER_OF_CHECKSUM_AND_END_BYTES
+            ),
+            emptyMap()
+        )
+    }
 
 private tailrec fun parsePayload(
     payload: List<Byte>,

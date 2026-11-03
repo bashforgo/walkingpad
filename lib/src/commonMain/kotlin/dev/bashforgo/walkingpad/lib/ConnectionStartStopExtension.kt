@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.startStopRequest
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Mode
@@ -8,11 +9,11 @@ import dev.bashforgo.walkingpad.lib.model.Status
 
 /**
  * [start] if the belt is ready in manual mode, [stop] if it's running, and returns the
- * treadmill's reply. Otherwise sends nothing and returns null. Two calls close together act
- * once: both see the same state, so both want the same change.
+ * treadmill's reply. Otherwise sends nothing and returns [Reply.NotSent]. Two calls close
+ * together act once: both see the same state, so both want the same change.
  */
-public suspend fun Connection.toggleStartStop(): Status? =
-    sendIf(startStopRequest) { status -> canStart(status) || canStop(status) }
+public suspend fun Connection.toggleStartStop(): Reply<Status> =
+    sendIf(startStopRequest, ::parseStatus) { status -> canStart(status) || canStop(status) }
 
 /**
  * Sends the start/stop toggle unchecked, as the remote's start/stop key does. The treadmill
@@ -23,23 +24,24 @@ public suspend fun Connection.toggleStartStop(): Status? =
  * - in any other state it does nothing: ready or stopped in auto mode, standby, safety pin out,
  *   child lock on.
  *
- * Two toggles queued at the same time are sent once. See also [toggleStartStop].
+ * Two toggles queued at the same time are sent once. See also [toggleStartStop]. [Reply.Received]
+ * once written.
  */
-public suspend fun Connection.rawToggleStartStop() {
-    enqueue(startStopRequest)
-}
+public suspend fun Connection.rawToggleStartStop(): Reply<Unit> = enqueue(startStopRequest)
 
 /**
  * Starts the belt if it's ready in manual mode, with [toggleStartStop], and returns the
- * treadmill's reply. Otherwise sends nothing and returns null.
+ * treadmill's reply. Otherwise sends nothing and returns [Reply.NotSent].
  */
-public suspend fun Connection.start(): Status? = sendIf(startStopRequest, ::canStart)
+public suspend fun Connection.start(): Reply<Status> =
+    sendIf(startStopRequest, ::parseStatus, ::canStart)
 
 /**
  * Stops the belt if it's running, with [toggleStartStop], and returns the treadmill's reply.
- * Otherwise sends nothing and returns null.
+ * Otherwise sends nothing and returns [Reply.NotSent].
  */
-public suspend fun Connection.stop(): Status? = sendIf(startStopRequest, ::canStop)
+public suspend fun Connection.stop(): Reply<Status> =
+    sendIf(startStopRequest, ::parseStatus, ::canStop)
 
 private fun canStart(status: Status) =
     status.beltState == BeltState.READY && status.mode == Mode.MANUAL

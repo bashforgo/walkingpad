@@ -6,9 +6,9 @@ import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val DEVICE_INFO_MINIMUM_SPEED = 8
@@ -30,27 +30,27 @@ class LimitsTest {
 
     @Test
     fun minimumIsTheDeviceInfoMinimum() {
-        assertEquals(Speed(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown).minimumSpeed)
+        assertEquals(Speed(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown)?.minimumSpeed)
     }
 
     @Test
     fun minimumIsNeverBelowHalfAKmh() {
-        assertEquals(Speed(0.5), limitsOf(deviceInfoWithMinimum(3), handrailDown).minimumSpeed)
+        assertEquals(Speed(0.5), limitsOf(deviceInfoWithMinimum(3), handrailDown)?.minimumSpeed)
     }
 
     @Test
     fun maximumIsTheTopWalkingSpeedWithTheHandrailDown() {
-        assertEquals(Speed(6.0), limitsOf(deviceInfo, handrailDown).maximumSpeed)
+        assertEquals(Speed(6.0), limitsOf(deviceInfo, handrailDown)?.maximumSpeed)
     }
 
     @Test
     fun maximumIsTheMaximumSpeedWithTheHandrailUp() {
-        assertEquals(Speed(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01")).maximumSpeed)
+        assertEquals(Speed(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01"))?.maximumSpeed)
     }
 
     @Test
-    fun failsWithoutTheHandrail() {
-        assertFailsWith<IllegalStateException> {
+    fun isNullWithoutTheHandrail() {
+        assertNull(
             limitsOf(
                 deviceInfo,
                 PropertyValues(
@@ -60,7 +60,7 @@ class LimitsTest {
                     )
                 )
             )
-        }
+        )
     }
 
     // Captured: minimum speed 0.5 km/h.

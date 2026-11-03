@@ -16,7 +16,6 @@ import kotlin.test.assertNotNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -36,12 +35,18 @@ class WalkingPadTest {
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            assertEquals(parseDeviceInfo(infoReply), connection.rawDeviceInfo())
             assertEquals(
-                PropertyValues(assertNotNull(parseProperties(connectReadReply))),
+                Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
+                connection.rawDeviceInfo()
+            )
+            assertEquals(
+                Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadReply)))),
                 connection.properties(connectRead)
             )
-            assertEquals(parseStatus(statusReply), connection.status().first())
+            assertEquals(
+                Reply.Received(assertNotNull(parseStatus(statusReply))),
+                connection.status()
+            )
         }
 
         assertIs<State.Disconnected>(walkingPad.connectionState.value)

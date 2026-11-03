@@ -65,6 +65,7 @@ dependencies {
     runtimeOnly(libs.logback.android)
     // Android unit tests run on JUnit 4; without the KMP plugin, kotlin-test needs it named.
     testImplementation(kotlin("test-junit"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 detekt {

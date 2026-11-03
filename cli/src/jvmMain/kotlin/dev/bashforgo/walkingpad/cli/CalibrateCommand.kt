@@ -3,10 +3,11 @@ package dev.bashforgo.walkingpad.cli
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.types.choice
 import dev.bashforgo.walkingpad.lib.Connection
+import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.startCalibration
 import dev.bashforgo.walkingpad.lib.stopCalibration
 
-private val CALIBRATION_ACTIONS: Map<String, suspend (Connection) -> Unit> = mapOf(
+private val CALIBRATION_ACTIONS: Map<String, suspend (Connection) -> Reply<Unit>> = mapOf(
     "start" to Connection::startCalibration,
     "stop" to Connection::stopCalibration
 )

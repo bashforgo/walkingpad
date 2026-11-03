@@ -52,16 +52,18 @@ private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
  * The [Parameters] in an `A6` frame, or null for any other frame.
  * The goal (bytes 2–5) and calibration (byte 6) are left out.
  */
-internal fun parseParameters(frame: ByteArray): Parameters? {
-    if (frame.command != PARAMETERS_COMMAND_BYTE) return null
-    return Parameters(
-        maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
-        startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
-        startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),
-        sensitivity = Sensitivity.fromByte(frame[INDEX_OF_SENSITIVITY_BYTE]),
-        panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
-        childLock = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
-        unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
-        maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE])
-    )
-}
+internal fun parseParameters(frame: ByteArray): Parameters? =
+    if (frame.command != PARAMETERS_COMMAND_BYTE) {
+        null
+    } else {
+        Parameters(
+            maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
+            startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
+            startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),
+            sensitivity = Sensitivity.fromByte(frame[INDEX_OF_SENSITIVITY_BYTE]),
+            panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
+            childLock = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
+            unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
+            maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE])
+        )
+    }

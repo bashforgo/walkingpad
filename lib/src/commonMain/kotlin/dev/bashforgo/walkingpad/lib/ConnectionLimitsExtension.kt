@@ -13,17 +13,17 @@ private val LIMIT_PROPERTIES: Set<Property<*>> =
  * [deviceInfo], never below 0.5 km/h; ask for it once on connect and keep it, since asking ends
  * a stopped workout. The maximum is the top walking speed with the handrail down,
  * else the top speed; the firmware caps speeds there too. So
- * read them again after the handrail moves or a top speed changes. Fails if the treadmill doesn't
- * report them.
+ * read them again after the handrail moves or a top speed changes. [Reply.NoReply] if the
+ * treadmill doesn't report them.
  */
-public suspend fun Connection.limits(deviceInfo: DeviceInfo): Limits =
-    limitsOf(deviceInfo, properties(LIMIT_PROPERTIES))
+public suspend fun Connection.limits(deviceInfo: DeviceInfo): Reply<Limits> =
+    properties(LIMIT_PROPERTIES).mapNotNull { values -> limitsOf(deviceInfo, values) }
 
-internal fun limitsOf(deviceInfo: DeviceInfo, values: PropertyValues): Limits {
-    val handrail = checkNotNull(values[Property.HANDRAIL]) { "Handrail not reported" }
+/** The [Limits] in [values], or null if the treadmill didn't report them. */
+internal fun limitsOf(deviceInfo: DeviceInfo, values: PropertyValues): Limits? {
+    val handrail = values[Property.HANDRAIL] ?: return null
     val maximum = if (handrail == Handrail.DOWN) Property.MAX_WALKING_SPEED else Property.MAX_SPEED
-    return Limits(
-        minimumSpeed = deviceInfo.flooredMinimumSpeed,
-        maximumSpeed = checkNotNull(values[maximum]) { "$maximum not reported" }
-    )
+    return values[maximum]?.let { maximumSpeed ->
+        Limits(minimumSpeed = deviceInfo.flooredMinimumSpeed, maximumSpeed = maximumSpeed)
+    }
 }

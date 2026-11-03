@@ -1,23 +1,26 @@
 package dev.bashforgo.walkingpad.lib
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * One link to [walkingPad], from connecting until it drops or [WalkingPad.disconnect] ends it.
  * The capabilities (status, start, settings, …) are extensions on it.
  *
- * Once it has ended, every request on it fails with [DisconnectedException], and [status]
- * completes. A reconnect gives a new [Connection], so nothing sent on an old one reaches the
- * treadmill later.
+ * Once it has ended, every request on it returns [Reply.Disconnected]. A reconnect gives a new
+ * [Connection], so nothing sent on an old one reaches the treadmill later.
  */
 public class Connection internal constructor(
     public val walkingPad: WalkingPad,
     // Canceled when the connection ends.
     internal val scope: CoroutineScope,
     internal val transmitter: Transmitter,
-    internal val listener: Listener
+    internal val listener: Listener,
+    // Whether a request was written since the last reply. Set at the source, so no write or
+    // reply is missed, however late someone starts watching.
+    internal val awaitingReply: StateFlow<Boolean>
 )
 
-/** A request failed because its [Connection] ended before it was written. */
+/** Connecting failed because the link dropped before the [Connection] was up. */
 public class DisconnectedException internal constructor(cause: Throwable? = null) :
     IllegalStateException("Disconnected", cause)

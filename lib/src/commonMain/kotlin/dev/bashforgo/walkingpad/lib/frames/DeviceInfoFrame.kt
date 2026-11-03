@@ -30,13 +30,15 @@ private const val INDEX_OF_PROTOCOL_VERSION_BYTE = 16
 /**
  * The [DeviceInfo] in an `A5` frame, or null for any other frame.
  */
-internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? {
-    if (frame.command != DEVICE_INFO_COMMAND_BYTE) return null
-    return DeviceInfo(
-        model = String.fromBytes(frame.slice(INDEXES_OF_MODEL_BYTES)),
-        sportSpeed = Speed.fromByte(frame[INDEX_OF_SPORT_SPEED_BYTE]),
-        minimumSpeed = Speed.fromByte(frame[INDEX_OF_MINIMUM_SPEED_BYTE]),
-        firmwareVersion = UInt.fromByte(frame[INDEX_OF_FIRMWARE_VERSION_BYTE]),
-        protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE])
-    )
-}
+internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
+    if (frame.command != DEVICE_INFO_COMMAND_BYTE) {
+        null
+    } else {
+        DeviceInfo(
+            model = String.fromBytes(frame.slice(INDEXES_OF_MODEL_BYTES)),
+            sportSpeed = Speed.fromByte(frame[INDEX_OF_SPORT_SPEED_BYTE]),
+            minimumSpeed = Speed.fromByte(frame[INDEX_OF_MINIMUM_SPEED_BYTE]),
+            firmwareVersion = UInt.fromByte(frame[INDEX_OF_FIRMWARE_VERSION_BYTE]),
+            protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE])
+        )
+    }

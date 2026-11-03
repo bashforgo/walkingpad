@@ -6,6 +6,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -21,9 +22,13 @@ private val logger = KotlinLogging.logger {}
 
 /**
  * Subscribes to notifications and emits every reply frame on the returned [Listener] while
- * [connectionScope] lasts, suspending until subscribed.
+ * [connectionScope] lasts, suspending until subscribed. Clears [awaitingReply] at each frame.
  */
-internal suspend fun listener(walkingPad: WalkingPad, connectionScope: CoroutineScope): Listener {
+internal suspend fun listener(
+    walkingPad: WalkingPad,
+    connectionScope: CoroutineScope,
+    awaitingReply: MutableStateFlow<Boolean>
+): Listener {
     val replies = MutableSharedFlow<ByteArray>()
     val listening = CompletableDeferred<Unit>()
     connectionScope.launch {
@@ -41,6 +46,7 @@ internal suspend fun listener(walkingPad: WalkingPad, connectionScope: Coroutine
                     message = "Reassembled"
                     payload = mapOf("hex" to hex(frame))
                 }
+                awaitingReply.value = false
             }
             .collect(replies)
     }.invokeOnCompletion { cause ->

@@ -12,18 +12,22 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
+import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.PropertyValues
+import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.fromMacAddress
 import dev.bashforgo.walkingpad.lib.link
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
-import dev.bashforgo.walkingpad.lib.model.DeviceInfoResult
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.properties
 import dev.bashforgo.walkingpad.lib.status
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlinx.coroutines.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -36,11 +40,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
@@ -52,9 +58,9 @@ private const val CHANNEL_ID = "link"
 private const val NOTIFICATION_ID = 1
 
 /**
- * Keeps the associated treadmill connected while it runs, polling its status, so the link
- * survives the screen going off and the app going to the background. Started when the app comes
- * to the foreground, it stops itself as [stopAfter] says.
+ * Keeps the associated treadmill connected while it runs, polling its status and properties, so
+ * the link survives the screen going off and the app going to the background. Started when the
+ * app comes to the foreground, it stops itself as [stopAfter] says.
  */
 class LinkService : LifecycleService() {
     override fun onCreate() {
@@ -151,19 +157,16 @@ private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
 // Once per connection, at the first status it can't end the workout at, so the info is current
 // after a power cycle, which also needs one device info request before the treadmill answers
 // property reads. A failure (no reply, link ended) keeps the link; the next connection asks again.
+// Asks again only when what decides it changes: deviceInfo() polls the status itself.
 private suspend fun Connection.syncDeviceInfo(statuses: Flow<Status>) {
-    try {
-        mutableDeviceInfo.value =
-            statuses
-                .mapNotNull { status ->
-                    (deviceInfo(status) as? DeviceInfoResult.Received)?.deviceInfo
-                }
-                .first()
-    } catch (cause: CancellationException) {
-        // A cancellation is an IllegalStateException too; it must pass.
-        throw cause
-    } catch (cause: IllegalStateException) {
-        logger.warn(cause) { "No device info" }
+    val reply = statuses
+        .distinctUntilChangedBy { status -> status.beltState to status.hasWorkout }
+        .map { deviceInfo() }
+        .first { reply -> reply !is Reply.NotSent }
+    if (reply is Reply.Received) {
+        mutableDeviceInfo.value = reply.value
+    } else {
+        logger.warn { "No device info: $reply" }
     }
 }
 
@@ -177,10 +180,48 @@ private fun WalkingPad.linkStates(): Flow<LinkState> = link().transformLatest { 
 
         is Link.Up -> coroutineScope {
             emit(LinkState.Up())
-            val statuses = link.connection.status().shareIn(this, SharingStarted.Eagerly)
-            launch { link.connection.syncDeviceInfo(statuses) }
-            emitAll(statuses.map(LinkState::Up))
+            val connection = link.connection
+            val statuses =
+                poll(STATUS_POLL_INTERVAL, connection::status)
+                    .shareIn(this, SharingStarted.Eagerly)
+            launch { connection.syncDeviceInfo(statuses) }
+            val propertyValues =
+                poll(PROPERTY_POLL_INTERVAL) {
+                    connection.properties(POLLED_PROPERTIES)
+                }.onStart<PropertyValues?> { emit(null) }
+            emitAll(combine(statuses, propertyValues, LinkState::Up))
         }
+    }
+}
+
+// What's worth charting, and the record ID to file the workout under. Distance is there because
+// the treadmill sends calories only when distance is asked for too. The read's retries ask again
+// for those left out; calories stay best effort.
+private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
+    Property.DISTANCE,
+    Property.CALORIES,
+    Property.VOLTAGE,
+    Property.ELECTRIC_CURRENT,
+    Property.RECORD_ID
+)
+
+// Each poll waits for its reply first, so a status comes about every 400 ms.
+private val STATUS_POLL_INTERVAL = 300.milliseconds
+
+private val PROPERTY_POLL_INTERVAL = 1.seconds
+
+/**
+ * Calls [read] every [interval] until the connection ends, emitting what it receives. A read with
+ * no reply is skipped, so requests keep going out and `link()` notices a silent link.
+ */
+internal fun <T> poll(interval: Duration, read: suspend () -> Reply<T>): Flow<T> = flow {
+    while (true) {
+        when (val reply = read()) {
+            is Reply.Received -> emit(reply.value)
+            Reply.Disconnected -> return@flow
+            is Reply.NotSent, Reply.NoReply -> logger.info { "No reply; polling on" }
+        }
+        delay(interval)
     }
 }
 

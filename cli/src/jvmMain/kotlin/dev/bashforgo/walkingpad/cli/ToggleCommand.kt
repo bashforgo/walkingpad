@@ -9,5 +9,5 @@ internal class ToggleCommand :
         "Start the belt if it's ready in manual mode, stop it if it's running; otherwise send " +
             "nothing."
     ) {
-    override suspend fun send(connection: Connection) = report(connection.toggleStartStop())
+    override suspend fun send(connection: Connection) = connection.toggleStartStop()
 }

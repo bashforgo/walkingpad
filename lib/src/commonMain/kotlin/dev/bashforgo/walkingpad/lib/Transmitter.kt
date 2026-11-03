@@ -9,27 +9,23 @@ import java.util.PriorityQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
 
-/** Hands a connection's requests to its sender; [writes] emits each request once written. */
-internal class Transmitter(
-    private val pendingWrites: SendChannel<PendingWrite>,
-    val writes: SharedFlow<Request>
-) {
-    suspend fun enqueue(request: Request) {
-        val waiter = CompletableDeferred<Unit>()
+/** Hands a connection's requests to its sender. */
+internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>) {
+    suspend fun enqueue(request: Request): Reply<Unit> {
+        val waiter = CompletableDeferred<Reply<Unit>>()
         try {
-            pendingWrites.send(PendingWrite(request, waiter))
-            waiter.await()
+            // The channel is unlimited, so only a closed one refuses.
+            val isClosed = pendingWrites.trySend(PendingWrite(request, waiter)).isClosed
+            return if (isClosed) Reply.Disconnected else waiter.await()
         } finally {
             // Tells the sender this caller gave up; does nothing once written.
             waiter.cancel()
@@ -41,19 +37,19 @@ internal class Transmitter(
  * Writes what is enqueued on the returned [Transmitter] while [connectionScope] lasts, one request
  * at a time with a throttle interval after each: belt control first, then settings, then reads,
  * each in the order they came. A request equal to one already queued joins it; one whose callers
- * all gave up isn't written. When the connection ends, fails whatever is still queued.
+ * all gave up isn't written. Sets [awaitingReply] before each write. When the connection ends,
+ * replies [Reply.Disconnected] to whatever is still queued.
  */
-internal fun transmitter(walkingPad: WalkingPad, connectionScope: CoroutineScope): Transmitter {
+internal fun transmitter(
+    walkingPad: WalkingPad,
+    connectionScope: CoroutineScope,
+    awaitingReply: MutableStateFlow<Boolean>
+): Transmitter {
     // A canceled receive can drop the pending write it took; its caller must not wait forever.
     val pendingWrites =
         Channel<PendingWrite>(Channel.UNLIMITED) { pendingWrite ->
-            pendingWrite.waiter.completeExceptionally(DisconnectedException())
+            pendingWrite.waiter.complete(Reply.Disconnected)
         }
-    // Never holds up the sender: a listener that falls behind only misses writes.
-    val writes = MutableSharedFlow<Request>(
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
     val writeQueue = WriteQueue()
     connectionScope.launch {
         while (true) {
@@ -61,24 +57,24 @@ internal fun transmitter(walkingPad: WalkingPad, connectionScope: CoroutineScope
             // What came during the last throttle interval competes for this write too.
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
-                if (walkingPad.maybeWrite(item, writes)) delay(walkingPad.throttleInterval)
+                if (walkingPad.maybeWrite(item, awaitingReply)) delay(walkingPad.throttleInterval)
             }
         }
     }.invokeOnCompletion {
         // Also runs when the connection ended before the loop started. Closed first, so nothing
         // gets in after the drain.
-        pendingWrites.close(DisconnectedException())
+        pendingWrites.close()
         drainPendingWrites(pendingWrites, writeQueue)
         val numberOfFailedRequests = generateSequence(writeQueue::poll)
-            .onEach { item -> item.fail(DisconnectedException()) }
+            .onEach { item -> item.complete(Reply.Disconnected) }
             .count()
         logger.debug { "Stopped sending; failed $numberOfFailedRequests queued requests" }
     }
-    return Transmitter(pendingWrites, writes)
+    return Transmitter(pendingWrites)
 }
 
 /** A caller's [request] handed to the sender, which completes [waiter] once it's written. */
-internal class PendingWrite(val request: Request, val waiter: CompletableDeferred<Unit>)
+internal class PendingWrite(val request: Request, val waiter: CompletableDeferred<Reply<Unit>>)
 
 private fun drainPendingWrites(
     pendingWrites: ReceiveChannel<PendingWrite>,
@@ -87,12 +83,12 @@ private fun drainPendingWrites(
     generateSequence { pendingWrites.tryReceive().getOrNull() }.forEach(writeQueue::add)
 }
 
-// Returns whether it tried to write: a request all its callers gave up on is dropped. A written
-// request goes to [writes]. A failed write fails its callers only; the connection decides whether
-// it goes on.
+// Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
+// [awaitingReply] before writing, so a quick reply can't come before it. A failed write leaves it
+// set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes on.
 private suspend fun WalkingPad.maybeWrite(
     item: WriteQueue.Item,
-    writes: MutableSharedFlow<Request>
+    awaitingReply: MutableStateFlow<Boolean>
 ): Boolean {
     if (item.waiters.all { waiter -> waiter.isCancelled }) {
         logger.atDebug {
@@ -105,12 +101,12 @@ private suspend fun WalkingPad.maybeWrite(
         message = "Sent"
         payload = item.request.logPayload() + ("numberOfCallers" to item.waiters.size)
     }
+    awaitingReply.value = true
     // FE02 only supports write without response.
     runCatching {
         peripheral.write(WRITE_CHARACTERISTIC, item.request.frame, WriteType.WithoutResponse)
     }.onSuccess {
-        item.waiters.forEach { waiter -> waiter.complete(Unit) }
-        writes.tryEmit(item.request)
+        item.complete(Reply.Received(Unit))
     }.onFailure { cause ->
         logger.atWarn {
             message = "Not written"
@@ -118,13 +114,7 @@ private suspend fun WalkingPad.maybeWrite(
             this.cause = cause
         }
         // The link can drop before Kable ends the connection.
-        item.fail(
-            if (cause is NotConnectedException) {
-                DisconnectedException(cause)
-            } else {
-                IllegalStateException("Not written: ${item.request}", cause)
-            }
-        )
+        item.complete(if (cause is NotConnectedException) Reply.Disconnected else Reply.NoReply)
         if (cause is CancellationException) throw cause
     }
     return true
@@ -137,11 +127,9 @@ private const val NUMBER_OF_REQUESTS_TO_WARN = 5
 private class WriteQueue {
     /** A [request] waiting to be written, [sequence]th in line, for the callers in [waiters]. */
     class Item(val request: Request, val sequence: Long) {
-        val waiters = mutableListOf<CompletableDeferred<Unit>>()
+        val waiters = mutableListOf<CompletableDeferred<Reply<Unit>>>()
 
-        fun fail(cause: Throwable) = waiters.forEach { waiter ->
-            waiter.completeExceptionally(cause)
-        }
+        fun complete(reply: Reply<Unit>) = waiters.forEach { waiter -> waiter.complete(reply) }
     }
 
     private val priorityQueue =

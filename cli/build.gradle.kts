@@ -38,6 +38,10 @@ kotlin {
             implementation(libs.logback.classic)
             runtimeOnly(libs.logstash.logback.encoder)
         }
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
 

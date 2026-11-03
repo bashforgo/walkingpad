@@ -21,12 +21,12 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
     private val childLock by childLock()
 
     override suspend fun run(connection: Connection) {
-        echo(connection.parameters())
+        echo(connection.parameters().orFail())
         suspend fun <T> set(parameter: LegacyParameter<T>, value: T?) {
             if (value == null) return
             echo("Setting $parameter to $value")
             try {
-                echo(connection.setLegacyParameter(parameter, value))
+                echo(connection.setLegacyParameter(parameter, value).orFail())
             } catch (e: IllegalArgumentException) {
                 throw CliktError(e.message, e)
             }

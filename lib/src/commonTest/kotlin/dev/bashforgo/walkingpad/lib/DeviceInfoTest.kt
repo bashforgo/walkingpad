@@ -1,72 +1,65 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.DEVICE_INFO_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
-import dev.bashforgo.walkingpad.lib.frames.parseStatus
-import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.DeviceInfoResult
-import dev.bashforgo.walkingpad.lib.model.Distance
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class DeviceInfoTest {
-    // Captured while walking.
-    private val running = assertNotNull(parseStatus(statusReply))
-
     @Test
-    fun asksWhileTheStatusKeepsTheWorkout() = runTest {
-        val peripheral = fakePeripheral()
+    fun asksWhileTheBeltRuns() = runTest {
+        val peripheral = fakePeripheral(statusReply)
 
-        val deviceInfo = peripheral.withConnection { deviceInfo(running) }
+        val deviceInfo = peripheral.withConnection { deviceInfo() }
 
+        assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(infoReply))), deviceInfo)
         assertEquals(
-            DeviceInfoResult.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            deviceInfo
+            listOf(STATUS_COMMAND_BYTE, DEVICE_INFO_COMMAND_BYTE),
+            peripheral.writes.map(ByteArray::command)
         )
-        assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }
 
     @Test
     fun asksWithNoWorkoutToEnd() = runTest {
-        val noWorkout = running.copy(
-            beltState = BeltState.READY,
-            time = Duration.ZERO,
-            distance = Distance(0u),
-            numberOfSteps = 0u
-        )
-
         assertEquals(
-            DeviceInfoResult.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            fakePeripheral().withConnection { deviceInfo(noWorkout) }
+            Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
+            fakePeripheral(standbyReply).withConnection { deviceInfo() }
         )
     }
 
     @Test
-    fun refusesAndSendsNothingWhenItWouldEndTheWorkout() = runTest {
-        val peripheral = fakePeripheral()
-        val paused = running.copy(beltState = BeltState.READY, time = 10.minutes)
+    fun sendsOnlyThePollWhenItWouldEndTheWorkout() = runTest {
+        // Ready with 190 s on the counters: a paused workout.
+        val peripheral = fakePeripheral(readyManualReply)
 
-        assertEquals(
-            DeviceInfoResult.WouldEndWorkout,
-            peripheral.withConnection { deviceInfo(paused) }
-        )
-        assertTrue(peripheral.writes.isEmpty())
+        assertIs<Reply.NotSent>(peripheral.withConnection { deviceInfo() })
+        assertEquals(listOf(STATUS_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }
 
     @Test
     fun rawAsksWhateverTheStatus() = runTest {
-        val peripheral = fakePeripheral()
+        val peripheral = fakePeripheral(readyManualReply)
 
-        assertEquals(parseDeviceInfo(infoReply), peripheral.withConnection { rawDeviceInfo() })
+        assertEquals(
+            Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
+            peripheral.withConnection { rawDeviceInfo() }
+        )
+        assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }
 
-    private fun TestScope.fakePeripheral() =
-        FakePeripheral(backgroundScope.coroutineContext) { listOf(infoReply) }
+    // Replies to status polls with [status] and to device info requests with the device info.
+    private fun TestScope.fakePeripheral(status: ByteArray) =
+        FakePeripheral(backgroundScope.coroutineContext) { request ->
+            when (request.command) {
+                STATUS_COMMAND_BYTE -> listOf(status)
+                DEVICE_INFO_COMMAND_BYTE -> listOf(infoReply)
+                else -> emptyList()
+            }
+        }
 }

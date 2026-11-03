@@ -9,6 +9,6 @@ internal class ParametersCommand : ConnectedCommand("parameters") {
         "Connect to a WalkingPad, print its parameters (A6) and disconnect. Read-only."
 
     override suspend fun run(connection: Connection) {
-        echo(connection.parameters())
+        echo(connection.parameters().orFail())
     }
 }
