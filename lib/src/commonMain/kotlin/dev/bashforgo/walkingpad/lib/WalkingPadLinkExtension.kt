@@ -1,9 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
-import arrow.core.Either
-import arrow.fx.coroutines.raceN
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.FlowPreview
@@ -16,6 +14,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 
@@ -74,12 +73,16 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
     silenceTimeout: Duration
 ): Nothing {
     emit(Link.Connecting)
-    val cause = Either.catch { walkingPad.connect() }.fold(
-        ifLeft = { cause -> cause },
-        ifRight = { connection ->
+    val cause = runCatching { walkingPad.connect() }.fold(
+        onSuccess = { connection ->
             logger.info { "Link up" }
             emit(Link.Up(connection))
             connection.awaitEnd(silenceTimeout)
+        },
+        // Errors and cancellation aren't a failed connect.
+        onFailure = { cause ->
+            if (cause is CancellationException || cause !is Exception) throw cause
+            cause
         }
     )
     walkingPad.disconnect()
@@ -90,16 +93,13 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
 }
 
 // Returns why the connection ended: it dropped, or went silent.
-// The empty context keeps the race on the caller's dispatcher; without one, raceN moves to
-// Dispatchers.Default.
-private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = raceN(
-    EmptyCoroutineContext,
-    { scope.coroutineContext.job.join() },
-    { silence(silenceTimeout).first() }
-).fold(
-    ifLeft = { IllegalStateException("Connection lost") },
-    ifRight = { IllegalStateException("No reply for $silenceTimeout") }
-)
+private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = merge(
+    flow {
+        scope.coroutineContext.job.join()
+        emit(IllegalStateException("Connection lost"))
+    },
+    silence(silenceTimeout).map { IllegalStateException("No reply for $silenceTimeout") }
+).first()
 
 // Emits once a request written since the last reply has had none for [timeout].
 @OptIn(FlowPreview::class)

@@ -41,9 +41,6 @@ kotlin {
         commonMain.dependencies {
             api(libs.kable.core)
             api(libs.kotlinx.coroutines.core)
-            // Its Schedule is part of the public API (WalkingPad.link).
-            implementation(libs.arrow.core)
-            implementation(libs.arrow.fx.coroutines)
             implementation(libs.kotlin.logging)
         }
         commonTest.dependencies {
