@@ -83,8 +83,6 @@ sealed interface Phase {
      */
     data object RampingDown : Phase
 
-    data object Paused : Phase
-
     data object Stopped : Phase
 
     /** The cooldown after a long workout, which looks like a held [BeltState.COUNTDOWN_1]. */
@@ -121,15 +119,14 @@ sealed interface Phase {
 
             BeltState.RUNNING -> Running
 
-            BeltState.PAUSED -> Paused
-
             BeltState.STOPPED -> Stopped
 
             BeltState.STANDBY -> Standby
 
             BeltState.LOCK_OFF -> SafetyPinOut
 
-            BeltState.SLEEP, BeltState.OTHER, BeltState.UNKNOWN -> Unknown(beltState)
+            BeltState.PAUSED, BeltState.SLEEP, BeltState.OTHER, BeltState.UNKNOWN ->
+                Unknown(beltState)
         }
     }
 }
