@@ -34,7 +34,10 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     /** Code 10, meaning unknown. */
     OTHER(10u),
 
-    /** The safety pin is out (sent as `0xFF`). */
+    /**
+     * The safety pin is out (sent as `0xFF`); code 11
+     * means the same.
+     */
     SAFETY_PIN_OUT(setOf(11u, 0xFFu)),
 
     /** A code with no other entry. */

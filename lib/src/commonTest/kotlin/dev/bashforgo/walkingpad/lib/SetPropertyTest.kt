@@ -36,7 +36,7 @@ class SetPropertyTest {
 
     @Test
     fun setPropertyReadsItBackWithoutAReply() = runTest {
-        val peripheral = fakePeripheral(startupTypeReply)
+        val peripheral = fakePeripheral(startupTypeFrame)
 
         val readBack = peripheral.withConnection {
             unchecked.setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)
@@ -62,7 +62,7 @@ class SetPropertyTest {
 
     @Test
     fun setPropertySendsNothingForAValueItRefuses() = runTest {
-        val peripheral = fakePeripheral(startupTypeReply)
+        val peripheral = fakePeripheral(startupTypeFrame)
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection {
@@ -74,7 +74,7 @@ class SetPropertyTest {
 
     @Test
     fun speedsAreSentInTenthsKmh() = runTest {
-        val peripheral = fakePeripheral(connectReadReply)
+        val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
             unchecked.setProperty(Property.MAX_SPEED, Speed(12.0))
@@ -89,7 +89,7 @@ class SetPropertyTest {
 
     @Test
     fun speedsOverOneByteCantBeSet() = runTest {
-        val peripheral = fakePeripheral(connectReadReply)
+        val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection { unchecked.setProperty(Property.MAX_SPEED, Speed(25.6)) }
@@ -99,7 +99,7 @@ class SetPropertyTest {
 
     @Test
     fun checkedSetsASpeedWithinItsLimits() = runTest {
-        val peripheral = fakePeripheral(connectReadReply)
+        val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
             setProperty(Property.MAX_SPEED, Speed(12.0), speedSettingLimits(maxSpeed = Speed(12.0)))
@@ -110,7 +110,7 @@ class SetPropertyTest {
 
     @Test
     fun checkedSendsNothingForASpeedOutsideItsLimits() = runTest {
-        val peripheral = fakePeripheral(connectReadReply)
+        val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection {
@@ -122,7 +122,7 @@ class SetPropertyTest {
 
     @Test
     fun checkedSendsNothingForASpeedWithoutLimits() = runTest {
-        val peripheral = fakePeripheral(connectReadReply)
+        val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
@@ -132,7 +132,7 @@ class SetPropertyTest {
 
     @Test
     fun checkedSetsAnythingElseWithoutLimits() = runTest {
-        val peripheral = fakePeripheral(startupTypeReply)
+        val peripheral = fakePeripheral(startupTypeFrame)
 
         val readBack = peripheral.withConnection {
             setProperty(Property.STARTUP_TYPE, StartupType.REMOTE_CONTROL)

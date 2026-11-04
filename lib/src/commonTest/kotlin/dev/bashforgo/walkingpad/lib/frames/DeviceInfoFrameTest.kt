@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.infoReply
+import dev.bashforgo.walkingpad.lib.infoFrame
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.recordId
@@ -21,7 +21,7 @@ class DeviceInfoFrameTest {
     }
 
     @Test
-    fun parsesInfoReply() {
+    fun parsesInfoFrame() {
         assertEquals(
             DeviceInfo(
                 model = "RI",
@@ -30,7 +30,7 @@ class DeviceInfoFrameTest {
                 firmwareVersion = 9u,
                 protocolVersion = 30u,
             ),
-            parseDeviceInfo(infoReply),
+            parseDeviceInfo(infoFrame),
         )
     }
 

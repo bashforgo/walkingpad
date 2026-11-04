@@ -2,11 +2,11 @@ package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.connectReadReply
+import dev.bashforgo.walkingpad.lib.connectReadFrame
 import dev.bashforgo.walkingpad.lib.rawValues
 import dev.bashforgo.walkingpad.lib.recordId
-import dev.bashforgo.walkingpad.lib.splitReply
-import dev.bashforgo.walkingpad.lib.statusReply
+import dev.bashforgo.walkingpad.lib.splitFrames
+import dev.bashforgo.walkingpad.lib.statusFrame
 import dev.bashforgo.walkingpad.lib.value
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -69,7 +69,7 @@ class PropertiesFrameTest {
                 Property.MCU_VERSION to value("00 09"),
                 Property.NO_LOAD_STOP to value("01"),
             ),
-            parseProperties(connectReadReply),
+            parseProperties(connectReadFrame),
         )
     }
 
@@ -82,7 +82,7 @@ class PropertiesFrameTest {
                 Property.PANEL to value("07"),
                 Property.TARGET to value("00 00 44 FD"),
             ),
-            parseProperties(splitReply[1]),
+            parseProperties(splitFrames[1]),
         )
     }
 
@@ -109,7 +109,7 @@ class PropertiesFrameTest {
 
     @Test
     fun ignoresOtherFramesForProperties() {
-        assertNull(parseProperties(statusReply))
+        assertNull(parseProperties(statusFrame))
     }
 
     // The frame for imperial.

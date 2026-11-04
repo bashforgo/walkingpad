@@ -91,13 +91,13 @@ class LimitsTest {
     }
 
     // Captured: minimum speed 0.5 km/h.
-    private val deviceInfo = assertNotNull(parseDeviceInfo(infoReply))
+    private val deviceInfo = assertNotNull(parseDeviceInfo(infoFrame))
 
     private val handrailDown = maximumsWithHandrail("00")
 
     private fun deviceInfoWithMinimum(tenthsKmh: Int): DeviceInfo = assertNotNull(
         parseDeviceInfo(
-            infoReply.copyOf().also { frame ->
+            infoFrame.copyOf().also { frame ->
                 frame[DEVICE_INFO_MINIMUM_SPEED] = tenthsKmh.toByte()
             },
         ),

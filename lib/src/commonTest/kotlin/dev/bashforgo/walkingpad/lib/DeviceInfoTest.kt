@@ -16,11 +16,11 @@ import kotlinx.coroutines.test.runTest
 class DeviceInfoTest {
     @Test
     fun asksWhileTheBeltRuns() = runTest {
-        val peripheral = fakePeripheral(statusReply)
+        val peripheral = fakePeripheral(statusFrame)
 
         val deviceInfo = peripheral.withConnection { deviceInfo() }
 
-        assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(infoReply))), deviceInfo)
+        assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))), deviceInfo)
         assertEquals(
             listOf(STATUS_COMMAND_BYTE, DEVICE_INFO_COMMAND_BYTE),
             peripheral.writes.map(ByteArray::command),
@@ -30,15 +30,15 @@ class DeviceInfoTest {
     @Test
     fun asksWithNoWorkoutToEnd() = runTest {
         assertEquals(
-            Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            fakePeripheral(standbyReply).withConnection { deviceInfo() },
+            Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))),
+            fakePeripheral(standbyFrame).withConnection { deviceInfo() },
         )
     }
 
     @Test
     fun sendsOnlyThePollWhenItWouldEndTheWorkout() = runTest {
         // Ready with 190 s on the counters: a paused workout.
-        val peripheral = fakePeripheral(readyManualReply)
+        val peripheral = fakePeripheral(readyManualFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { deviceInfo() })
         assertEquals(listOf(STATUS_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
@@ -46,10 +46,10 @@ class DeviceInfoTest {
 
     @Test
     fun uncheckedAsksWhateverTheStatus() = runTest {
-        val peripheral = fakePeripheral(readyManualReply)
+        val peripheral = fakePeripheral(readyManualFrame)
 
         assertEquals(
-            Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
+            Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))),
             peripheral.withConnection { unchecked.deviceInfo() },
         )
         assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
@@ -60,7 +60,7 @@ class DeviceInfoTest {
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {
                 STATUS_COMMAND_BYTE -> listOf(status)
-                DEVICE_INFO_COMMAND_BYTE -> listOf(infoReply)
+                DEVICE_INFO_COMMAND_BYTE -> listOf(infoFrame)
                 else -> emptyList()
             }
         }

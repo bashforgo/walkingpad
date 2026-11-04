@@ -21,18 +21,18 @@ class WorkoutRecordsTest {
     @Test
     fun acknowledgesEachRecordUntilNoMore() = runTest {
         val peripheral = fakePeripheral(
-            readyManualReply,
+            readyManualFrame,
             mapOf(
-                0xFF.toByte() to listOf(firstRecordReply),
-                1.toByte() to listOf(lastRecordReply),
-                0.toByte() to listOf(noMoreRecordsReply),
+                0xFF.toByte() to listOf(firstRecordFrame),
+                1.toByte() to listOf(lastRecordFrame),
+                0.toByte() to listOf(noMoreRecordsFrame),
             ),
         )
 
         val workoutRecords = peripheral.withConnection { workoutRecords().toList() }
 
         assertEquals(
-            listOf(firstRecordReply, lastRecordReply).map(::workoutRecordOf),
+            listOf(firstRecordFrame, lastRecordFrame).map(::workoutRecordOf),
             workoutRecords,
         )
         assertEquals(
@@ -44,16 +44,16 @@ class WorkoutRecordsTest {
     @Test
     fun repeatedRecordIsNotAcknowledgedAgain() = runTest {
         val peripheral = fakePeripheral(
-            readyManualReply,
+            readyManualFrame,
             mapOf(
-                0xFF.toByte() to listOf(firstRecordReply),
-                1.toByte() to listOf(firstRecordReply, noMoreRecordsReply),
+                0xFF.toByte() to listOf(firstRecordFrame),
+                1.toByte() to listOf(firstRecordFrame, noMoreRecordsFrame),
             ),
         )
 
         val workoutRecords = peripheral.withConnection { workoutRecords().toList() }
 
-        assertEquals(listOf(workoutRecordOf(firstRecordReply)), workoutRecords)
+        assertEquals(listOf(workoutRecordOf(firstRecordFrame)), workoutRecords)
         assertEquals(
             frames(statusRequest, firstRecordRequest, nextRecordRequest(1u)),
             peripheral.writtenFrames,
@@ -62,7 +62,7 @@ class WorkoutRecordsTest {
 
     @Test
     fun failsWhileTheBeltMoves() = runTest {
-        val peripheral = fakePeripheral(statusReply, emptyMap())
+        val peripheral = fakePeripheral(statusFrame, emptyMap())
 
         assertFailsWith<IllegalStateException> {
             peripheral.withConnection { workoutRecords().toList() }

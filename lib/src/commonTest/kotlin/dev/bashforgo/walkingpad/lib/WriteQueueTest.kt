@@ -258,7 +258,7 @@ class WriteQueueTest {
                 awaitingReplyDuringWrites += connection.awaitingReply.value
                 null
             },
-        ) { listOf(statusReply) }
+        ) { listOf(statusFrame) }
 
         WalkingPad(peripheral).withConnection { connected ->
             connection = connected

@@ -8,9 +8,9 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import dev.bashforgo.walkingpad.lib.parametersReply
-import dev.bashforgo.walkingpad.lib.startupSpeedWriteReply
-import dev.bashforgo.walkingpad.lib.statusReply
+import dev.bashforgo.walkingpad.lib.parametersFrame
+import dev.bashforgo.walkingpad.lib.startupSpeedWriteFrame
+import dev.bashforgo.walkingpad.lib.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -94,7 +94,7 @@ class ParametersFrameTest {
     }
 
     @Test
-    fun parsesParametersReply() {
+    fun parsesParametersFrame() {
         assertEquals(
             LegacyParameters(
                 maxSpeed = Speed(12.0),
@@ -106,17 +106,17 @@ class ParametersFrameTest {
                 unitSystem = UnitSystem.METRIC,
                 maxWalkingSpeed = Speed(6.0),
             ),
-            parseParameters(parametersReply),
+            parseParameters(parametersFrame),
         )
     }
 
     @Test
     fun replyToAWriteHoldsTheNewValue() {
-        assertEquals(Speed(3.5), parseParameters(startupSpeedWriteReply)?.startupSpeed)
+        assertEquals(Speed(3.5), parseParameters(startupSpeedWriteFrame)?.startupSpeed)
     }
 
     @Test
     fun ignoresOtherFramesForParameters() {
-        assertNull(parseParameters(statusReply))
+        assertNull(parseParameters(statusFrame))
     }
 }

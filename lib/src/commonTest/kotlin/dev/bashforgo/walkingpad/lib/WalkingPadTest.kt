@@ -38,15 +38,15 @@ class WalkingPadTest {
 
         walkingPad.withConnection { connection ->
             assertEquals(
-                Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
+                Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))),
                 connection.unchecked.deviceInfo(),
             )
             assertEquals(
-                Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadReply)))),
+                Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadFrame)))),
                 connection.properties(connectRead),
             )
             assertEquals(
-                Reply.Received(assertNotNull(parseStatus(statusReply))),
+                Reply.Received(assertNotNull(parseStatus(statusFrame))),
                 connection.status(),
             )
         }
@@ -95,13 +95,13 @@ class WalkingPadTest {
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {
                 DEVICE_INFO_COMMAND_BYTE -> listOf(
-                    infoReply.copyOfRange(0, 7),
-                    infoReply.copyOfRange(7, 20) + recordId,
+                    infoFrame.copyOfRange(0, 7),
+                    infoFrame.copyOfRange(7, 20) + recordId,
                 )
 
-                READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadReply)
+                READ_PROPERTIES_COMMAND_BYTE -> listOf(connectReadFrame)
 
-                STATUS_COMMAND_BYTE -> listOf(statusReply)
+                STATUS_COMMAND_BYTE -> listOf(statusFrame)
 
                 else -> emptyList()
             }

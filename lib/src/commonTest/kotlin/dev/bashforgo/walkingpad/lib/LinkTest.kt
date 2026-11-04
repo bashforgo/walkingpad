@@ -27,7 +27,7 @@ class LinkTest {
 
     @Test
     fun connectsAndStaysUpWhileRepliesCome() = runTest {
-        val walkingPad = WalkingPad(fakePeripheral { listOf(statusReply) })
+        val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         collectStatus(walkingPad.link())
         advanceTimeBy(60.seconds)
@@ -37,7 +37,7 @@ class LinkTest {
 
     @Test
     fun reconnectsAfterTheLinkDrops() = runTest {
-        val peripheral = fakePeripheral { listOf(statusReply) }
+        val peripheral = fakePeripheral { listOf(statusFrame) }
         val walkingPad = WalkingPad(peripheral)
 
         collectStatus(walkingPad.link())
@@ -52,7 +52,7 @@ class LinkTest {
 
     @Test
     fun neverAsksForDeviceInfoOnReconnect() = runTest {
-        val peripheral = fakePeripheral { listOf(statusReply) }
+        val peripheral = fakePeripheral { listOf(statusFrame) }
         val walkingPad = WalkingPad(peripheral)
 
         collectStatus(walkingPad.link())
@@ -83,7 +83,7 @@ class LinkTest {
         val peripheral = FakePeripheral(
             backgroundScope.coroutineContext,
             failure = { IllegalStateException("Write failed") },
-        ) { listOf(statusReply) }
+        ) { listOf(statusFrame) }
 
         collectStatus(WalkingPad(peripheral).link())
         // Every poll fails to write from 0 s on; the reconnect comes 6 s after the first.
@@ -97,7 +97,7 @@ class LinkTest {
 
     @Test
     fun staysUpAfterAnAnsweredRequest() = runTest {
-        val walkingPad = WalkingPad(fakePeripheral { listOf(statusReply) })
+        val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         backgroundScope.launch {
             walkingPad.link().onEach(links::add).filterIsInstance<Link.Up>().collect { up ->
@@ -136,7 +136,7 @@ class LinkTest {
 
     @Test
     fun disconnectsWhenCollectionStops() = runTest {
-        val walkingPad = WalkingPad(fakePeripheral { listOf(statusReply) })
+        val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         val collecting = backgroundScope.launch { walkingPad.link().collect(links::add) }
         runCurrent()

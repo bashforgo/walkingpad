@@ -4,9 +4,9 @@ import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
-import dev.bashforgo.walkingpad.lib.noMoreRecordsReply
-import dev.bashforgo.walkingpad.lib.recordReply
-import dev.bashforgo.walkingpad.lib.statusReply
+import dev.bashforgo.walkingpad.lib.noMoreRecordsFrame
+import dev.bashforgo.walkingpad.lib.recordFrame
+import dev.bashforgo.walkingpad.lib.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -44,17 +44,17 @@ class RecordFrameTest {
                 ),
                 numberOfRecordsLeft = 0u,
             ),
-            parseNextRecord(recordReply),
+            parseNextRecord(recordFrame),
         )
     }
 
     @Test
     fun allZeroRecordEndsTheSync() {
-        assertEquals(NextRecord.NoMore, parseNextRecord(noMoreRecordsReply))
+        assertEquals(NextRecord.NoMore, parseNextRecord(noMoreRecordsFrame))
     }
 
     @Test
     fun ignoresOtherFramesForRecords() {
-        assertNull(parseNextRecord(statusReply))
+        assertNull(parseNextRecord(statusFrame))
     }
 }

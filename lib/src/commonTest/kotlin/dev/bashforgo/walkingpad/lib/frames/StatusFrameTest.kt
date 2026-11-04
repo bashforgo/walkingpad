@@ -1,10 +1,10 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.calibrationStartReply
-import dev.bashforgo.walkingpad.lib.childLockReply
-import dev.bashforgo.walkingpad.lib.cooldownReply
-import dev.bashforgo.walkingpad.lib.infoReply
+import dev.bashforgo.walkingpad.lib.calibrationStartFrame
+import dev.bashforgo.walkingpad.lib.childLockFrame
+import dev.bashforgo.walkingpad.lib.cooldownFrame
+import dev.bashforgo.walkingpad.lib.infoFrame
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -12,7 +12,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.statusReply
+import dev.bashforgo.walkingpad.lib.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -32,7 +32,7 @@ class StatusFrameTest {
     }
 
     @Test
-    fun parsesStatusReply() {
+    fun parsesStatusFrame() {
         assertEquals(
             Status(
                 beltState = BeltState.RUNNING,
@@ -44,13 +44,18 @@ class StatusFrameTest {
                 errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
             ),
-            parseStatus(statusReply),
+            parseStatus(statusFrame),
         )
     }
 
     @Test
     fun readsBeltStateFFAsSafetyPinOut() {
         assertEquals(BeltState.SAFETY_PIN_OUT, statusWith(STATUS_BELT_STATE, 0xFF).beltState)
+    }
+
+    @Test
+    fun readsBeltState11AsSafetyPinOut() {
+        assertEquals(BeltState.SAFETY_PIN_OUT, statusWith(STATUS_BELT_STATE, 11).beltState)
     }
 
     @Test
@@ -81,7 +86,7 @@ class StatusFrameTest {
                 errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
             ),
-            parseStatus(cooldownReply),
+            parseStatus(cooldownFrame),
         )
     }
 
@@ -92,12 +97,12 @@ class StatusFrameTest {
 
     @Test
     fun readsCalibrationMode() {
-        assertEquals(Mode.CALIBRATION, parseStatus(calibrationStartReply)?.mode)
+        assertEquals(Mode.CALIBRATION, parseStatus(calibrationStartFrame)?.mode)
     }
 
     @Test
     fun readsChildLockMode() {
-        assertEquals(Mode.CHILD_LOCK, parseStatus(childLockReply)?.mode)
+        assertEquals(Mode.CHILD_LOCK, parseStatus(childLockFrame)?.mode)
     }
 
     @Test
@@ -112,7 +117,7 @@ class StatusFrameTest {
 
     @Test
     fun readsCalibrationKey() {
-        assertEquals(RemoteKey.CALIBRATION, parseStatus(calibrationStartReply)?.remoteKey)
+        assertEquals(RemoteKey.CALIBRATION, parseStatus(calibrationStartFrame)?.remoteKey)
     }
 
     @Test
@@ -122,11 +127,11 @@ class StatusFrameTest {
 
     @Test
     fun ignoresOtherFramesForStatus() {
-        assertNull(parseStatus(infoReply))
+        assertNull(parseStatus(infoFrame))
     }
 
     private fun statusWith(index: Int, value: Int): Status {
-        val frame = statusReply.copyOf().also { copy -> copy[index] = value.toByte() }
+        val frame = statusFrame.copyOf().also { copy -> copy[index] = value.toByte() }
         return assertNotNull(parseStatus(frame))
     }
 }

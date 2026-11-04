@@ -16,13 +16,13 @@ import kotlinx.coroutines.test.runTest
 class ExchangeTest {
     @Test
     fun returnsTheFirstReplyParseAccepts() = runTest {
-        val walkingPad = walkingPad { listOf(parametersReply, statusReply) }
+        val walkingPad = walkingPad { listOf(parametersFrame, statusFrame) }
 
         val status = walkingPad.withConnection { connection ->
             connection.exchange(statusRequest, ::parseStatus)
         }
 
-        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)
     }
 
     @Test
@@ -40,7 +40,7 @@ class ExchangeTest {
     @Test
     fun countsTheTimeoutFromTheWriteNotTheQueue() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
-            if (request.contentEquals(statusRequest.frame)) listOf(statusReply) else emptyList()
+            if (request.contentEquals(statusRequest.frame)) listOf(statusFrame) else emptyList()
         }
 
         val status = walkingPad.withConnection { connection ->
@@ -49,7 +49,7 @@ class ExchangeTest {
             connection.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
         }
 
-        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)
     }
 
     private fun TestScope.walkingPad(

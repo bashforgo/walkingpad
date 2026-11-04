@@ -22,7 +22,7 @@ import kotlin.time.Instant
 class PropertyTest {
     @Test
     fun decodesTheConnectRead() {
-        val values = decoded(connectReadReply)
+        val values = decoded(connectReadFrame)
         assertEquals(Speed(6.0), values[Property.MAX_WALKING_SPEED])
         assertEquals(Speed(12.0), values[Property.MAX_SPEED])
         assertEquals(Handrail.DOWN, values[Property.HANDRAIL])
@@ -32,8 +32,8 @@ class PropertyTest {
     }
 
     @Test
-    fun decodesAWalkingReply() {
-        val values = decoded(*walkingReply.toTypedArray())
+    fun decodesWalkingFrames() {
+        val values = decoded(*walkingFrames.toTypedArray())
         assertEquals(Mode.MANUAL, values[Property.MODE])
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
         assertEquals(Speed(4.0), values[Property.SPEED])

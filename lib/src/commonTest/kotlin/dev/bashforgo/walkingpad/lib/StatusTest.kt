@@ -11,11 +11,11 @@ import kotlinx.coroutines.test.runTest
 class StatusTest {
     @Test
     fun returnsTheReplyToOnePoll() = runTest {
-        val peripheral = FakePeripheral(backgroundScope.coroutineContext) { listOf(statusReply) }
+        val peripheral = FakePeripheral(backgroundScope.coroutineContext) { listOf(statusFrame) }
 
         val status = WalkingPad(peripheral).withConnection { connection -> connection.status() }
 
-        assertEquals(Reply.Received(assertNotNull(parseStatus(statusReply))), status)
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)
         assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
@@ -27,5 +27,5 @@ class StatusTest {
     }
 
     private fun TestScope.walkingPad() =
-        WalkingPad(FakePeripheral(backgroundScope.coroutineContext) { listOf(statusReply) })
+        WalkingPad(FakePeripheral(backgroundScope.coroutineContext) { listOf(statusFrame) })
 }
