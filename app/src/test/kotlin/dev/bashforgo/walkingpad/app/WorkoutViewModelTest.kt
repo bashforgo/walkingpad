@@ -8,9 +8,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class WorkoutViewModelTest {
@@ -70,58 +68,30 @@ class WorkoutViewModelTest {
     }
 
     @Test
-    fun keepsTheRequestedSpeedWhileWalkingInManual() {
-        assertTrue(keepsRequestedSpeed(walking))
-    }
+    fun selectsTheTargetSpeedOverTheRequestedOne() {
+        val state = workoutUiState(
+            LinkState.Up,
+            TreadmillState(
+                walking,
+                phase = Phase.Running,
+                requestedSpeed = Speed(4.0),
+                isStale = false,
+            ),
+            limits = null,
+            targetSpeed = Speed(4.6),
+        )
+        val belt = assertIs<TreadmillUiState.Live>(state.treadmill).belt
 
-    @Test
-    fun dropsTheRequestedSpeedWhenTheRemoteChangesIt() {
-        assertFalse(keepsRequestedSpeed(walking.copy(remoteKey = RemoteKey.UP)))
-    }
-
-    @Test
-    fun dropsTheRequestedSpeedOnceTheBeltStops() {
-        assertFalse(keepsRequestedSpeed(walking.copy(beltState = BeltState.READY)))
-    }
-
-    @Test
-    fun dropsTheRequestedSpeedInAutoMode() {
-        assertFalse(keepsRequestedSpeed(walking.copy(mode = Mode.AUTO)))
-    }
-
-    @Test
-    fun rampsDownFromTheStopKey() {
-        assertTrue(isRampingDownAt(walking.copy(remoteKey = RemoteKey.STOP), false))
-    }
-
-    @Test
-    fun keepsRampingDownWhileTheBeltRuns() {
-        assertTrue(isRampingDownAt(walking.copy(speed = Speed(1.7)), true))
-    }
-
-    @Test
-    fun stopsRampingDownOnceTheBeltStops() {
-        assertFalse(isRampingDownAt(walking.copy(beltState = BeltState.READY), true))
-    }
-
-    @Test
-    fun keepsRampingDownWithoutAStatus() {
-        assertTrue(isRampingDownAt(status = null, wasRampingDown = true))
-    }
-
-    @Test
-    fun doesNotRampDownWhileWalking() {
-        assertFalse(isRampingDownAt(walking, false))
+        assertEquals(Speed(4.6), assertIs<Belt.Awake>(belt).selectedSpeed)
     }
 
     @Test
     fun showsTheLastSeenWhileReconnecting() {
         val state = workoutUiState(
             LinkState.Connecting,
-            Readings(walking),
-            isRampingDown = false,
+            TreadmillState(walking, phase = Phase.Running),
             limits = null,
-            selectedSpeed = null,
+            targetSpeed = null,
         )
 
         assertIs<TreadmillUiState.LastSeen>(state.treadmill)

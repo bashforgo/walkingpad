@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     val color = when (linkState) {
-        is LinkState.Up -> MaterialTheme.colorScheme.primary
+        LinkState.Up -> MaterialTheme.colorScheme.primary
         LinkState.Connecting -> MaterialTheme.colorScheme.tertiary
         is LinkState.Down, LinkState.Stopped -> MaterialTheme.colorScheme.error
     }

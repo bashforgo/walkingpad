@@ -509,3 +509,14 @@ public final class dev/bashforgo/walkingpad/lib/model/WorkoutRecord {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
+	public static final fun getWalkingVoltage ()Ljava/util/List;
+}
+
+public final class dev/bashforgo/walkingpad/lib/testing/PropertyValuesOfKt {
+	public static final fun propertyValuesOf ([Lkotlin/Pair;)Ldev/bashforgo/walkingpad/lib/PropertyValues;
+}
+
+public abstract interface annotation class dev/bashforgo/walkingpad/lib/testing/TestOnly : java/lang/annotation/Annotation {
+}
+

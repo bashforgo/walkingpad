@@ -1,10 +1,9 @@
 package dev.bashforgo.walkingpad.app
 
 import android.content.res.Resources
-import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.Status
 
-/** What the [LinkService] is doing. */
+/** What [Treadmill]'s link is doing. */
 sealed interface LinkState {
     data object Stopped : LinkState
 
@@ -13,26 +12,21 @@ sealed interface LinkState {
     /** The link is down for [cause]; the next attempt comes a second later. */
     data class Down(val cause: Throwable) : LinkState
 
-    /**
-     * Connected; [status] and [propertyValues] are the latest polls, null until the first reply.
-     * A property the treadmill left out of the latest reply is missing.
-     */
-    data class Up(val status: Status? = null, val propertyValues: PropertyValues? = null) :
-        LinkState
+    /** Connected: polled, and requests can be sent. */
+    data object Up : LinkState
 
-    /** Whether the link is up and polled: the status is current, and requests can be sent. */
-    val isLive: Boolean get() = this is Up && status != null
-
-    /** The text for the UI and the notification. */
-    fun description(resources: Resources): String = when (this) {
+    /** The text for the UI and the notification, with the current [status] if there is one. */
+    fun description(resources: Resources, status: Status? = null): String = when (this) {
         Stopped -> resources.getString(R.string.link_stopped)
 
         Connecting -> resources.getString(R.string.link_connecting)
 
         is Down -> resources.getString(R.string.link_down, cause.message)
 
-        is Up -> status?.let { status ->
+        Up -> if (status == null) {
+            resources.getString(R.string.link_up)
+        } else {
             resources.getString(R.string.link_up_status, status.beltState, status.speed.toString())
-        } ?: resources.getString(R.string.link_up)
+        }
     }
 }

@@ -89,7 +89,7 @@ private fun WorkoutContent(
     }
 }
 
-/** Material's disabled alpha, for the last readings before the link went down. */
+/** Material's disabled alpha, for what was last seen before the link went down. */
 private const val DIMMED_ALPHA = 0.38f
 
 @Composable
@@ -111,7 +111,7 @@ private fun WorkoutContentPreview(state: WorkoutUiState) = Theme {
 @PreviewLightDark
 @Composable
 private fun WalkingPreview() = WorkoutContentPreview(
-    WorkoutUiState(LinkState.Up(previewStatus), TreadmillUiState.Live(previewAwake)),
+    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(previewAwake)),
 )
 
 @PreviewLightDark
@@ -120,7 +120,7 @@ private fun ReadyPreview() {
     val ready = previewStatus.copy(beltState = BeltState.READY, speed = Speed(0.0))
     WorkoutContentPreview(
         WorkoutUiState(
-            LinkState.Up(ready),
+            LinkState.Up,
             TreadmillUiState.Live(
                 previewAwake.copy(
                     status = ready,
@@ -136,10 +136,7 @@ private fun ReadyPreview() {
 @PreviewLightDark
 @Composable
 private fun StandbyPreview() {
-    val standby = previewStatus.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
-    WorkoutContentPreview(
-        WorkoutUiState(LinkState.Up(standby), TreadmillUiState.Live(Belt.Standby)),
-    )
+    WorkoutContentPreview(WorkoutUiState(LinkState.Up, TreadmillUiState.Live(Belt.Standby)))
 }
 
 @PreviewLightDark

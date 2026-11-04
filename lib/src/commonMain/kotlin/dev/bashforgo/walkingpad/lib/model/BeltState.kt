@@ -21,6 +21,12 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
 
     /** The countdown before the belt starts, one step per second: 3, 2, 1, 0, then [RUNNING]. */
     COUNTDOWN_0(6u),
+
+    /**
+     * Also the cooldown for 30 min after a 2 h workout: held at speed 0 with the counters frozen,
+     * until it turns [READY] with the counters reset. Only its duration tells it from the
+     * countdown; the treadmill reports no remaining time.
+     */
     COUNTDOWN_1(7u),
     COUNTDOWN_2(8u),
     COUNTDOWN_3(9u),

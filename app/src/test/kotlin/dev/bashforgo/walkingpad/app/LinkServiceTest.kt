@@ -23,6 +23,7 @@ class LinkServiceTest {
         errorCode = 0u,
         remoteKey = RemoteKey.NONE,
     )
+    private val linkDown = LinkState.Down(IllegalStateException())
     private val paused = idle.copy(
         time = 45.minutes,
         distance = Distance(2320u),
@@ -31,36 +32,39 @@ class LinkServiceTest {
 
     @Test
     fun keepsRunningWhileTheAppIsVisible() {
-        assertNull(stopAfter(isAppVisible = true, isLinkUp = false, lastStatus = idle))
+        assertNull(stopAfter(true, linkDown, TreadmillState(idle)))
     }
 
     @Test
     fun stopsAtOnceWhenHiddenAndIdle() {
-        assertEquals(Duration.ZERO, stopAfter(isAppVisible = false, isLinkUp = true, idle))
+        assertEquals(
+            Duration.ZERO,
+            stopAfter(false, LinkState.Up, TreadmillState(idle)),
+        )
     }
 
     @Test
     fun keepsRunningWhenHiddenDuringAPause() {
-        assertNull(stopAfter(isAppVisible = false, isLinkUp = true, lastStatus = paused))
+        assertNull(stopAfter(false, LinkState.Up, TreadmillState(paused)))
     }
 
     @Test
     fun keepsRunningWhenHiddenDuringTheCountdown() {
         val countdown = idle.copy(beltState = BeltState.COUNTDOWN_2)
 
-        assertNull(stopAfter(isAppVisible = false, isLinkUp = true, lastStatus = countdown))
+        assertNull(stopAfter(false, LinkState.Up, TreadmillState(countdown)))
     }
 
     @Test
     fun keepsRunningWhenHiddenBeforeTheFirstStatus() {
-        assertNull(stopAfter(isAppVisible = false, isLinkUp = true, lastStatus = null))
+        assertNull(stopAfter(false, LinkState.Up, TreadmillState()))
     }
 
     @Test
     fun stopsAfterTheReconnectTimeoutWhenHiddenWithTheLinkDown() {
         assertEquals(
             HIDDEN_RECONNECT_TIMEOUT,
-            stopAfter(isAppVisible = false, isLinkUp = false, lastStatus = paused),
+            stopAfter(false, linkDown, TreadmillState(paused)),
         )
     }
 }

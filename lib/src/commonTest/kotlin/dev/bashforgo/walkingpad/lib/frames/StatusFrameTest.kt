@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.calibrationStartReply
 import dev.bashforgo.walkingpad.lib.childLockReply
+import dev.bashforgo.walkingpad.lib.cooldownReply
 import dev.bashforgo.walkingpad.lib.infoReply
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -53,6 +54,23 @@ class StatusFrameTest {
     @Test
     fun readsCountdownStep() {
         assertEquals(BeltState.COUNTDOWN_2, statusWith(STATUS_BELT_STATE, 8).beltState)
+    }
+
+    @Test
+    fun readsCooldownAsCountdownWithFrozenCounters() {
+        assertEquals(
+            Status(
+                beltState = BeltState.COUNTDOWN_1,
+                speed = Speed(0.0),
+                mode = Mode.MANUAL,
+                time = 7205.seconds,
+                distance = Distance(7370u),
+                numberOfSteps = 10239u,
+                errorCode = 0u,
+                remoteKey = RemoteKey.NONE,
+            ),
+            parseStatus(cooldownReply),
+        )
     }
 
     @Test

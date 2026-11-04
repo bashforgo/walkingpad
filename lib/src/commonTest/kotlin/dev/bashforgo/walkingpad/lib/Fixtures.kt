@@ -46,6 +46,9 @@ internal val calibrationStartReply =
     bytes("F8 A2 09 00 04 00 00 00 00 00 00 00 00 00 01 00 11 00 C1 FD")
 internal val childLockReply = bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 01 00 00 00 A8 FD")
 
+// Captured from the treadmill: every poll reply in the 30 min cooldown after a 2 h workout.
+internal val cooldownReply = bytes("F8 A2 07 00 01 00 1C 25 00 02 E1 00 27 FF 23 00 00 00 17 FD")
+
 // Captured from the treadmill: its reply to the parameters query.
 internal val parametersReply =
     bytes("F8 A6 00 00 44 FD 00 78 28 00 02 07 00 00 3C 00 00 00 CC FD")

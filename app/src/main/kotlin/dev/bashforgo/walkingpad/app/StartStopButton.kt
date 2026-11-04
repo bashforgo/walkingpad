@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.bashforgo.walkingpad.lib.model.BeltState
 
 /** Shows [startStop]; [onTap] on a tap, [onLongPress] on a long press, both only if [enabled]. */
 @Composable
@@ -56,7 +55,7 @@ fun StartStopButton(
 @Composable
 private fun StartStopButtonPreview() = Theme {
     StartStopButton(
-        StartStop.fromStatus(previewStatus.copy(beltState = BeltState.COUNTDOWN_2), false),
+        StartStop.Countdown(numberOfSecondsToStart = 2),
         enabled = false,
         onTap = {},
         onLongPress = {},

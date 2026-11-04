@@ -1,10 +1,8 @@
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Instant
@@ -17,43 +15,43 @@ sealed interface TreadmillUiState {
     /** Current: the controls work. */
     data class Live(val belt: Belt) : TreadmillUiState
 
-    /** The last readings before the link went down: dimmed, the controls off. */
+    /** What was last seen before the link went down: dimmed, the controls off. */
     data class LastSeen(val belt: Belt) : TreadmillUiState
 
     companion object {
         /**
-         * From the latest [readings], [Live] while [linkState] is live. No speed change while
-         * [isRampingDown] (see [isRampingDownAt]). [selectedSpeed] goes to [Belt.Awake].
+         * From [treadmillState], [LastSeen] while it's stale. The speed changes only while
+         * [Phase.Running]. [selectedSpeed] goes to [Belt.Awake].
          */
-        fun fromReadings(
-            linkState: LinkState,
-            readings: Readings,
-            isRampingDown: Boolean,
+        fun fromTreadmillState(
+            treadmillState: TreadmillState,
             limits: Limits?,
             selectedSpeed: Speed?,
         ): TreadmillUiState {
-            val status = readings.status ?: return Unknown
-            val belt = if (status.mode == Mode.STANDBY) {
+            val status = treadmillState.status
+            val phase = treadmillState.phase
+            if (status == null || phase == null) return Unknown
+            val belt = if (phase == Phase.Standby) {
                 Belt.Standby
             } else {
-                val propertyValues = readings.propertyValues
+                val propertyValues = treadmillState.propertyValues
                 Belt.Awake(
                     status,
                     calories = propertyValues?.get(Property.CALORIES),
                     voltage = propertyValues?.get(Property.VOLTAGE),
                     electricCurrent = propertyValues?.get(Property.ELECTRIC_CURRENT),
                     recordId = propertyValues?.get(Property.RECORD_ID),
-                    startStop = StartStop.fromStatus(status, isRampingDown),
-                    canChangeSpeed = !isRampingDown && limits != null && status.takesSpeed,
+                    startStop = StartStop.fromPhase(phase, status),
+                    canChangeSpeed = phase == Phase.Running && limits != null && status.takesSpeed,
                     selectedSpeed = selectedSpeed,
                 )
             }
-            return if (linkState.isLive) Live(belt) else LastSeen(belt)
+            return if (treadmillState.isStale) LastSeen(belt) else Live(belt)
         }
     }
 }
 
-/** What the treadmill's readings show. */
+/** What the treadmill shows. */
 sealed interface Belt {
     /** Soft powered off; waking it is the only action. */
     data object Standby : Belt
@@ -93,23 +91,12 @@ sealed interface StartStop {
     val isBusy: Boolean get() = this is Countdown || this == Stopping
 
     companion object {
-        fun fromStatus(status: Status, isRampingDown: Boolean): StartStop {
-            val numberOfSecondsToStart = NUMBERS_OF_SECONDS_TO_START[status.beltState]
-            return when {
-                numberOfSecondsToStart != null -> Countdown(numberOfSecondsToStart)
-                isRampingDown -> Stopping
-                status.canStop -> Stop
-                status.canStart -> Start
-                else -> Unavailable
-            }
+        fun fromPhase(phase: Phase, status: Status): StartStop = when {
+            phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
+            phase == Phase.RampingDown -> Stopping
+            phase == Phase.Running -> Stop
+            status.canStart -> Start
+            else -> Unavailable
         }
     }
 }
-
-// The countdown steps once a second: 3, 2, 1, 0, then the belt runs.
-private val NUMBERS_OF_SECONDS_TO_START = mapOf(
-    BeltState.COUNTDOWN_3 to 3,
-    BeltState.COUNTDOWN_2 to 2,
-    BeltState.COUNTDOWN_1 to 1,
-    BeltState.COUNTDOWN_0 to 0,
-)

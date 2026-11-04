@@ -12,6 +12,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class TreadmillUiStateTest {
     private val walking = Status(
@@ -43,10 +44,8 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun showsTheLastSeenWhileTheLinkIsDown() {
-        val linkDown = LinkState.Down(IllegalStateException())
-
-        assertIs<TreadmillUiState.LastSeen>(treadmillUiState(walking, linkDown))
+    fun showsTheLastSeenWhileStale() {
+        assertIs<TreadmillUiState.LastSeen>(treadmillUiState(walking, isStale = true))
     }
 
     @Test
@@ -87,7 +86,7 @@ class TreadmillUiStateTest {
 
     @Test
     fun showsStoppingWhileRampingDown() {
-        val startStop = awake(walking, isRampingDown = true).startStop
+        val startStop = awake(walking, Phase.RampingDown).startStop
 
         assertEquals(StartStop.Stopping, startStop)
         assertTrue(startStop.isBusy)
@@ -95,10 +94,8 @@ class TreadmillUiStateTest {
 
     @Test
     fun carriesTheSelectedSpeed() {
-        val treadmill = TreadmillUiState.fromReadings(
-            LinkState.Up(walking),
-            Readings(walking),
-            isRampingDown = false,
+        val treadmill = TreadmillUiState.fromTreadmillState(
+            TreadmillState(walking, phase = Phase.Running, isStale = false),
             limits = null,
             selectedSpeed = Speed(4.2),
         )
@@ -107,20 +104,28 @@ class TreadmillUiStateTest {
         assertEquals(Speed(4.2), assertIs<Belt.Awake>(belt).selectedSpeed)
     }
 
-    private fun awake(status: Status, isRampingDown: Boolean = false): Belt.Awake {
-        val treadmill = treadmillUiState(status, isRampingDown = isRampingDown)
+    @Test
+    fun showsNothingToPressDuringTheCooldown() {
+        val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
+
+        assertEquals(StartStop.Unavailable, awake(countdown1, Phase.Cooldown).startStop)
+    }
+
+    private fun awake(status: Status, phase: Phase? = phaseAt(status)): Belt.Awake {
+        val treadmill = treadmillUiState(status, phase = phase)
         return assertIs<Belt.Awake>(assertIs<TreadmillUiState.Live>(treadmill).belt)
     }
 
     private fun treadmillUiState(
         status: Status?,
-        linkState: LinkState = LinkState.Up(status),
-        isRampingDown: Boolean = false,
-    ): TreadmillUiState = TreadmillUiState.fromReadings(
-        linkState,
-        Readings(status),
-        isRampingDown,
+        isStale: Boolean = false,
+        phase: Phase? = status?.let(::phaseAt),
+    ): TreadmillUiState = TreadmillUiState.fromTreadmillState(
+        TreadmillState(status, phase = phase, isStale = isStale),
         limits = null,
         selectedSpeed = null,
     )
+
+    private fun phaseAt(status: Status): Phase? =
+        TreadmillState().after(status, Instant.parse("2026-11-03T08:00:00Z")).phase
 }
