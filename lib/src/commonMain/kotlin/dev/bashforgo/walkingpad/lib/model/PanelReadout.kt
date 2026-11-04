@@ -3,6 +3,9 @@ package dev.bashforgo.walkingpad.lib.model
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+private val logger = KotlinLogging.logger {}
 
 /**
  * A readout on the treadmill's console. [Property.PANEL] has one bit per readout, in the order
@@ -18,9 +21,13 @@ public enum class PanelReadout(internal val mask: UInt) {
     ;
 
     internal companion object {
-        // Unknown bits are ignored.
-        fun fromBitmask(bitmask: UInt): Set<PanelReadout> =
-            entries.filter { readout -> bitmask and readout.mask != 0u }.toSet()
+        // Unknown bits are ignored, with a warning.
+        fun fromBitmask(bitmask: UInt): Set<PanelReadout> {
+            val readouts = entries.filter { readout -> bitmask and readout.mask != 0u }.toSet()
+            val unknownBits = bitmask and toBitmask(readouts).inv()
+            if (unknownBits != 0u) logger.warn { "Unknown panel bits 0b${unknownBits.toString(2)}" }
+            return readouts
+        }
 
         fun fromByte(byte: Byte): Set<PanelReadout> = fromBitmask(UInt.fromByte(byte))
 

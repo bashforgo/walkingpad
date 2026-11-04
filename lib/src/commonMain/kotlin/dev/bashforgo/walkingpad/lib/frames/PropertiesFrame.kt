@@ -4,6 +4,10 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.RawPropertyValues
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.extensions.toBytes
+import dev.bashforgo.walkingpad.lib.utilities.hex
+import io.github.oshai.kotlinlogging.KotlinLogging
+
+private val logger = KotlinLogging.logger {}
 
 /**
  * The most IDs one `B1` frame can carry: 15 make a 20-byte frame, the most one write holds at the
@@ -71,12 +75,16 @@ private tailrec fun parsePayload(
     payload: List<Byte>,
     values: RawPropertyValues,
 ): RawPropertyValues {
-    val property = payload.firstOrNull()?.let(Property.Companion::fromId)
-        ?: return values
-    val value = payload.drop(1).take(property.length)
-    return if (value.size < property.length) {
-        values
-    } else {
-        parsePayload(payload.drop(1 + property.length), values + (property to value))
+    val id = payload.firstOrNull() ?: return values
+    val property = Property.fromId(id)
+    val value = payload.drop(1).take(property?.length ?: 0)
+    return when {
+        property == null -> values.also {
+            logger.warn { "Unknown property ID ${hex(byteArrayOf(id))}; rest skipped" }
+        }
+
+        value.size < property.length -> values
+
+        else -> parsePayload(payload.drop(1 + property.length), values + (property to value))
     }
 }

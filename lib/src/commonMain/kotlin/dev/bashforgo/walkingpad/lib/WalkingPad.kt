@@ -20,7 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
  * (`dev.bashforgo.walkingpad.lib.Transmitter`, `…Listener`, `…WalkingPadConnectExtension`, …), so
  * the host can set a level per area. Frames carry their bytes in the `hex` key-value.
  * - error: nothing; failures go to the caller.
- * - warn: connect retries, link drops, writes that fail, sending that falls behind.
+ * - warn: connect retries, link drops, writes that fail, sending that falls behind, and every
+ *   unknown the treadmill sends (an enum code, a property ID, a panel bit) each time it decodes.
  * - info: found, connecting, connected, disconnecting, link up.
  * - debug: every packet sent and received, raw and before parsing; each parsed reply with its
  *   request, requests that got no reply or weren't sent, listening started and stopped.
