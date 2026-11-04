@@ -95,25 +95,29 @@ sealed interface Phase {
     data class Unknown(val beltState: BeltState) : Phase
 
     companion object {
-        /** The phase at [status], after [previous]; [isCooldown] if countdown 1 is held. */
+        /**
+         * The phase at [status], after [previous]; [isCooldown] if countdown 1 is held. The
+         * cooldown wins over standby mode, so nothing offers to wake the treadmill during it.
+         */
         fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase = when {
+            isCooldown -> Cooldown
+
             status.mode == Mode.STANDBY -> Standby
 
             status.beltState == BeltState.RUNNING &&
                 (previous == RampingDown || status.remoteKey == RemoteKey.STOP) -> RampingDown
 
-            else -> of(status.beltState, isCooldown)
+            else -> of(status.beltState)
         }
 
-        private fun of(beltState: BeltState, isCooldown: Boolean): Phase = when (beltState) {
+        private fun of(beltState: BeltState): Phase = when (beltState) {
             BeltState.READY -> Ready
 
             BeltState.COUNTDOWN_3 -> Countdown(numberOfSecondsToStart = 3)
 
             BeltState.COUNTDOWN_2 -> Countdown(numberOfSecondsToStart = 2)
 
-            BeltState.COUNTDOWN_1 ->
-                if (isCooldown) Cooldown else Countdown(numberOfSecondsToStart = 1)
+            BeltState.COUNTDOWN_1 -> Countdown(numberOfSecondsToStart = 1)
 
             BeltState.COUNTDOWN_0 -> Countdown(numberOfSecondsToStart = 0)
 

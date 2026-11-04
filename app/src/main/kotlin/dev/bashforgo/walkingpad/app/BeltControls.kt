@@ -17,7 +17,8 @@ internal val BELT_BUTTON_HEIGHT = 120.dp
  * Speed +/- and start/stop for an awake treadmill. A press on +/- sends at once; long-pressed, it
  * moves the target speed and sends it on release. The speed callbacks return whether the new
  * speed is at a limit, for a stronger haptic. Holding start/stop puts the treadmill into standby.
- * None takes a press unless [enabled]; start/stop neither while the belt starts or stops.
+ * None takes a press unless [enabled]; start/stop neither while the belt starts, stops or cools
+ * down.
  */
 @Composable
 fun BeltControls(
@@ -52,6 +53,7 @@ fun BeltControls(
 
                     is StartStopButtonState.Countdown,
                     StartStopButtonState.RampingDown,
+                    StartStopButtonState.CoolingDown,
                     StartStopButtonState.Unavailable,
                     -> Unit
                 }

@@ -91,6 +91,15 @@ class TreadmillStateTest {
     }
 
     @Test
+    fun keepsCoolingDownInStandbyMode() {
+        val state = TreadmillState()
+            .after(countdown1, start)
+            .after(countdown1.copy(mode = Mode.STANDBY), start + 5.seconds)
+
+        assertEquals(Phase.Cooldown, state.phase)
+    }
+
+    @Test
     fun timesCountdown1AfreshEachTime() {
         val state = TreadmillState()
             .after(countdown1, start)

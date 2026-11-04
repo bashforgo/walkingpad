@@ -34,6 +34,7 @@ flowchart TD
     awake --> startStopButtonState{"StartStopButtonState, from Phase"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
     startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
+    startStopButtonState -->|Cooldown| coolingDown["CoolingDown: no press"]
     startStopButtonState -->|Running| stop["Stop"]
     startStopButtonState -->|"ready in manual"| start["Start"]
     startStopButtonState -->|otherwise| unavailable["Unavailable"]
@@ -46,7 +47,8 @@ it).
 ## Phase
 
 `Phase` is the status's belt state, told apart further where one status can't. Mode standby gives
-`Standby` from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown` (logged as
+`Standby` from any state but `Cooldown`, which holds whatever the mode, so the screen never
+offers to wake or power off during it. `Stopped`, `SafetyPinOut` (pin out) and `Unknown` (logged as
 an error) follow their belt state from any state and are left out below. Only the ramp-down and
 the cooldown depend on earlier statuses.
 

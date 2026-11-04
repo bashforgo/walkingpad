@@ -114,13 +114,12 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun showsNothingToPressDuringTheCooldown() {
+    fun takesNoPressDuringTheCooldown() {
         val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
+        val startStopButtonState = awake(countdown1, Phase.Cooldown).startStopButtonState
 
-        assertEquals(
-            StartStopButtonState.Unavailable,
-            awake(countdown1, Phase.Cooldown).startStopButtonState,
-        )
+        assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
+        assertTrue(startStopButtonState.isBusy)
     }
 
     private fun awake(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Awake {

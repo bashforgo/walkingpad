@@ -49,10 +49,15 @@ fun StartStopButton(
 
                 StartStopButtonState.RampingDown -> stringResource(R.string.workout_ramping_down)
 
+                StartStopButtonState.CoolingDown -> stringResource(R.string.workout_cooling_down)
+
                 StartStopButtonState.Unavailable -> stringResource(R.string.workout_no_value)
             }
             Text(label, style = MaterialTheme.typography.displaySmall)
-            Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
+            // No standby during the cooldown.
+            if (startStopButtonState != StartStopButtonState.CoolingDown) {
+                Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }
