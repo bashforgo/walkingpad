@@ -4,21 +4,33 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
+import kotlin.time.Duration
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-private const val CHANNEL_ID = "link"
+// Default importance, so the lock screen shows it even where it hides silent notifications, but
+// no sound or vibration. A new ID: an app can't change an existing channel's sound.
+private const val CHANNEL_ID = "treadmill"
+private const val OLD_CHANNEL_ID = "link"
 private const val LINK_NOTIFICATION_ID = 1
 
 // Its own channel, so an error alerts while the link notification stays silent.
 private const val ERROR_CHANNEL_ID = "error"
 private const val ERROR_NOTIFICATION_ID = 2
+
+private const val ACTION_START = "dev.bashforgo.walkingpad.app.action.START"
+private const val ACTION_STOP = "dev.bashforgo.walkingpad.app.action.STOP"
 
 /**
  * Shows [Treadmill]'s state in Android notifications: the link notification, [LinkService]'s
@@ -32,12 +44,16 @@ class Notifier(
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
 
     init {
+        notificationManager.deleteNotificationChannel(OLD_CHANNEL_ID)
         notificationManager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.link_channel),
-                NotificationManager.IMPORTANCE_LOW,
-            ),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+            },
         )
         notificationManager.createNotificationChannel(
             NotificationChannel(
@@ -52,21 +68,62 @@ class Notifier(
         )
     }
 
-    /** Reposts both notifications as [Treadmill]'s state changes, until canceled. */
-    suspend fun postUpdates() {
+    /**
+     * Reposts both notifications as [Treadmill]'s state changes, and sends the link notification's
+     * start and stop presses to [Treadmill], until canceled.
+     */
+    suspend fun run() {
         coroutineScope {
             launch { postLinkNotifications() }
             launch { postErrorNotifications() }
+            launch { sendStartStopPresses() }
         }
     }
 
     private suspend fun postLinkNotifications() {
-        combine(Treadmill.linkState, Treadmill.state, ::linkNotificationText)
-            // Status changes at every poll; repost only when the text does.
+        combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
+            Triple(
+                linkNotificationText(linkState, treadmillState),
+                startStopAction(linkState, treadmillState),
+                isWorkoutTimeTicking(linkState, treadmillState),
+            )
+        }
+            // Status changes at every poll; repost only when what shows does. The chronometer
+            // ticks by itself, from the workout time at the repost.
             .distinctUntilChanged()
-            .collect { text ->
-                notificationManager.notify(LINK_NOTIFICATION_ID, linkNotification(text))
+            .collect { (text, startStopAction, isWorkoutTimeTicking) ->
+                val workoutTime = Treadmill.state.value.status?.time
+                notificationManager.notify(
+                    LINK_NOTIFICATION_ID,
+                    linkNotification(
+                        text,
+                        startStopAction,
+                        workoutTime.takeIf { isWorkoutTimeTicking },
+                    ),
+                )
             }
+    }
+
+    // One press at a time: the next waits for the treadmill's answer to this one.
+    private suspend fun sendStartStopPresses() {
+        broadcasts(ACTION_START, ACTION_STOP).collect { action ->
+            when (action) {
+                ACTION_START -> Treadmill.start()
+                ACTION_STOP -> Treadmill.stop()
+            }
+        }
+    }
+
+    // Registered only while collected, so a press after the service stopped does nothing.
+    private fun broadcasts(vararg actions: String): Flow<String?> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(intent.action)
+            }
+        }
+        val intentFilter = IntentFilter().apply { actions.forEach(::addAction) }
+        context.registerReceiver(receiver, intentFilter, Context.RECEIVER_NOT_EXPORTED)
+        awaitClose { context.unregisterReceiver(receiver) }
     }
 
     // The last error seen stays until a status shows none, also while the link is down.
@@ -83,14 +140,51 @@ class Notifier(
             }
     }
 
-    private fun linkNotification(text: String): Notification =
-        Notification.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(text)
-            .setOnlyAlertOnce(true)
-            .setContentIntent(openApp())
-            .build()
+    /**
+     * A promoted ongoing notification (a Live Update), so it shows on the always-on display, its
+     * status bar chip ticking [workoutTime] while it's given. Promotion needs a standard template:
+     * no custom views.
+     */
+    private fun linkNotification(
+        text: String,
+        startStopAction: StartStopButtonState? = null,
+        workoutTime: Duration? = null,
+    ): Notification = Notification.Builder(context, CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+        .setContentTitle(context.getString(R.string.app_name))
+        .setContentText(text)
+        .setVisibility(Notification.VISIBILITY_PUBLIC)
+        .setOnlyAlertOnce(true)
+        .setOngoing(true)
+        .setRequestPromotedOngoing(true)
+        .setContentIntent(openApp())
+        .apply {
+            if (workoutTime == null) {
+                setShowWhen(false)
+            } else {
+                setWhen(System.currentTimeMillis() - workoutTime.inWholeMilliseconds)
+                setUsesChronometer(true)
+                setShowWhen(true)
+            }
+            when (startStopAction) {
+                StartStopButtonState.Start -> addAction(action(R.string.link_start, ACTION_START))
+                StartStopButtonState.Stop -> addAction(action(R.string.link_stop, ACTION_STOP))
+                else -> Unit
+            }
+        }
+        .build()
+
+    private fun action(title: Int, intentAction: String): Notification.Action =
+        Notification.Action.Builder(
+            null,
+            context.getString(title),
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(intentAction).setPackage(context.packageName),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        ).build()
 
     private fun errorNotification(errorCode: ErrorCode): Notification =
         Notification.Builder(context, ERROR_CHANNEL_ID)
@@ -98,6 +192,7 @@ class Notifier(
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(errorCodeText(errorCode)))
             .setCategory(Notification.CATEGORY_ERROR)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openApp())
             .build()
 
@@ -124,32 +219,41 @@ class Notifier(
 
             status.errorCode != ErrorCode.NONE -> context.getString(errorCodeText(status.errorCode))
 
-            else -> context.getString(R.string.link_up_status, phaseText(phase), status.speed.kmh)
+            else -> context.getString(
+                R.string.link_up_status,
+                phaseDescription(context.resources, phase),
+                status.speed.kmh,
+            )
         }
     }
+}
 
-    private fun phaseText(phase: Phase): String = when (phase) {
-        Phase.Standby -> context.getString(R.string.link_phase_standby)
+/**
+ * The link notification's start/stop action, as the main screen's start/stop button offers it:
+ * [StartStopButtonState.Start] or [StartStopButtonState.Stop], else null. Only while the link is
+ * up, the state is current and no error shows, as the screen sends no requests otherwise.
+ */
+internal fun startStopAction(
+    linkState: LinkState,
+    treadmillState: TreadmillState,
+): StartStopButtonState? {
+    val status = treadmillState.status
+    val phase = treadmillState.phase
+    return when {
+        linkState != LinkState.Up || treadmillState.isStale -> null
 
-        Phase.Ready -> context.getString(R.string.link_phase_ready)
+        status == null || phase == null || status.errorCode != ErrorCode.NONE -> null
 
-        is Phase.Countdown ->
-            context.getString(R.string.link_phase_countdown, phase.numberOfSecondsToStart)
-
-        Phase.Running -> context.getString(R.string.link_phase_running)
-
-        Phase.RampingDown -> context.getString(R.string.link_phase_ramping_down)
-
-        Phase.Stopped -> context.getString(R.string.link_phase_stopped)
-
-        Phase.Cooldown -> context.getString(R.string.link_phase_cooldown)
-
-        Phase.SafetyPinOut -> context.getString(R.string.link_phase_safety_pin_out)
-
-        Phase.Calibrating -> context.getString(R.string.link_phase_calibrating)
-
-        Phase.ChildLocked -> context.getString(R.string.link_phase_child_locked)
-
-        is Phase.Unknown -> context.getString(R.string.link_phase_unknown, phase.beltState)
+        else -> StartStopButtonState.fromPhase(phase, status).takeIf { startStopButtonState ->
+            startStopButtonState == StartStopButtonState.Start ||
+                startStopButtonState == StartStopButtonState.Stop
+        }
     }
 }
+
+/**
+ * Whether the link notification's chronometer ticks the workout time: while the belt runs, the
+ * link is up and the state is current.
+ */
+internal fun isWorkoutTimeTicking(linkState: LinkState, treadmillState: TreadmillState): Boolean =
+    linkState == LinkState.Up && !treadmillState.isStale && treadmillState.phase == Phase.Running

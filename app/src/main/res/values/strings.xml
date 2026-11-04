@@ -68,6 +68,8 @@
     <!-- %1$s: the cause's message. -->
     <string name="link_down">Link down (%1$s), retrying</string>
     <string name="link_up">Connected</string>
+    <string name="link_start">Start</string>
+    <string name="link_stop">Stop</string>
     <!-- %1$s: the phase below, %2$.1f: km/h. -->
     <string name="link_up_status">%1$s, %2$.1f km/h</string>
     <string name="link_phase_standby">Standby</string>

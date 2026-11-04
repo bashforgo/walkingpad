@@ -40,7 +40,7 @@ class LinkService : LifecycleService() {
             Treadmill.run(macAddress)
             stopSelf()
         }
-        lifecycleScope.launch { notifier.postUpdates() }
+        lifecycleScope.launch { notifier.run() }
         lifecycleScope.launch {
             combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
                 .distinctUntilChanged()
