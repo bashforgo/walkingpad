@@ -5,6 +5,7 @@ package dev.bashforgo.walkingpad.app
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -30,7 +31,7 @@ class TreadmillStateTest {
         time = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
-        errorCode = 0u,
+        errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
     private val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
@@ -88,6 +89,18 @@ class TreadmillStateTest {
         val state = TreadmillState().after(countdown1, start).after(countdown1, start + 5.seconds)
 
         assertEquals(Phase.Cooldown, state.phase)
+    }
+
+    @Test
+    fun calibratesInCalibrationMode() {
+        assertEquals(Phase.Calibrating, phases(walking.copy(mode = Mode.CALIBRATION)).last())
+    }
+
+    @Test
+    fun isChildLockedInChildLockMode() {
+        val locked = walking.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
+
+        assertEquals(Phase.ChildLocked, phases(locked).last())
     }
 
     @Test

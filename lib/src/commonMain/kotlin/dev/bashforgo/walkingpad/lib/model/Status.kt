@@ -12,8 +12,8 @@ public data class Status(
     val time: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,
-    /** Raw fault code; 0 when there is no fault. */
-    val errorCode: UInt,
+    /** The error, [ErrorCode.NONE] when there is none. */
+    val errorCode: ErrorCode,
     /** The remote button pressed since the previous status, set in one status per press. */
     val remoteKey: RemoteKey,
 ) {

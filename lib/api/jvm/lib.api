@@ -259,11 +259,11 @@ public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum
 	public static final field COUNTDOWN_1 Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field COUNTDOWN_2 Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field COUNTDOWN_3 Ldev/bashforgo/walkingpad/lib/model/BeltState;
-	public static final field LOCK_OFF Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field OTHER Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field PAUSED Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field READY Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field RUNNING Ldev/bashforgo/walkingpad/lib/model/BeltState;
+	public static final field SAFETY_PIN_OUT Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field SLEEP Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field STANDBY Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field STOPPED Ldev/bashforgo/walkingpad/lib/model/BeltState;
@@ -315,6 +315,27 @@ public final class dev/bashforgo/walkingpad/lib/model/Energy {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (D)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()D
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/ErrorCode : java/lang/Enum {
+	public static final field COMMUNICATION_FAILURE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field HALL_SIGNAL_LOSS Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field HARDWARE_OVERCURRENT Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field HIGH_VOLTAGE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field IPM_OVERHEATING Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field LOW_VOLTAGE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field MOTOR_BLOCKED Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field MOTOR_OVERCURRENT Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field MOTOR_PHASE_LOSS Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field MOTOR_START_FAILURE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field NONE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field OVERLOAD Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field SENSOR_FAILURE Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field SOFTWARE_OVERCURRENT Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static final field UNKNOWN Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
+	public static fun values ()[Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Handrail : java/lang/Enum {
@@ -439,23 +460,23 @@ public final class dev/bashforgo/walkingpad/lib/model/StartupType$Companion {
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Status {
-	public synthetic fun <init> (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIIILdev/bashforgo/walkingpad/lib/model/RemoteKey;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public final fun component2-z22dpgQ ()D
 	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public final fun component4-UwyO8pc ()J
 	public final fun component5-Dis94vw ()I
 	public final fun component6-pVg5ArA ()I
-	public final fun component7-pVg5ArA ()I
+	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
 	public final fun component8 ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
-	public final fun copy-kIT_J3M (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIIILdev/bashforgo/walkingpad/lib/model/RemoteKey;)Ldev/bashforgo/walkingpad/lib/model/Status;
-	public static synthetic fun copy-kIT_J3M$default (Ldev/bashforgo/walkingpad/lib/model/Status;Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIIILdev/bashforgo/walkingpad/lib/model/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/Status;
+	public final fun copy-oIlqFmc (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;)Ldev/bashforgo/walkingpad/lib/model/Status;
+	public static synthetic fun copy-oIlqFmc$default (Ldev/bashforgo/walkingpad/lib/model/Status;Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/Status;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBeltState ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public final fun getCanStart ()Z
 	public final fun getCanStop ()Z
 	public final fun getDistance-Dis94vw ()I
-	public final fun getErrorCode-pVg5ArA ()I
+	public final fun getErrorCode ()Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
 	public final fun getHasWorkout ()Z
 	public final fun getMode ()Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public final fun getNumberOfSteps-pVg5ArA ()I

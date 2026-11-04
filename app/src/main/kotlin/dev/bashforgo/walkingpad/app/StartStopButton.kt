@@ -30,7 +30,7 @@ fun StartStopButton(
         onLongPress = onLongPress,
         modifier = modifier.fillMaxWidth().height(BELT_BUTTON_HEIGHT),
         enabled = enabled,
-        onLongPressLabel = holdForStandby,
+        onLongPressLabel = holdForStandby.takeIf { startStopButtonState.takesPress },
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
@@ -51,11 +51,12 @@ fun StartStopButton(
 
                 StartStopButtonState.CoolingDown -> stringResource(R.string.workout_cooling_down)
 
+                StartStopButtonState.SafetyPinOut -> stringResource(R.string.workout_safety_pin_out)
+
                 StartStopButtonState.Unavailable -> stringResource(R.string.workout_no_value)
             }
             Text(label, style = MaterialTheme.typography.displaySmall)
-            // No standby during the cooldown.
-            if (startStopButtonState != StartStopButtonState.CoolingDown) {
+            if (startStopButtonState.takesPress) {
                 Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
             }
         }

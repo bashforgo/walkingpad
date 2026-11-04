@@ -16,17 +16,24 @@ sealed interface StartStopButtonState {
     /** The cooldown after a long workout: neither start nor standby until it ends. */
     data object CoolingDown : StartStopButtonState
 
+    /** The safety pin is out: no press until it's back in. */
+    data object SafetyPinOut : StartStopButtonState
+
     /** A press does nothing, as in auto mode with the belt still. */
     data object Unavailable : StartStopButtonState
 
-    /** Whether the belt is starting, stopping or cooling down: no press until it's done. */
-    val isBusy: Boolean get() = this is Countdown || this == RampingDown || this == CoolingDown
+    /**
+     * Whether it takes a press, a tap or the long press for standby: not while the belt starts,
+     * stops or cools down, nor while the safety pin is out.
+     */
+    val takesPress: Boolean get() = this == Start || this == Stop || this == Unavailable
 
     companion object {
         fun fromPhase(phase: Phase, status: Status): StartStopButtonState = when {
             phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
             phase == Phase.RampingDown -> RampingDown
             phase == Phase.Cooldown -> CoolingDown
+            phase == Phase.SafetyPinOut -> SafetyPinOut
             phase == Phase.Running -> Stop
             status.canStart -> Start
             else -> Unavailable

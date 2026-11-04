@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.app
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -19,7 +20,7 @@ internal val previewStatus = Status(
     time = 23.minutes,
     distance = Distance(1340u),
     numberOfSteps = 2051u,
-    errorCode = 0u,
+    errorCode = ErrorCode.NONE,
     remoteKey = RemoteKey.NONE,
 )
 

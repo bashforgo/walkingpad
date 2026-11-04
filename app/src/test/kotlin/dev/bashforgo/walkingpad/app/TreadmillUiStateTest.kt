@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -10,7 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -22,7 +23,7 @@ class TreadmillUiStateTest {
         time = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
-        errorCode = 0u,
+        errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
 
@@ -90,7 +91,7 @@ class TreadmillUiStateTest {
             StartStopButtonState.Countdown(numberOfSecondsToStart = 2),
             startStopButtonState,
         )
-        assertTrue(startStopButtonState.isBusy)
+        assertFalse(startStopButtonState.takesPress)
     }
 
     @Test
@@ -98,7 +99,7 @@ class TreadmillUiStateTest {
         val startStopButtonState = awake(walking, Phase.RampingDown).startStopButtonState
 
         assertEquals(StartStopButtonState.RampingDown, startStopButtonState)
-        assertTrue(startStopButtonState.isBusy)
+        assertFalse(startStopButtonState.takesPress)
     }
 
     @Test
@@ -119,7 +120,43 @@ class TreadmillUiStateTest {
         val startStopButtonState = awake(countdown1, Phase.Cooldown).startStopButtonState
 
         assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
-        assertTrue(startStopButtonState.isBusy)
+        assertFalse(startStopButtonState.takesPress)
+    }
+
+    @Test
+    fun takesNoPressWithTheSafetyPinOut() {
+        val pinOut = walking.copy(beltState = BeltState.SAFETY_PIN_OUT, speed = Speed(0.0))
+        val startStopButtonState = awake(pinOut).startStopButtonState
+
+        assertEquals(StartStopButtonState.SafetyPinOut, startStopButtonState)
+        assertFalse(startStopButtonState.takesPress)
+    }
+
+    @Test
+    fun showsOnlyTheErrorCodeOverEverythingElse() {
+        val standby = walking.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
+
+        assertEquals(
+            TreadmillUiState.Live(TreadmillView.Error(ErrorCode.LOW_VOLTAGE)),
+            treadmillUiState(standby.copy(errorCode = ErrorCode.LOW_VOLTAGE)),
+        )
+    }
+
+    @Test
+    fun showsOnlyTheUnlockWithTheChildLockOn() {
+        val locked = walking.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
+
+        assertEquals(TreadmillUiState.Live(TreadmillView.ChildLocked), treadmillUiState(locked))
+    }
+
+    @Test
+    fun showsOnlyTheCalibrationStopWhileCalibrating() {
+        val calibrating = walking.copy(mode = Mode.CALIBRATION, time = ZERO)
+
+        assertEquals(
+            TreadmillUiState.Live(TreadmillView.Calibrating),
+            treadmillUiState(calibrating),
+        )
     }
 
     private fun awake(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Awake {

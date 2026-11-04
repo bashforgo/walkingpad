@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Status
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
@@ -27,6 +28,10 @@ private val logger = KotlinLogging.logger {}
 private const val CHANNEL_ID = "link"
 private const val NOTIFICATION_ID = 1
 
+// Its own channel, so an error alerts while the link notification stays silent.
+private const val ERROR_CHANNEL_ID = "error"
+private const val ERROR_NOTIFICATION_ID = 2
+
 /**
  * Runs [Treadmill] in the foreground, so the link survives the screen going off and the app going
  * to the background, and shows the link state in its notification. Started when the app comes to
@@ -41,6 +46,13 @@ class LinkService : LifecycleService() {
                 CHANNEL_ID,
                 getString(R.string.link_channel),
                 NotificationManager.IMPORTANCE_LOW,
+            ),
+        )
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                ERROR_CHANNEL_ID,
+                getString(R.string.error_channel),
+                NotificationManager.IMPORTANCE_HIGH,
             ),
         )
         startForeground(
@@ -66,6 +78,7 @@ class LinkService : LifecycleService() {
                 .distinctUntilChanged()
                 .collect { text -> notificationManager.notify(NOTIFICATION_ID, notification(text)) }
         }
+        lifecycleScope.launch { notifyErrors(notificationManager) }
         lifecycleScope.launch {
             combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
                 .distinctUntilChanged()
@@ -79,6 +92,20 @@ class LinkService : LifecycleService() {
         }
     }
 
+    // The last error seen stays until a status shows none, also while the link is down.
+    private suspend fun notifyErrors(notificationManager: NotificationManager) {
+        Treadmill.state
+            .map { treadmillState -> treadmillState.status?.errorCode ?: ErrorCode.NONE }
+            .distinctUntilChanged()
+            .collect { errorCode ->
+                if (errorCode == ErrorCode.NONE) {
+                    notificationManager.cancel(ERROR_NOTIFICATION_ID)
+                } else {
+                    notificationManager.notify(ERROR_NOTIFICATION_ID, errorNotification(errorCode))
+                }
+            }
+    }
+
     private fun isAppVisible(): Flow<Boolean> =
         ProcessLifecycleOwner.get().lifecycle.currentStateFlow.map { lifecycleState ->
             lifecycleState.isAtLeast(Lifecycle.State.STARTED)
@@ -89,24 +116,39 @@ class LinkService : LifecycleService() {
         .setContentTitle(getString(R.string.app_name))
         .setContentText(text)
         .setOnlyAlertOnce(true)
-        .setContentIntent(
-            PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE,
-            ),
-        )
+        .setContentIntent(openApp())
         .build()
 
-    /** The notification's text: [Phase] and speed while the link is up, else [linkDescription]. */
+    private fun errorNotification(errorCode: ErrorCode): Notification =
+        Notification.Builder(this, ERROR_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_warning)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(errorCodeText(errorCode)))
+            .setCategory(Notification.CATEGORY_ERROR)
+            .setContentIntent(openApp())
+            .build()
+
+    private fun openApp(): PendingIntent = PendingIntent.getActivity(
+        this,
+        0,
+        Intent(this, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /**
+     * The notification's text while the link is up: the error, else [Phase] and speed. Else
+     * [linkDescription].
+     */
     private fun notificationText(linkState: LinkState, treadmillState: TreadmillState): String {
         val status = treadmillState.status.takeUnless { treadmillState.isStale }
         val phase = treadmillState.phase
-        return if (linkState == LinkState.Up && status != null && phase != null) {
-            resources.getString(R.string.link_up_status, phaseText(phase), status.speed.kmh)
-        } else {
-            linkDescription(resources, linkState)
+        return when {
+            linkState != LinkState.Up || status == null || phase == null ->
+                linkDescription(resources, linkState)
+
+            status.errorCode != ErrorCode.NONE -> getString(errorCodeText(status.errorCode))
+
+            else -> getString(R.string.link_up_status, phaseText(phase), status.speed.kmh)
         }
     }
 
@@ -127,6 +169,10 @@ class LinkService : LifecycleService() {
         Phase.Cooldown -> resources.getString(R.string.link_phase_cooldown)
 
         Phase.SafetyPinOut -> resources.getString(R.string.link_phase_safety_pin_out)
+
+        Phase.Calibrating -> resources.getString(R.string.link_phase_calibrating)
+
+        Phase.ChildLocked -> resources.getString(R.string.link_phase_child_locked)
 
         is Phase.Unknown -> resources.getString(R.string.link_phase_unknown, phase.beltState)
     }

@@ -10,11 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.lib.model.BeltState
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Speed
 
 /** The treadmill, live, with its controls. */
@@ -28,6 +30,8 @@ fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = v
         onSendTargetSpeed = viewModel::sendTargetSpeed,
         onStart = viewModel::start,
         onStop = viewModel::stop,
+        onStopCalibration = viewModel::stopCalibration,
+        onTurnOffChildLock = viewModel::turnOffChildLock,
         onPowerOff = viewModel::powerOff,
         onPowerOn = viewModel::powerOn,
         modifier = modifier,
@@ -46,6 +50,8 @@ private fun WorkoutContent(
     onSendTargetSpeed: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
+    onStopCalibration: () -> Unit,
+    onTurnOffChildLock: () -> Unit,
     onPowerOff: () -> Unit,
     onPowerOn: () -> Unit,
     modifier: Modifier = Modifier,
@@ -65,10 +71,33 @@ private fun WorkoutContent(
         when (treadmillView) {
             null -> Unit
 
-            TreadmillView.Standby -> PowerButton(
+            TreadmillView.Standby -> SoleActionButton(
+                stringResource(R.string.workout_hold_to_wake),
                 enabled = isLive,
-                onPowerOn,
                 Modifier.weight(1f).fillMaxWidth(),
+                onLongPress = onPowerOn,
+                onLongPressLabel = stringResource(R.string.workout_power),
+            )
+
+            TreadmillView.ChildLocked -> SoleActionButton(
+                stringResource(R.string.workout_hold_to_unlock),
+                enabled = isLive,
+                Modifier.weight(1f).fillMaxWidth(),
+                onLongPress = onTurnOffChildLock,
+                onLongPressLabel = stringResource(R.string.workout_turn_off_child_lock),
+            )
+
+            is TreadmillView.Error -> ErrorCodeNotice(
+                treadmillView.errorCode,
+                Modifier.weight(1f).fillMaxWidth().alpha(if (isLive) 1f else DIMMED_ALPHA),
+            )
+
+            // A tap, as for any stop of a running belt.
+            TreadmillView.Calibrating -> SoleActionButton(
+                stringResource(R.string.workout_stop_calibration),
+                enabled = isLive,
+                Modifier.weight(1f).fillMaxWidth(),
+                onTap = onStopCalibration,
             )
 
             is TreadmillView.Awake -> {
@@ -101,6 +130,8 @@ private fun WorkoutContentPreview(state: WorkoutUiState) = Theme {
             onSendTargetSpeed = {},
             onStart = {},
             onStop = {},
+            onStopCalibration = {},
+            onTurnOffChildLock = {},
             onPowerOff = {},
             onPowerOn = {},
         )
@@ -139,6 +170,27 @@ private fun StandbyPreview() {
         WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.Standby)),
     )
 }
+
+@PreviewLightDark
+@Composable
+private fun ChildLockedPreview() = WorkoutContentPreview(
+    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.ChildLocked)),
+)
+
+@PreviewLightDark
+@Composable
+private fun CalibratingPreview() = WorkoutContentPreview(
+    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.Calibrating)),
+)
+
+@PreviewLightDark
+@Composable
+private fun ErrorPreview() = WorkoutContentPreview(
+    WorkoutUiState(
+        LinkState.Up,
+        TreadmillUiState.Live(TreadmillView.Error(ErrorCode.LOW_VOLTAGE)),
+    ),
+)
 
 @PreviewLightDark
 @Composable

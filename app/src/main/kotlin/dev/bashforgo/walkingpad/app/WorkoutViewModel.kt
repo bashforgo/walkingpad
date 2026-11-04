@@ -54,7 +54,7 @@ class WorkoutViewModel : ViewModel() {
      */
     fun stepSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, TENTHS_PER_TAP) ?: return false
-        sendSpeed(speed, limits)
+        request { Treadmill.setSpeed(speed, limits) }
         return limits.isAtEdge(speed)
     }
 
@@ -72,12 +72,17 @@ class WorkoutViewModel : ViewModel() {
     fun sendTargetSpeed() {
         val speed = targetSpeed.value ?: return
         targetSpeed.value = null
-        Treadmill.limits.value?.let { limits -> sendSpeed(speed, limits) }
+        val limits = Treadmill.limits.value ?: return
+        request { Treadmill.setSpeed(speed, limits) }
     }
 
     fun start() = request(Treadmill::start)
 
     fun stop() = request(Treadmill::stop)
+
+    fun stopCalibration() = request(Treadmill::stopCalibration)
+
+    fun turnOffChildLock() = request(Treadmill::turnOffChildLock)
 
     fun powerOff() = request(Treadmill::powerOff)
 
@@ -91,9 +96,6 @@ class WorkoutViewModel : ViewModel() {
         val speed = targetSpeed.value ?: treadmillState.requestedSpeed ?: status.speed
         return limits.coerce(stepOnGrid(speed, numberOfSteps, tenthsPerStep)) to limits
     }
-
-    private fun sendSpeed(speed: Speed, limits: Limits) =
-        request { Treadmill.setSpeed(speed, limits) }
 
     private fun request(send: suspend () -> Reply<*>) {
         viewModelScope.launch { send() }

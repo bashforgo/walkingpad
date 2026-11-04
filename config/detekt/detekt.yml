@@ -9,6 +9,9 @@ style:
     # Previews are called by the IDE.
     ignoreAnnotated: ["Preview", "PreviewLightDark"]
 complexity:
+  CyclomaticComplexMethod:
+    # A when with one value per enum entry is a table, not branching logic.
+    ignoreSimpleWhenEntries: true
   LongParameterList:
     # Stateless composables take one callback per action, as Compose does.
     ignoreAnnotated: ["Composable"]

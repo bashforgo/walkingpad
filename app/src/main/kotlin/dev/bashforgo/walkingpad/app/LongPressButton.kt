@@ -66,12 +66,9 @@ fun LongPressButton(
     } else {
         ButtonDefaults.filledTonalButtonColors()
     }
-    val containerColor by animateColorAsState(
-        if (enabled) colors.containerColor else colors.disabledContainerColor,
-    )
-    val contentColor by animateColorAsState(
-        if (enabled) colors.contentColor else colors.disabledContentColor,
-    )
+    // Only the long press animates: fading to the translucent disabled color flashes on the way.
+    val containerColor by animateColorAsState(colors.containerColor)
+    val contentColor by animateColorAsState(colors.contentColor)
     val scale by animateFloatAsState(if (isLongPressed) LONG_PRESSED_SCALE else 1f)
     Surface(
         modifier = modifier
@@ -101,8 +98,8 @@ fun LongPressButton(
             )
             .indication(interactionSource, ripple()),
         shape = shape,
-        color = containerColor,
-        contentColor = contentColor,
+        color = if (enabled) containerColor else colors.disabledContainerColor,
+        contentColor = if (enabled) contentColor else colors.disabledContentColor,
     ) {
         Box(contentAlignment = Alignment.Center) {
             content()

@@ -35,7 +35,7 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     OTHER(10u),
 
     /** The safety pin is out (sent as `0xFF`). */
-    LOCK_OFF(setOf(11u, 0xFFu)),
+    SAFETY_PIN_OUT(setOf(11u, 0xFFu)),
 
     /** A code with no other entry. */
     UNKNOWN,

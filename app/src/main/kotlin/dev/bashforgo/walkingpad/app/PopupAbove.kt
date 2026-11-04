@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -37,7 +38,7 @@ private object Above : PopupPositionProvider {
 @Composable
 private fun PopupAbovePreview() = Theme {
     Surface(modifier = Modifier.padding(top = 80.dp).size(240.dp), shape = CircleShape) {
-        PowerButton(true, { })
+        SoleActionButton(stringResource(R.string.workout_hold_to_wake), enabled = true)
         PopupAbove(Modifier.padding(bottom = 8.dp)) { SelectedSpeed(previewStatus.speed) }
     }
 }

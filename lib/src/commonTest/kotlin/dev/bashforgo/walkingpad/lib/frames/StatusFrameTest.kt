@@ -7,6 +7,7 @@ import dev.bashforgo.walkingpad.lib.cooldownReply
 import dev.bashforgo.walkingpad.lib.infoReply
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -21,6 +22,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val STATUS_BELT_STATE = 2
 private const val STATUS_MODE = 4
+private const val STATUS_ERROR_CODE = 15
 private const val STATUS_REMOTE_KEY = 16
 
 class StatusFrameTest {
@@ -39,7 +41,7 @@ class StatusFrameTest {
                 time = 1900.seconds,
                 distance = Distance(2100u),
                 numberOfSteps = 2864u,
-                errorCode = 0u,
+                errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
             ),
             parseStatus(statusReply),
@@ -47,8 +49,18 @@ class StatusFrameTest {
     }
 
     @Test
-    fun readsBeltStateFFAsLockOff() {
-        assertEquals(BeltState.LOCK_OFF, statusWith(STATUS_BELT_STATE, 0xFF).beltState)
+    fun readsBeltStateFFAsSafetyPinOut() {
+        assertEquals(BeltState.SAFETY_PIN_OUT, statusWith(STATUS_BELT_STATE, 0xFF).beltState)
+    }
+
+    @Test
+    fun readsTheErrorCodeAsTheConsoleNumbersIt() {
+        assertEquals(ErrorCode.LOW_VOLTAGE, statusWith(STATUS_ERROR_CODE, 4).errorCode)
+    }
+
+    @Test
+    fun readsAnErrorCodeOutsideTheManualAsUnknown() {
+        assertEquals(ErrorCode.UNKNOWN, statusWith(STATUS_ERROR_CODE, 0xE0).errorCode)
     }
 
     @Test
@@ -66,7 +78,7 @@ class StatusFrameTest {
                 time = 7205.seconds,
                 distance = Distance(7370u),
                 numberOfSteps = 10239u,
-                errorCode = 0u,
+                errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
             ),
             parseStatus(cooldownReply),

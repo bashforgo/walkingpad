@@ -91,6 +91,12 @@ sealed interface Phase {
     /** The safety pin is out. */
     data object SafetyPinOut : Phase
 
+    /** The belt calibrates ([Mode.CALIBRATION]); only a calibration stop ends it. */
+    data object Calibrating : Phase
+
+    /** The child lock is on ([Mode.CHILD_LOCK]): the remote and the toggle are ignored. */
+    data object ChildLocked : Phase
+
     /** A belt state the app doesn't expect. */
     data class Unknown(val beltState: BeltState) : Phase
 
@@ -103,6 +109,10 @@ sealed interface Phase {
             isCooldown -> Cooldown
 
             status.mode == Mode.STANDBY -> Standby
+
+            status.mode == Mode.CALIBRATION -> Calibrating
+
+            status.mode == Mode.CHILD_LOCK -> ChildLocked
 
             status.beltState == BeltState.RUNNING &&
                 (previous == RampingDown || status.remoteKey == RemoteKey.STOP) -> RampingDown
@@ -127,7 +137,7 @@ sealed interface Phase {
 
             BeltState.STANDBY -> Standby
 
-            BeltState.LOCK_OFF -> SafetyPinOut
+            BeltState.SAFETY_PIN_OUT -> SafetyPinOut
 
             BeltState.PAUSED, BeltState.SLEEP, BeltState.OTHER, BeltState.UNKNOWN ->
                 Unknown(beltState)

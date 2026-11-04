@@ -4,6 +4,7 @@ import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -40,7 +41,7 @@ internal fun parseStatus(frame: ByteArray): Status? = if (frame.command != STATU
         time = Duration.fromBytes(frame.slice(INDEXES_OF_TIME_BYTES)),
         distance = Distance.fromBytes(frame.slice(INDEXES_OF_DISTANCE_BYTES)),
         numberOfSteps = UInt.fromBytes(frame.slice(INDEXES_OF_NUMBER_OF_STEPS_BYTES)),
-        errorCode = UInt.fromByte(frame[INDEX_OF_ERROR_CODE_BYTE]),
+        errorCode = ErrorCode.fromByte(frame[INDEX_OF_ERROR_CODE_BYTE]),
         remoteKey = RemoteKey.fromByte(frame[INDEX_OF_REMOTE_KEY_BYTE]),
     )
 }

@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.lib.model
 
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -14,7 +15,7 @@ class StatusTest {
         time = Duration.ZERO,
         distance = Distance(0u),
         numberOfSteps = 0u,
-        errorCode = 0u,
+        errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
 

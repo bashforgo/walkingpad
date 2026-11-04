@@ -16,10 +16,13 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.powerOff
 import dev.bashforgo.walkingpad.lib.powerOn
 import dev.bashforgo.walkingpad.lib.properties
+import dev.bashforgo.walkingpad.lib.setProperty
 import dev.bashforgo.walkingpad.lib.setSpeed
 import dev.bashforgo.walkingpad.lib.start
 import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.stop
+import dev.bashforgo.walkingpad.lib.unchecked.stopCalibration
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -89,6 +92,13 @@ object Treadmill {
     suspend fun start(): Reply<Status> = requestStatus(Connection::start)
 
     suspend fun stop(): Reply<Status> = requestStatus(Connection::stop)
+
+    /** Ends a calibration; unchecked, and ignored by the treadmill outside one. */
+    suspend fun stopCalibration(): Reply<Unit> =
+        request { connection -> connection.unchecked.stopCalibration() }
+
+    suspend fun turnOffChildLock(): Reply<Boolean> =
+        request { connection -> connection.setProperty(Property.CHILD_LOCK, false) }
 
     suspend fun powerOff(): Reply<Status> = requestStatus(Connection::powerOff)
 

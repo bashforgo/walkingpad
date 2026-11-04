@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -19,7 +20,7 @@ class WorkoutViewModelTest {
         time = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
-        errorCode = 0u,
+        errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
 

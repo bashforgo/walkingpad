@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 
@@ -17,7 +18,8 @@ sealed interface TreadmillUiState {
 
     companion object {
         /**
-         * From [treadmillState], [LastSeen] while it's stale. The speed changes only while
+         * From [treadmillState], [LastSeen] while it's stale. An error shows
+         * over everything else. The speed changes only while
          * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Awake].
          */
         fun fromTreadmillState(
@@ -28,11 +30,17 @@ sealed interface TreadmillUiState {
             val status = treadmillState.status
             val phase = treadmillState.phase
             if (status == null || phase == null) return Unknown
-            val treadmillView = if (phase == Phase.Standby) {
-                TreadmillView.Standby
-            } else {
-                val propertyValues = treadmillState.propertyValues
-                TreadmillView.Awake(
+            val propertyValues = treadmillState.propertyValues
+            val treadmillView = when {
+                status.errorCode != ErrorCode.NONE -> TreadmillView.Error(status.errorCode)
+
+                phase == Phase.Standby -> TreadmillView.Standby
+
+                phase == Phase.ChildLocked -> TreadmillView.ChildLocked
+
+                phase == Phase.Calibrating -> TreadmillView.Calibrating
+
+                else -> TreadmillView.Awake(
                     status,
                     calories = propertyValues?.get(Property.CALORIES),
                     voltage = propertyValues?.get(Property.VOLTAGE),

@@ -10,6 +10,10 @@
     <string name="workout_stop">Stop</string>
     <string name="workout_ramping_down">Stopping…</string>
     <string name="workout_cooling_down">Cooling down</string>
+    <string name="workout_safety_pin_out">Safety pin out</string>
+    <string name="workout_hold_to_unlock">Child lock on\nHold to unlock</string>
+    <string name="workout_turn_off_child_lock">Turn off the child lock</string>
+    <string name="workout_stop_calibration">Stop calibration</string>
     <string name="workout_hold_for_standby">Hold for standby</string>
     <string name="workout_hold_to_wake">Hold to wake</string>
     <string name="workout_power">Wake the treadmill</string>
@@ -40,7 +44,25 @@
     <string name="workout_electric_current">Current</string>
     <string name="workout_record_id">Record ID</string>
 
+    <!-- The console's code, then what the treadmill's manual calls it. -->
+    <string name="error_code_none">No error</string>
+    <string name="error_code_software_overcurrent">E01: Software overcurrent</string>
+    <string name="error_code_hardware_overcurrent">E02: Hardware overcurrent</string>
+    <string name="error_code_ipm_overheating">E03: Motor driver overheating</string>
+    <string name="error_code_low_voltage">E04: Low voltage</string>
+    <string name="error_code_high_voltage">E05: High voltage</string>
+    <string name="error_code_motor_phase_loss">E06: Motor phase lost</string>
+    <string name="error_code_motor_blocked">E07: Motor blocked</string>
+    <string name="error_code_sensor_failure">E08: Sensor failure</string>
+    <string name="error_code_motor_start_failure">E09: Motor won\'t start</string>
+    <string name="error_code_motor_overcurrent">E12: Motor overcurrent</string>
+    <string name="error_code_overload">E13: Overload</string>
+    <string name="error_code_hall_signal_loss">E14: Hall signal lost</string>
+    <string name="error_code_communication_failure">E15: Communication failure</string>
+    <string name="error_code_unknown">Unknown error</string>
+
     <string name="link_channel">Treadmill link</string>
+    <string name="error_channel">Treadmill errors</string>
     <string name="link_stopped">Not connected</string>
     <string name="link_connecting">Connecting…</string>
     <!-- %1$s: the cause's message. -->
@@ -57,6 +79,8 @@
     <string name="link_phase_stopped">Stopped</string>
     <string name="link_phase_cooldown">Cooling down</string>
     <string name="link_phase_safety_pin_out">Safety pin out</string>
+    <string name="link_phase_calibrating">Calibrating</string>
+    <string name="link_phase_child_locked">Child lock on</string>
     <!-- %1$s: the belt state's code name. -->
     <string name="link_phase_unknown">Unexpected belt state %1$s</string>
 </resources>

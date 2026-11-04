@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
@@ -166,9 +167,9 @@ public open class Property<out T> internal constructor(
             encode = StartupType::writableCode,
         )
 
-        /** Raw fault code. */
-        public val ERROR_CODE: Property<UInt> =
-            Property("ERROR_CODE", 0x14, 1, decode = UInt::fromBytes)
+        /** The error, as in the status. */
+        public val ERROR_CODE: Property<ErrorCode> =
+            Property("ERROR_CODE", 0x14, 1, decode = ErrorCode::fromBytes)
 
         public val HANDRAIL: Property<Handrail> =
             Property("HANDRAIL", 0x15, 1, decode = Handrail::fromBytes)
