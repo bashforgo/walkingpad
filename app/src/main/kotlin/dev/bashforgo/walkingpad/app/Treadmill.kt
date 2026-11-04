@@ -3,7 +3,6 @@ package dev.bashforgo.walkingpad.app
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WalkingPad
 import dev.bashforgo.walkingpad.lib.deviceInfo
@@ -17,7 +16,7 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.powerOff
 import dev.bashforgo.walkingpad.lib.powerOn
 import dev.bashforgo.walkingpad.lib.properties
-import dev.bashforgo.walkingpad.lib.setSafeSpeed
+import dev.bashforgo.walkingpad.lib.setSpeed
 import dev.bashforgo.walkingpad.lib.start
 import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.stop
@@ -35,16 +34,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -101,7 +97,7 @@ object Treadmill {
     /** Sends [speed], kept within [limits], and keeps it as [TreadmillState.requestedSpeed]. */
     suspend fun setSpeed(speed: Speed, limits: Limits): Reply<Unit> {
         mutableState.update { state -> state.copy(requestedSpeed = speed) }
-        return request { connection -> connection.setSafeSpeed(speed, limits) }
+        return request { connection -> connection.setSpeed(speed, limits) }
     }
 
     // A reply's status goes into the state like a polled one.

@@ -10,4 +10,9 @@ public data class Limits internal constructor(val minimumSpeed: Speed, val maxim
     /** Whether [speed] is within these limits, both included. */
     public operator fun contains(speed: Speed): Boolean =
         speed.kmh in minimumSpeed.kmh..maximumSpeed.kmh
+
+    /** Fails if [speed] is outside these limits. */
+    internal fun requireContains(speed: Speed) {
+        require(speed in this) { "$speed is outside $this" }
+    }
 }

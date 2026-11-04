@@ -8,6 +8,8 @@ import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -37,7 +39,7 @@ class WalkingPadTest {
         walkingPad.withConnection { connection ->
             assertEquals(
                 Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-                connection.rawDeviceInfo(),
+                connection.unchecked.deviceInfo(),
             )
             assertEquals(
                 Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadReply)))),

@@ -1,32 +1,33 @@
 package dev.bashforgo.walkingpad.lib
 
-import dev.bashforgo.walkingpad.lib.frames.parseProperties
-import dev.bashforgo.walkingpad.lib.frames.propertyWriteRequest
-import kotlin.time.Duration.Companion.seconds
-
-// The treadmill echoes an applied write within ~200 ms.
-private val ECHO_TIMEOUT = 1.seconds
+import dev.bashforgo.walkingpad.lib.model.Limits
+import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
+import dev.bashforgo.walkingpad.lib.unchecked.UncheckedConnection
+import dev.bashforgo.walkingpad.lib.unchecked.setProperty
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 
 /**
- * Sets [property] to [value] and returns the value the treadmill then reports: the treadmill
- * replies to an applied write with the new value, beeps, and sends nothing for one it lost. Without
- * that reply, reads the value instead; [Reply.NoReply] if the treadmill doesn't report it. Fails
- * without sending anything if [property] refuses [value] or it doesn't fit in a frame.
- *
- * **Until something has asked for [deviceInfo] since the treadmill was powered on,
- * [Reply.NoReply] doesn't mean the write was lost.** The treadmill then applies writes and beeps,
- * but sends neither the reply nor the read value (see [properties]).
+ * [UncheckedConnection.setProperty], but a speed setting ([Property.MAX_SPEED],
+ * [Property.MAX_WALKING_SPEED], [Property.STARTUP_SPEED]) needs [limits]: it fails without
+ * sending anything if they're missing or [value] is outside them. Read them again after setting
+ * one (see [speedSettingLimits]).
  */
-public suspend fun <T> Connection.setProperty(property: WritableProperty<T>, value: T): Reply<T> {
-    val request = propertyWriteRequest(property, property.encode(value))
-    val echo = exchange(
-        request,
-        { frame -> parseProperties(frame)?.get(property) },
-        ECHO_TIMEOUT,
-    ).map(property.decode)
-    return if (echo != Reply.NoReply) {
-        echo
-    } else {
-        properties(setOf(property)).mapNotNull { values -> values[property] }
+public suspend fun <T> Connection.setProperty(
+    property: WritableProperty<T>,
+    value: T,
+    limits: SpeedSettingLimits? = null,
+): Reply<T> {
+    if (value is Speed) {
+        val speedLimits = requireNotNull(limits?.of(property)) { "$property needs its limits" }
+        speedLimits.requireContains(value)
     }
+    return unchecked.setProperty(property, value)
+}
+
+private fun SpeedSettingLimits.of(property: Property<*>): Limits? = when (property) {
+    Property.MAX_SPEED -> maxSpeed
+    Property.MAX_WALKING_SPEED -> maxWalkingSpeed
+    Property.STARTUP_SPEED -> startupSpeed
+    else -> null
 }

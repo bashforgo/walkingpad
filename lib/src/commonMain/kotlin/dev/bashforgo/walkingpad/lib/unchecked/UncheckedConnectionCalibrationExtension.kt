@@ -1,5 +1,7 @@
-package dev.bashforgo.walkingpad.lib
+package dev.bashforgo.walkingpad.lib.unchecked
 
+import dev.bashforgo.walkingpad.lib.Reply
+import dev.bashforgo.walkingpad.lib.enqueue
 import dev.bashforgo.walkingpad.lib.frames.calibrationStartRequest
 import dev.bashforgo.walkingpad.lib.frames.calibrationStopRequest
 import dev.bashforgo.walkingpad.lib.model.Mode
@@ -10,11 +12,13 @@ import dev.bashforgo.walkingpad.lib.model.Mode
  * counters stay 0. Unchecked: doesn't check the child lock. [Reply.Received]
  * once written.
  */
-public suspend fun Connection.startCalibration(): Reply<Unit> = enqueue(calibrationStartRequest)
+public suspend fun UncheckedConnection.startCalibration(): Reply<Unit> =
+    connection.enqueue(calibrationStartRequest)
 
 /**
  * Ends the belt calibration: the belt slows down and stops, and the treadmill is ready in
- * [Mode.MANUAL]. Unchecked: sends it in any state; outside calibration the treadmill ignores it,
- * also while the belt runs. [Reply.Received] once written.
+ * [Mode.MANUAL]. Sends it in any state; outside calibration the treadmill ignores it, also while
+ * the belt runs. [Reply.Received] once written.
  */
-public suspend fun Connection.stopCalibration(): Reply<Unit> = enqueue(calibrationStopRequest)
+public suspend fun UncheckedConnection.stopCalibration(): Reply<Unit> =
+    connection.enqueue(calibrationStopRequest)

@@ -2,8 +2,8 @@ package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
+import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
-import dev.bashforgo.walkingpad.lib.model.Parameters
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
@@ -96,7 +96,7 @@ class ParametersFrameTest {
     @Test
     fun parsesParametersReply() {
         assertEquals(
-            Parameters(
+            LegacyParameters(
                 maxSpeed = Speed(12.0),
                 startupSpeed = Speed(4.0),
                 startupType = StartupType.REMOTE_CONTROL,

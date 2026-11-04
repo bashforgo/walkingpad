@@ -10,31 +10,20 @@ public final class dev/bashforgo/walkingpad/lib/Connection {
 	public final fun getWalkingPad ()Ldev/bashforgo/walkingpad/lib/WalkingPad;
 }
 
-public final class dev/bashforgo/walkingpad/lib/ConnectionCalibrationExtensionKt {
-	public static final fun startCalibration (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun stopCalibration (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
 public final class dev/bashforgo/walkingpad/lib/ConnectionControlExtensionKt {
 	public static final fun powerOff (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun powerOn (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSafeSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/Connection;DLdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/Connection;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/Connection;DLdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun togglePower (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionDeviceInfoExtensionKt {
 	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun rawDeviceInfo (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionLimitsExtensionKt {
 	public static final fun limits (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/DeviceInfo;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class dev/bashforgo/walkingpad/lib/ConnectionParametersExtensionKt {
-	public static final fun parameters (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionPropertiesExtensionKt {
@@ -44,7 +33,8 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionPropertiesExtensionKt 
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionSetPropertyExtensionKt {
-	public static final fun setProperty (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setProperty (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Ldev/bashforgo/walkingpad/lib/model/SpeedSettingLimits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setProperty$default (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Ldev/bashforgo/walkingpad/lib/model/SpeedSettingLimits;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionSpeedSettingLimitsExtensionKt {
@@ -52,7 +42,6 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionSpeedSettingLimitsExte
 }
 
 public final class dev/bashforgo/walkingpad/lib/ConnectionStartStopExtensionKt {
-	public static final fun rawToggleStartStop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun start (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun stop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun toggleStartStop (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -227,10 +216,6 @@ public final class dev/bashforgo/walkingpad/lib/WalkingPadScanExtensionKt {
 public final class dev/bashforgo/walkingpad/lib/WritableProperty : dev/bashforgo/walkingpad/lib/Property {
 }
 
-public final class dev/bashforgo/walkingpad/lib/legacy/ConnectionLegacyParametersExtensionKt {
-	public static final fun setLegacyParameter (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
 public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter {
 	public static final field Companion Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion;
 	public final fun getName ()Ljava/lang/String;
@@ -245,6 +230,33 @@ public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion
 	public final fun getSTARTUP_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getSTARTUP_TYPE ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getUNIT_SYSTEM ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameters {
+	public final fun component1-z22dpgQ ()D
+	public final fun component2-z22dpgQ ()D
+	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
+	public final fun component4 ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Z
+	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
+	public final fun component8-z22dpgQ ()D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildLock ()Z
+	public final fun getMaxSpeed-z22dpgQ ()D
+	public final fun getMaxWalkingSpeed-z22dpgQ ()D
+	public final fun getPanel ()Ljava/util/Set;
+	public final fun getSensitivity ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
+	public final fun getStartupSpeed-z22dpgQ ()D
+	public final fun getStartupType ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
+	public final fun getUnitSystem ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/bashforgo/walkingpad/lib/legacy/UncheckedConnectionLegacyParametersExtensionKt {
+	public static final fun legacyParameters (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setLegacyParameter (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum {
@@ -357,28 +369,6 @@ public final class dev/bashforgo/walkingpad/lib/model/PanelReadout : java/lang/E
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static fun values ()[Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
-}
-
-public final class dev/bashforgo/walkingpad/lib/model/Parameters {
-	public final fun component1-z22dpgQ ()D
-	public final fun component2-z22dpgQ ()D
-	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
-	public final fun component4 ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
-	public final fun component5 ()Ljava/util/Set;
-	public final fun component6 ()Z
-	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
-	public final fun component8-z22dpgQ ()D
-	public fun equals (Ljava/lang/Object;)Z
-	public final fun getChildLock ()Z
-	public final fun getMaxSpeed-z22dpgQ ()D
-	public final fun getMaxWalkingSpeed-z22dpgQ ()D
-	public final fun getPanel ()Ljava/util/Set;
-	public final fun getSensitivity ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
-	public final fun getStartupSpeed-z22dpgQ ()D
-	public final fun getStartupType ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
-	public final fun getUnitSystem ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
-	public fun hashCode ()I
-	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/RemoteKey : java/lang/Enum {
@@ -523,5 +513,34 @@ public final class dev/bashforgo/walkingpad/lib/testing/PropertyValuesOfKt {
 }
 
 public abstract interface annotation class dev/bashforgo/walkingpad/lib/testing/TestOnly : java/lang/annotation/Annotation {
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/ConnectionUncheckedExtensionKt {
+	public static final fun getUnchecked (Ldev/bashforgo/walkingpad/lib/Connection;)Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection {
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionCalibrationExtensionKt {
+	public static final fun startCalibration (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun stopCalibration (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionControlExtensionKt {
+	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionDeviceInfoExtensionKt {
+	public static final fun deviceInfo (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionSetPropertyExtensionKt {
+	public static final fun setProperty (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionStartStopExtensionKt {
+	public static final fun toggleStartStop (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

@@ -4,6 +4,8 @@ import dev.bashforgo.walkingpad.lib.frames.DEVICE_INFO_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
+import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -43,12 +45,12 @@ class DeviceInfoTest {
     }
 
     @Test
-    fun rawAsksWhateverTheStatus() = runTest {
+    fun uncheckedAsksWhateverTheStatus() = runTest {
         val peripheral = fakePeripheral(readyManualReply)
 
         assertEquals(
             Reply.Received(assertNotNull(parseDeviceInfo(infoReply))),
-            peripheral.withConnection { rawDeviceInfo() },
+            peripheral.withConnection { unchecked.deviceInfo() },
         )
         assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }

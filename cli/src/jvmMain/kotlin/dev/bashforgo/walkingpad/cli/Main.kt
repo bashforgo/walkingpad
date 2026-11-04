@@ -20,9 +20,9 @@ fun main(args: Array<String>) {
     val cli = WalkingPadCli().subcommands(
         CalibrateCommand(),
         DeviceInfoCommand(),
+        LegacyParametersCommand(),
         LimitsCommand(),
         ModeCommand(),
-        ParametersCommand(),
         PowerCommand(),
         PropertiesCommand(),
         RecordsCommand(),

@@ -6,9 +6,11 @@ import dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.frames.PARAMETERS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
+import dev.bashforgo.walkingpad.lib.frames.parametersRequest
 import dev.bashforgo.walkingpad.lib.frames.parseParameters
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.parametersReply
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -18,11 +20,21 @@ import kotlinx.coroutines.test.runTest
 
 class LegacyParametersTest {
     @Test
+    fun legacyParametersQueriesAndReturnsTheReply() = runTest {
+        val peripheral = fakePeripheral()
+
+        val parameters = peripheral.withConnection { unchecked.legacyParameters() }
+
+        assertEquals(Reply.Received(assertNotNull(parseParameters(parametersReply))), parameters)
+        assertEquals(frames(parametersRequest), peripheral.writtenFrames)
+    }
+
+    @Test
     fun setLegacyParameterSendsItAndReturnsTheReply() = runTest {
         val peripheral = fakePeripheral()
 
         val parameters = peripheral.withConnection {
-            setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)
+            unchecked.setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)
         }
 
         assertEquals(Reply.Received(assertNotNull(parseParameters(parametersReply))), parameters)
@@ -38,7 +50,7 @@ class LegacyParametersTest {
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection {
-                setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.UNKNOWN)
+                unchecked.setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.UNKNOWN)
             }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)

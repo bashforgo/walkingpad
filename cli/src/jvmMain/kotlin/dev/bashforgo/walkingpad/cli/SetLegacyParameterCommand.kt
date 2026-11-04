@@ -4,8 +4,9 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.Context
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
+import dev.bashforgo.walkingpad.lib.legacy.legacyParameters
 import dev.bashforgo.walkingpad.lib.legacy.setLegacyParameter
-import dev.bashforgo.walkingpad.lib.parameters
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 
 internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-parameter") {
     override fun help(context: Context) =
@@ -21,12 +22,12 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
     private val childLock by childLock()
 
     override suspend fun run(connection: Connection) {
-        echo(connection.parameters().orFail())
+        echo(connection.unchecked.legacyParameters().orFail())
         suspend fun <T> set(parameter: LegacyParameter<T>, value: T?) {
             if (value == null) return
             echo("Setting $parameter to $value")
             try {
-                echo(connection.setLegacyParameter(parameter, value).orFail())
+                echo(connection.unchecked.setLegacyParameter(parameter, value).orFail())
             } catch (e: IllegalArgumentException) {
                 throw CliktError(e.message, e)
             }

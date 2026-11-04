@@ -6,7 +6,8 @@ import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WritableProperty
-import dev.bashforgo.walkingpad.lib.setProperty
+import dev.bashforgo.walkingpad.lib.unchecked.setProperty
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 
 internal class SetPropertyCommand : ConnectedCommand("set-property") {
     override fun help(context: Context) =
@@ -27,7 +28,7 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
         suspend fun <T> set(property: WritableProperty<T>, value: T?) {
             if (value == null) return
             val reported = try {
-                connection.setProperty(property, value)
+                connection.unchecked.setProperty(property, value)
             } catch (e: IllegalArgumentException) {
                 throw CliktError(e.message, e)
             }

@@ -2,8 +2,8 @@ package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
+import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
-import dev.bashforgo.walkingpad.lib.model.Parameters
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
@@ -15,7 +15,7 @@ private const val CALIBRATION: Byte = 2
 private const val QUERY: Byte = 0
 
 /**
- * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [Parameters] frame.
+ * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [LegacyParameters] frame.
  */
 internal val parametersRequest: Request =
     request(PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
@@ -49,14 +49,14 @@ private const val INDEX_OF_UNIT_SYSTEM_BYTE = 13
 private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
 
 /**
- * The [Parameters] in an `A6` frame, or null for any other frame.
+ * The [LegacyParameters] in an `A6` frame, or null for any other frame.
  * The goal (bytes 2–5) and calibration (byte 6) are left out.
  */
-internal fun parseParameters(frame: ByteArray): Parameters? =
+internal fun parseParameters(frame: ByteArray): LegacyParameters? =
     if (frame.command != PARAMETERS_COMMAND_BYTE) {
         null
     } else {
-        Parameters(
+        LegacyParameters(
             maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
             startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
             startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),

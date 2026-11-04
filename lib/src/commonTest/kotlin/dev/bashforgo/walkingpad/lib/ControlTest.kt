@@ -10,6 +10,8 @@ import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.unchecked.toggleStartStop
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -97,10 +99,10 @@ class ControlTest {
     }
 
     @Test
-    fun rawToggleSendsTheToggleUnchecked() = runTest {
+    fun uncheckedToggleSendsTheToggle() = runTest {
         val peripheral = fakePeripheral(readyAutoReply)
 
-        peripheral.withConnection { rawToggleStartStop() }
+        peripheral.withConnection { unchecked.toggleStartStop() }
 
         assertEquals(frames(startStopRequest), peripheral.writtenFrames)
     }
@@ -149,20 +151,47 @@ class ControlTest {
     }
 
     @Test
-    fun setSafeSpeedSendsASpeedWithinTheLimits() = runTest {
+    fun setModeSendsStandbyWithNoWorkoutToClear() = runTest {
+        val peripheral = fakePeripheral(standbyReply)
+
+        peripheral.withConnection { setMode(Mode.STANDBY) }
+
+        assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun setModeSendsOnlyThePollWhenStandbyWouldClearTheWorkout() = runTest {
+        // Ready with 190 s on the counters: a paused workout.
+        val peripheral = fakePeripheral(readyManualReply)
+
+        assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.STANDBY) })
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun setModeSendsAutoWhateverTheWorkout() = runTest {
+        val peripheral = fakePeripheral(readyManualReply)
+
+        peripheral.withConnection { setMode(Mode.AUTO) }
+
+        assertEquals(frames(statusRequest, modeRequest(Mode.AUTO)), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun setSpeedSendsASpeedWithinTheLimits() = runTest {
         val peripheral = fakePeripheral(statusReply)
 
-        peripheral.withConnection { setSafeSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
+        peripheral.withConnection { setSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
 
         assertEquals(frames(speedRequest(Speed(5.0))), peripheral.writtenFrames)
     }
 
     @Test
-    fun setSafeSpeedSendsNothingOutsideTheLimits() = runTest {
+    fun setSpeedSendsNothingOutsideTheLimits() = runTest {
         val peripheral = fakePeripheral(statusReply)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { setSafeSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
+            peripheral.withConnection { setSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
         }
         assertEquals(frames(), peripheral.writtenFrames)
     }

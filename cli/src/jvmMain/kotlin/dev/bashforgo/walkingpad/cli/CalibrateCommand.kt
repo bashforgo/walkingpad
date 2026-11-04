@@ -4,12 +4,13 @@ import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.types.choice
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Reply
-import dev.bashforgo.walkingpad.lib.startCalibration
-import dev.bashforgo.walkingpad.lib.stopCalibration
+import dev.bashforgo.walkingpad.lib.unchecked.startCalibration
+import dev.bashforgo.walkingpad.lib.unchecked.stopCalibration
+import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 
 private val CALIBRATION_ACTIONS: Map<String, suspend (Connection) -> Reply<Unit>> = mapOf(
-    "start" to Connection::startCalibration,
-    "stop" to Connection::stopCalibration,
+    "start" to { connection -> connection.unchecked.startCalibration() },
+    "stop" to { connection -> connection.unchecked.stopCalibration() },
 )
 
 internal class CalibrateCommand :
