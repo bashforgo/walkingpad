@@ -420,17 +420,23 @@ public final class dev/bashforgo/walkingpad/lib/model/Sensitivity$Companion {
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Speed {
+	public static final field Companion Ldev/bashforgo/walkingpad/lib/model/Speed$Companion;
 	public static final synthetic fun box-impl (D)Ldev/bashforgo/walkingpad/lib/model/Speed;
 	public static fun constructor-impl (D)D
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun equals-impl (DLjava/lang/Object;)Z
 	public static final fun equals-impl0 (DD)Z
 	public final fun getKmh ()D
+	public static final fun getTenths-impl (D)I
 	public fun hashCode ()I
 	public static fun hashCode-impl (D)I
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (D)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()D
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/Speed$Companion {
+	public final fun ofTenths-fquvtWA (I)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/SpeedSettingLimits {

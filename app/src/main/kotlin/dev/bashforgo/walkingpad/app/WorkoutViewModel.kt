@@ -2,10 +2,10 @@ package dev.bashforgo.walkingpad.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.bashforgo.walkingpad.app.extensions.ceilDiv
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
-import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -102,8 +102,6 @@ class WorkoutViewModel : ViewModel() {
     }
 }
 
-private const val TENTHS_PER_KMH = 10
-
 private const val TENTHS_PER_TAP = 5
 
 /**
@@ -113,15 +111,14 @@ private const val TENTHS_PER_TAP = 5
  * 0.5 km/h.
  */
 internal fun stepOnGrid(speed: Speed, numberOfSteps: Int, tenthsPerStep: Int): Speed {
-    val tenths = (speed.kmh * TENTHS_PER_KMH).roundToInt()
     // Onto the step grid on the side away from the direction of travel, then whole steps.
     val onGrid = if (numberOfSteps > 0) {
-        tenths.floorDiv(tenthsPerStep)
+        speed.tenths.floorDiv(tenthsPerStep)
     } else {
-        -(-tenths).floorDiv(tenthsPerStep)
+        speed.tenths.ceilDiv(tenthsPerStep)
     }
     val stepped = (onGrid + numberOfSteps) * tenthsPerStep
-    return Speed(stepped.toDouble() / TENTHS_PER_KMH)
+    return Speed.ofTenths(stepped)
 }
 
 /**

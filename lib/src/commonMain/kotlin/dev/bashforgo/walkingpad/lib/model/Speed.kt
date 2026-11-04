@@ -9,19 +9,25 @@ import kotlin.math.roundToInt
 public value class Speed(public val kmh: Double) {
     override fun toString(): String = "$kmh km/h"
 
+    /** In 0.1 km/h, the treadmill's resolution, rounded. */
+    public val tenths: Int get() = (kmh * TENTHS_PER_KMH).roundToInt()
+
     /** In 0.1 km/h, rounded. */
     internal fun toCode(): UInt {
         require(kmh >= 0) { "Speed can't be negative: $this" }
-        return (kmh * TENTHS_PER_KMH).roundToInt().toUInt()
+        return tenths.toUInt()
     }
 
-    internal companion object {
+    public companion object {
         private const val TENTHS_PER_KMH = 10.0
 
-        fun fromCode(code: UInt): Speed = Speed(code.toDouble() / TENTHS_PER_KMH)
+        /** [tenths] of a km/h, the treadmill's resolution. */
+        public fun ofTenths(tenths: Int): Speed = Speed(tenths / TENTHS_PER_KMH)
 
-        fun fromByte(byte: Byte): Speed = fromCode(UInt.fromByte(byte))
+        internal fun fromCode(code: UInt): Speed = ofTenths(code.toInt())
 
-        fun fromBytes(bytes: List<Byte>): Speed = fromCode(UInt.fromBytes(bytes))
+        internal fun fromByte(byte: Byte): Speed = fromCode(UInt.fromByte(byte))
+
+        internal fun fromBytes(bytes: List<Byte>): Speed = fromCode(UInt.fromBytes(bytes))
     }
 }
