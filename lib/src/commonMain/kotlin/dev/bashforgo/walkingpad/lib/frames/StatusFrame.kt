@@ -31,9 +31,7 @@ private const val INDEX_OF_REMOTE_KEY_BYTE = 16
  * The [Status] in an `A2` frame, or null for any other frame.
  * Ignores bytes 14 and 17.
  */
-internal fun parseStatus(frame: ByteArray): Status? = if (frame.command != STATUS_COMMAND_BYTE) {
-    null
-} else {
+internal fun parseStatus(frame: ByteArray): Status? = if (frame.command == STATUS_COMMAND_BYTE) {
     Status(
         beltState = BeltState.fromByte(frame[INDEX_OF_BELT_STATE_BYTE]),
         speed = Speed.fromByte(frame[INDEX_OF_SPEED_BYTE]),
@@ -44,4 +42,6 @@ internal fun parseStatus(frame: ByteArray): Status? = if (frame.command != STATU
         errorCode = ErrorCode.fromByte(frame[INDEX_OF_ERROR_CODE_BYTE]),
         remoteKey = RemoteKey.fromByte(frame[INDEX_OF_REMOTE_KEY_BYTE]),
     )
+} else {
+    null
 }

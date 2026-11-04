@@ -37,8 +37,8 @@ private tailrec fun resync(buffer: List<Byte>): List<Byte> {
     val start = buffer.dropWhile { byte -> byte != REPLY_START }
     val command = start.command
     val isReply = command == null || command in REPLY_COMMANDS
-    val isTooLong = start.size > (getExpectedLength(start) ?: MAX_LENGTH)
-    return if (isReply && !isTooLong) start else resync(start.drop(1))
+    val fitsLength = start.size <= (getExpectedLength(start) ?: MAX_LENGTH)
+    return if (isReply && fitsLength) start else resync(start.drop(1))
 }
 
 private const val MIN_LENGTH = 4

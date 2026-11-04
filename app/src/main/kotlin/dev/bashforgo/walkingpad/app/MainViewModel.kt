@@ -43,4 +43,4 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
 }
 
 private fun mainUiState(macAddress: String?, locationEnabled: Boolean): MainUiState =
-    if (macAddress != null) MainUiState.Associated else MainUiState.NotAssociated(locationEnabled)
+    if (macAddress == null) MainUiState.NotAssociated(locationEnabled) else MainUiState.Associated

@@ -53,9 +53,7 @@ private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
  * The goal (bytes 2–5) and calibration (byte 6) are left out.
  */
 internal fun parseParameters(frame: ByteArray): LegacyParameters? =
-    if (frame.command != PARAMETERS_COMMAND_BYTE) {
-        null
-    } else {
+    if (frame.command == PARAMETERS_COMMAND_BYTE) {
         LegacyParameters(
             maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
             startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
@@ -66,4 +64,6 @@ internal fun parseParameters(frame: ByteArray): LegacyParameters? =
             unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
             maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE]),
         )
+    } else {
+        null
     }

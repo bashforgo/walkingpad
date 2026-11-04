@@ -34,9 +34,9 @@ public suspend fun <T> UncheckedConnection.setProperty(
         { frame -> parseProperties(frame)?.get(property) },
         ECHO_TIMEOUT,
     ).map(property.decode)
-    return if (echo != Reply.NoReply) {
-        echo
-    } else {
+    return if (echo == Reply.NoReply) {
         connection.properties(setOf(property)).mapNotNull { values -> values[property] }
+    } else {
+        echo
     }
 }
