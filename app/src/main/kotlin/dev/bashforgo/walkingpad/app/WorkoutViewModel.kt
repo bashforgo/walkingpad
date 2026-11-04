@@ -55,7 +55,7 @@ class WorkoutViewModel : ViewModel() {
     fun stepSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, TENTHS_PER_TAP) ?: return false
         sendSpeed(speed, limits)
-        return speed.isAtLimit(limits)
+        return limits.isAtEdge(speed)
     }
 
     /**
@@ -65,7 +65,7 @@ class WorkoutViewModel : ViewModel() {
     fun stepTargetSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, tenthsPerStep = 1) ?: return false
         targetSpeed.value = speed
-        return speed.isAtLimit(limits)
+        return limits.isAtEdge(speed)
     }
 
     /** Sends the target speed a long press moved. */
@@ -89,9 +89,7 @@ class WorkoutViewModel : ViewModel() {
         val limits = Treadmill.limits.value
         if (treadmillState.isStale || status == null || limits == null) return null
         val speed = targetSpeed.value ?: treadmillState.requestedSpeed ?: status.speed
-        val stepped =
-            speed.steppedBy(numberOfSteps, tenthsPerStep, limits.minimumSpeed, limits.maximumSpeed)
-        return stepped to limits
+        return limits.coerce(stepOnGrid(speed, numberOfSteps, tenthsPerStep)) to limits
     }
 
     private fun sendSpeed(speed: Speed, limits: Limits) =
@@ -102,35 +100,26 @@ class WorkoutViewModel : ViewModel() {
     }
 }
 
-private fun Speed.isAtLimit(limits: Limits) =
-    kmh == limits.minimumSpeed.kmh || kmh == limits.maximumSpeed.kmh
-
 private const val TENTHS_PER_KMH = 10
 
 private const val TENTHS_PER_TAP = 5
 
 /**
- * This speed moved by [numberOfSteps] steps of [tenthsPerStep] tenths of a km/h (the
- * treadmill's resolution), kept between [minimumSpeed] and [maximumSpeed]. The first step only
+ * [speed] moved by [numberOfSteps] steps of [tenthsPerStep] tenths of a km/h (the
+ * treadmill's resolution). The first step only
  * goes as far as the next multiple of the step: 3.3 goes up to 3.5 and down to 3.0 in steps of
  * 0.5 km/h.
  */
-internal fun Speed.steppedBy(
-    numberOfSteps: Int,
-    tenthsPerStep: Int,
-    minimumSpeed: Speed,
-    maximumSpeed: Speed,
-): Speed {
-    fun tenths(speed: Speed) = (speed.kmh * TENTHS_PER_KMH).roundToInt()
+internal fun stepOnGrid(speed: Speed, numberOfSteps: Int, tenthsPerStep: Int): Speed {
+    val tenths = (speed.kmh * TENTHS_PER_KMH).roundToInt()
     // Onto the step grid on the side away from the direction of travel, then whole steps.
     val onGrid = if (numberOfSteps > 0) {
-        tenths(this).floorDiv(tenthsPerStep)
+        tenths.floorDiv(tenthsPerStep)
     } else {
-        -(-tenths(this)).floorDiv(tenthsPerStep)
+        -(-tenths).floorDiv(tenthsPerStep)
     }
     val stepped = (onGrid + numberOfSteps) * tenthsPerStep
-    val kept = stepped.coerceIn(tenths(minimumSpeed), tenths(maximumSpeed))
-    return Speed(kept.toDouble() / TENTHS_PER_KMH)
+    return Speed(stepped.toDouble() / TENTHS_PER_KMH)
 }
 
 /**

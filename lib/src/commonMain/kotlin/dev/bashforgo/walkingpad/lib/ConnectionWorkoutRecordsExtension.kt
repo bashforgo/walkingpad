@@ -1,10 +1,10 @@
 package dev.bashforgo.walkingpad.lib
 
-import dev.bashforgo.walkingpad.lib.frames.RecordReply
+import dev.bashforgo.walkingpad.lib.frames.NextRecord
 import dev.bashforgo.walkingpad.lib.frames.Request
 import dev.bashforgo.walkingpad.lib.frames.firstRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.nextRecordRequest
-import dev.bashforgo.walkingpad.lib.frames.parseRecordReply
+import dev.bashforgo.walkingpad.lib.frames.parseNextRecord
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -21,27 +21,31 @@ import kotlinx.coroutines.flow.flow
  * belt moves. Fails if a request doesn't get its [Reply.Received], e.g. no reply in time.
  */
 public fun Connection.workoutRecords(): Flow<WorkoutRecord> = flow {
-    val status = status().received()
+    val status = when (val reply = status()) {
+        is Reply.Received -> reply.value
+        else -> error("Records sync stopped: $reply")
+    }
     check(status.speed.kmh == 0.0) { "Records can't be read while the belt moves: $status" }
     syncRecords(this@workoutRecords, firstRecordRequest, previous = null)
-}
-
-// A flow fails by throwing, so a reply that isn't received ends the sync.
-private fun <T> Reply<T>.received(): T = when (this) {
-    is Reply.Received -> value
-    else -> error("Records sync stopped: $this")
 }
 
 // The treadmill may repeat a record; the same acknowledgment is never sent twice in a row.
 private tailrec suspend fun FlowCollector<WorkoutRecord>.syncRecords(
     connection: Connection,
     request: Request,
-    previous: RecordReply?,
+    previous: NextRecord?,
 ) {
     val reply = connection.exchange(request, { frame ->
-        parseRecordReply(frame)?.takeIf { reply -> reply != previous }
-    }).received()
-    if (reply !is RecordReply.Found) return
-    emit(reply.workoutRecord)
-    syncRecords(connection, nextRecordRequest(reply.numberOfRecordsLeft), reply)
+        parseNextRecord(frame)?.takeIf { record -> record != previous }
+    })
+    when (reply) {
+        is Reply.Received if reply.value is NextRecord.Found -> {
+            emit(reply.value.workoutRecord)
+            syncRecords(connection, nextRecordRequest(reply.value.numberOfRecordsLeft), reply.value)
+        }
+
+        is Reply.Received -> return
+
+        else -> error("Records sync stopped: $reply")
+    }
 }

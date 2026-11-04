@@ -29,6 +29,33 @@ class LimitsTest {
     }
 
     @Test
+    fun coerceKeepsASpeedWithinTheLimits() {
+        assertEquals(Speed(3.5), limits.coerce(Speed(3.5)))
+    }
+
+    @Test
+    fun coerceRaisesASpeedBelowTheMinimum() {
+        assertEquals(Speed(0.5), limits.coerce(Speed(-0.1)))
+    }
+
+    @Test
+    fun coerceLowersASpeedAboveTheMaximum() {
+        assertEquals(Speed(6.0), limits.coerce(Speed(6.4)))
+    }
+
+    @Test
+    fun isAtEdgeAtEitherLimit() {
+        assertTrue(limits.isAtEdge(Speed(0.5)))
+        assertTrue(limits.isAtEdge(Speed(6.0)))
+    }
+
+    @Test
+    fun isNotAtEdgeBetweenTheLimits() {
+        assertFalse(limits.isAtEdge(Speed(0.6)))
+        assertFalse(limits.isAtEdge(Speed(5.9)))
+    }
+
+    @Test
     fun minimumIsTheDeviceInfoMinimum() {
         assertEquals(Speed(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown)?.minimumSpeed)
     }

@@ -51,8 +51,8 @@ fun SpeedButtons(
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    fun pressed(isAtLimit: Boolean) = hapticFeedback.performHapticFeedback(
-        if (isAtLimit) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
+    fun pressed(isAtEdge: Boolean) = hapticFeedback.performHapticFeedback(
+        if (isAtEdge) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
     )
     // The buttons the speed floats above and that is long-pressed.
     var popupOwner by remember { mutableStateOf<SpeedDirection?>(null) }

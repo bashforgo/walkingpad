@@ -77,7 +77,7 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
         onSuccess = { connection ->
             logger.info { "Link up" }
             emit(Link.Up(connection))
-            connection.awaitEnd(silenceTimeout)
+            awaitEnd(connection, silenceTimeout)
         },
         // Errors and cancellation aren't a failed connect.
         onFailure = { cause ->
@@ -93,17 +93,19 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
 }
 
 // Returns why the connection ended: it dropped, or went silent.
-private suspend fun Connection.awaitEnd(silenceTimeout: Duration): Throwable = merge(
+private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): Throwable = merge(
     flow {
-        scope.coroutineContext.job.join()
+        connection.scope.coroutineContext.job.join()
         emit(IllegalStateException("Connection lost"))
     },
-    silence(silenceTimeout).map { IllegalStateException("No reply for $silenceTimeout") },
+    silence(connection.awaitingReply, silenceTimeout).map {
+        IllegalStateException("No reply for $silenceTimeout")
+    },
 ).first()
 
 // Emits once a request written since the last reply has had none for [timeout].
 @OptIn(FlowPreview::class)
-private fun Connection.silence(timeout: Duration): Flow<Unit> = awaitingReply
+private fun silence(awaitingReply: Flow<Boolean>, timeout: Duration): Flow<Unit> = awaitingReply
     .debounce(timeout)
-    .filter { awaitingReply -> awaitingReply }
+    .filter { isAwaiting -> isAwaiting }
     .map {}

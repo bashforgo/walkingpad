@@ -32,11 +32,11 @@ internal fun nextRecordRequest(numberOfRecordsLeft: UInt): Request {
 }
 
 /** An `A7` frame: the next stored record, or the end of the sync. */
-internal sealed interface RecordReply {
+internal sealed interface NextRecord {
     data class Found(val workoutRecord: WorkoutRecord, val numberOfRecordsLeft: UInt) :
-        RecordReply
+        NextRecord
 
-    data object NoMore : RecordReply
+    data object NoMore : NextRecord
 }
 
 private val INDEXES_OF_RECORD_BYTES = 2..17
@@ -48,15 +48,15 @@ private val INDEXES_OF_ENERGY_BYTES = 12..15
 private const val INDEX_OF_NUMBER_OF_RECORDS_LEFT_BYTE = 17
 
 /**
- * The [RecordReply] in an `A7` frame, or null for any other frame. All-zero record bytes end the
+ * The [NextRecord] in an `A7` frame, or null for any other frame. All-zero record bytes end the
  * sync. Protocol version 20 and up, as the treadmill sends it; byte 16 is ignored.
  */
-internal fun parseRecordReply(frame: ByteArray): RecordReply? = when {
+internal fun parseNextRecord(frame: ByteArray): NextRecord? = when {
     frame.command != RECORD_COMMAND_BYTE -> null
 
-    frame.slice(INDEXES_OF_RECORD_BYTES).all { byte -> byte == 0.toByte() } -> RecordReply.NoMore
+    frame.slice(INDEXES_OF_RECORD_BYTES).all { byte -> byte == 0.toByte() } -> NextRecord.NoMore
 
-    else -> RecordReply.Found(
+    else -> NextRecord.Found(
         WorkoutRecord(
             time = Instant.fromBytes(frame.slice(INDEXES_OF_TIME_BYTES)),
             duration = Duration.fromBytes(frame.slice(INDEXES_OF_DURATION_BYTES)),

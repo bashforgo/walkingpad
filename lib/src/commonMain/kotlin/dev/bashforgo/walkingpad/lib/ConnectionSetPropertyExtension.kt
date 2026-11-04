@@ -19,15 +19,17 @@ public suspend fun <T> Connection.setProperty(
     limits: SpeedSettingLimits? = null,
 ): Reply<T> {
     if (value is Speed) {
-        val speedLimits = requireNotNull(limits?.of(property)) { "$property needs its limits" }
+        val speedLimits =
+            requireNotNull(limitsOf(property, limits)) { "$property needs its limits" }
         speedLimits.requireContains(value)
     }
     return unchecked.setProperty(property, value)
 }
 
-private fun SpeedSettingLimits.of(property: Property<*>): Limits? = when (property) {
-    Property.MAX_SPEED -> maxSpeed
-    Property.MAX_WALKING_SPEED -> maxWalkingSpeed
-    Property.STARTUP_SPEED -> startupSpeed
-    else -> null
-}
+private fun limitsOf(property: Property<*>, limits: SpeedSettingLimits?): Limits? =
+    when (property) {
+        Property.MAX_SPEED -> limits?.maxSpeed
+        Property.MAX_WALKING_SPEED -> limits?.maxWalkingSpeed
+        Property.STARTUP_SPEED -> limits?.startupSpeed
+        else -> null
+    }

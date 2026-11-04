@@ -327,6 +327,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Handrail : java/lang/Enum 
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Limits {
+	public final fun coerce-hg217rQ (D)D
 	public final fun component1-z22dpgQ ()D
 	public final fun component2-z22dpgQ ()D
 	public final fun contains-PranbDs (D)Z
@@ -334,6 +335,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Limits {
 	public final fun getMaximumSpeed-z22dpgQ ()D
 	public final fun getMinimumSpeed-z22dpgQ ()D
 	public fun hashCode ()I
+	public final fun isAtEdge-PranbDs (D)Z
 	public fun toString ()Ljava/lang/String;
 }
 

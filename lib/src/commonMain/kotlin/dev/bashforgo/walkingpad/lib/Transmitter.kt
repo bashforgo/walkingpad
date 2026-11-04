@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.NotConnectedException
+import com.juul.kable.Peripheral
 import com.juul.kable.WriteType
 import dev.bashforgo.walkingpad.lib.frames.Request
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -56,7 +57,8 @@ internal fun transmitter(
             // What came during the last throttle interval competes for this write too.
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
-                if (walkingPad.maybeWrite(item, awaitingReply)) delay(walkingPad.throttleInterval)
+                val wrote = maybeWrite(walkingPad.peripheral, item, awaitingReply)
+                if (wrote) delay(walkingPad.throttleInterval)
             }
         }
     }.invokeOnCompletion {
@@ -85,7 +87,8 @@ private fun drainPendingWrites(
 // Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
 // [awaitingReply] before writing, so a quick reply can't come before it. A failed write leaves it
 // set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes on.
-private suspend fun WalkingPad.maybeWrite(
+private suspend fun maybeWrite(
+    peripheral: Peripheral,
     item: WriteQueue.Item,
     awaitingReply: MutableStateFlow<Boolean>,
 ): Boolean {

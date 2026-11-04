@@ -75,7 +75,7 @@ object Treadmill {
         val logging = launch { logUnexpectedPhases() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
-            walkingPad.linkStates()
+            linkStates(walkingPad.link())
                 .catch { cause -> logger.error(cause) { "Link failed" } }
                 .collect { linkState -> mutableLinkState.value = linkState }
         } finally {
@@ -141,7 +141,7 @@ private suspend fun logUnexpectedPhases() {
 
 // transformLatest is experimental.
 @OptIn(ExperimentalCoroutinesApi::class)
-private fun WalkingPad.linkStates(): Flow<LinkState> = link().transformLatest { link ->
+private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLatest { link ->
     // Before the new link state, so the old status never counts as current on a new link.
     mutableState.update(TreadmillState::afterLinkChange)
     when (link) {
@@ -161,7 +161,7 @@ private fun WalkingPad.linkStates(): Flow<LinkState> = link().transformLatest { 
                 poll(STATUS_POLL_INTERVAL, connection::status)
                     .onEach(::observe)
                     .shareIn(this, SharingStarted.Eagerly)
-            launch { connection.syncDeviceInfo(statuses) }
+            launch { syncDeviceInfo(connection, statuses) }
             poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
                 .collect { propertyValues ->
                     mutableState.update { state -> state.after(propertyValues) }
@@ -175,14 +175,14 @@ private fun WalkingPad.linkStates(): Flow<LinkState> = link().transformLatest { 
 // answers property reads. A failure (no reply, link ended) keeps the link; the next connection
 // asks again. Asks again only when what decides it changes: deviceInfo() polls the status
 // itself.
-private suspend fun Connection.syncDeviceInfo(statuses: Flow<Status>) {
+private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = statuses
         .distinctUntilChangedBy { status -> status.beltState to status.hasWorkout }
-        .map { deviceInfo() }
+        .map { connection.deviceInfo() }
         .first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
         mutableDeviceInfo.value = reply.value
-        syncLimits(reply.value)
+        syncLimits(connection, reply.value)
     } else {
         logger.warn { "No device info: $reply" }
     }
@@ -191,8 +191,8 @@ private suspend fun Connection.syncDeviceInfo(statuses: Flow<Status>) {
 // shortcut: read once per connection, so a moved handrail or a new top speed shows only on
 // the next one; the treadmill caps the speed itself meanwhile. Read again once the app writes
 // them.
-private suspend fun Connection.syncLimits(deviceInfo: DeviceInfo) {
-    val reply = limits(deviceInfo)
+private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
+    val reply = connection.limits(deviceInfo)
     if (reply is Reply.Received) {
         mutableLimits.value = reply.value
     } else {

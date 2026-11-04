@@ -32,9 +32,9 @@ class RecordFrameTest {
     }
 
     @Test
-    fun parsesRecordReply() {
+    fun parsesNextRecord() {
         assertEquals(
-            RecordReply.Found(
+            NextRecord.Found(
                 WorkoutRecord(
                     time = Instant.parse("2026-11-01T20:59:42Z"),
                     duration = 69.seconds,
@@ -44,17 +44,17 @@ class RecordFrameTest {
                 ),
                 numberOfRecordsLeft = 0u,
             ),
-            parseRecordReply(recordReply),
+            parseNextRecord(recordReply),
         )
     }
 
     @Test
     fun allZeroRecordEndsTheSync() {
-        assertEquals(RecordReply.NoMore, parseRecordReply(noMoreRecordsReply))
+        assertEquals(NextRecord.NoMore, parseNextRecord(noMoreRecordsReply))
     }
 
     @Test
     fun ignoresOtherFramesForRecords() {
-        assertNull(parseRecordReply(statusReply))
+        assertNull(parseNextRecord(statusReply))
     }
 }

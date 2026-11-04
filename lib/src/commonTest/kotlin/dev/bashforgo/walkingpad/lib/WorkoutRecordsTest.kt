@@ -1,12 +1,12 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.NextRecord
 import dev.bashforgo.walkingpad.lib.frames.RECORD_COMMAND_BYTE
-import dev.bashforgo.walkingpad.lib.frames.RecordReply
 import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.firstRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.nextRecordRequest
-import dev.bashforgo.walkingpad.lib.frames.parseRecordReply
+import dev.bashforgo.walkingpad.lib.frames.parseNextRecord
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,7 +71,7 @@ class WorkoutRecordsTest {
     }
 
     private fun workoutRecordOf(frame: ByteArray) =
-        (parseRecordReply(frame) as RecordReply.Found).workoutRecord
+        (parseNextRecord(frame) as NextRecord.Found).workoutRecord
 
     // Replies to each record request by its count byte.
     private fun TestScope.fakePeripheral(status: ByteArray, records: Map<Byte, List<ByteArray>>) =
