@@ -45,6 +45,17 @@
     <!-- %1$s: the cause's message. -->
     <string name="link_down">Link down (%1$s), retrying</string>
     <string name="link_up">Connected</string>
-    <!-- %1$s: the belt state, %2$s: the speed with its unit. -->
-    <string name="link_up_status">%1$s, %2$s</string>
+    <!-- %1$s: the phase below, %2$.1f: km/h. -->
+    <string name="link_up_status">%1$s, %2$.1f km/h</string>
+    <string name="link_phase_standby">Standby</string>
+    <string name="link_phase_ready">Ready</string>
+    <!-- %1$d: seconds before the belt starts. -->
+    <string name="link_phase_countdown">Starting in %1$d</string>
+    <string name="link_phase_running">Running</string>
+    <string name="link_phase_ramping_down">Stopping…</string>
+    <string name="link_phase_stopped">Stopped</string>
+    <string name="link_phase_cooldown">Cooling down</string>
+    <string name="link_phase_safety_pin_out">Safety pin out</string>
+    <!-- %1$s: the belt state's code name. -->
+    <string name="link_phase_unknown">Unexpected belt state %1$s</string>
 </resources>

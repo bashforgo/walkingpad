@@ -45,7 +45,7 @@ class LinkService : LifecycleService() {
         )
         startForeground(
             NOTIFICATION_ID,
-            notification(LinkState.Stopped.description(resources)),
+            notification(linkDescription(resources, LinkState.Stopped)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
         )
         val macAddress = associatedMacAddress()
@@ -60,14 +60,11 @@ class LinkService : LifecycleService() {
         }
         lifecycleScope.launch {
             combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
-                val status = treadmillState.status.takeUnless { treadmillState.isStale }
-                linkState.description(resources, status)
+                notificationText(linkState, treadmillState)
             }
                 // Status changes at every poll; repost only when the text does.
                 .distinctUntilChanged()
-                .collect { description ->
-                    notificationManager.notify(NOTIFICATION_ID, notification(description))
-                }
+                .collect { text -> notificationManager.notify(NOTIFICATION_ID, notification(text)) }
         }
         lifecycleScope.launch {
             combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
@@ -87,21 +84,52 @@ class LinkService : LifecycleService() {
             lifecycleState.isAtLeast(Lifecycle.State.STARTED)
         }
 
-    private fun notification(description: String): Notification =
-        Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(description)
-            .setOnlyAlertOnce(true)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    this,
-                    0,
-                    Intent(this, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
-            .build()
+    private fun notification(text: String): Notification = Notification.Builder(this, CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+        .setContentTitle(getString(R.string.app_name))
+        .setContentText(text)
+        .setOnlyAlertOnce(true)
+        .setContentIntent(
+            PendingIntent.getActivity(
+                this,
+                0,
+                Intent(this, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
+        .build()
+
+    /** The notification's text: [Phase] and speed while the link is up, else [linkDescription]. */
+    private fun notificationText(linkState: LinkState, treadmillState: TreadmillState): String {
+        val status = treadmillState.status.takeUnless { treadmillState.isStale }
+        val phase = treadmillState.phase
+        return if (linkState == LinkState.Up && status != null && phase != null) {
+            resources.getString(R.string.link_up_status, phaseText(phase), status.speed.kmh)
+        } else {
+            linkDescription(resources, linkState)
+        }
+    }
+
+    private fun phaseText(phase: Phase): String = when (phase) {
+        Phase.Standby -> resources.getString(R.string.link_phase_standby)
+
+        Phase.Ready -> resources.getString(R.string.link_phase_ready)
+
+        is Phase.Countdown ->
+            resources.getString(R.string.link_phase_countdown, phase.numberOfSecondsToStart)
+
+        Phase.Running -> resources.getString(R.string.link_phase_running)
+
+        Phase.RampingDown -> resources.getString(R.string.link_phase_ramping_down)
+
+        Phase.Stopped -> resources.getString(R.string.link_phase_stopped)
+
+        Phase.Cooldown -> resources.getString(R.string.link_phase_cooldown)
+
+        Phase.SafetyPinOut -> resources.getString(R.string.link_phase_safety_pin_out)
+
+        is Phase.Unknown -> resources.getString(R.string.link_phase_unknown, phase.beltState)
+    }
 }
 
 /** How long [LinkService] keeps trying with the app hidden and the link down. */

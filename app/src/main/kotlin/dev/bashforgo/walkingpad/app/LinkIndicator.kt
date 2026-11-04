@@ -28,7 +28,7 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(color))
         Text(
-            linkState.description(LocalResources.current),
+            linkDescription(LocalResources.current, linkState),
             modifier = Modifier.padding(start = 8.dp),
             style = MaterialTheme.typography.labelLarge,
         )
