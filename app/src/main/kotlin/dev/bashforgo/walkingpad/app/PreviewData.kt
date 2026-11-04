@@ -23,13 +23,13 @@ internal val previewStatus = Status(
     remoteKey = RemoteKey.NONE,
 )
 
-internal val previewAwake = Belt.Awake(
+internal val previewAwake = TreadmillView.Awake(
     previewStatus,
     calories = Energy(84.5),
     voltage = 228u,
     electricCurrent = 31u,
     recordId = Instant.parse("2026-11-03T08:12:40Z"),
-    startStop = StartStop.Stop,
+    startStopButtonState = StartStopButtonState.Stop,
     canChangeSpeed = true,
     selectedSpeed = null,
 )

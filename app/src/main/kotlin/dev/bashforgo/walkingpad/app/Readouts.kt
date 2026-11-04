@@ -16,8 +16,8 @@ private const val METERS_PER_KM = 1000
 
 /** Every status field and polled property of an awake treadmill. */
 @Composable
-fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
-    val status = belt.status
+fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) {
+    val status = treadmillView.status
     val noValue = stringResource(R.string.workout_no_value)
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -37,7 +37,7 @@ fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
                 status.distance.meters.toDouble() / METERS_PER_KM,
             ),
             stringResource(R.string.workout_steps, status.numberOfSteps),
-            belt.calories?.let { calories ->
+            treadmillView.calories?.let { calories ->
                 stringResource(R.string.workout_calories, calories.kcal)
             } ?: noValue,
         ).forEach { readout -> Text(readout, style = MaterialTheme.typography.headlineSmall) }
@@ -46,9 +46,9 @@ fun Readouts(belt: Belt.Awake, modifier: Modifier = Modifier) {
             R.string.workout_mode to status.mode.toString(),
             R.string.workout_error_code to status.errorCode.toString(),
             R.string.workout_remote_key to status.remoteKey.toString(),
-            R.string.workout_voltage to belt.voltage?.toString(),
-            R.string.workout_electric_current to belt.electricCurrent?.toString(),
-            R.string.workout_record_id to belt.recordId?.toString(),
+            R.string.workout_voltage to treadmillView.voltage?.toString(),
+            R.string.workout_electric_current to treadmillView.electricCurrent?.toString(),
+            R.string.workout_record_id to treadmillView.recordId?.toString(),
         ).forEach { (label, value) ->
             Text(
                 stringResource(R.string.workout_detail, stringResource(label), value ?: noValue),

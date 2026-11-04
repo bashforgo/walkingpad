@@ -21,7 +21,7 @@ internal val BELT_BUTTON_HEIGHT = 120.dp
  */
 @Composable
 fun BeltControls(
-    belt: Belt.Awake,
+    treadmillView: TreadmillView.Awake,
     enabled: Boolean,
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
@@ -34,21 +34,26 @@ fun BeltControls(
     val hapticFeedback = LocalHapticFeedback.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SpeedButtons(
-            belt,
-            enabled = enabled && belt.canChangeSpeed,
+            treadmillView,
+            enabled = enabled && treadmillView.canChangeSpeed,
             onStepSpeed,
             onStepTargetSpeed,
             onSendTargetSpeed,
         )
         StartStopButton(
-            belt.startStop,
-            enabled = enabled && !belt.startStop.isBusy,
+            treadmillView.startStopButtonState,
+            enabled = enabled && !treadmillView.startStopButtonState.isBusy,
             onTap = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                when (belt.startStop) {
-                    StartStop.Start -> onStart()
-                    StartStop.Stop -> onStop()
-                    is StartStop.Countdown, StartStop.Stopping, StartStop.Unavailable -> Unit
+                when (treadmillView.startStopButtonState) {
+                    StartStopButtonState.Start -> onStart()
+
+                    StartStopButtonState.Stop -> onStop()
+
+                    is StartStopButtonState.Countdown,
+                    StartStopButtonState.RampingDown,
+                    StartStopButtonState.Unavailable,
+                    -> Unit
                 }
             },
             onLongPress = {

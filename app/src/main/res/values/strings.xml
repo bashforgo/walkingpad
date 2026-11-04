@@ -8,7 +8,7 @@
 
     <string name="workout_start">Start</string>
     <string name="workout_stop">Stop</string>
-    <string name="workout_stopping">Stopping…</string>
+    <string name="workout_ramping_down">Stopping…</string>
     <string name="workout_hold_for_standby">Hold for standby</string>
     <string name="workout_hold_to_wake">Hold to wake</string>
     <string name="workout_power">Wake the treadmill</string>

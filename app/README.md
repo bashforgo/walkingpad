@@ -27,16 +27,16 @@ flowchart TD
     treadmill -->|"no status or phase yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
     treadmill -->|current| live["Live: controls work"]
-    lastSeen --> belt{"Belt"}
-    live --> belt
-    belt -->|"Phase.Standby"| standby["Standby: PowerButton"]
-    belt -->|"any other phase"| awake["Awake: Readouts, SpeedButtons, StartStopButton"]
-    awake --> startStop{"StartStop, from Phase"}
-    startStop -->|"Countdown(n)"| countdown["Countdown(n)"]
-    startStop -->|RampingDown| stopping["Stopping"]
-    startStop -->|Running| stop["Stop"]
-    startStop -->|"ready in manual"| start["Start"]
-    startStop -->|otherwise| unavailable["Unavailable"]
+    lastSeen --> treadmillView{"TreadmillView"}
+    live --> treadmillView
+    treadmillView -->|"Phase.Standby"| standby["Standby: PowerButton"]
+    treadmillView -->|"any other phase"| awake["Awake: Readouts, SpeedButtons, StartStopButton"]
+    awake --> startStopButtonState{"StartStopButtonState, from Phase"}
+    startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
+    startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
+    startStopButtonState -->|Running| stop["Stop"]
+    startStopButtonState -->|"ready in manual"| start["Start"]
+    startStopButtonState -->|otherwise| unavailable["Unavailable"]
 ```
 
 `Awake` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and

@@ -43,7 +43,7 @@ private val SELECTED_SPEED_HIDE_DELAY = 1.seconds
  */
 @Composable
 fun SpeedButtons(
-    belt: Belt.Awake,
+    treadmillView: TreadmillView.Awake,
     enabled: Boolean,
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
@@ -105,7 +105,7 @@ fun SpeedButtons(
         ) {
             Text(stringResource(direction.label), style = MaterialTheme.typography.displayMedium)
             if (popupOwner == direction) {
-                belt.selectedSpeed?.let { speed ->
+                treadmillView.selectedSpeed?.let { speed ->
                     PopupAbove(Modifier.padding(bottom = 8.dp)) { SelectedSpeed(speed) }
                 }
             }

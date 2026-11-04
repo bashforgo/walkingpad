@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
 
 /** The treadmill, live, with its controls. */
@@ -52,10 +51,10 @@ private fun WorkoutContent(
     modifier: Modifier = Modifier,
 ) {
     val treadmill = state.treadmill
-    val belt = when (treadmill) {
+    val treadmillView = when (treadmill) {
         TreadmillUiState.Unknown -> null
-        is TreadmillUiState.Live -> treadmill.belt
-        is TreadmillUiState.LastSeen -> treadmill.belt
+        is TreadmillUiState.Live -> treadmill.treadmillView
+        is TreadmillUiState.LastSeen -> treadmill.treadmillView
     }
     val isLive = treadmill is TreadmillUiState.Live
     Column(
@@ -63,19 +62,19 @@ private fun WorkoutContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         LinkIndicator(state.linkState)
-        when (belt) {
+        when (treadmillView) {
             null -> Unit
 
-            Belt.Standby -> PowerButton(
+            TreadmillView.Standby -> PowerButton(
                 enabled = isLive,
                 onPowerOn,
                 Modifier.weight(1f).fillMaxWidth(),
             )
 
-            is Belt.Awake -> {
-                Readouts(belt, Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA))
+            is TreadmillView.Awake -> {
+                Readouts(treadmillView, Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA))
                 BeltControls(
-                    belt,
+                    treadmillView,
                     enabled = isLive,
                     onStepSpeed,
                     onStepTargetSpeed,
@@ -125,7 +124,7 @@ private fun ReadyPreview() {
                 previewAwake.copy(
                     status = ready,
                     calories = null,
-                    startStop = StartStop.Start,
+                    startStopButtonState = StartStopButtonState.Start,
                     canChangeSpeed = false,
                 ),
             ),
@@ -136,7 +135,9 @@ private fun ReadyPreview() {
 @PreviewLightDark
 @Composable
 private fun StandbyPreview() {
-    WorkoutContentPreview(WorkoutUiState(LinkState.Up, TreadmillUiState.Live(Belt.Standby)))
+    WorkoutContentPreview(
+        WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.Standby)),
+    )
 }
 
 @PreviewLightDark

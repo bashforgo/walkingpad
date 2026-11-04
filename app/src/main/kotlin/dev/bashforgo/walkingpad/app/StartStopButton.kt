@@ -12,10 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 
-/** Shows [startStop]; [onTap] on a tap, [onLongPress] on a long press, both only if [enabled]. */
+/**
+ * Shows [startStopButtonState]; [onTap] on a tap, [onLongPress] on a long press, both only if
+ * [enabled].
+ */
 @Composable
 fun StartStopButton(
-    startStop: StartStop,
+    startStopButtonState: StartStopButtonState,
     enabled: Boolean,
     onTap: () -> Unit,
     onLongPress: () -> Unit,
@@ -33,17 +36,20 @@ fun StartStopButton(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val label = when (startStop) {
-                StartStop.Start -> stringResource(R.string.workout_start)
+            val label = when (startStopButtonState) {
+                StartStopButtonState.Start -> stringResource(R.string.workout_start)
 
-                StartStop.Stop -> stringResource(R.string.workout_stop)
+                StartStopButtonState.Stop -> stringResource(R.string.workout_stop)
 
-                is StartStop.Countdown ->
-                    stringResource(R.string.workout_countdown, startStop.numberOfSecondsToStart)
+                is StartStopButtonState.Countdown ->
+                    stringResource(
+                        R.string.workout_countdown,
+                        startStopButtonState.numberOfSecondsToStart,
+                    )
 
-                StartStop.Stopping -> stringResource(R.string.workout_stopping)
+                StartStopButtonState.RampingDown -> stringResource(R.string.workout_ramping_down)
 
-                StartStop.Unavailable -> stringResource(R.string.workout_no_value)
+                StartStopButtonState.Unavailable -> stringResource(R.string.workout_no_value)
             }
             Text(label, style = MaterialTheme.typography.displaySmall)
             Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
@@ -55,7 +61,7 @@ fun StartStopButton(
 @Composable
 private fun StartStopButtonPreview() = Theme {
     StartStopButton(
-        StartStop.Countdown(numberOfSecondsToStart = 2),
+        StartStopButtonState.Countdown(numberOfSecondsToStart = 2),
         enabled = false,
         onTap = {},
         onLongPress = {},

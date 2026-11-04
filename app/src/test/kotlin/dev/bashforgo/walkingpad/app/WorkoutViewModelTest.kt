@@ -80,9 +80,9 @@ class WorkoutViewModelTest {
             limits = null,
             targetSpeed = Speed(4.6),
         )
-        val belt = assertIs<TreadmillUiState.Live>(state.treadmill).belt
+        val treadmillView = assertIs<TreadmillUiState.Live>(state.treadmill).treadmillView
 
-        assertEquals(Speed(4.6), assertIs<Belt.Awake>(belt).selectedSpeed)
+        assertEquals(Speed(4.6), assertIs<TreadmillView.Awake>(treadmillView).selectedSpeed)
     }
 
     @Test
