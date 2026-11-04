@@ -74,12 +74,14 @@ class WorkoutRecordsTest {
         (parseNextRecord(frame) as NextRecord.Found).workoutRecord
 
     // Replies to each record request by its count byte.
-    private fun TestScope.fakePeripheral(status: ByteArray, records: Map<Byte, List<ByteArray>>) =
-        FakePeripheral(backgroundScope.coroutineContext) { request ->
-            when (request.command) {
-                STATUS_COMMAND_BYTE -> listOf(status)
-                RECORD_COMMAND_BYTE -> records[request[INDEX_OF_RECORD_REQUEST_BYTE]].orEmpty()
-                else -> emptyList()
-            }
+    private fun TestScope.fakePeripheral(
+        statusFrame: ByteArray,
+        records: Map<Byte, List<ByteArray>>,
+    ) = FakePeripheral(backgroundScope.coroutineContext) { request ->
+        when (request.command) {
+            STATUS_COMMAND_BYTE -> listOf(statusFrame)
+            RECORD_COMMAND_BYTE -> records[request[INDEX_OF_RECORD_REQUEST_BYTE]].orEmpty()
+            else -> emptyList()
         }
+    }
 }

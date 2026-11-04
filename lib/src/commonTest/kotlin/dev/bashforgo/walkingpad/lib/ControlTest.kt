@@ -197,8 +197,8 @@ class ControlTest {
     }
 
     // Replies to every A2 frame, poll or control, with this status, as the treadmill does.
-    private fun TestScope.fakePeripheral(status: ByteArray) =
+    private fun TestScope.fakePeripheral(statusFrame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request.command == STATUS_COMMAND_BYTE) listOf(status) else emptyList()
+            if (request.command == STATUS_COMMAND_BYTE) listOf(statusFrame) else emptyList()
         }
 }

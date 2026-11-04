@@ -3,13 +3,13 @@ package dev.bashforgo.walkingpad.lib.legacy
 import dev.bashforgo.walkingpad.lib.FakePeripheral
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.frames
-import dev.bashforgo.walkingpad.lib.frames.PARAMETERS_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.LEGACY_PARAMETERS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
-import dev.bashforgo.walkingpad.lib.frames.parametersRequest
-import dev.bashforgo.walkingpad.lib.frames.parseParameters
+import dev.bashforgo.walkingpad.lib.frames.legacyParametersRequest
+import dev.bashforgo.walkingpad.lib.frames.parseLegacyParameters
+import dev.bashforgo.walkingpad.lib.legacyParametersFrame
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import dev.bashforgo.walkingpad.lib.parametersFrame
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,8 +25,11 @@ class LegacyParametersTest {
 
         val parameters = peripheral.withConnection { unchecked.legacyParameters() }
 
-        assertEquals(Reply.Received(assertNotNull(parseParameters(parametersFrame))), parameters)
-        assertEquals(frames(parametersRequest), peripheral.writtenFrames)
+        assertEquals(
+            Reply.Received(assertNotNull(parseLegacyParameters(legacyParametersFrame))),
+            parameters,
+        )
+        assertEquals(frames(legacyParametersRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -37,7 +40,10 @@ class LegacyParametersTest {
             unchecked.setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)
         }
 
-        assertEquals(Reply.Received(assertNotNull(parseParameters(parametersFrame))), parameters)
+        assertEquals(
+            Reply.Received(assertNotNull(parseLegacyParameters(legacyParametersFrame))),
+            parameters,
+        )
         assertEquals(
             frames(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)),
             peripheral.writtenFrames,
@@ -59,6 +65,10 @@ class LegacyParametersTest {
     // Replies to every A6 frame with the parameters.
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request.command == PARAMETERS_COMMAND_BYTE) listOf(parametersFrame) else emptyList()
+            if (request.command == LEGACY_PARAMETERS_COMMAND_BYTE) {
+                listOf(legacyParametersFrame)
+            } else {
+                emptyList()
+            }
         }
 }

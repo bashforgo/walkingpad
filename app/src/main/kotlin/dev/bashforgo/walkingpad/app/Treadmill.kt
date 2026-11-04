@@ -106,7 +106,7 @@ object Treadmill {
 
     /** Sends [speed], kept within [limits], and keeps it as [TreadmillState.requestedSpeed]. */
     suspend fun setSpeed(speed: Speed, limits: Limits): Reply<Unit> {
-        mutableState.update { state -> state.copy(requestedSpeed = speed) }
+        mutableState.update { treadmillState -> treadmillState.copy(requestedSpeed = speed) }
         return request { connection -> connection.setSpeed(speed, limits) }
     }
 
@@ -136,14 +136,14 @@ private val mutableConnection = MutableStateFlow<Connection?>(null)
 
 // Every status goes through here, polled or a reply, so none that carries a key is missed.
 private fun observe(status: Status) {
-    mutableState.update { state -> state.after(status, Clock.System.now()) }
+    mutableState.update { treadmillState -> treadmillState.after(status, Clock.System.now()) }
 }
 
 // shortcut: the state flow conflates, so an unknown phase replaced within a moment can go
 // unlogged; log in observe() if one ever must not.
 private suspend fun logUnexpectedPhases() {
     mutableState
-        .map { state -> state.phase }
+        .map { treadmillState -> treadmillState.phase }
         .distinctUntilChanged()
         .filterIsInstance<Phase.Unknown>()
         .collect { phase -> logger.error { "Unexpected belt state: ${phase.beltState}" } }
@@ -174,7 +174,7 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
             launch { syncDeviceInfo(connection, statuses) }
             poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
                 .collect { propertyValues ->
-                    mutableState.update { state -> state.after(propertyValues) }
+                    mutableState.update { treadmillState -> treadmillState.after(propertyValues) }
                 }
         }
     }

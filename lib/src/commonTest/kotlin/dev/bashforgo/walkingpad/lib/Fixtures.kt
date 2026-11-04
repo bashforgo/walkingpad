@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.lib
 
 // Captured from the treadmill: its reply to the info request, followed by a B2 frame.
-internal val infoFrame = bytes("F8 A5 4D 52 49 15 08 78 05 00 00 00 00 1C 9D 09 1E 7D 84 FD")
-internal val recordId = bytes("F8 B2 05 19 6A E3 C5 BC 9E FD")
+internal val deviceInfoFrame = bytes("F8 A5 4D 52 49 15 08 78 05 00 00 00 00 1C 9D 09 1E 7D 84 FD")
+internal val recordIdFrame = bytes("F8 B2 05 19 6A E3 C5 BC 9E FD")
 
 // Captured from the treadmill, right after the info reply and record ID.
 internal val timeFrame = bytes("F8 B2 03 0D 02 48 0C FD")
@@ -11,7 +11,7 @@ internal val timeFrame = bytes("F8 B2 03 0D 02 48 0C FD")
 internal val connectReadFrame = bytes("F8 B2 0B 15 00 07 3C 18 78 16 00 09 1E 01 E3 FD")
 
 // Captured from the treadmill: its reply to setting MAX_SPEED to 12.0 km/h with B3.
-internal val maxSpeedEcho = bytes("F8 B2 02 18 78 44 FD")
+internal val maxSpeedFrame = bytes("F8 B2 02 18 78 44 FD")
 
 // Captured from the treadmill: its reply to reading STARTUP_TYPE alone.
 internal val startupTypeFrame = bytes("F8 B2 02 13 00 C7 FD")
@@ -50,7 +50,7 @@ internal val childLockFrame = bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 0
 internal val cooldownFrame = bytes("F8 A2 07 00 01 00 1C 25 00 02 E1 00 27 FF 23 00 00 00 17 FD")
 
 // Captured from the treadmill: its reply to the parameters query.
-internal val parametersFrame =
+internal val legacyParametersFrame =
     bytes("F8 A6 00 00 44 FD 00 78 28 00 02 07 00 00 3C 00 00 00 CC FD")
 
 // Captured from the treadmill: its reply to setting the startup speed to 3.5 km/h.
@@ -62,7 +62,7 @@ internal fun bytes(hex: String): ByteArray =
 
 internal fun value(hex: String) = bytes(hex).asList()
 
-internal fun rawValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
+internal fun rawPropertyValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
 
 // Captured from the treadmill: a sync of two one-minute walks, each ended with standby.
 internal val firstRecordFrame = bytes("F8 A7 6A E7 AA BE 00 4C 00 07 00 63 00 00 01 C3 00 01 DB FD")

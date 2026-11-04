@@ -14,13 +14,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The main screen: the link, and what the treadmill is doing. */
-data class WorkoutUiState(val linkState: LinkState, val treadmill: TreadmillUiState)
+data class WorkoutUiState(val linkState: LinkState, val treadmillUiState: TreadmillUiState)
 
 class WorkoutViewModel : ViewModel() {
     // Moved by a long press, sent on release.
     private val targetSpeed = MutableStateFlow<Speed?>(null)
 
-    val state: StateFlow<WorkoutUiState> =
+    val uiState: StateFlow<WorkoutUiState> =
         combine(
             Treadmill.linkState,
             Treadmill.state,

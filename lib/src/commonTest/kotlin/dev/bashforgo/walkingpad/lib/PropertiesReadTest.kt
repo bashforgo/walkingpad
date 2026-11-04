@@ -30,7 +30,7 @@ class PropertiesReadTest {
     private val wanted: Set<Property<*>> =
         setOf(Property.HANDRAIL, Property.MAX_SPEED, Property.INITIAL)
 
-    private val replies = MutableSharedFlow<ByteArray>()
+    private val frames = MutableSharedFlow<ByteArray>()
     private val requests = mutableListOf<Set<Property<*>>>()
 
     @Test
@@ -38,7 +38,7 @@ class PropertiesReadTest {
         assertEquals(
             REPLY_DELAY,
             testTimeSource.measureTime {
-                val all = rawValues(handrail, maxSpeed, initial)
+                val all = rawPropertyValues(handrail, maxSpeed, initial)
                 assertEquals(
                     Reply.Received(PropertyValues(all)),
                     read(backgroundScope, wanted) { listOf(all) },
@@ -51,9 +51,13 @@ class PropertiesReadTest {
     @Test
     fun mergesAReplySplitOverFramesAndDropsOthers() = runTest {
         assertEquals(
-            Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
+            Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed, initial))),
             read(backgroundScope, wanted) {
-                listOf(rawValues(handrail, mode), rawValues(maxSpeed), rawValues(initial))
+                listOf(
+                    rawPropertyValues(handrail, mode),
+                    rawPropertyValues(maxSpeed),
+                    rawPropertyValues(initial),
+                )
             },
         )
     }
@@ -61,10 +65,19 @@ class PropertiesReadTest {
     @Test
     fun asksAgainForTheMissingOnes() = runTest {
         assertEquals(
-            Reply.Received(PropertyValues(rawValues(handrail, maxSpeed, initial))),
+            Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed, initial))),
             read(backgroundScope, wanted) {
                 val isFirstRequest = requests.size == 1
-                listOf(if (isFirstRequest) rawValues(handrail, maxSpeed) else rawValues(initial))
+                listOf(
+                    if (isFirstRequest) {
+                        rawPropertyValues(
+                            handrail,
+                            maxSpeed,
+                        )
+                    } else {
+                        rawPropertyValues(initial)
+                    },
+                )
             },
         )
         assertEquals(listOf(wanted, setOf<Property<*>>(Property.INITIAL)), requests)
@@ -76,9 +89,9 @@ class PropertiesReadTest {
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
                 assertEquals(
-                    Reply.Received(PropertyValues(rawValues(handrail, maxSpeed))),
+                    Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed))),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
-                        listOf(rawValues(handrail, maxSpeed))
+                        listOf(rawPropertyValues(handrail, maxSpeed))
                     },
                 )
             },
@@ -117,23 +130,23 @@ class PropertiesReadTest {
         assertEquals(1, requests.size)
     }
 
-    // A fake treadmill: replies to each request with the frames [reply] gives, REPLY_DELAY later.
-    // Each request is [written].
+    // A fake treadmill: replies to each request with a frame per [rawPropertyValuesFor] entry,
+    // REPLY_DELAY later. Each request is [written].
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
         numberOfRetries: Int = 3,
         written: Reply<Unit> = Reply.Received(Unit),
-        reply: (Set<Property<*>>) -> List<RawPropertyValues>,
+        rawPropertyValuesFor: (Set<Property<*>>) -> List<RawPropertyValues>,
     ): Reply<PropertyValues> = readProperties(
-        replies,
+        frames,
         { request ->
             val asked = requested(request)
             requests += asked
-            val frames = reply(asked)
+            val rawPropertyValues = rawPropertyValuesFor(asked)
             scope.launch {
                 delay(REPLY_DELAY)
-                frames.forEach { values -> replies.emit(frame(values)) }
+                rawPropertyValues.forEach { values -> frames.emit(frame(values)) }
             }
             written
         },

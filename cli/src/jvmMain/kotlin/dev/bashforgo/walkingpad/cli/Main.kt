@@ -37,9 +37,9 @@ fun main(args: Array<String>) {
     )
     try {
         runUntilShutdown { cli.parse(args) }
-    } catch (e: CliktError) {
-        cli.echoFormattedHelp(e)
-        exitProcess(e.statusCode)
+    } catch (cause: CliktError) {
+        cli.echoFormattedHelp(cause)
+        exitProcess(cause.statusCode)
     }
 }
 

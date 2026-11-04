@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.calibrationStartFrame
 import dev.bashforgo.walkingpad.lib.childLockFrame
 import dev.bashforgo.walkingpad.lib.cooldownFrame
-import dev.bashforgo.walkingpad.lib.infoFrame
+import dev.bashforgo.walkingpad.lib.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -127,7 +127,7 @@ class StatusFrameTest {
 
     @Test
     fun ignoresOtherFramesForStatus() {
-        assertNull(parseStatus(infoFrame))
+        assertNull(parseStatus(deviceInfoFrame))
     }
 
     private fun statusWith(index: Int, value: Int): Status {

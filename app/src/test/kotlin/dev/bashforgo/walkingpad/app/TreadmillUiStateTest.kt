@@ -104,12 +104,12 @@ class TreadmillUiStateTest {
 
     @Test
     fun carriesTheSelectedSpeed() {
-        val treadmill = TreadmillUiState.fromTreadmillState(
+        val treadmillUiState = TreadmillUiState.fromTreadmillState(
             TreadmillState(walking, phase = Phase.Running, isStale = false),
             limits = null,
             selectedSpeed = Speed(4.2),
         )
-        val treadmillView = assertIs<TreadmillUiState.Live>(treadmill).treadmillView
+        val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
         assertEquals(Speed(4.2), assertIs<TreadmillView.Awake>(treadmillView).selectedSpeed)
     }
@@ -160,9 +160,9 @@ class TreadmillUiStateTest {
     }
 
     private fun awake(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Awake {
-        val treadmill = treadmillUiState(status, phase = phase)
+        val treadmillUiState = treadmillUiState(status, phase = phase)
         return assertIs<TreadmillView.Awake>(
-            assertIs<TreadmillUiState.Live>(treadmill).treadmillView,
+            assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView,
         )
     }
 

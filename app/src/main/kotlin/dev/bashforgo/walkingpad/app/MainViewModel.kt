@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.stateIn
 
 sealed interface MainUiState {
     /** No treadmill yet: the init screen. Its picker finds nothing while location is off. */
-    data class NotAssociated(val locationEnabled: Boolean) : MainUiState
+    data class NotAssociated(val isLocationEnabled: Boolean) : MainUiState
 
     /** Paired: the workout screen. */
     data object Associated : MainUiState
@@ -23,7 +23,7 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     private val macAddress = MutableStateFlow(application.associatedMacAddress())
 
     // Starts from the current values, so an associated app doesn't flash the init screen.
-    val state: StateFlow<MainUiState> =
+    val uiState: StateFlow<MainUiState> =
         combine(
             macAddress,
             application.locationEnabledChanges(),
@@ -42,5 +42,5 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     }
 }
 
-private fun mainUiState(macAddress: String?, locationEnabled: Boolean): MainUiState =
-    if (macAddress == null) MainUiState.NotAssociated(locationEnabled) else MainUiState.Associated
+private fun mainUiState(macAddress: String?, isLocationEnabled: Boolean): MainUiState =
+    if (macAddress == null) MainUiState.NotAssociated(isLocationEnabled) else MainUiState.Associated

@@ -9,7 +9,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
-internal const val PARAMETERS_COMMAND_BYTE: Byte = 0xA6.toByte()
+internal const val LEGACY_PARAMETERS_COMMAND_BYTE: Byte = 0xA6.toByte()
 private const val CALIBRATION: Byte = 2
 
 private const val QUERY: Byte = 0
@@ -17,23 +17,23 @@ private const val QUERY: Byte = 0
 /**
  * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [LegacyParameters] frame.
  */
-internal val parametersRequest: Request =
-    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
+internal val legacyParametersRequest: Request =
+    request(LEGACY_PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
 
 /** `F7 A6 02 00 00 00 01 A9 FD`: starts the belt calibration. */
 internal val calibrationStartRequest: Request =
-    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 1), Priority.CONTROL)
+    request(LEGACY_PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 1), Priority.CONTROL)
 
 /** `F7 A6 02 00 00 00 00 A8 FD`: ends the belt calibration. */
 internal val calibrationStopRequest: Request =
-    request(PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 0), Priority.CONTROL)
+    request(LEGACY_PARAMETERS_COMMAND_BYTE, byteArrayOf(CALIBRATION, 0, 0, 0, 0), Priority.CONTROL)
 
 /** `F7 A6 <key> 00 00 00 <value> CHK FD`. */
 internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T): Request {
     val code = parameter.encode(value)
     require(code <= UByte.MAX_VALUE) { "$parameter value doesn't fit in a frame: $value" }
     return request(
-        PARAMETERS_COMMAND_BYTE,
+        LEGACY_PARAMETERS_COMMAND_BYTE,
         byteArrayOf(parameter.key, 0, 0, 0, code.toByte()),
         Priority.SETTING,
     )
@@ -52,8 +52,8 @@ private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
  * The [LegacyParameters] in an `A6` frame, or null for any other frame.
  * The goal (bytes 2–5) and calibration (byte 6) are left out.
  */
-internal fun parseParameters(frame: ByteArray): LegacyParameters? =
-    if (frame.command == PARAMETERS_COMMAND_BYTE) {
+internal fun parseLegacyParameters(frame: ByteArray): LegacyParameters? =
+    if (frame.command == LEGACY_PARAMETERS_COMMAND_BYTE) {
         LegacyParameters(
             maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
             startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),

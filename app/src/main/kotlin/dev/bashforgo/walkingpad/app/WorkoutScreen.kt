@@ -22,9 +22,9 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 /** The treadmill, live, with its controls. */
 @Composable
 fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = viewModel()) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val workoutUiState by viewModel.uiState.collectAsStateWithLifecycle()
     WorkoutContent(
-        state,
+        workoutUiState,
         onStepSpeed = viewModel::stepSpeed,
         onStepTargetSpeed = viewModel::stepTargetSpeed,
         onSendTargetSpeed = viewModel::sendTargetSpeed,
@@ -44,7 +44,7 @@ fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = v
  */
 @Composable
 private fun WorkoutContent(
-    state: WorkoutUiState,
+    workoutUiState: WorkoutUiState,
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
     onSendTargetSpeed: () -> Unit,
@@ -56,18 +56,18 @@ private fun WorkoutContent(
     onPowerOn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val treadmill = state.treadmill
-    val treadmillView = when (treadmill) {
+    val treadmillUiState = workoutUiState.treadmillUiState
+    val treadmillView = when (treadmillUiState) {
         TreadmillUiState.Unknown -> null
-        is TreadmillUiState.Live -> treadmill.treadmillView
-        is TreadmillUiState.LastSeen -> treadmill.treadmillView
+        is TreadmillUiState.Live -> treadmillUiState.treadmillView
+        is TreadmillUiState.LastSeen -> treadmillUiState.treadmillView
     }
-    val isLive = treadmill is TreadmillUiState.Live
+    val isLive = treadmillUiState is TreadmillUiState.Live
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LinkIndicator(state.linkState)
+        LinkIndicator(workoutUiState.linkState)
         when (treadmillView) {
             null -> Unit
 
@@ -121,10 +121,10 @@ private fun WorkoutContent(
 private const val DIMMED_ALPHA = 0.38f
 
 @Composable
-private fun WorkoutContentPreview(state: WorkoutUiState) = Theme {
+private fun WorkoutContentPreview(workoutUiState: WorkoutUiState) = Theme {
     Surface {
         WorkoutContent(
-            state,
+            workoutUiState,
             onStepSpeed = { false },
             onStepTargetSpeed = { false },
             onSendTargetSpeed = {},

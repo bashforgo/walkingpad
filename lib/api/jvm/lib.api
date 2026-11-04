@@ -517,7 +517,7 @@ public final class dev/bashforgo/walkingpad/lib/model/WorkoutRecord {
 	public final fun getDuration-UwyO8pc ()J
 	public final fun getEnergy-Wmk1muo ()D
 	public final fun getNumberOfSteps-pVg5ArA ()I
-	public final fun getTime ()Lkotlin/time/Instant;
+	public final fun getStartedAt ()Lkotlin/time/Instant;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

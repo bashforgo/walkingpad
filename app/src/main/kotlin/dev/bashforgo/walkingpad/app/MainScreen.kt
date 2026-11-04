@@ -16,7 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewModel()) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val mainUiState by viewModel.uiState.collectAsStateWithLifecycle()
     // The association result comes through the CompanionDeviceManager callback instead.
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
@@ -27,7 +27,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
             // Without notifications the service still runs; only its notification is hidden.
             if (grants[Manifest.permission.BLUETOOTH_CONNECT] == true) viewModel.connect()
         }
-    if (state == MainUiState.Associated) {
+    if (mainUiState == MainUiState.Associated) {
         // Connects each time the app comes to the foreground; granted permissions return at
         // once.
         LifecycleStartEffect(Unit) {
@@ -41,7 +41,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
         }
     }
     MainContent(
-        state,
+        mainUiState,
         onPair = {
             viewModel.associate { intentSender ->
                 picker.launch(IntentSenderRequest.Builder(intentSender).build())
@@ -53,10 +53,16 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
 
 /** [MainScreen] without its launchers and effects; the workout screen previews on its own. */
 @Composable
-private fun MainContent(state: MainUiState, onPair: () -> Unit, modifier: Modifier = Modifier) {
+private fun MainContent(
+    mainUiState: MainUiState,
+    onPair: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(modifier) { padding ->
-        when (state) {
-            is MainUiState.NotAssociated -> InitScreen(state, onPair, Modifier.padding(padding))
+        when (mainUiState) {
+            is MainUiState.NotAssociated ->
+                InitScreen(mainUiState, onPair, Modifier.padding(padding))
+
             MainUiState.Associated -> WorkoutScreen(modifier = Modifier.padding(padding))
         }
     }
@@ -65,5 +71,5 @@ private fun MainContent(state: MainUiState, onPair: () -> Unit, modifier: Modifi
 @PreviewLightDark
 @Composable
 private fun MainContentPreview() = Theme {
-    MainContent(MainUiState.NotAssociated(locationEnabled = true), onPair = {})
+    MainContent(MainUiState.NotAssociated(isLocationEnabled = true), onPair = {})
 }

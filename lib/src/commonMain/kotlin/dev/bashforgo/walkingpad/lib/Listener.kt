@@ -12,16 +12,16 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /**
- * Hands a connection its [replies]: every reply frame, from one notification subscription. Kable
- * runs an observation's onSubscription action only for its first subscriber, so each request
- * subscribes here instead, before it writes.
+ * Hands a connection its [frames]: every frame the treadmill sends, from one notification
+ * subscription. Kable runs an observation's onSubscription action only for its first subscriber,
+ * so each request subscribes here instead, before it writes.
  */
-internal class Listener(val replies: SharedFlow<ByteArray>)
+internal class Listener(val frames: SharedFlow<ByteArray>)
 
 private val logger = KotlinLogging.logger {}
 
 /**
- * Subscribes to notifications and emits every reply frame on the returned [Listener] while
+ * Subscribes to notifications and emits every frame on the returned [Listener] while
  * [connectionScope] lasts, suspending until subscribed. Clears [awaitingReply] at each frame.
  */
 internal suspend fun listener(
@@ -29,7 +29,7 @@ internal suspend fun listener(
     connectionScope: CoroutineScope,
     awaitingReply: MutableStateFlow<Boolean>,
 ): Listener {
-    val replies = MutableSharedFlow<ByteArray>()
+    val frames = MutableSharedFlow<ByteArray>()
     val listening = CompletableDeferred<Unit>()
     connectionScope.launch {
         walkingPad.peripheral.observe(NOTIFY_CHARACTERISTIC) { listening.complete(Unit) }
@@ -48,12 +48,12 @@ internal suspend fun listener(
                 }
                 awaitingReply.value = false
             }
-            .collect(replies)
+            .collect(frames)
     }.invokeOnCompletion { cause ->
         logger.debug { "Stopped listening: ${cause?.message ?: "notifications ended"}" }
         listening.completeExceptionally(cause ?: IllegalStateException("Stopped listening"))
     }
     listening.await()
     logger.debug { "Listening" }
-    return Listener(replies)
+    return Listener(frames)
 }

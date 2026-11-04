@@ -23,7 +23,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /**
- * A fake treadmill: each write gets the notifications [reply] gives as its reply on the notify
+ * A fake treadmill: each write gets the notifications [notificationsFor] gives on the notify
  * characteristic, later, as BLE does. A write [failure] picks fails instead. Without
  * [startsNotifying], observing never starts. With [failsToConnect], every connect fails.
  */
@@ -33,7 +33,7 @@ internal class FakePeripheral(
     private val failure: (ByteArray) -> Throwable? = { null },
     private val startsNotifying: Boolean = true,
     private val failsToConnect: Boolean = false,
-    private val reply: (ByteArray) -> List<ByteArray>,
+    private val notificationsFor: (ByteArray) -> List<ByteArray>,
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
     override val state = MutableStateFlow<State>(State.Disconnected())
@@ -94,7 +94,7 @@ internal class FakePeripheral(
         failure(data)?.let { cause -> throw cause }
         written += data
         connectionScope.launch {
-            reply(data).forEach { notification -> notifications.emit(notification) }
+            notificationsFor(data).forEach { notification -> notifications.emit(notification) }
         }
     }
 

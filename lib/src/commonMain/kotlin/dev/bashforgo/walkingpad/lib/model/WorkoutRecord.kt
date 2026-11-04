@@ -10,7 +10,7 @@ public data class WorkoutRecord(
      * When the workout started, on the treadmill's clock, which the last device info request set
      * to UTC. The same as [Property.RECORD_ID] during the workout.
      */
-    val time: Instant,
+    val startedAt: Instant,
     val duration: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,

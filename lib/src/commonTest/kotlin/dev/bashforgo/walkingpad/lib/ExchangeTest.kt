@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.runTest
 class ExchangeTest {
     @Test
     fun returnsTheFirstReplyParseAccepts() = runTest {
-        val walkingPad = walkingPad { listOf(parametersFrame, statusFrame) }
+        val walkingPad = walkingPad { listOf(legacyParametersFrame, statusFrame) }
 
         val status = walkingPad.withConnection { connection ->
             connection.exchange(statusRequest, ::parseStatus)
@@ -54,9 +54,9 @@ class ExchangeTest {
 
     private fun TestScope.walkingPad(
         throttleInterval: Duration = WalkingPad.DEFAULT_THROTTLE_INTERVAL,
-        reply: (ByteArray) -> List<ByteArray>,
+        notificationsFor: (ByteArray) -> List<ByteArray>,
     ) = WalkingPad(
-        FakePeripheral(backgroundScope.coroutineContext, reply = reply),
+        FakePeripheral(backgroundScope.coroutineContext, notificationsFor = notificationsFor),
         throttleInterval,
     )
 }

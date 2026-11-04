@@ -81,7 +81,7 @@ class LimitsTest {
             limitsOf(
                 deviceInfo,
                 PropertyValues(
-                    rawValues(
+                    rawPropertyValues(
                         Property.MAX_WALKING_SPEED to value("3C"),
                         Property.MAX_SPEED to value("78"),
                     ),
@@ -91,20 +91,20 @@ class LimitsTest {
     }
 
     // Captured: minimum speed 0.5 km/h.
-    private val deviceInfo = assertNotNull(parseDeviceInfo(infoFrame))
+    private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     private val handrailDown = maximumsWithHandrail("00")
 
     private fun deviceInfoWithMinimum(tenthsKmh: Int): DeviceInfo = assertNotNull(
         parseDeviceInfo(
-            infoFrame.copyOf().also { frame ->
+            deviceInfoFrame.copyOf().also { frame ->
                 frame[DEVICE_INFO_MINIMUM_SPEED] = tenthsKmh.toByte()
             },
         ),
     )
 
     private fun maximumsWithHandrail(handrail: String) = PropertyValues(
-        rawValues(
+        rawPropertyValues(
             Property.HANDRAIL to value(handrail),
             Property.MAX_WALKING_SPEED to value("3C"),
             Property.MAX_SPEED to value("78"),

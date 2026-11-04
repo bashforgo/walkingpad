@@ -80,7 +80,7 @@ class PropertyTest {
     }
 
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =
-        PropertyValues(rawValues(property to value(hex)))[property]
+        PropertyValues(rawPropertyValues(property to value(hex)))[property]
 
     private fun decoded(vararg frames: ByteArray) = PropertyValues(
         frames.map { frame ->

@@ -30,11 +30,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 
-private val speed = speedRequest(Speed(2.0))
-private val mode = modeRequest(Mode.MANUAL)
-private val unitWrite = propertyWriteRequest(Property.UNIT_SYSTEM, 0u)
-private val modeRead = propertiesRequest(setOf(Property.MODE))
-private val speedRead = propertiesRequest(setOf(Property.SPEED))
+private val speedRequest = speedRequest(Speed(2.0))
+private val modeRequest = modeRequest(Mode.MANUAL)
+private val unitSystemWriteRequest = propertyWriteRequest(Property.UNIT_SYSTEM, 0u)
+private val modeReadRequest = propertiesRequest(setOf(Property.MODE))
+private val speedReadRequest = propertiesRequest(setOf(Property.SPEED))
 
 // The test scheduler's clock and runCurrent are experimental test APIs.
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -50,11 +50,25 @@ class WriteQueueTest {
 
         walkingPad.withConnection { connection ->
             connection.enqueue(statusRequest)
-            enqueueAll(connection, modeRead, unitWrite, speed, speedRead, mode)
+            enqueueAll(
+                connection,
+                modeReadRequest,
+                unitSystemWriteRequest,
+                speedRequest,
+                speedReadRequest,
+                modeRequest,
+            )
         }
 
         assertEquals(
-            frames(statusRequest, speed, mode, unitWrite, modeRead, speedRead),
+            frames(
+                statusRequest,
+                speedRequest,
+                modeRequest,
+                unitSystemWriteRequest,
+                modeReadRequest,
+                speedReadRequest,
+            ),
             peripheral.writtenFrames,
         )
     }
@@ -81,14 +95,17 @@ class WriteQueueTest {
         walkingPad.withConnection { connection ->
             connection.enqueue(statusRequest)
             coroutineScope {
-                launch { connection.enqueue(modeRead) }
-                launch { connection.enqueue(speedRead) }
+                launch { connection.enqueue(modeReadRequest) }
+                launch { connection.enqueue(speedReadRequest) }
                 delay(100.milliseconds)
-                launch { connection.enqueue(speed) }
+                launch { connection.enqueue(speedRequest) }
             }
         }
 
-        assertEquals(frames(statusRequest, speed, modeRead, speedRead), peripheral.writtenFrames)
+        assertEquals(
+            frames(statusRequest, speedRequest, modeReadRequest, speedReadRequest),
+            peripheral.writtenFrames,
+        )
     }
 
     // Pacing
@@ -120,9 +137,9 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             delay(1000.milliseconds)
-            connection.enqueue(mode)
+            connection.enqueue(modeRequest)
         }
 
         assertEquals(listOf(0L, 1000L), writtenAt)
@@ -133,12 +150,12 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             val gaveUp = launch { connection.enqueue(statusRequest) }
             runCurrent()
             gaveUp.cancel()
-            connection.enqueue(unitWrite)
-            connection.enqueue(mode)
+            connection.enqueue(unitSystemWriteRequest)
+            connection.enqueue(modeRequest)
         }
 
         assertEquals(listOf(0L, 200L, 400L), writtenAt)
@@ -152,11 +169,11 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             List(2) { async { connection.enqueue(statusRequest) } }.awaitAll()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.writtenFrames)
+        assertEquals(frames(speedRequest, statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -178,7 +195,7 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             val gaveUp = launch { connection.enqueue(statusRequest) }
             val waits = async { connection.enqueue(statusRequest) }
             runCurrent()
@@ -186,7 +203,7 @@ class WriteQueueTest {
             waits.await()
         }
 
-        assertEquals(frames(speed, statusRequest), peripheral.writtenFrames)
+        assertEquals(frames(speedRequest, statusRequest), peripheral.writtenFrames)
     }
 
     // Giving up
@@ -197,14 +214,14 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             val gaveUp = List(2) { launch { connection.enqueue(statusRequest) } }
             runCurrent()
             gaveUp.forEach(Job::cancel)
-            connection.enqueue(mode)
+            connection.enqueue(modeRequest)
         }
 
-        assertEquals(frames(speed, mode), peripheral.writtenFrames)
+        assertEquals(frames(speedRequest, modeRequest), peripheral.writtenFrames)
     }
 
     // Failures
@@ -212,16 +229,16 @@ class WriteQueueTest {
     @Test
     fun repliesNoReplyOnlyToTheCallersOfAFailedWrite() = runTest {
         val peripheral = fakePeripheral { frame ->
-            IllegalStateException("BLE").takeIf { frame.contentEquals(speed.frame) }
+            IllegalStateException("BLE").takeIf { frame.contentEquals(speedRequest.frame) }
         }
         val walkingPad = WalkingPad(peripheral)
 
         walkingPad.withConnection { connection ->
-            assertEquals(Reply.NoReply, connection.enqueue(speed))
-            assertEquals(Reply.Received(Unit), connection.enqueue(mode))
+            assertEquals(Reply.NoReply, connection.enqueue(speedRequest))
+            assertEquals(Reply.Received(Unit), connection.enqueue(modeRequest))
         }
 
-        assertEquals(frames(mode), peripheral.writtenFrames)
+        assertEquals(frames(modeRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -229,8 +246,8 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
-            val queued = List(3) { async { connection.enqueue(modeRead) } }
+            connection.enqueue(speedRequest)
+            val queued = List(3) { async { connection.enqueue(modeReadRequest) } }
             runCurrent()
             walkingPad.disconnect()
             assertEquals(List(3) { Reply.Disconnected }, queued.awaitAll())
@@ -273,7 +290,7 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         val ended = walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             connection
         }
         runCurrent()
@@ -287,26 +304,26 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(peripheral)
 
         val ended = walkingPad.withConnection { connection ->
-            connection.enqueue(speed)
+            connection.enqueue(speedRequest)
             connection
         }
         runCurrent()
         walkingPad.withConnection { connection ->
-            ended.enqueue(unitWrite)
-            connection.enqueue(mode)
+            ended.enqueue(unitSystemWriteRequest)
+            connection.enqueue(modeRequest)
         }
 
-        assertEquals(frames(speed, mode), peripheral.writtenFrames)
+        assertEquals(frames(speedRequest, modeRequest), peripheral.writtenFrames)
     }
 
     @Test
     fun repliesDisconnectedWhenTheLinkDropsDuringAWrite() = runTest {
         val peripheral = fakePeripheral { frame ->
-            NotConnectedException().takeIf { frame.contentEquals(speed.frame) }
+            NotConnectedException().takeIf { frame.contentEquals(speedRequest.frame) }
         }
 
         peripheral.withConnection {
-            assertEquals(Reply.Disconnected, enqueue(speed))
+            assertEquals(Reply.Disconnected, enqueue(speedRequest))
         }
     }
 

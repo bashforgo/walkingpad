@@ -20,7 +20,7 @@ class SetPropertyTest {
     fun setPropertyTakesTheTreadmillsReplyAsTheReadBack() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request.command == WRITE_PROPERTY_COMMAND_BYTE) {
-                listOf(maxSpeedEcho)
+                listOf(maxSpeedFrame)
             } else {
                 emptyList()
             }
@@ -145,9 +145,9 @@ class SetPropertyTest {
         SpeedSettingLimits(maxSpeed = limits, maxWalkingSpeed = limits, startupSpeed = limits)
     }
 
-    // Replies to every B1 frame with [reply], and nothing else.
-    private fun TestScope.fakePeripheral(reply: ByteArray) =
+    // Replies to every B1 frame with [frame], and nothing else.
+    private fun TestScope.fakePeripheral(frame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request.command == READ_PROPERTIES_COMMAND_BYTE) listOf(reply) else emptyList()
+            if (request.command == READ_PROPERTIES_COMMAND_BYTE) listOf(frame) else emptyList()
         }
 }

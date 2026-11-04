@@ -20,7 +20,7 @@ class DeviceInfoTest {
 
         val deviceInfo = peripheral.withConnection { deviceInfo() }
 
-        assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))), deviceInfo)
+        assertEquals(Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))), deviceInfo)
         assertEquals(
             listOf(STATUS_COMMAND_BYTE, DEVICE_INFO_COMMAND_BYTE),
             peripheral.writes.map(ByteArray::command),
@@ -30,7 +30,7 @@ class DeviceInfoTest {
     @Test
     fun asksWithNoWorkoutToEnd() = runTest {
         assertEquals(
-            Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))),
+            Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))),
             fakePeripheral(standbyFrame).withConnection { deviceInfo() },
         )
     }
@@ -49,18 +49,18 @@ class DeviceInfoTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         assertEquals(
-            Reply.Received(assertNotNull(parseDeviceInfo(infoFrame))),
+            Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))),
             peripheral.withConnection { unchecked.deviceInfo() },
         )
         assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }
 
-    // Replies to status polls with [status] and to device info requests with the device info.
-    private fun TestScope.fakePeripheral(status: ByteArray) =
+    // Replies to status polls with [statusFrame] and to device info requests with the device info.
+    private fun TestScope.fakePeripheral(statusFrame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {
-                STATUS_COMMAND_BYTE -> listOf(status)
-                DEVICE_INFO_COMMAND_BYTE -> listOf(infoFrame)
+                STATUS_COMMAND_BYTE -> listOf(statusFrame)
+                DEVICE_INFO_COMMAND_BYTE -> listOf(deviceInfoFrame)
                 else -> emptyList()
             }
         }

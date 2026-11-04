@@ -39,7 +39,7 @@ public suspend fun Connection.properties(
     require(properties.isNotEmpty()) { "No properties to read" }
     require(numberOfRetries >= 0) { "Retries must not be negative: $numberOfRetries" }
     return readProperties(
-        listener.replies,
+        listener.frames,
         this::enqueue,
         properties,
         numberOfRetries,
@@ -52,24 +52,24 @@ private val REPLY_TIMEOUT = 1.seconds
 
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
- * [replies]. Every frame that comes during the read fills in values, whichever request it
+ * [frames]. Every frame that comes during the read fills in values, whichever request it
  * replies to. Each round asks for all properties still missing, in as few requests as fit; each
  * request waits until its properties are in, or for [replyTimeout]; one not written doesn't wait.
  * After the first round, up to [numberOfRetries] more. [Reply.NoReply] if no `B2` frame comes at
  * all, [Reply.Disconnected] as soon as the connection ends.
  */
 internal suspend fun readProperties(
-    replies: Flow<ByteArray>,
+    frames: Flow<ByteArray>,
     enqueue: suspend (Request) -> Reply<Unit>,
     properties: Set<Property<*>>,
     numberOfRetries: Int,
     replyTimeout: Duration,
 ): Reply<PropertyValues> = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
-    // Undispatched, so it subscribes to the replies before the first request goes out.
+    // Undispatched, so it subscribes to the frames before the first request goes out.
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
-        replies.mapNotNull(::parseProperties).collect { reply ->
-            values.update { reported -> reported + reply }
+        frames.mapNotNull(::parseProperties).collect { rawPropertyValues ->
+            values.update { reported -> reported + rawPropertyValues }
         }
     }
 

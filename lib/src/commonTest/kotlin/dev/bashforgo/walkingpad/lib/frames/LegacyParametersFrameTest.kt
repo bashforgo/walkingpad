@@ -3,12 +3,12 @@ package dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
+import dev.bashforgo.walkingpad.lib.legacyParametersFrame
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import dev.bashforgo.walkingpad.lib.parametersFrame
 import dev.bashforgo.walkingpad.lib.startupSpeedWriteFrame
 import dev.bashforgo.walkingpad.lib.statusFrame
 import kotlin.test.Test
@@ -17,10 +17,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
-class ParametersFrameTest {
+class LegacyParametersFrameTest {
     @Test
-    fun parametersRequestAsksForAll() {
-        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), parametersRequest.frame)
+    fun legacyParametersRequestAsksForAll() {
+        assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), legacyParametersRequest.frame)
     }
 
     @Test
@@ -94,7 +94,7 @@ class ParametersFrameTest {
     }
 
     @Test
-    fun parsesParametersFrame() {
+    fun parsesLegacyParametersFrame() {
         assertEquals(
             LegacyParameters(
                 maxSpeed = Speed(12.0),
@@ -106,17 +106,17 @@ class ParametersFrameTest {
                 unitSystem = UnitSystem.METRIC,
                 maxWalkingSpeed = Speed(6.0),
             ),
-            parseParameters(parametersFrame),
+            parseLegacyParameters(legacyParametersFrame),
         )
     }
 
     @Test
     fun replyToAWriteHoldsTheNewValue() {
-        assertEquals(Speed(3.5), parseParameters(startupSpeedWriteFrame)?.startupSpeed)
+        assertEquals(Speed(3.5), parseLegacyParameters(startupSpeedWriteFrame)?.startupSpeed)
     }
 
     @Test
     fun ignoresOtherFramesForParameters() {
-        assertNull(parseParameters(statusFrame))
+        assertNull(parseLegacyParameters(statusFrame))
     }
 }

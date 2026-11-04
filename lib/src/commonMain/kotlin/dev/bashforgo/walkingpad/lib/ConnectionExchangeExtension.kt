@@ -27,7 +27,7 @@ internal suspend fun <T : Any> Connection.exchange(
     timeout: Duration = EXCHANGE_TIMEOUT,
 ): Reply<T> = coroutineScope {
     val parsed = async(start = CoroutineStart.UNDISPATCHED) {
-        listener.replies.mapNotNull(parse).first()
+        listener.frames.mapNotNull(parse).first()
     }
     enqueue(request)
         .mapNotNull { withTimeoutOrNull(timeout) { parsed.await() } }

@@ -168,10 +168,10 @@ class LinkTest {
 
     private fun TestScope.fakePeripheral(
         failsToConnect: Boolean = false,
-        reply: (ByteArray) -> List<ByteArray>,
+        notificationsFor: (ByteArray) -> List<ByteArray>,
     ) = FakePeripheral(
         backgroundScope.coroutineContext,
         failsToConnect = failsToConnect,
-        reply = reply,
+        notificationsFor = notificationsFor,
     )
 }

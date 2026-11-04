@@ -28,8 +28,8 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
             echo("Setting $parameter to $value")
             try {
                 echo(connection.unchecked.setLegacyParameter(parameter, value).orFail())
-            } catch (e: IllegalArgumentException) {
-                throw CliktError(e.message, e)
+            } catch (cause: IllegalArgumentException) {
+                throw CliktError(cause.message, cause)
             }
         }
         set(LegacyParameter.MAX_SPEED, maxSpeed)

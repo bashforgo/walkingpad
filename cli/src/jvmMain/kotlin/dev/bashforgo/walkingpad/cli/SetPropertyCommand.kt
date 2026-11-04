@@ -29,8 +29,8 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
             if (value == null) return
             val reported = try {
                 connection.unchecked.setProperty(property, value)
-            } catch (e: IllegalArgumentException) {
-                throw CliktError(e.message, e)
+            } catch (cause: IllegalArgumentException) {
+                throw CliktError(cause.message, cause)
             }
             val text = if (reported == Reply.NoReply) "not reported" else reported.orFail()
             echo("$property = $text")

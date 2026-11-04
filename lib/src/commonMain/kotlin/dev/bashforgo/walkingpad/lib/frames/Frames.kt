@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.transform
 
 /**
- * The valid reply frames in a stream of notifications. A notification can hold several frames
+ * The valid frames in a stream of notifications. A notification can hold several frames
  * (the treadmill sends `A5` and `B2` in one), so frames are reassembled byte by byte.
  */
 internal fun Flow<ByteArray>.frames(): Flow<ByteArray> =
@@ -27,18 +27,18 @@ private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteA
     }
 }
 
-private const val REPLY_START: Byte = 0xF8.toByte()
+private const val FRAME_START: Byte = 0xF8.toByte()
 private const val PROPERTY_VALUES_OVERHEAD = 5
 private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
-// Drops what can't start a frame: a start byte followed by no reply command (one cut off at
+// Drops what can't start a frame: a start byte followed by no frame command (one cut off at
 // the end of a notification, whose next one starts a new frame), or a buffer past its length.
 private tailrec fun resync(buffer: List<Byte>): List<Byte> {
-    val start = buffer.dropWhile { byte -> byte != REPLY_START }
+    val start = buffer.dropWhile { byte -> byte != FRAME_START }
     val command = start.command
-    val isReply = command == null || command in REPLY_COMMANDS
+    val isFrameCommand = command == null || command in FRAME_COMMANDS
     val fitsLength = start.size <= (getExpectedLength(start) ?: MAX_LENGTH)
-    return if (isReply && fitsLength) start else resync(start.drop(1))
+    return if (isFrameCommand && fitsLength) start else resync(start.drop(1))
 }
 
 private const val MIN_LENGTH = 4
@@ -48,13 +48,13 @@ private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
     buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
     buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
 
-private val FIXED_LENGTH_REPLIES = setOf(
+private val FIXED_LENGTH_COMMANDS = setOf(
     STATUS_COMMAND_BYTE,
     DEVICE_INFO_COMMAND_BYTE,
-    PARAMETERS_COMMAND_BYTE,
+    LEGACY_PARAMETERS_COMMAND_BYTE,
     RECORD_COMMAND_BYTE,
 )
-private val REPLY_COMMANDS = FIXED_LENGTH_REPLIES + PROPERTY_VALUES_COMMAND_BYTE
+private val FRAME_COMMANDS = FIXED_LENGTH_COMMANDS + PROPERTY_VALUES_COMMAND_BYTE
 private const val FIXED_LENGTH = 20
 
 // A-frame lengths are fixed. B2 (`F8 B2 N … CHK FD`) carries N payload bytes; seen on the
@@ -62,7 +62,7 @@ private const val FIXED_LENGTH = 20
 private fun getExpectedLength(buffer: List<Byte>): Int? {
     val command = buffer.command ?: return null
     return when (command) {
-        in FIXED_LENGTH_REPLIES -> FIXED_LENGTH
+        in FIXED_LENGTH_COMMANDS -> FIXED_LENGTH
 
         PROPERTY_VALUES_COMMAND_BYTE -> buffer.getOrNull(2)?.let { payloadLength ->
             payloadLength.toUByte().toInt() + PROPERTY_VALUES_OVERHEAD

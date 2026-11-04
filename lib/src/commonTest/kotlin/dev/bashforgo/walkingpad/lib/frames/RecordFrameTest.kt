@@ -36,7 +36,7 @@ class RecordFrameTest {
         assertEquals(
             NextRecord.Found(
                 WorkoutRecord(
-                    time = Instant.parse("2026-11-01T20:59:42Z"),
+                    startedAt = Instant.parse("2026-11-01T20:59:42Z"),
                     duration = 69.seconds,
                     distance = Distance(60u),
                     numberOfSteps = 82u,

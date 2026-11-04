@@ -79,16 +79,18 @@ class TreadmillStateTest {
 
     @Test
     fun keepsCountingDownForAStepOfCountdown1() {
-        val state = TreadmillState().after(countdown1, start).after(countdown1, start + 1.seconds)
+        val treadmillState =
+            TreadmillState().after(countdown1, start).after(countdown1, start + 1.seconds)
 
-        assertEquals(Phase.Countdown(1), state.phase)
+        assertEquals(Phase.Countdown(1), treadmillState.phase)
     }
 
     @Test
     fun coolsDownWhileCountdown1IsHeld() {
-        val state = TreadmillState().after(countdown1, start).after(countdown1, start + 5.seconds)
+        val treadmillState =
+            TreadmillState().after(countdown1, start).after(countdown1, start + 5.seconds)
 
-        assertEquals(Phase.Cooldown, state.phase)
+        assertEquals(Phase.Cooldown, treadmillState.phase)
     }
 
     @Test
@@ -105,70 +107,70 @@ class TreadmillStateTest {
 
     @Test
     fun keepsCoolingDownInStandbyMode() {
-        val state = TreadmillState()
+        val treadmillState = TreadmillState()
             .after(countdown1, start)
             .after(countdown1.copy(mode = Mode.STANDBY), start + 5.seconds)
 
-        assertEquals(Phase.Cooldown, state.phase)
+        assertEquals(Phase.Cooldown, treadmillState.phase)
     }
 
     @Test
     fun timesCountdown1AfreshEachTime() {
-        val state = TreadmillState()
+        val treadmillState = TreadmillState()
             .after(countdown1, start)
             .after(walking, start + 1.seconds)
             .after(countdown1, start + 10.minutes)
 
-        assertEquals(Phase.Countdown(1), state.phase)
+        assertEquals(Phase.Countdown(1), treadmillState.phase)
     }
 
     @Test
     fun forgetsTheCountdownOnALinkChange() {
-        val state = TreadmillState()
+        val treadmillState = TreadmillState()
             .after(countdown1, start)
             .afterLinkChange()
             .after(countdown1, start + 10.minutes)
 
-        assertEquals(Phase.Countdown(1), state.phase)
+        assertEquals(Phase.Countdown(1), treadmillState.phase)
     }
 
     @Test
     fun forgetsTheRampDownOnALinkChange() {
-        val state = TreadmillState()
+        val treadmillState = TreadmillState()
             .after(walking.copy(remoteKey = RemoteKey.STOP), start)
             .afterLinkChange()
             .after(walking, start + 10.minutes)
 
-        assertEquals(Phase.Running, state.phase)
+        assertEquals(Phase.Running, treadmillState.phase)
     }
 
     @Test
     fun forgetsTheRequestedSpeedOnALinkChange() {
-        val state = TreadmillState(requestedSpeed = Speed(4.0))
+        val treadmillState = TreadmillState(requestedSpeed = Speed(4.0))
             .afterLinkChange()
             .after(walking, start)
 
-        assertNull(state.requestedSpeed)
+        assertNull(treadmillState.requestedSpeed)
     }
 
     @Test
     fun keepsWhatWasLastSeenUntilTheFirstStatusOnALinkChange() {
-        val state = TreadmillState().after(walking, start).afterLinkChange()
+        val treadmillState = TreadmillState().after(walking, start).afterLinkChange()
 
-        assertEquals(walking, state.status)
-        assertEquals(Phase.Running, state.phase)
+        assertEquals(walking, treadmillState.status)
+        assertEquals(Phase.Running, treadmillState.phase)
     }
 
     @Test
     fun keepsThePropertyValuesOnALinkChange() {
         val propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage)
-        val state = TreadmillState()
+        val treadmillState = TreadmillState()
             .after(walking, start)
             .after(propertyValues)
             .afterLinkChange()
             .after(walking, start)
 
-        assertEquals(propertyValues, state.propertyValues)
+        assertEquals(propertyValues, treadmillState.propertyValues)
     }
 
     @Test
@@ -223,8 +225,8 @@ class TreadmillStateTest {
     // One status a second, as polled.
     private fun phases(vararg statuses: Status): List<Phase?> = statuses
         .withIndex()
-        .runningFold(TreadmillState()) { state, (index, status) ->
-            state.after(status, start + index.seconds)
+        .runningFold(TreadmillState()) { treadmillState, (index, status) ->
+            treadmillState.after(status, start + index.seconds)
         }
         .drop(1)
         .map(TreadmillState::phase)

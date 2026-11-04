@@ -53,7 +53,7 @@ class WorkoutViewModelTest {
 
     @Test
     fun selectsTheTargetSpeedOverTheRequestedOne() {
-        val state = workoutUiState(
+        val workoutUiState = workoutUiState(
             LinkState.Up,
             TreadmillState(
                 walking,
@@ -64,20 +64,21 @@ class WorkoutViewModelTest {
             limits = null,
             targetSpeed = Speed(4.6),
         )
-        val treadmillView = assertIs<TreadmillUiState.Live>(state.treadmill).treadmillView
+        val treadmillView =
+            assertIs<TreadmillUiState.Live>(workoutUiState.treadmillUiState).treadmillView
 
         assertEquals(Speed(4.6), assertIs<TreadmillView.Awake>(treadmillView).selectedSpeed)
     }
 
     @Test
     fun showsTheLastSeenWhileReconnecting() {
-        val state = workoutUiState(
+        val workoutUiState = workoutUiState(
             LinkState.Connecting,
             TreadmillState(walking, phase = Phase.Running),
             limits = null,
             targetSpeed = null,
         )
 
-        assertIs<TreadmillUiState.LastSeen>(state.treadmill)
+        assertIs<TreadmillUiState.LastSeen>(workoutUiState.treadmillUiState)
     }
 }

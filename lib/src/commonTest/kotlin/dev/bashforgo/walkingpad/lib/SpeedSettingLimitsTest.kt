@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 
 class SpeedSettingLimitsTest {
     // Captured: minimum speed 0.5 km/h, sport speed 12.0 km/h.
-    private val deviceInfo = assertNotNull(parseDeviceInfo(infoFrame))
+    private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     @Test
     fun followTheTreadmillsSpeedSettings() {
@@ -40,7 +40,7 @@ class SpeedSettingLimitsTest {
             speedSettingLimitsOf(
                 deviceInfo,
                 PropertyValues(
-                    rawValues(
+                    rawPropertyValues(
                         Property.MAX_SPEED to value("78"),
                         Property.MAX_WALKING_SPEED to value("3C"),
                     ),
@@ -50,7 +50,7 @@ class SpeedSettingLimitsTest {
     }
 
     private fun speedSettings(max: String, maxWalking: String) = PropertyValues(
-        rawValues(
+        rawPropertyValues(
             Property.MAX_SPEED to value(max),
             Property.MAX_WALKING_SPEED to value(maxWalking),
             Property.STARTUP_SPEED to value("28"),

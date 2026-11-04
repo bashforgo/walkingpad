@@ -33,8 +33,8 @@ internal class SpeedCommand :
         echo(limits)
         try {
             connection.setSpeed(speed, limits)
-        } catch (e: IllegalArgumentException) {
-            throw CliktError(e.message, e)
+        } catch (cause: IllegalArgumentException) {
+            throw CliktError(cause.message, cause)
         }
     } else {
         connection.unchecked.setSpeed(speed)

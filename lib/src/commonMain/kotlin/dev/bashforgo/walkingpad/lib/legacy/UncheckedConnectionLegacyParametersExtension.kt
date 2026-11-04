@@ -3,8 +3,8 @@ package dev.bashforgo.walkingpad.lib.legacy
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.exchange
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
-import dev.bashforgo.walkingpad.lib.frames.parametersRequest
-import dev.bashforgo.walkingpad.lib.frames.parseParameters
+import dev.bashforgo.walkingpad.lib.frames.legacyParametersRequest
+import dev.bashforgo.walkingpad.lib.frames.parseLegacyParameters
 import dev.bashforgo.walkingpad.lib.unchecked.UncheckedConnection
 
 /**
@@ -12,7 +12,7 @@ import dev.bashforgo.walkingpad.lib.unchecked.UncheckedConnection
  * Read-only.
  */
 public suspend fun UncheckedConnection.legacyParameters(): Reply<LegacyParameters> =
-    connection.exchange(parametersRequest, ::parseParameters)
+    connection.exchange(legacyParametersRequest, ::parseLegacyParameters)
 
 /**
  * Sets [parameter] to [value] with the legacy parameter command and returns the
@@ -23,4 +23,4 @@ public suspend fun <T> UncheckedConnection.setLegacyParameter(
     parameter: LegacyParameter<T>,
     value: T,
 ): Reply<LegacyParameters> =
-    connection.exchange(legacyParameterRequest(parameter, value), ::parseParameters)
+    connection.exchange(legacyParameterRequest(parameter, value), ::parseLegacyParameters)

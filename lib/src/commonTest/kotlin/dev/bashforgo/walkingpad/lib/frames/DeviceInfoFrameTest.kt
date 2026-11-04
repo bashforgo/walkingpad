@@ -1,10 +1,10 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.infoFrame
+import dev.bashforgo.walkingpad.lib.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.recordId
+import dev.bashforgo.walkingpad.lib.recordIdFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -30,12 +30,12 @@ class DeviceInfoFrameTest {
                 firmwareVersion = 9u,
                 protocolVersion = 30u,
             ),
-            parseDeviceInfo(infoFrame),
+            parseDeviceInfo(deviceInfoFrame),
         )
     }
 
     @Test
     fun ignoresOtherFramesForInfo() {
-        assertNull(parseDeviceInfo(recordId))
+        assertNull(parseDeviceInfo(recordIdFrame))
     }
 }

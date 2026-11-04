@@ -40,7 +40,7 @@ internal sealed interface NextRecord {
 }
 
 private val INDEXES_OF_RECORD_BYTES = 2..17
-private val INDEXES_OF_TIME_BYTES = 2..5
+private val INDEXES_OF_STARTED_AT_BYTES = 2..5
 private val INDEXES_OF_DURATION_BYTES = 6..7
 private val INDEXES_OF_DISTANCE_BYTES = 8..9
 private val INDEXES_OF_NUMBER_OF_STEPS_BYTES = 10..11
@@ -58,7 +58,7 @@ internal fun parseNextRecord(frame: ByteArray): NextRecord? = when {
 
     else -> NextRecord.Found(
         WorkoutRecord(
-            time = Instant.fromBytes(frame.slice(INDEXES_OF_TIME_BYTES)),
+            startedAt = Instant.fromBytes(frame.slice(INDEXES_OF_STARTED_AT_BYTES)),
             duration = Duration.fromBytes(frame.slice(INDEXES_OF_DURATION_BYTES)),
             distance = Distance.fromBytes(frame.slice(INDEXES_OF_DISTANCE_BYTES)),
             numberOfSteps = UInt.fromBytes(frame.slice(INDEXES_OF_NUMBER_OF_STEPS_BYTES)),

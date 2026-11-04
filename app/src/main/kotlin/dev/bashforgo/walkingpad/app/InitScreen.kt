@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 /** First run, or no association: one action that pairs the treadmill. */
 @Composable
 fun InitScreen(
-    state: MainUiState.NotAssociated,
+    mainUiState: MainUiState.NotAssociated,
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -33,7 +33,7 @@ fun InitScreen(
             Text(stringResource(R.string.init_hint), textAlign = TextAlign.Center)
             Button(onClick = onPair) { Text(stringResource(R.string.init_pair)) }
         }
-        if (!state.locationEnabled) {
+        if (!mainUiState.isLocationEnabled) {
             Text(
                 stringResource(R.string.init_location_off),
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -47,11 +47,11 @@ fun InitScreen(
 @PreviewLightDark
 @Composable
 private fun InitScreenPreview() = Theme {
-    Surface { InitScreen(MainUiState.NotAssociated(locationEnabled = true), onPair = {}) }
+    Surface { InitScreen(MainUiState.NotAssociated(isLocationEnabled = true), onPair = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun InitScreenLocationOffPreview() = Theme {
-    Surface { InitScreen(MainUiState.NotAssociated(locationEnabled = false), onPair = {}) }
+    Surface { InitScreen(MainUiState.NotAssociated(isLocationEnabled = false), onPair = {}) }
 }

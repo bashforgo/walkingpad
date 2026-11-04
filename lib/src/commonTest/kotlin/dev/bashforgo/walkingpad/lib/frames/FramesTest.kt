@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.infoFrame
-import dev.bashforgo.walkingpad.lib.recordId
+import dev.bashforgo.walkingpad.lib.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.recordIdFrame
 import dev.bashforgo.walkingpad.lib.splitFrames
 import dev.bashforgo.walkingpad.lib.timeFrame
 import kotlin.test.Test
@@ -14,7 +14,11 @@ import kotlinx.coroutines.test.runTest
 class FramesTest {
     @Test
     fun splitsFramesSharingANotification() = runTest {
-        assertFrames(listOf(infoFrame, recordId, timeFrame), infoFrame + recordId, timeFrame)
+        assertFrames(
+            listOf(deviceInfoFrame, recordIdFrame, timeFrame),
+            deviceInfoFrame + recordIdFrame,
+            timeFrame,
+        )
     }
 
     @Test
@@ -24,12 +28,18 @@ class FramesTest {
 
     @Test
     fun joinsAFrameSplitAcrossNotifications() = runTest {
-        assertFrames(listOf(infoFrame), infoFrame.copyOfRange(0, 7), infoFrame.copyOfRange(7, 20))
+        assertFrames(
+            listOf(deviceInfoFrame),
+            deviceInfoFrame.copyOfRange(0, 7),
+            deviceInfoFrame.copyOfRange(7, 20),
+        )
     }
 
     @Test
     fun skipsAFrameWithBadChecksum() = runTest {
-        val corrupt = infoFrame.copyOf().also { frame -> frame[18] = (frame[18] + 1).toByte() }
+        val corrupt = deviceInfoFrame.copyOf().also { frame ->
+            frame[18] = (frame[18] + 1).toByte()
+        }
         assertFrames(listOf(timeFrame), corrupt, timeFrame)
     }
 
