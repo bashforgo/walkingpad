@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.app.extensions.ceilDiv
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,8 +50,8 @@ class WorkoutViewModel : ViewModel() {
     }
 
     /**
-     * Steps the speed by [numberOfSteps] taps of 0.5 km/h, onto whole and half km/h, and sends it.
-     * Returns whether it's at a limit.
+     * Steps the speed by [numberOfSteps] taps of half the console's unit (km/h or mph), onto whole
+     * and half units, and sends it. Returns whether it's at a limit.
      */
     fun stepSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, TENTHS_PER_TAP) ?: return false
@@ -59,8 +60,8 @@ class WorkoutViewModel : ViewModel() {
     }
 
     /**
-     * Steps the target speed on screen by [numberOfSteps] of 0.1 km/h. Returns whether it's at a
-     * limit.
+     * Steps the target speed on screen by [numberOfSteps] of 0.1 of the console's unit. Returns
+     * whether it's at a limit.
      */
     fun stepTargetSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, tenthsPerStep = 1) ?: return false
@@ -94,7 +95,8 @@ class WorkoutViewModel : ViewModel() {
         val limits = Treadmill.limits.value
         if (treadmillState.isStale || status == null || limits == null) return null
         val speed = targetSpeed.value ?: treadmillState.requestedSpeed ?: status.speed
-        return limits.coerce(stepOnGrid(speed, numberOfSteps, tenthsPerStep)) to limits
+        val stepped = stepOnGrid(speed, numberOfSteps, tenthsPerStep, treadmillState.unitSystem)
+        return limits.coerce(stepped) to limits
     }
 
     private fun request(send: suspend () -> Reply<*>) {
@@ -105,20 +107,26 @@ class WorkoutViewModel : ViewModel() {
 private const val TENTHS_PER_TAP = 5
 
 /**
- * [speed] moved by [numberOfSteps] steps of [tenthsPerStep] tenths of a km/h (the
- * treadmill's resolution). The first step only
- * goes as far as the next multiple of the step: 3.3 goes up to 3.5 and down to 3.0 in steps of
- * 0.5 km/h.
+ * [speed] moved by [numberOfSteps] steps of [tenthsPerStep] tenths of [unitSystem]'s unit (km/h
+ * or mph), rounded to the treadmill's 0.1 km/h. The first step only goes as far as the next
+ * multiple of the step: 3.3 goes up to 3.5 and down to 3.0 in steps of 0.5.
  */
-internal fun stepOnGrid(speed: Speed, numberOfSteps: Int, tenthsPerStep: Int): Speed {
+internal fun stepOnGrid(
+    speed: Speed,
+    numberOfSteps: Int,
+    tenthsPerStep: Int,
+    unitSystem: UnitSystem,
+): Speed {
+    // Rounded, not floored: a speed sent from the mph grid is off it by up to 0.03 mph.
+    val tenths = speed.tenthsIn(unitSystem)
     // Onto the step grid on the side away from the direction of travel, then whole steps.
     val onGrid = if (numberOfSteps > 0) {
-        speed.tenths.floorDiv(tenthsPerStep)
+        tenths.floorDiv(tenthsPerStep)
     } else {
-        speed.tenths.ceilDiv(tenthsPerStep)
+        tenths.ceilDiv(tenthsPerStep)
     }
     val stepped = (onGrid + numberOfSteps) * tenthsPerStep
-    return Speed.ofTenths(stepped)
+    return Speed.ofTenths(stepped, unitSystem)
 }
 
 /**

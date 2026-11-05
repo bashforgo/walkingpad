@@ -302,6 +302,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Distance {
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (I)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()I
+	public static final fun valueIn-impl (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Energy {
@@ -431,13 +432,16 @@ public final class dev/bashforgo/walkingpad/lib/model/Speed {
 	public static final fun getTenths-impl (D)I
 	public fun hashCode ()I
 	public static fun hashCode-impl (D)I
+	public static final fun tenthsIn-impl (DLdev/bashforgo/walkingpad/lib/model/UnitSystem;)I
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (D)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()D
+	public static final fun valueIn-impl (DLdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Speed$Companion {
-	public final fun ofTenths-fquvtWA (I)D
+	public final fun ofTenths-OCDDtdU (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
+	public static synthetic fun ofTenths-OCDDtdU$default (Ldev/bashforgo/walkingpad/lib/model/Speed$Companion;ILdev/bashforgo/walkingpad/lib/model/UnitSystem;ILjava/lang/Object;)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/SpeedSettingLimits {

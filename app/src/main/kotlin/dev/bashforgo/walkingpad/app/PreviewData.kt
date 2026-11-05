@@ -40,6 +40,7 @@ internal val previewAwake = TreadmillView.Awake(
     startStopButtonState = StartStopButtonState.Stop,
     canChangeSpeed = true,
     selectedSpeed = null,
+    unitSystem = UnitSystem.METRIC,
 )
 
 internal val previewSettings = SettingsUiState(

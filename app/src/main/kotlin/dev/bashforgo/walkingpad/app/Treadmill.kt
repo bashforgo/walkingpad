@@ -218,8 +218,8 @@ private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
 
 // What's worth charting, and the record ID to file the workout under. Distance is there because
 // the treadmill sends calories only when distance is asked for too. The handrail, as moving it
-// sends nothing and auto mode needs it down. The read's retries ask again
-// for those left out; calories stay best effort.
+// sends nothing and auto mode needs it down. The unit system, for every speed and distance shown.
+// The read's retries ask again for those left out; calories stay best effort.
 private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.DISTANCE,
     Property.CALORIES,
@@ -227,6 +227,7 @@ private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.ELECTRIC_CURRENT,
     Property.RECORD_ID,
     Property.HANDRAIL,
+    Property.UNIT_SYSTEM,
 )
 
 // Each poll waits for its reply first, so a status comes about every 400 ms.

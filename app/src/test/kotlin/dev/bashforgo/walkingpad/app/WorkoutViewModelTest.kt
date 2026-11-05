@@ -7,6 +7,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -26,29 +27,41 @@ class WorkoutViewModelTest {
 
     @Test
     fun stepsByTenthsOfAKmh() {
-        assertEquals(Speed(3.8), stepOnGrid(Speed(3.5), 3, 1))
+        assertEquals(Speed(3.8), stepOnGrid(Speed(3.5), 3, 1, UnitSystem.METRIC))
     }
 
     @Test
     fun stepsFromASpeedOffTheGrid() {
         val offTheGrid = Speed(2.1000000000000005)
 
-        assertEquals(Speed(2.2), stepOnGrid(offTheGrid, 1, 1))
+        assertEquals(Speed(2.2), stepOnGrid(offTheGrid, 1, 1, UnitSystem.METRIC))
     }
 
     @Test
     fun tapsUpToTheNextHalfKmh() {
-        assertEquals(Speed(3.5), stepOnGrid(Speed(3.3), 1, 5))
+        assertEquals(Speed(3.5), stepOnGrid(Speed(3.3), 1, 5, UnitSystem.METRIC))
     }
 
     @Test
     fun tapsDownToTheNextHalfKmh() {
-        assertEquals(Speed(3.0), stepOnGrid(Speed(3.3), -1, 5))
+        assertEquals(Speed(3.0), stepOnGrid(Speed(3.3), -1, 5, UnitSystem.METRIC))
     }
 
     @Test
     fun tapsAFullStepFromAHalfKmh() {
-        assertEquals(Speed(4.0), stepOnGrid(Speed(3.5), 1, 5))
+        assertEquals(Speed(4.0), stepOnGrid(Speed(3.5), 1, 5, UnitSystem.METRIC))
+    }
+
+    @Test
+    fun tapsOntoHalfMphInImperial() {
+        // 4.0 km/h is 2.49 mph; 3.0 mph is 4.83 km/h.
+        assertEquals(Speed(4.8), stepOnGrid(Speed(4.0), 1, 5, UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun stepsByTenthsOfAMphFromASpeedOnTheMphGrid() {
+        // 4.0 km/h, sent for 2.5 mph, is 2.49 mph: floored, it would step back onto 2.5.
+        assertEquals(Speed(4.2), stepOnGrid(Speed(4.0), 1, 1, UnitSystem.IMPERIAL))
     }
 
     @Test

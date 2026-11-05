@@ -8,23 +8,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-
-private const val METERS_PER_KM = 1000
 
 /** The workout of an awake treadmill: speed, time, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) {
     val status = treadmillView.status
     val noValue = stringResource(R.string.workout_no_value)
+    val resources = LocalResources.current
+    val unitSystem = treadmillView.unitSystem
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            stringResource(R.string.workout_speed, status.speed.kmh),
+            speedText(resources, status.speed, unitSystem),
             style = MaterialTheme.typography.displayLarge,
         )
         val time = status.time.toComponents { hours, minutes, seconds, _ ->
@@ -32,10 +33,7 @@ fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) 
         }
         listOf(
             time,
-            stringResource(
-                R.string.workout_distance,
-                status.distance.meters.toDouble() / METERS_PER_KM,
-            ),
+            distanceText(resources, status.distance, unitSystem),
             stringResource(R.string.workout_steps, status.numberOfSteps),
             treadmillView.calories?.let { calories ->
                 stringResource(R.string.workout_calories, calories.kcal)

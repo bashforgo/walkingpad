@@ -106,7 +106,9 @@ fun SpeedButtons(
             Text(stringResource(direction.label), style = MaterialTheme.typography.displayMedium)
             if (popupOwner == direction) {
                 treadmillView.selectedSpeed?.let { speed ->
-                    PopupAbove(Modifier.padding(bottom = 8.dp)) { SelectedSpeed(speed) }
+                    PopupAbove(Modifier.padding(bottom = 8.dp)) {
+                        SelectedSpeed(speed, treadmillView.unitSystem)
+                    }
                 }
             }
         }

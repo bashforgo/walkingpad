@@ -222,7 +222,7 @@ class Notifier(
             else -> context.getString(
                 R.string.link_up_status,
                 phaseDescription(context.resources, phase),
-                status.speed.kmh,
+                speedText(context.resources, status.speed, treadmillState.unitSystem),
             )
         }
     }

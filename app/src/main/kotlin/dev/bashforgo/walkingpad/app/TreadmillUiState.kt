@@ -46,6 +46,7 @@ sealed interface TreadmillUiState {
                     startStopButtonState = StartStopButtonState.fromPhase(phase, status),
                     canChangeSpeed = phase == Phase.Running && limits != null && status.takesSpeed,
                     selectedSpeed = selectedSpeed,
+                    unitSystem = treadmillState.unitSystem,
                 )
             }
             return if (treadmillState.isStale) LastSeen(treadmillView) else Live(treadmillView)

@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /** Floats [content] centered above the layout it's emitted in, as [Popup] does. */
 @Composable
@@ -39,6 +40,8 @@ private object Above : PopupPositionProvider {
 private fun PopupAbovePreview() = Theme {
     Surface(modifier = Modifier.padding(top = 80.dp).size(240.dp), shape = CircleShape) {
         SoleActionButton(stringResource(R.string.workout_hold_to_wake), enabled = true)
-        PopupAbove(Modifier.padding(bottom = 8.dp)) { SelectedSpeed(previewStatus.speed) }
+        PopupAbove(Modifier.padding(bottom = 8.dp)) {
+            SelectedSpeed(previewStatus.speed, UnitSystem.METRIC)
+        }
     }
 }

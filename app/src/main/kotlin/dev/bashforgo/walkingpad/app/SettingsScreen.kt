@@ -93,6 +93,11 @@ fun SettingsScreen(
         onPanelChange = { panel ->
             viewModel.setSetting(Property.PANEL, panel) { copy(panel = panel) }
         },
+        onUnitSystemChange = { unitSystem ->
+            viewModel.setSetting(Property.UNIT_SYSTEM, unitSystem) {
+                copy(unitSystem = unitSystem)
+            }
+        },
         onOpenAdvancedSettings = onOpenAdvancedSettings,
         onRequestDeviceInfoNow = viewModel::requestDeviceInfoNow,
         onClose = onClose,
@@ -115,6 +120,7 @@ private fun SettingsContent(
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
+    onUnitSystemChange: (UnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     onRequestDeviceInfoNow: () -> Unit,
     onClose: () -> Unit,
@@ -138,6 +144,7 @@ private fun SettingsContent(
                 onSensitivityChange,
                 onChildLockChange,
                 onPanelChange,
+                onUnitSystemChange,
                 onOpenAdvancedSettings,
                 Modifier
                     .weight(1f)
@@ -173,6 +180,7 @@ private fun SettingList(
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
+    onUnitSystemChange: (UnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -220,7 +228,8 @@ private fun SettingList(
             stringResource(R.string.settings_unit_system),
             UNIT_SYSTEM_OPTIONS,
             settingsUiState.unitSystem,
-            enabled = { false },
+            enabled = { canWrite },
+            onSelect = onUnitSystemChange,
         )
         OutlinedButton(onClick = onOpenAdvancedSettings, Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings_advanced))
@@ -251,21 +260,26 @@ private fun SpeedSettings(
     onMaxWalkingSpeedChange: (Speed) -> Unit,
     onMaxSpeedChange: (Speed) -> Unit,
 ) {
+    // The settings' own unit, so a change shows with its write.
+    val unitSystem = settingsUiState.unitSystem ?: UnitSystem.METRIC
     SpeedSettingSlider(
         stringResource(R.string.settings_startup_speed),
         settingsUiState.startupSpeed,
+        unitSystem,
         enabled = enabled,
         onValueChange = onStartupSpeedChange,
     )
     SpeedSettingSlider(
         stringResource(R.string.settings_max_walking_speed),
         settingsUiState.maxWalkingSpeed,
+        unitSystem,
         enabled = enabled,
         onValueChange = onMaxWalkingSpeedChange,
     )
     SpeedSettingSlider(
         stringResource(R.string.settings_max_speed),
         settingsUiState.maxSpeed,
+        unitSystem,
         enabled = enabled,
         onValueChange = onMaxSpeedChange,
     )
@@ -300,6 +314,7 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
             onSensitivityChange = {},
             onChildLockChange = {},
             onPanelChange = {},
+            onUnitSystemChange = {},
             onOpenAdvancedSettings = {},
             onRequestDeviceInfoNow = {},
             onClose = {},

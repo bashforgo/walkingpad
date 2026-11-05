@@ -4,6 +4,7 @@ import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /** What the treadmill shows. */
 sealed interface TreadmillView {
@@ -22,7 +23,7 @@ sealed interface TreadmillView {
     /**
      * Awake. [calories] is null until the treadmill reports it; [selectedSpeed] is
      * the speed a long press is moving, not sent yet, or else the last one sent while the belt
-     * still follows it.
+     * still follows it. Speeds and distances show in [unitSystem]'s units.
      */
     data class Awake(
         val status: Status,
@@ -30,5 +31,6 @@ sealed interface TreadmillView {
         val startStopButtonState: StartStopButtonState,
         val canChangeSpeed: Boolean,
         val selectedSpeed: Speed?,
+        val unitSystem: UnitSystem,
     ) : TreadmillView
 }

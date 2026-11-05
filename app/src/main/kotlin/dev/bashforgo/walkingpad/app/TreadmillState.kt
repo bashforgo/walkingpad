@@ -1,11 +1,13 @@
 package dev.bashforgo.walkingpad.app
 
+import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -26,6 +28,10 @@ data class TreadmillState(
     val countdown1Since: Instant? = null,
     val isStale: Boolean = true,
 ) {
+    /** The units the console shows, from the latest property poll; metric until known. */
+    val unitSystem: UnitSystem
+        get() = propertyValues?.get(Property.UNIT_SYSTEM) ?: UnitSystem.METRIC
+
     /**
      * This state after the link changed. Nothing from before it holds once the next status comes:
      * the belt may have stopped and started again unseen. Until then, it stays to show.

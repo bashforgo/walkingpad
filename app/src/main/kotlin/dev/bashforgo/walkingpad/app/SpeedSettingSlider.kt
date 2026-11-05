@@ -12,14 +12,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.math.roundToInt
 
 /**
  * [speedSetting], [label], in steps of 0.1 km/h within its limits, shown at both ends (a
- * placeholder until known).
+ * placeholder until known), in [unitSystem]'s unit.
  * [onValueChange] gets the new speed only on release. Disabled while the speed or its limits are
  * unknown, or allow one speed.
  */
@@ -27,6 +29,7 @@ import kotlin.math.roundToInt
 fun SpeedSettingSlider(
     label: String,
     speedSetting: SpeedSetting,
+    unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onValueChange: (Speed) -> Unit = {},
@@ -39,10 +42,7 @@ fun SpeedSettingSlider(
         Row {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Text(
-                (thumbSpeed ?: speed)?.let { speed ->
-                    stringResource(R.string.workout_speed, speed.kmh)
-                }
-                    ?: stringResource(R.string.workout_no_value),
+                speedOrNoValueText(thumbSpeed ?: speed, unitSystem),
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -66,20 +66,25 @@ fun SpeedSettingSlider(
         }
         // Shown before the limits are known too, so nothing shifts when they come.
         Row {
-            LimitText(limits?.minimumSpeed, Modifier.weight(1f))
-            LimitText(limits?.maximumSpeed)
+            LimitText(limits?.minimumSpeed, unitSystem, Modifier.weight(1f))
+            LimitText(limits?.maximumSpeed, unitSystem)
         }
     }
 }
 
 @Composable
-private fun LimitText(limit: Speed?, modifier: Modifier = Modifier) {
+private fun LimitText(limit: Speed?, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
     Text(
-        limit?.let { speed -> stringResource(R.string.workout_speed, speed.kmh) }
-            ?: stringResource(R.string.workout_no_value),
+        speedOrNoValueText(limit, unitSystem),
         modifier,
         style = MaterialTheme.typography.bodySmall,
     )
+}
+
+@Composable
+private fun speedOrNoValueText(speed: Speed?, unitSystem: UnitSystem): String = when (speed) {
+    null -> stringResource(R.string.workout_no_value)
+    else -> speedText(LocalResources.current, speed, unitSystem)
 }
 
 @PreviewLightDark
@@ -89,6 +94,7 @@ private fun SpeedSettingSliderPreview() = Theme {
         SpeedSettingSlider(
             stringResource(R.string.settings_startup_speed),
             previewSettings.startupSpeed,
+            UnitSystem.METRIC,
         )
     }
 }

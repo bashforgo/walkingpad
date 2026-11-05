@@ -23,12 +23,16 @@
     <string name="workout_no_value">–</string>
     <!-- %1$.1f: km/h. -->
     <string name="workout_speed">%1$.1f km/h</string>
+    <!-- %1$.1f: mph. -->
+    <string name="workout_speed_mph">%1$.1f mph</string>
     <!-- %1$d: seconds before the belt starts. -->
     <string name="workout_countdown">%1$d</string>
     <!-- %1$d: hours, %2$02d: minutes, %3$02d: seconds. -->
     <string name="workout_time">%1$d:%2$02d:%3$02d</string>
     <!-- %1$.2f: km. -->
     <string name="workout_distance">%1$.2f km</string>
+    <!-- %1$.2f: miles. -->
+    <string name="workout_distance_miles">%1$.2f mi</string>
     <!-- %1$s: the number of steps. -->
     <string name="workout_steps">%1$s steps</string>
     <!-- %1$.0f: kcal. -->
@@ -103,8 +107,8 @@
     <string name="link_up">Connected</string>
     <string name="link_start">Start</string>
     <string name="link_stop">Stop</string>
-    <!-- %1$s: the phase below, %2$.1f: km/h. -->
-    <string name="link_up_status">%1$s, %2$.1f km/h</string>
+    <!-- %1$s: the phase below, %2$s: the speed. -->
+    <string name="link_up_status">%1$s, %2$s</string>
     <string name="link_phase_standby">Standby</string>
     <string name="link_phase_ready">Ready</string>
     <!-- %1$d: seconds before the belt starts. -->
