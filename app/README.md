@@ -46,7 +46,7 @@ flowchart TD
     startStopButtonState -->|otherwise| unavailable["Unavailable"]
 ```
 
-The settings screen's `SettingsUiState` comes from `Treadmill.state` (mode, belt state, handrail, `isStale`), the
+The settings screen's `SettingsUiState` comes from `Treadmill.state` (mode, `Phase`, handrail, `isStale`), the
 settings and their limits as last read, and whether the treadmill wants a device info request
 first.
 
@@ -59,11 +59,12 @@ flowchart TD
     needed -->|"every 2 s while NoReply"| read
     needed -->|"Sync: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
     shown -->|"a write: its value shown, every control off until the echo, kept as is"| shown
-    shown -->|"first top speed write while the belt runs"| toast["Toast: takes effect at the next start"]
+    shown -->|"first top speed write while Running or RampingDown"| toast["Toast: takes effect at the next start"]
     shown -->|"handrail up (property poll)"| handrailUp["Mode disabled, hint to fold the handrail down"]
     shown -->|"no echo, or another value"| read
     shown -->|isStale| dimmed["Dimmed, every control off"]
-    shown -->|"belt running"| running["Child lock disabled"]
+    shown -->|"Running or RampingDown"| running["Child lock disabled"]
+    shown -->|Cooldown| cooldown["Every control off"]
     running -->|"belt stopped"| shown
 ```
 

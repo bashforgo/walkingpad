@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
@@ -58,7 +57,7 @@ fun SettingsScreen(
     // The treadmill takes its top speeds when the belt starts, so one written while it runs
     // seems to do nothing; said once per visit.
     fun hintTopSpeed() {
-        if (wasTopSpeedHintShown || settingsUiState.beltState != BeltState.RUNNING) return
+        if (wasTopSpeedHintShown || settingsUiState.phase !in BELT_RUNNING_PHASES) return
         Toast.makeText(context, R.string.settings_top_speed_next_start, Toast.LENGTH_LONG).show()
         wasTopSpeedHintShown = true
     }
@@ -170,8 +169,10 @@ private fun SettingList(
     modifier: Modifier = Modifier,
 ) {
     // One write at a time. The settings wait for the device info; the mode doesn't, it's a
-    // control request.
-    val canSetMode = settingsUiState.isLive && !settingsUiState.isWriting
+    // control request. Nothing during the cooldown: what the treadmill does then is untested.
+    val canSetMode = settingsUiState.isLive &&
+        !settingsUiState.isWriting &&
+        settingsUiState.phase != Phase.Cooldown
     val canWrite = canSetMode && !settingsUiState.isDeviceInfoNeeded
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ModeSegmentedButton(
@@ -198,7 +199,7 @@ private fun SettingList(
             onMaxSpeedChange,
         )
         // The treadmill ignores it while the belt runs, also while it slows down.
-        val canSetChildLock = canWrite && settingsUiState.beltState != BeltState.RUNNING
+        val canSetChildLock = canWrite && settingsUiState.phase !in BELT_RUNNING_PHASES
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),
             CHILD_LOCK_OPTIONS,
@@ -265,6 +266,8 @@ private fun SpeedSettings(
         onValueChange = onMaxSpeedChange,
     )
 }
+
+private val BELT_RUNNING_PHASES: Set<Phase> = setOf(Phase.Running, Phase.RampingDown)
 
 private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
     Sensitivity.LOW to R.string.settings_sensitivity_low,

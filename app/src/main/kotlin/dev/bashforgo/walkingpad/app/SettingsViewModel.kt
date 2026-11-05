@@ -6,7 +6,6 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WritableProperty
-import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
@@ -27,7 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The settings screen: the link, the [mode] and [beltState] from the status, the [handrail] from
+ * The settings screen: the link, the [mode] from the status and the [phase], the [handrail] from
  * the property poll and the settings read on opening, each null until read. [isLive] while the status is current; [isDeviceInfoNeeded]
  * while the treadmill doesn't answer the read, or the device info for the speed limits is missing.
  * [isWriting] from a change until the treadmill's echo (or the read without one), while the
@@ -38,7 +37,7 @@ data class SettingsUiState(
     val isLive: Boolean,
     val isDeviceInfoNeeded: Boolean,
     val mode: Mode? = null,
-    val beltState: BeltState? = null,
+    val phase: Phase? = null,
     val handrail: Handrail? = null,
     val panel: Set<PanelReadout>? = null,
     val startupSpeed: SpeedSetting = SpeedSetting(),
@@ -149,7 +148,7 @@ internal fun settingsUiState(
     isLive = !treadmillState.isStale,
     isDeviceInfoNeeded,
     treadmillState.status?.mode,
-    treadmillState.status?.beltState,
+    treadmillState.phase,
     treadmillState.propertyValues?.get(Property.HANDRAIL),
     settings?.get(Property.PANEL),
     SpeedSetting(settings?.get(Property.STARTUP_SPEED), speedSettingLimits?.startupSpeed),
