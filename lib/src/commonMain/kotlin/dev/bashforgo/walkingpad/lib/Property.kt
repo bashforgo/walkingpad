@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.extensions.fromBoolean
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
+import dev.bashforgo.walkingpad.lib.extensions.toBytes
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -124,7 +125,10 @@ public open class Property<out T> internal constructor(
         public val HEART_RATE: Property<UInt> =
             Property("HEART_RATE", 0x0F, 1, decode = UInt::fromBytes)
 
-        /** While it is on, the treadmill ignores the remote and the start/stop toggle. */
+        /**
+         * While it is on, the treadmill ignores the remote and the start/stop toggle. Reads often
+         * leave it out; the status shows it reliably, as [Mode.CHILD_LOCK].
+         */
         public val CHILD_LOCK: WritableProperty<Boolean> =
             WritableProperty(
                 "CHILD_LOCK",
@@ -269,6 +273,13 @@ public class PropertyValues internal constructor(private val raw: RawPropertyVal
 
     /** The decoded value of [property], or null if the treadmill didn't report it. */
     public operator fun <T> get(property: Property<T>): T? = raw[property]?.let(property.decode)
+
+    /**
+     * These values with [property] at [value], as after the treadmill echoed a write of it
+     * (`Connection.setProperty`). Fails if [property] can't be set to [value].
+     */
+    public fun <T> with(property: WritableProperty<T>, value: T): PropertyValues =
+        PropertyValues(raw + (property to property.encode(value).toBytes(property.length).toList()))
 
     override fun equals(other: Any?): Boolean = other is PropertyValues && raw == other.raw
 

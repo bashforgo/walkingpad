@@ -1,0 +1,14 @@
+package dev.bashforgo.walkingpad.app
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/** A screen on the back stack, once the treadmill is paired. */
+@Serializable
+sealed interface Destination : NavKey {
+    @Serializable
+    data object Workout : Destination
+
+    @Serializable
+    data object Settings : Destination
+}

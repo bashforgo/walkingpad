@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,9 +23,13 @@ import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Speed
 
-/** The treadmill, live, with its controls. */
+/** The treadmill, live, with its controls; [onOpenSettings] from its settings button. */
 @Composable
-fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = viewModel()) {
+fun WorkoutScreen(
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WorkoutViewModel = viewModel(),
+) {
     val workoutUiState by viewModel.uiState.collectAsStateWithLifecycle()
     WorkoutContent(
         workoutUiState,
@@ -34,6 +42,7 @@ fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = v
         onTurnOffChildLock = viewModel::turnOffChildLock,
         onPowerOff = viewModel::powerOff,
         onPowerOn = viewModel::powerOn,
+        onOpenSettings = onOpenSettings,
         modifier = modifier,
     )
 }
@@ -54,6 +63,7 @@ private fun WorkoutContent(
     onTurnOffChildLock: () -> Unit,
     onPowerOff: () -> Unit,
     onPowerOn: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val treadmillUiState = workoutUiState.treadmillUiState
@@ -67,7 +77,10 @@ private fun WorkoutContent(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LinkIndicator(workoutUiState.linkState)
+        LinkBar(workoutUiState.linkState) {
+            // The error shows alone.
+            if (treadmillView !is TreadmillView.Error) SettingsButton(onOpenSettings)
+        }
         when (treadmillView) {
             null -> Unit
 
@@ -117,8 +130,15 @@ private fun WorkoutContent(
     }
 }
 
+@Composable
+private fun SettingsButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(Icons.Filled.Settings, stringResource(R.string.workout_settings))
+    }
+}
+
 /** Material's disabled alpha, for what was last seen before the link went down. */
-private const val DIMMED_ALPHA = 0.38f
+internal const val DIMMED_ALPHA = 0.38f
 
 @Composable
 private fun WorkoutContentPreview(workoutUiState: WorkoutUiState) = Theme {
@@ -134,6 +154,7 @@ private fun WorkoutContentPreview(workoutUiState: WorkoutUiState) = Theme {
             onTurnOffChildLock = {},
             onPowerOff = {},
             onPowerOn = {},
+            onOpenSettings = {},
         )
     }
 }

@@ -6,14 +6,16 @@ of the statuses (`TreadmillState.after`), with no FSM library.
 
 ## UI states
 
-What each screen shows is derived, never stored. `MainUiState` gates the app. The workout
-screen's `WorkoutUiState` combines `Treadmill`'s flows with the long press's target speed
-(`workoutUiState`), and every branch below is picked from that.
+What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a
+Navigation 3 back stack of `Destination`s holds the workout screen and, on top, the settings
+screen. The workout screen's `WorkoutUiState` combines `Treadmill`'s flows with the long press's
+target speed (`workoutUiState`), and every branch below is picked from that.
 
 ```mermaid
 flowchart TD
     main{"MainUiState"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
     main -->|"Associated (starts LinkService)"| workout["WorkoutScreen"]
+    workout -->|"settings button (not on Error); back"| settings["SettingsScreen"]
     workout --- inputs
     subgraph inputs ["workoutUiState(...)"]
         linkState["Treadmill.linkState"]
@@ -22,7 +24,7 @@ flowchart TD
         targetSpeed["WorkoutViewModel targetSpeed (long press)"]
     end
     inputs --> ui["WorkoutUiState"]
-    ui -->|linkState| indicator["LinkIndicator"]
+    ui -->|linkState| indicator["LinkBar: LinkIndicator, settings button"]
     ui -->|treadmill| treadmill{"TreadmillUiState"}
     treadmill -->|"no status or phase yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
@@ -42,6 +44,23 @@ flowchart TD
     startStopButtonState -->|Running| stop["Stop"]
     startStopButtonState -->|"ready in manual"| start["Start"]
     startStopButtonState -->|otherwise| unavailable["Unavailable"]
+```
+
+The settings screen's `SettingsUiState` comes from `Treadmill.state` (mode, `isStale`), the
+settings and their limits as last read, and whether the treadmill wants a device info request
+first.
+
+```mermaid
+flowchart TD
+    open["SettingsScreen opens, a link comes up, or the device info changes"] --> read["Treadmill.readSettings()"]
+    read -->|"Received, device info known"| shown["Settings shown, writable"]
+    read -->|"Received, no device info"| needed
+    read -->|NoReply| needed["isDeviceInfoNeeded: Sync prompt, settings disabled (mode stays)"]
+    needed -->|"every 2 s while NoReply"| read
+    needed -->|"Sync: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
+    shown -->|"a write: its value shown, every control off until the echo, kept as is"| shown
+    shown -->|"no echo, or another value"| read
+    shown -->|isStale| dimmed["Dimmed, every control off"]
 ```
 
 `Awake` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and

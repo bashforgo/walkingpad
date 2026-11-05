@@ -5,9 +5,11 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withTimeoutOrNull
@@ -19,18 +21,27 @@ private val EXCHANGE_TIMEOUT = 3.seconds
 
 /**
  * Sends [request] and returns the first reply [parse] accepts, or [Reply.NoReply] if none comes
- * within [timeout] of writing it. Listens from before sending, so a quick reply isn't missed.
+ * within [timeout] of writing it. Listens from before sending, so a quick reply isn't missed, but
+ * takes only frames received after the write: one that came while the request waited in the
+ * queue replies to an earlier request.
  */
 internal suspend fun <T : Any> Connection.exchange(
     request: Request,
     parse: (ByteArray) -> T?,
     timeout: Duration = EXCHANGE_TIMEOUT,
 ): Reply<T> = coroutineScope {
+    val numberOfEarlierFrames = CompletableDeferred<Int>()
     val parsed = async(start = CoroutineStart.UNDISPATCHED) {
-        listener.frames.mapNotNull(parse).first()
+        listener.frames
+            .filter { (index, _) -> index >= numberOfEarlierFrames.await() }
+            .mapNotNull { (_, frame) -> parse(frame) }
+            .first()
     }
-    enqueue(request)
-        .mapNotNull { withTimeoutOrNull(timeout) { parsed.await() } }
+    transmitter.enqueue(request)
+        .mapNotNull { numberOfFrames ->
+            numberOfEarlierFrames.complete(numberOfFrames)
+            withTimeoutOrNull(timeout) { parsed.await() }
+        }
         .also { reply ->
             parsed.cancel()
             logger.atDebug {

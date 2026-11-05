@@ -14,14 +14,19 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
 
 /** Hands a connection's requests to its sender. */
 internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>) {
-    suspend fun enqueue(request: Request): Reply<Unit> {
-        val waiter = CompletableDeferred<Reply<Unit>>()
+    /**
+     * Queues [request] and suspends until it's written, then replies with the number of frames
+     * received before that: the ones that can't be its reply.
+     */
+    suspend fun enqueue(request: Request): Reply<Int> {
+        val waiter = CompletableDeferred<Reply<Int>>()
         try {
             // The channel is unlimited, so only a closed one refuses.
             val isClosed = pendingWrites.trySend(PendingWrite(request, waiter)).isClosed
@@ -37,13 +42,15 @@ internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>)
  * Writes what is enqueued on the returned [Transmitter] while [connectionScope] lasts, one request
  * at a time with a throttle interval after each: belt control first, then settings, then reads,
  * each in the order they came. A request equal to one already queued joins it; one whose callers
- * all gave up isn't written. Sets [awaitingReply] before each write. When the connection ends,
- * replies [Reply.Disconnected] to whatever is still queued.
+ * all gave up isn't written. Sets [isRequestInFlight] before each write, and replies to it with
+ * [numberOfFrames] as it was then. When the connection ends, replies [Reply.Disconnected] to
+ * whatever is still queued.
  */
 internal fun transmitter(
     walkingPad: WalkingPad,
     connectionScope: CoroutineScope,
-    awaitingReply: MutableStateFlow<Boolean>,
+    isRequestInFlight: MutableStateFlow<Boolean>,
+    numberOfFrames: StateFlow<Int>,
 ): Transmitter {
     // A canceled receive can drop the pending write it took; its caller must not wait forever.
     val pendingWrites =
@@ -57,7 +64,8 @@ internal fun transmitter(
             // What came during the last throttle interval competes for this write too.
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
-                val wrote = maybeWrite(walkingPad.peripheral, item, awaitingReply)
+                val wrote =
+                    maybeWrite(walkingPad.peripheral, item, isRequestInFlight, numberOfFrames)
                 if (wrote) delay(walkingPad.throttleInterval)
             }
         }
@@ -75,7 +83,7 @@ internal fun transmitter(
 }
 
 /** A caller's [request] handed to the sender, which completes [waiter] once it's written. */
-internal class PendingWrite(val request: Request, val waiter: CompletableDeferred<Reply<Unit>>)
+internal class PendingWrite(val request: Request, val waiter: CompletableDeferred<Reply<Int>>)
 
 private fun drainPendingWrites(
     pendingWrites: ReceiveChannel<PendingWrite>,
@@ -85,12 +93,14 @@ private fun drainPendingWrites(
 }
 
 // Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
-// [awaitingReply] before writing, so a quick reply can't come before it. A failed write leaves it
-// set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes on.
+// [isRequestInFlight] before writing, so a quick reply can't come before it. A failed write leaves
+// it set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes
+// on.
 private suspend fun maybeWrite(
     peripheral: Peripheral,
     item: WriteQueue.Item,
-    awaitingReply: MutableStateFlow<Boolean>,
+    isRequestInFlight: MutableStateFlow<Boolean>,
+    numberOfFrames: StateFlow<Int>,
 ): Boolean {
     if (item.waiters.all { waiter -> waiter.isCancelled }) {
         logger.atDebug {
@@ -103,12 +113,13 @@ private suspend fun maybeWrite(
         message = "Sent"
         payload = item.request.logPayload() + ("numberOfCallers" to item.waiters.size)
     }
-    awaitingReply.value = true
+    isRequestInFlight.value = true
+    val numberOfEarlierFrames = numberOfFrames.value
     // FE02 only supports write without response.
     runCatching {
         peripheral.write(WRITE_CHARACTERISTIC, item.request.frame, WriteType.WithoutResponse)
     }.onSuccess {
-        item.complete(Reply.Received(Unit))
+        item.complete(Reply.Received(numberOfEarlierFrames))
     }.onFailure { cause ->
         logger.atWarn {
             message = "Not written"
@@ -129,9 +140,9 @@ private const val NUMBER_OF_REQUESTS_TO_WARN = 5
 private class WriteQueue {
     /** A [request] waiting to be written, [sequence]th in line, for the callers in [waiters]. */
     class Item(val request: Request, val sequence: Long) {
-        val waiters = mutableListOf<CompletableDeferred<Reply<Unit>>>()
+        val waiters = mutableListOf<CompletableDeferred<Reply<Int>>>()
 
-        fun complete(reply: Reply<Unit>) = waiters.forEach { waiter -> waiter.complete(reply) }
+        fun complete(reply: Reply<Int>) = waiters.forEach { waiter -> waiter.complete(reply) }
     }
 
     private val priorityQueue =

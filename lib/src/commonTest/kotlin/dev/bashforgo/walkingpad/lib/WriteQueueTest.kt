@@ -260,7 +260,13 @@ class WriteQueueTest {
         val endedConnectionScope =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
 
-        val transmitter = transmitter(walkingPad, endedConnectionScope, MutableStateFlow(false))
+        val transmitter =
+            transmitter(
+                walkingPad,
+                endedConnectionScope,
+                MutableStateFlow(false),
+                MutableStateFlow(0),
+            )
 
         assertEquals(Reply.Disconnected, transmitter.enqueue(statusRequest))
     }
@@ -268,11 +274,11 @@ class WriteQueueTest {
     @Test
     fun awaitsAReplyFromBeforeTheWrite() = runTest {
         lateinit var connection: Connection
-        val awaitingReplyDuringWrites = mutableListOf<Boolean>()
+        val isRequestInFlightDuringWrites = mutableListOf<Boolean>()
         val peripheral = FakePeripheral(
             backgroundScope.coroutineContext,
             failure = {
-                awaitingReplyDuringWrites += connection.awaitingReply.value
+                isRequestInFlightDuringWrites += connection.isRequestInFlight.value
                 null
             },
         ) { listOf(statusFrame) }
@@ -282,7 +288,7 @@ class WriteQueueTest {
             connected.status()
         }
 
-        assertEquals(listOf(true), awaitingReplyDuringWrites)
+        assertEquals(listOf(true), isRequestInFlightDuringWrites)
     }
 
     @Test

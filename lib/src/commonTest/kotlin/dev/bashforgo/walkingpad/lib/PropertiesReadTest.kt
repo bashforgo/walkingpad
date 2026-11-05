@@ -30,7 +30,11 @@ class PropertiesReadTest {
     private val wanted: Set<Property<*>> =
         setOf(Property.HANDRAIL, Property.MAX_SPEED, Property.INITIAL)
 
-    private val frames = MutableSharedFlow<ByteArray>()
+    private val frames = MutableSharedFlow<IndexedValue<ByteArray>>()
+    private var numberOfFrames = 0
+
+    // Values from a reply to some earlier request, received just before the first write.
+    private var earlier: RawPropertyValues? = null
     private val requests = mutableListOf<Set<Property<*>>>()
 
     @Test
@@ -115,6 +119,17 @@ class PropertiesReadTest {
     }
 
     @Test
+    fun ignoresAFrameFromBeforeItsRequest() = runTest {
+        val all = rawPropertyValues(handrail, maxSpeed, initial)
+        earlier = zeros(wanted)
+
+        assertEquals(
+            Reply.Received(PropertyValues(all)),
+            read(backgroundScope, wanted) { listOf(all) },
+        )
+    }
+
+    @Test
     fun isNoReplyWhenNothingReplies() = runTest {
         assertEquals(Reply.NoReply, read(backgroundScope, wanted) { emptyList() })
     }
@@ -131,7 +146,7 @@ class PropertiesReadTest {
     }
 
     // A fake treadmill: replies to each request with a frame per [rawPropertyValuesFor] entry,
-    // REPLY_DELAY later. Each request is [written].
+    // REPLY_DELAY later. Each request is [written]; the first comes after the [earlier] values.
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
@@ -141,19 +156,24 @@ class PropertiesReadTest {
     ): Reply<PropertyValues> = readProperties(
         frames,
         { request ->
+            earlier?.takeIf { requests.isEmpty() }?.let { values -> emit(values) }
             val asked = requested(request)
             requests += asked
             val rawPropertyValues = rawPropertyValuesFor(asked)
             scope.launch {
                 delay(REPLY_DELAY)
-                rawPropertyValues.forEach { values -> frames.emit(frame(values)) }
+                rawPropertyValues.forEach { values -> emit(values) }
             }
-            written
+            written.map { numberOfFrames }
         },
         properties,
         numberOfRetries,
         REPLY_TIMEOUT,
     )
+
+    private suspend fun emit(values: RawPropertyValues) {
+        frames.emit(IndexedValue(numberOfFrames++, frame(values)))
+    }
 
     // `F7 B1 N ID1 … IDN CHK FD`
     private fun requested(request: Request) = request.frame.drop(3).take(request.frame[2].toInt())

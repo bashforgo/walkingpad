@@ -3,6 +3,8 @@ import dev.detekt.gradle.Detekt
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Navigation 3 saves the back stack's keys with kotlinx.serialization.
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.detekt)
 }
 
@@ -51,6 +53,7 @@ dependencies {
     implementation(project(":lib"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.core)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.activity.compose)
@@ -58,6 +61,10 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.service)
     implementation(libs.lifecycle.process)
+    implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlin.logging)
     // The SLF4J backend for the library's kotlin-logging: logcat, with key-values. Neither
     // kotlin-logging nor logback-android brings the SLF4J API at runtime.

@@ -9,6 +9,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -47,6 +49,49 @@ class ExchangeTest {
             launch { connection.enqueue(speedRequest(Speed(2.0))) }
             launch { connection.enqueue(speedRequest(Speed(3.0))) }
             connection.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
+        }
+
+        assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)
+    }
+
+    @Test
+    fun neverTakesAReplyToAnEarlierRequest() = runTest {
+        val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
+            if (request.contentEquals(statusRequest.frame)) {
+                listOf(readyAutoFrame)
+            } else {
+                listOf(readyManualFrame)
+            }
+        }
+
+        val status = walkingPad.withConnection { connection ->
+            launch { connection.enqueue(speedRequest(Speed(2.0))) }
+            // Queued behind the speed request, so that one's reply comes while it waits.
+            connection.exchange(statusRequest, ::parseStatus)
+        }
+
+        assertEquals(Reply.Received(assertNotNull(parseStatus(readyAutoFrame))), status)
+    }
+
+    @Test
+    fun aRequestWaitingToBeWrittenDoesNotHoldBackAnotherReply() = runTest {
+        val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
+            if (request.contentEquals(statusRequest.frame)) {
+                emptyList()
+            } else {
+                listOf(legacyParametersFrame, legacyParametersFrame, statusFrame)
+            }
+        }
+
+        val status = walkingPad.withConnection { connection ->
+            val speedReply = async(start = CoroutineStart.UNDISPATCHED) {
+                connection.exchange(speedRequest(Speed(2.0)), ::parseStatus, 100.milliseconds)
+            }
+            // Written 500 ms after the speed request; it holds the frames until then.
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                connection.exchange(statusRequest, ::parseStatus, 100.milliseconds)
+            }
+            speedReply.await()
         }
 
         assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)

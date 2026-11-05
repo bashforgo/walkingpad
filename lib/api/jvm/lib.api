@@ -131,6 +131,7 @@ public final class dev/bashforgo/walkingpad/lib/PropertyValues {
 	public final fun getProperties ()Ljava/util/Set;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+	public final fun with (Ldev/bashforgo/walkingpad/lib/WritableProperty;Ljava/lang/Object;)Ldev/bashforgo/walkingpad/lib/PropertyValues;
 }
 
 public abstract interface class dev/bashforgo/walkingpad/lib/Reply {
@@ -532,8 +533,16 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getWalkingVoltage ()Ljava/util/List;
 }
 
+public final class dev/bashforgo/walkingpad/lib/testing/LimitsOfKt {
+	public static final fun limitsOf-v3TqOZU (DD)Ldev/bashforgo/walkingpad/lib/model/Limits;
+}
+
 public final class dev/bashforgo/walkingpad/lib/testing/PropertyValuesOfKt {
 	public static final fun propertyValuesOf ([Lkotlin/Pair;)Ldev/bashforgo/walkingpad/lib/PropertyValues;
+}
+
+public final class dev/bashforgo/walkingpad/lib/testing/SpeedSettingLimitsOfKt {
+	public static final fun speedSettingLimitsOf (Ldev/bashforgo/walkingpad/lib/model/Limits;Ldev/bashforgo/walkingpad/lib/model/Limits;Ldev/bashforgo/walkingpad/lib/model/Limits;)Ldev/bashforgo/walkingpad/lib/model/SpeedSettingLimits;
 }
 
 public abstract interface annotation class dev/bashforgo/walkingpad/lib/testing/TestOnly : java/lang/annotation/Annotation {

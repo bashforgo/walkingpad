@@ -43,6 +43,34 @@
     <string name="workout_voltage">Voltage</string>
     <string name="workout_electric_current">Current</string>
     <string name="workout_record_id">Record ID</string>
+    <string name="workout_settings">Settings</string>
+
+    <string name="settings_close">Close settings</string>
+    <string name="settings_mode">Mode</string>
+    <string name="settings_mode_manual">Manual</string>
+    <string name="settings_mode_auto">Auto</string>
+    <string name="settings_wake">Wake</string>
+    <string name="settings_startup_speed">Startup speed</string>
+    <string name="settings_max_walking_speed">Top speed, handrail down</string>
+    <string name="settings_max_speed">Top speed, handrail up</string>
+    <string name="settings_sensitivity">Auto mode sensitivity</string>
+    <string name="settings_sensitivity_low">Low</string>
+    <string name="settings_sensitivity_medium">Medium</string>
+    <string name="settings_sensitivity_high">High</string>
+    <string name="settings_child_lock">Child lock</string>
+    <string name="settings_child_lock_off">Off</string>
+    <string name="settings_child_lock_on">On</string>
+    <string name="settings_panel">Console readouts</string>
+    <string name="settings_panel_time">Time</string>
+    <string name="settings_panel_distance">Distance</string>
+    <string name="settings_panel_speed">Speed</string>
+    <string name="settings_panel_steps">Steps</string>
+    <string name="settings_panel_calories">Calories</string>
+    <string name="settings_unit_system">Console units</string>
+    <string name="settings_unit_system_metric">Metric</string>
+    <string name="settings_unit_system_imperial">Imperial</string>
+    <string name="settings_sync_needed">Settings need a sync with the treadmill. It may clear the current workout.</string>
+    <string name="settings_sync">Sync</string>
 
     <!-- The console's code, then what the treadmill's manual calls it. -->
     <string name="error_code_none">No error</string>

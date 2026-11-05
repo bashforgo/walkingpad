@@ -17,11 +17,32 @@ class SpeedSettingLimitsTest {
     fun followTheTreadmillsSpeedSettings() {
         assertEquals(
             SpeedSettingLimits(
-                maxSpeed = Limits(Speed(4.0), Speed(12.0)),
+                maxSpeed = Limits(Speed(6.0), Speed(12.0)),
                 maxWalkingSpeed = Limits(Speed(4.0), Speed(6.0)),
                 startupSpeed = Limits(Speed(0.5), Speed(6.0)),
             ),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "3C")),
+        )
+    }
+
+    @Test
+    fun linkTheTopSpeeds() {
+        assertEquals(
+            SpeedSettingLimits(
+                maxSpeed = Limits(Speed(4.5), Speed(12.0)),
+                maxWalkingSpeed = Limits(Speed(4.0), Speed(5.0)),
+                startupSpeed = Limits(Speed(0.5), Speed(4.5)),
+            ),
+            speedSettingLimitsOf(deviceInfo, speedSettings(max = "32", maxWalking = "2D")),
+        )
+    }
+
+    @Test
+    fun topSpeedStartsAtTheStartupSpeedWithoutATopWalkingSpeed() {
+        assertEquals(
+            Limits(Speed(4.0), Speed(12.0)),
+            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
+                ?.maxSpeed,
         )
     }
 

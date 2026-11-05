@@ -79,6 +79,15 @@ class PropertyTest {
         assertEquals(Handrail.UNKNOWN, values[Property.HANDRAIL])
     }
 
+    @Test
+    fun withReplacesOneValue() {
+        val values = decoded(
+            bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
+        ).with(Property.STARTUP_SPEED, Speed(3.5))
+        assertEquals(Speed(3.5), values[Property.STARTUP_SPEED])
+        assertEquals(Speed(12.0), values[Property.MAX_SPEED])
+    }
+
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =
         PropertyValues(rawPropertyValues(property to value(hex)))[property]
 

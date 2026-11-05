@@ -6,10 +6,12 @@ import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.propertiesRequest
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
@@ -40,7 +42,7 @@ public suspend fun Connection.properties(
     require(numberOfRetries >= 0) { "Retries must not be negative: $numberOfRetries" }
     return readProperties(
         listener.frames,
-        this::enqueue,
+        transmitter::enqueue,
         properties,
         numberOfRetries,
         REPLY_TIMEOUT,
@@ -52,25 +54,30 @@ private val REPLY_TIMEOUT = 1.seconds
 
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
- * [frames]. Every frame that comes during the read fills in values, whichever request it
- * replies to. Each round asks for all properties still missing, in as few requests as fit; each
- * request waits until its properties are in, or for [replyTimeout]; one not written doesn't wait.
+ * [frames], numbered as they came; [enqueue] replies with the number of frames before the write.
+ * Every frame from the first write on fills in values, whichever request it replies to. Each
+ * round asks for all properties still missing, in as few requests as fit; each request waits
+ * until its properties are in, or for [replyTimeout]; one not written doesn't wait.
  * After the first round, up to [numberOfRetries] more. [Reply.NoReply] if no `B2` frame comes at
  * all, [Reply.Disconnected] as soon as the connection ends.
  */
 internal suspend fun readProperties(
-    frames: Flow<ByteArray>,
-    enqueue: suspend (Request) -> Reply<Unit>,
+    frames: Flow<IndexedValue<ByteArray>>,
+    enqueue: suspend (Request) -> Reply<Int>,
     properties: Set<Property<*>>,
     numberOfRetries: Int,
     replyTimeout: Duration,
 ): Reply<PropertyValues> = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
+    val numberOfEarlierFrames = CompletableDeferred<Int>()
     // Undispatched, so it subscribes to the frames before the first request goes out.
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
-        frames.mapNotNull(::parseProperties).collect { rawPropertyValues ->
-            values.update { reported -> reported + rawPropertyValues }
-        }
+        frames
+            .filter { (index, _) -> index >= numberOfEarlierFrames.await() }
+            .mapNotNull { (_, frame) -> parseProperties(frame) }
+            .collect { rawPropertyValues ->
+                values.update { reported -> reported + rawPropertyValues }
+            }
     }
 
     tailrec suspend fun ask(numberOfRetriesLeft: Int): Reply<Unit> {
@@ -79,6 +86,7 @@ internal suspend fun readProperties(
         val isDisconnected = missing.chunked(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).any { chunk ->
             val written = enqueue(propertiesRequest(chunk.toSet()))
             if (written is Reply.Received) {
+                numberOfEarlierFrames.complete(written.value)
                 withTimeoutOrNull(replyTimeout) {
                     values.first { reported -> reported.keys.containsAll(chunk) }
                 }

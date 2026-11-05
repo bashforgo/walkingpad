@@ -11,17 +11,10 @@ import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.link
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.powerOff
-import dev.bashforgo.walkingpad.lib.powerOn
 import dev.bashforgo.walkingpad.lib.properties
-import dev.bashforgo.walkingpad.lib.setProperty
-import dev.bashforgo.walkingpad.lib.setSpeed
-import dev.bashforgo.walkingpad.lib.start
 import dev.bashforgo.walkingpad.lib.status
-import dev.bashforgo.walkingpad.lib.stop
-import dev.bashforgo.walkingpad.lib.unchecked.stopCalibration
+import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Clock
@@ -32,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +37,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
@@ -89,33 +84,26 @@ object Treadmill {
         }
     }
 
-    suspend fun start(): Reply<Status> = requestStatus(Connection::start)
+    /**
+     * Sends the device info request now, whatever the status, instead of waiting for one it can't
+     * end a workout at: this **ends a stopped workout**. Only while the link is up and the
+     * connection has no device info yet.
+     */
+    fun requestDeviceInfoNow() {
+        immediateDeviceInfoRequests.tryEmit(Unit)
+    }
 
-    suspend fun stop(): Reply<Status> = requestStatus(Connection::stop)
-
-    /** Ends a calibration; unchecked, and ignored by the treadmill outside one. */
-    suspend fun stopCalibration(): Reply<Unit> =
-        request { connection -> connection.unchecked.stopCalibration() }
-
-    suspend fun turnOffChildLock(): Reply<Boolean> =
-        request { connection -> connection.setProperty(Property.CHILD_LOCK, false) }
-
-    suspend fun powerOff(): Reply<Status> = requestStatus(Connection::powerOff)
-
-    suspend fun powerOn(): Reply<Status> = requestStatus(Connection::powerOn)
-
-    /** Sends [speed], kept within [limits], and keeps it as [TreadmillState.requestedSpeed]. */
-    suspend fun setSpeed(speed: Speed, limits: Limits): Reply<Unit> {
-        mutableState.update { treadmillState -> treadmillState.copy(requestedSpeed = speed) }
-        return request { connection -> connection.setSpeed(speed, limits) }
+    /** Replaces [state] with [transform] of it. */
+    internal fun updateState(transform: (TreadmillState) -> TreadmillState) {
+        mutableState.update(transform)
     }
 
     // A reply's status goes into the state like a polled one.
-    private suspend fun requestStatus(send: suspend (Connection) -> Reply<Status>): Reply<Status> =
+    internal suspend fun requestStatus(send: suspend (Connection) -> Reply<Status>): Reply<Status> =
         request(send).also { reply -> if (reply is Reply.Received) observe(reply.value) }
 
     // With the link down, the same reply a connection gives once it has ended.
-    private suspend fun <T> request(send: suspend (Connection) -> Reply<T>): Reply<T> {
+    internal suspend fun <T> request(send: suspend (Connection) -> Reply<T>): Reply<T> {
         val reply =
             mutableConnection.value?.let { connection -> send(connection) } ?: Reply.Disconnected
         if (reply !is Reply.Received) logger.info { "Request not done: $reply" }
@@ -130,6 +118,9 @@ private val mutableState = MutableStateFlow(TreadmillState())
 private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
 
 private val mutableLimits = MutableStateFlow<Limits?>(null)
+
+// Buffered, so a request from the UI thread never waits; dropped while no sync waits.
+private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
 // While the link is up; else null. Never leaves this file.
 private val mutableConnection = MutableStateFlow<Connection?>(null)
@@ -180,16 +171,18 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
     }
 }
 
-// Once per connection, at the first status it can't end the workout at, so the info is
-// current after a power cycle, which also needs one device info request before the treadmill
-// answers property reads. A failure (no reply, link ended) keeps the link; the next connection
-// asks again. Asks again only when what decides it changes: deviceInfo() polls the status
-// itself.
+// Once per connection, at the first status it can't end the workout at, or when asked now, so the
+// info is current after a power cycle, which also needs one device info request before the
+// treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
+// connection asks again. Asks again only when what decides it changes: deviceInfo() polls the
+// status itself.
 private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
-    val reply = statuses
-        .distinctUntilChangedBy { status -> status.beltState to status.hasWorkout }
-        .map { connection.deviceInfo() }
-        .first { reply -> reply !is Reply.NotSent }
+    val reply = merge(
+        statuses
+            .distinctUntilChangedBy { status -> status.beltState to status.hasWorkout }
+            .map { connection.deviceInfo() },
+        immediateDeviceInfoRequests.map { connection.unchecked.deviceInfo() },
+    ).first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
         mutableDeviceInfo.value = reply.value
         syncLimits(connection, reply.value)

@@ -98,14 +98,15 @@ private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): 
         connection.scope.coroutineContext.job.join()
         emit(IllegalStateException("Connection lost"))
     },
-    silence(connection.awaitingReply, silenceTimeout).map {
+    silence(connection.isRequestInFlight, silenceTimeout).map {
         IllegalStateException("No reply for $silenceTimeout")
     },
 ).first()
 
 // Emits once a request written since the last reply has had none for [timeout].
 @OptIn(FlowPreview::class)
-private fun silence(awaitingReply: Flow<Boolean>, timeout: Duration): Flow<Unit> = awaitingReply
-    .debounce(timeout)
-    .filter { isAwaiting -> isAwaiting }
-    .map {}
+private fun silence(isRequestInFlight: Flow<Boolean>, timeout: Duration): Flow<Unit> =
+    isRequestInFlight
+        .debounce(timeout)
+        .filter { isAwaiting -> isAwaiting }
+        .map {}

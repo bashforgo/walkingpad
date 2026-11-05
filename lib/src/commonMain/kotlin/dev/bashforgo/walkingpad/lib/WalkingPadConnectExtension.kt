@@ -42,11 +42,12 @@ public suspend fun WalkingPad.disconnect() {
 internal suspend fun WalkingPad.connect(): Connection = try {
     logger.info { "Connecting" }
     val connectionScope = peripheral.connect()
-    val awaitingReply = MutableStateFlow(false)
-    val transmitter = transmitter(this, connectionScope, awaitingReply)
-    val listener = listener(this, connectionScope, awaitingReply)
+    val isRequestInFlight = MutableStateFlow(false)
+    val numberOfFrames = MutableStateFlow(0)
+    val transmitter = transmitter(this, connectionScope, isRequestInFlight, numberOfFrames)
+    val listener = listener(this, connectionScope, isRequestInFlight, numberOfFrames)
     logger.info { "Connected" }
-    Connection(this, connectionScope, transmitter, listener, awaitingReply)
+    Connection(this, connectionScope, transmitter, listener, isRequestInFlight)
 } catch (cause: CancellationException) {
     // A link that drops while connecting cancels the connection's scope, and that cancellation
     // surfaces here. Only the caller's own cancellation may pass as one.

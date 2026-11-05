@@ -26,7 +26,8 @@ private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
 // The speed settings' bounds: the top speed goes up to the
 // sport speed, the startup speed up to the lower top speed (the top speed if the top walking
 // speed is 0), and neither top speed below the startup speed.
-// Null if the treadmill didn't report one of them.
+// The top speeds are linked too: the top walking speed never above the top speed. Null if
+// the treadmill didn't report one of them.
 internal fun speedSettingLimitsOf(
     deviceInfo: DeviceInfo,
     values: PropertyValues,
@@ -40,8 +41,9 @@ internal fun speedSettingLimitsOf(
     val floor = Speed(maxOf(minimum.kmh, startupSpeed.kmh))
     val lowerMaxSpeed = Speed(minOf(maxSpeed.kmh, maxWalkingSpeed.kmh))
     return SpeedSettingLimits(
-        maxSpeed = Limits(floor, deviceInfo.sportSpeed),
-        maxWalkingSpeed = Limits(floor, MAX_WALKING_SPEED_CEILING),
+        maxSpeed = Limits(Speed(maxOf(floor.kmh, maxWalkingSpeed.kmh)), deviceInfo.sportSpeed),
+        maxWalkingSpeed =
+            Limits(floor, Speed(minOf(MAX_WALKING_SPEED_CEILING.kmh, maxSpeed.kmh))),
         startupSpeed = Limits(minimum, if (maxWalkingSpeed.kmh > 0) lowerMaxSpeed else maxSpeed),
     )
 }

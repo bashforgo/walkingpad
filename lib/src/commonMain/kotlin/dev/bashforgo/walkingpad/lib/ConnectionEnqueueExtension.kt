@@ -7,4 +7,4 @@ import dev.bashforgo.walkingpad.lib.frames.Request
  * write failed, [Reply.Disconnected] if the connection has ended or ends before it's written.
  */
 internal suspend fun Connection.enqueue(request: Request): Reply<Unit> =
-    transmitter.enqueue(request)
+    transmitter.enqueue(request).then { Reply.Received(Unit) }
