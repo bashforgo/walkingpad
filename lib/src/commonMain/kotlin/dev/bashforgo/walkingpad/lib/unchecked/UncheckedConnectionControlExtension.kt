@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.lib.unchecked
 
 import dev.bashforgo.walkingpad.lib.Connection
+import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.enqueue
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
@@ -28,7 +29,8 @@ public suspend fun UncheckedConnection.setSpeed(speed: Speed): Reply<Unit> =
 
 /**
  * Sets the [mode]:[Mode.AUTO], [Mode.MANUAL] or [Mode.STANDBY]. The treadmill beeps and
- * switches in any state, also with the safety pin out:
+ * switches in any state, also with the safety pin out, but refuses [Mode.AUTO] while the handrail
+ * is up ([Property.HANDRAIL]), as it does from the remote.
  * - [Mode.STANDBY] is the soft power-off. It stops a running belt and **clears the workout**
  *   (time, distance and steps).
  * - [Mode.AUTO] and [Mode.MANUAL] wake the treadmill from standby to ready. A running belt keeps

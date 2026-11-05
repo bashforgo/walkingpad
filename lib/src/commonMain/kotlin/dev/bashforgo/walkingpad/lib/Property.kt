@@ -78,7 +78,9 @@ public open class Property<out T> internal constructor(
         /**
          * Top walking speed (handrail down).
          * Inferred: it stays the same whichever way the handrail is. With the handrail down, the
-         * treadmill caps belt speeds there. Unchecked: can be set from 0 to 25.5 km/h;
+         * treadmill caps belt speeds there, at the value it had when the belt started: written
+         * while the belt runs, it caps it only from the next start. The treadmill raises a value
+         * below 2.0 km/h to 2.0 and replies with that. Unchecked: can be set from 0 to 25.5 km/h;
          * keep it within `Connection.speedSettingLimits`.
          */
         public val MAX_WALKING_SPEED: WritableProperty<Speed> = WritableProperty(
@@ -127,7 +129,10 @@ public open class Property<out T> internal constructor(
 
         /**
          * While it is on, the treadmill ignores the remote and the start/stop toggle. Reads often
-         * leave it out; the status shows it reliably, as [Mode.CHILD_LOCK].
+         * leave it out; the status shows it reliably, as [Mode.CHILD_LOCK]. Turns on only while
+         * the belt is stopped: while it runs or ramps down, the treadmill beeps but ignores the
+         * write and doesn't reply. Its reply can come with the new mode in the same frame. Other
+         * settings written while it is on apply; the console shows them after it is off.
          */
         public val CHILD_LOCK: WritableProperty<Boolean> =
             WritableProperty(
@@ -139,8 +144,9 @@ public open class Property<out T> internal constructor(
             )
 
         /**
-         * The speed the belt ramps to when it starts. Unchecked: can be set from 0 to 25.5 km/h;
-         * keep it within `Connection.speedSettingLimits`.
+         * The speed the belt ramps to when it starts; written while it runs, from the next start.
+         * Unchecked: can be set from 0 to 25.5 km/h; keep it within
+         * `Connection.speedSettingLimits`.
          */
         public val STARTUP_SPEED: WritableProperty<Speed> = WritableProperty(
             "STARTUP_SPEED",
@@ -175,6 +181,10 @@ public open class Property<out T> internal constructor(
         public val ERROR_CODE: Property<ErrorCode> =
             Property("ERROR_CODE", 0x14, 1, decode = ErrorCode::fromBytes)
 
+        /**
+         * The handrail, folded down for walking or up for running. While it is up, the treadmill
+         * refuses auto mode, from the remote too. Moving it sends nothing: read it.
+         */
         public val HANDRAIL: Property<Handrail> =
             Property("HANDRAIL", 0x15, 1, decode = Handrail::fromBytes)
 
@@ -195,8 +205,9 @@ public open class Property<out T> internal constructor(
         )
 
         /**
-         * Top speed. With the handrail up, the treadmill caps belt speeds there.
-         * Unchecked: can be set from 0 to 25.5 km/h; keep it within
+         * Top speed. With the handrail up, the treadmill caps belt speeds there, at
+         * the value it had when the belt started: written while the belt runs, it caps it only
+         * from the next start. Unchecked: can be set from 0 to 25.5 km/h; keep it within
          * `Connection.speedSettingLimits`.
          */
         public val MAX_SPEED: WritableProperty<Speed> = WritableProperty(

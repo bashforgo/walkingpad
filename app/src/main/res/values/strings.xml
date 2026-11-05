@@ -50,9 +50,11 @@
     <string name="settings_mode_manual">Manual</string>
     <string name="settings_mode_auto">Auto</string>
     <string name="settings_wake">Wake</string>
+    <string name="settings_mode_handrail_up">Fold the handrail down to switch modes</string>
     <string name="settings_startup_speed">Startup speed</string>
     <string name="settings_max_walking_speed">Top speed, handrail down</string>
     <string name="settings_max_speed">Top speed, handrail up</string>
+    <string name="settings_top_speed_next_start">Top speeds take effect when the belt next starts</string>
     <string name="settings_sensitivity">Auto mode sensitivity</string>
     <string name="settings_sensitivity_low">Low</string>
     <string name="settings_sensitivity_medium">Medium</string>

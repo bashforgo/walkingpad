@@ -18,13 +18,7 @@ import kotlinx.coroutines.test.runTest
 class SetPropertyTest {
     @Test
     fun setPropertyTakesTheTreadmillsReplyAsTheReadBack() = runTest {
-        val peripheral = FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request.command == WRITE_PROPERTY_COMMAND_BYTE) {
-                listOf(maxSpeedFrame)
-            } else {
-                emptyList()
-            }
-        }
+        val peripheral = echoingPeripheral(maxSpeedFrame)
 
         val readBack = peripheral.withConnection {
             unchecked.setProperty(Property.MAX_SPEED, Speed(12.0))
@@ -32,6 +26,28 @@ class SetPropertyTest {
 
         assertEquals(Reply.Received(Speed(12.0)), readBack)
         assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun setPropertyReturnsTheValueTheTreadmillRaisedItTo() = runTest {
+        val peripheral = echoingPeripheral(raisedMaxWalkingSpeedFrame)
+
+        val readBack = peripheral.withConnection {
+            unchecked.setProperty(Property.MAX_WALKING_SPEED, Speed(1.6))
+        }
+
+        assertEquals(Reply.Received(Speed(2.0)), readBack)
+    }
+
+    @Test
+    fun setPropertyFindsItsReplyAmongOtherValues() = runTest {
+        val peripheral = echoingPeripheral(childLockOnFrame)
+
+        val readBack = peripheral.withConnection {
+            unchecked.setProperty(Property.CHILD_LOCK, true)
+        }
+
+        assertEquals(Reply.Received(true), readBack)
     }
 
     @Test
@@ -144,6 +160,12 @@ class SetPropertyTest {
     private fun speedSettingLimits(maxSpeed: Speed) = Limits(Speed(0.5), maxSpeed).let { limits ->
         SpeedSettingLimits(maxSpeed = limits, maxWalkingSpeed = limits, startupSpeed = limits)
     }
+
+    // Replies to every B3 frame with [frame], and nothing else.
+    private fun TestScope.echoingPeripheral(frame: ByteArray) =
+        FakePeripheral(backgroundScope.coroutineContext) { request ->
+            if (request.command == WRITE_PROPERTY_COMMAND_BYTE) listOf(frame) else emptyList()
+        }
 
     // Replies to every B1 frame with [frame], and nothing else.
     private fun TestScope.fakePeripheral(frame: ByteArray) =

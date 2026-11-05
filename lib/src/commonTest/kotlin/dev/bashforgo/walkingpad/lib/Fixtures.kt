@@ -13,6 +13,12 @@ internal val connectReadFrame = bytes("F8 B2 0B 15 00 07 3C 18 78 16 00 09 1E 01
 // Captured from the treadmill: its reply to setting MAX_SPEED to 12.0 km/h with B3.
 internal val maxSpeedFrame = bytes("F8 B2 02 18 78 44 FD")
 
+// Captured from the treadmill: its reply to setting MAX_WALKING_SPEED to 1.6 km/h, raised to 2.0.
+internal val raisedMaxWalkingSpeedFrame = bytes("F8 B2 02 07 14 CF FD")
+
+// Captured from the treadmill: its reply to turning CHILD_LOCK on, with the mode child lock.
+internal val childLockOnFrame = bytes("F8 B2 04 10 01 01 05 CD FD")
+
 // Captured from the treadmill: its reply to reading STARTUP_TYPE alone.
 internal val startupTypeFrame = bytes("F8 B2 02 13 00 C7 FD")
 

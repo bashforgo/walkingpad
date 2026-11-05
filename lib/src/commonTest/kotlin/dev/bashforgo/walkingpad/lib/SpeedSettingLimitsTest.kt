@@ -38,6 +38,17 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
+    fun topWalkingSpeedStartsAtTheTreadmillsFloorBelowIt() {
+        assertEquals(
+            Limits(Speed(2.0), Speed(6.0)),
+            speedSettingLimitsOf(
+                deviceInfo,
+                speedSettings(max = "78", maxWalking = "3C", startup = "0A"),
+            )?.maxWalkingSpeed,
+        )
+    }
+
+    @Test
     fun topSpeedStartsAtTheStartupSpeedWithoutATopWalkingSpeed() {
         assertEquals(
             Limits(Speed(4.0), Speed(12.0)),
@@ -70,11 +81,12 @@ class SpeedSettingLimitsTest {
         )
     }
 
-    private fun speedSettings(max: String, maxWalking: String) = PropertyValues(
-        rawPropertyValues(
-            Property.MAX_SPEED to value(max),
-            Property.MAX_WALKING_SPEED to value(maxWalking),
-            Property.STARTUP_SPEED to value("28"),
-        ),
-    )
+    private fun speedSettings(max: String, maxWalking: String, startup: String = "28") =
+        PropertyValues(
+            rawPropertyValues(
+                Property.MAX_SPEED to value(max),
+                Property.MAX_WALKING_SPEED to value(maxWalking),
+                Property.STARTUP_SPEED to value(startup),
+            ),
+        )
 }

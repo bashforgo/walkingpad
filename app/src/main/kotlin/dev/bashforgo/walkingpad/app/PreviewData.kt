@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
+import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
@@ -46,7 +47,9 @@ internal val previewSettings = SettingsUiState(
     LinkState.Up,
     isLive = true,
     isDeviceInfoNeeded = false,
-    mode = Mode.MANUAL,
+    mode = Mode.AUTO,
+    beltState = BeltState.READY,
+    handrail = Handrail.DOWN,
     panel = setOf(PanelReadout.TIME, PanelReadout.DISTANCE, PanelReadout.SPEED),
     startupSpeed = SpeedSetting(Speed(4.0), limitsOf(Speed(0.5), Speed(6.0))),
     maxWalkingSpeed = SpeedSetting(Speed(6.0), limitsOf(Speed(4.0), Speed(6.0))),

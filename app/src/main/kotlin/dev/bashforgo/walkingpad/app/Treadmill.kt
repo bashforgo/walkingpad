@@ -9,6 +9,7 @@ import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.fromMacAddress
 import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.link
+import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -65,7 +67,7 @@ object Treadmill {
     /** The treadmill's device info, from the latest connection that asked for it. */
     val deviceInfo: StateFlow<DeviceInfo?> = mutableDeviceInfo.asStateFlow()
 
-    /** The treadmill's speed limits, read right after [deviceInfo]. */
+    /** The treadmill's speed limits, read right after [deviceInfo] and at every belt start. */
     val limits: StateFlow<Limits?> = mutableLimits.asStateFlow()
 
     /** Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. */
@@ -163,6 +165,7 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
                     .onEach(::observe)
                     .shareIn(this, SharingStarted.Eagerly)
             launch { syncDeviceInfo(connection, statuses) }
+            launch { syncLimitsAtStarts(connection, statuses) }
             poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
                 .collect { propertyValues ->
                     mutableState.update { treadmillState -> treadmillState.after(propertyValues) }
@@ -191,9 +194,19 @@ private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status
     }
 }
 
-// shortcut: read once per connection, so a moved handrail or a new top speed shows only on
-// the next one; the treadmill caps the speed itself meanwhile. Read again once the app writes
-// them.
+// The treadmill takes its speed cap when the belt starts: a top speed written or the handrail
+// moved while it runs caps it only from the next start. So the limits are read again at every
+// start.
+private suspend fun syncLimitsAtStarts(connection: Connection, statuses: Flow<Status>) {
+    statuses
+        .map { status -> status.beltState == BeltState.RUNNING }
+        .distinctUntilChanged()
+        .filter { isRunning -> isRunning }
+        .collect {
+            mutableDeviceInfo.value?.let { deviceInfo -> syncLimits(connection, deviceInfo) }
+        }
+}
+
 private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
     val reply = connection.limits(deviceInfo)
     if (reply is Reply.Received) {
@@ -204,7 +217,8 @@ private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
 }
 
 // What's worth charting, and the record ID to file the workout under. Distance is there because
-// the treadmill sends calories only when distance is asked for too. The read's retries ask again
+// the treadmill sends calories only when distance is asked for too. The handrail, as moving it
+// sends nothing and auto mode needs it down. The read's retries ask again
 // for those left out; calories stay best effort.
 private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.DISTANCE,
@@ -212,6 +226,7 @@ private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.VOLTAGE,
     Property.ELECTRIC_CURRENT,
     Property.RECORD_ID,
+    Property.HANDRAIL,
 )
 
 // Each poll waits for its reply first, so a status comes about every 400 ms.

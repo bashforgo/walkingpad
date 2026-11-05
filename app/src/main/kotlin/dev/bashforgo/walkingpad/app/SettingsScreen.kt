@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app
 
+import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,12 +21,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -32,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
@@ -46,6 +52,16 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(),
 ) {
     val settingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var wasTopSpeedHintShown by rememberSaveable { mutableStateOf(false) }
+
+    // The treadmill takes its top speeds when the belt starts, so one written while it runs
+    // seems to do nothing; said once per visit.
+    fun hintTopSpeed() {
+        if (wasTopSpeedHintShown || settingsUiState.beltState != BeltState.RUNNING) return
+        Toast.makeText(context, R.string.settings_top_speed_next_start, Toast.LENGTH_LONG).show()
+        wasTopSpeedHintShown = true
+    }
     SettingsContent(
         settingsUiState,
         onModeChange = viewModel::setMode,
@@ -56,11 +72,13 @@ fun SettingsScreen(
             }
         },
         onMaxWalkingSpeedChange = { speed ->
+            hintTopSpeed()
             viewModel.setSetting(Property.MAX_WALKING_SPEED, speed) {
                 copy(maxWalkingSpeed = maxWalkingSpeed.copy(speed = speed))
             }
         },
         onMaxSpeedChange = { speed ->
+            hintTopSpeed()
             viewModel.setSetting(Property.MAX_SPEED, speed) {
                 copy(maxSpeed = maxSpeed.copy(speed = speed))
             }
@@ -158,10 +176,20 @@ private fun SettingList(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         ModeSegmentedButton(
             settingsUiState.mode,
+            settingsUiState.handrail,
             enabled = canSetMode,
             onModeChange = onModeChange,
             onWake = onWake,
         )
+        AnimatedVisibility(settingsUiState.mode == Mode.AUTO) {
+            LabeledSegmentedButton(
+                stringResource(R.string.settings_sensitivity),
+                SENSITIVITY_OPTIONS,
+                settingsUiState.sensitivity,
+                enabled = { canWrite },
+                onSelect = onSensitivityChange,
+            )
+        }
         SpeedSettings(
             settingsUiState,
             canWrite,
@@ -169,18 +197,13 @@ private fun SettingList(
             onMaxWalkingSpeedChange,
             onMaxSpeedChange,
         )
-        LabeledSegmentedButton(
-            stringResource(R.string.settings_sensitivity),
-            SENSITIVITY_OPTIONS,
-            settingsUiState.sensitivity,
-            enabled = { canWrite },
-            onSelect = onSensitivityChange,
-        )
+        // The treadmill ignores it while the belt runs, also while it slows down.
+        val canSetChildLock = canWrite && settingsUiState.beltState != BeltState.RUNNING
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),
             CHILD_LOCK_OPTIONS,
             settingsUiState.childLock,
-            enabled = { canWrite },
+            enabled = { canSetChildLock },
             onSelect = onChildLockChange,
         )
         PanelChips(settingsUiState.panel, enabled = canWrite, onChange = onPanelChange)

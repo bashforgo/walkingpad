@@ -11,8 +11,9 @@ private val LIMIT_PROPERTIES: Set<Property<*>> =
  * Reads the connected treadmill's speed [Limits]. Read-only. The minimum comes from
  * [deviceInfo], never below 0.5 km/h; ask for it once on connect and keep it, since asking ends
  * a stopped workout. The maximum is the top walking speed with the handrail down,
- * else the top speed; the firmware caps speeds there too. So
- * read them again after the handrail moves or a top speed changes. [Reply.NoReply] if the
+ * else the top speed; the firmware caps speeds there too, with the values
+ * it had when the belt started: a handrail moved or a top speed written while the belt runs
+ * counts only from the next start. So read them again at every start. [Reply.NoReply] if the
  * treadmill doesn't report them.
  */
 public suspend fun Connection.limits(deviceInfo: DeviceInfo): Reply<Limits> =
