@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,10 +41,14 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
-/** The treadmill's settings, read on opening; [onClose] from its close button. */
+/**
+ * The treadmill's settings, read on opening; [onClose] from its close button,
+ * [onOpenAdvancedSettings] from the button at the end.
+ */
 @Composable
 fun SettingsScreen(
     onClose: () -> Unit,
+    onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(),
 ) {
@@ -91,6 +93,7 @@ fun SettingsScreen(
         onPanelChange = { panel ->
             viewModel.setSetting(Property.PANEL, panel) { copy(panel = panel) }
         },
+        onOpenAdvancedSettings = onOpenAdvancedSettings,
         onRequestDeviceInfoNow = viewModel::requestDeviceInfoNow,
         onClose = onClose,
         modifier = modifier,
@@ -112,6 +115,7 @@ private fun SettingsContent(
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
+    onOpenAdvancedSettings: () -> Unit,
     onRequestDeviceInfoNow: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -121,7 +125,9 @@ private fun SettingsContent(
     var deviceInfoPromptHeight by remember { mutableIntStateOf(0) }
     Box(modifier.fillMaxSize().padding(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            LinkBar(settingsUiState.linkState) { CloseButton(onClose) }
+            LinkBar(settingsUiState.linkState) {
+                CloseButton(stringResource(R.string.settings_close), onClose)
+            }
             SettingList(
                 settingsUiState,
                 onModeChange,
@@ -132,6 +138,7 @@ private fun SettingsContent(
                 onSensitivityChange,
                 onChildLockChange,
                 onPanelChange,
+                onOpenAdvancedSettings,
                 Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
@@ -166,6 +173,7 @@ private fun SettingList(
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
+    onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // One write at a time. The settings wait for the device info; the mode doesn't, it's a
@@ -214,13 +222,9 @@ private fun SettingList(
             settingsUiState.unitSystem,
             enabled = { false },
         )
-    }
-}
-
-@Composable
-private fun CloseButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(Icons.Filled.Close, stringResource(R.string.settings_close))
+        OutlinedButton(onClick = onOpenAdvancedSettings, Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.settings_advanced))
+        }
     }
 }
 
@@ -296,6 +300,7 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
             onSensitivityChange = {},
             onChildLockChange = {},
             onPanelChange = {},
+            onOpenAdvancedSettings = {},
             onRequestDeviceInfoNow = {},
             onClose = {},
         )

@@ -20,8 +20,9 @@ private val SOLE_ACTION_BUTTON_SIZE = 240.dp
 
 /**
  * One big round button showing [label], the only action in a state that allows nothing else
- * (standby, child lock, calibration): [onTap] on a tap, [onLongPress] on a long press, both only
- * if [enabled]. [onLongPressLabel] describes the long press to accessibility services.
+ * (no treadmill paired, standby, child lock, calibration): [onTap] on a tap, [onLongPress] on a
+ * long press, both only if [enabled]. [onLongPressLabel] describes the long press to
+ * accessibility services.
  */
 @Composable
 fun SoleActionButton(

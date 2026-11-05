@@ -1,9 +1,6 @@
 package dev.bashforgo.walkingpad.app
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -13,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 
 /**
@@ -30,8 +26,7 @@ fun <T> LabeledSegmentedButton(
     enabled: (T) -> Boolean = { true },
     onSelect: (T) -> Unit = {},
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+    Labeled(label, modifier) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             options.entries.forEachIndexed { index, (option, text) ->
                 SegmentedButton(

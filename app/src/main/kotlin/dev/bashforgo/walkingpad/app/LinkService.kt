@@ -30,7 +30,7 @@ class LinkService : LifecycleService() {
         val notifier = Notifier(this) { id, notification ->
             startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         }
-        val macAddress = associatedMacAddress()
+        val macAddress = Association.macAddress.value
         if (macAddress == null) {
             logger.warn { "No treadmill associated" }
             stopSelf()

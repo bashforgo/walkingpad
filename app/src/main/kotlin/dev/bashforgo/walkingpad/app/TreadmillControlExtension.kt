@@ -12,12 +12,17 @@ import dev.bashforgo.walkingpad.lib.setMode
 import dev.bashforgo.walkingpad.lib.setSpeed
 import dev.bashforgo.walkingpad.lib.start
 import dev.bashforgo.walkingpad.lib.stop
+import dev.bashforgo.walkingpad.lib.unchecked.startCalibration
 import dev.bashforgo.walkingpad.lib.unchecked.stopCalibration
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 
 suspend fun Treadmill.start(): Reply<Status> = requestStatus(Connection::start)
 
 suspend fun Treadmill.stop(): Reply<Status> = requestStatus(Connection::stop)
+
+/** Starts a calibration: after a countdown, the belt runs until [stopCalibration]. Unchecked. */
+suspend fun Treadmill.startCalibration(): Reply<Unit> =
+    request { connection -> connection.unchecked.startCalibration() }
 
 /** Ends a calibration; unchecked, and ignored by the treadmill outside one. */
 suspend fun Treadmill.stopCalibration(): Reply<Unit> =

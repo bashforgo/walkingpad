@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 
 private const val METERS_PER_KM = 1000
 
-/** Every status field and polled property of an awake treadmill. */
+/** The workout of an awake treadmill: speed, time, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) {
     val status = treadmillView.status
@@ -41,20 +41,6 @@ fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) 
                 stringResource(R.string.workout_calories, calories.kcal)
             } ?: noValue,
         ).forEach { readout -> Text(readout, style = MaterialTheme.typography.headlineSmall) }
-        listOf(
-            R.string.workout_belt_state to status.beltState.toString(),
-            R.string.workout_mode to status.mode.toString(),
-            R.string.workout_error_code to status.errorCode.toString(),
-            R.string.workout_remote_key to status.remoteKey.toString(),
-            R.string.workout_voltage to treadmillView.voltage?.toString(),
-            R.string.workout_electric_current to treadmillView.electricCurrent?.toString(),
-            R.string.workout_record_id to treadmillView.recordId?.toString(),
-        ).forEach { (label, value) ->
-            Text(
-                stringResource(R.string.workout_detail, stringResource(label), value ?: noValue),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
     }
 }
 

@@ -43,9 +43,6 @@ sealed interface TreadmillUiState {
                 else -> TreadmillView.Awake(
                     status,
                     calories = propertyValues?.get(Property.CALORIES),
-                    voltage = propertyValues?.get(Property.VOLTAGE),
-                    electricCurrent = propertyValues?.get(Property.ELECTRIC_CURRENT),
-                    recordId = propertyValues?.get(Property.RECORD_ID),
                     startStopButtonState = StartStopButtonState.fromPhase(phase, status),
                     canChangeSpeed = phase == Phase.Running && limits != null && status.takesSpeed,
                     selectedSpeed = selectedSpeed,

@@ -2,6 +2,7 @@
 
 package dev.bashforgo.walkingpad.app
 
+import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
@@ -16,8 +17,9 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
+import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 // Made-up values for the previews, so they may use the test-only builders.
 
@@ -35,9 +37,6 @@ internal val previewStatus = Status(
 internal val previewAwake = TreadmillView.Awake(
     previewStatus,
     calories = Energy(84.5),
-    voltage = 228u,
-    electricCurrent = 31u,
-    recordId = Instant.parse("2026-11-03T08:12:40Z"),
     startStopButtonState = StartStopButtonState.Stop,
     canChangeSpeed = true,
     selectedSpeed = null,
@@ -57,4 +56,16 @@ internal val previewSettings = SettingsUiState(
     sensitivity = Sensitivity.MEDIUM,
     childLock = false,
     unitSystem = UnitSystem.METRIC,
+)
+
+internal val previewAdvancedSettings = AdvancedSettingsUiState(
+    LinkState.Up,
+    isLive = true,
+    phase = Phase.Ready,
+    noLoadStop = true,
+    dump = TreadmillDump(
+        deviceInfo = null,
+        propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage),
+        legacyParameters = null,
+    ),
 )

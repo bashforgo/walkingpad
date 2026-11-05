@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.navigation3)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
+    implementation(libs.startup.runtime)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.kotlin.logging)
     // The SLF4J backend for the library's kotlin-logging: logcat, with key-values. Neither

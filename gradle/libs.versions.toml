@@ -21,6 +21,7 @@ logback-android = "3.0.0"
 slf4j = "2.0.20"
 navigation3 = "1.2.1"
 serialization = "1.12.0"
+startup = "1.2.0"
 
 [libraries]
 kable-core = { module = "com.juul.kable:kable-core", version.ref = "kable" }
@@ -43,6 +44,7 @@ lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.r
 lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-android = { module = "com.github.tony19:logback-android", version.ref = "logback-android" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }

@@ -13,9 +13,12 @@ target speed (`workoutUiState`), and every branch below is picked from that.
 
 ```mermaid
 flowchart TD
-    main{"MainUiState"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
+    main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
     main -->|"Associated (starts LinkService)"| workout["WorkoutScreen"]
     workout -->|"settings button (not on Error); back"| settings["SettingsScreen"]
+    settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]
+    advanced -->|"Unpair the treadmill: Association.disassociate"| init
+    advanced -->|"Calibrate (Ready or Standby): startCalibration()"| workout
     workout --- inputs
     subgraph inputs ["workoutUiState(...)"]
         linkState["Treadmill.linkState"]
