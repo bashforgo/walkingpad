@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -95,7 +94,6 @@ object Treadmill {
         immediateDeviceInfoRequests.tryEmit(Unit)
     }
 
-    /** Replaces [state] with [transform] of it. */
     internal fun updateState(transform: (TreadmillState) -> TreadmillState) {
         mutableState.update(transform)
     }
@@ -142,7 +140,6 @@ private suspend fun logUnexpectedPhases() {
         .collect { phase -> logger.error { "Unexpected belt state: ${phase.beltState}" } }
 }
 
-// transformLatest is experimental.
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLatest { link ->
     // Before the new link state, so the old status never counts as current on a new link.
@@ -182,7 +179,9 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
 private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
         statuses
-            .distinctUntilChangedBy { status -> status.beltState to status.hasWorkout }
+            .distinctUntilChanged { previous, status ->
+                previous.beltState == status.beltState && previous.hasWorkout == status.hasWorkout
+            }
             .map { connection.deviceInfo() },
         immediateDeviceInfoRequests.map { connection.unchecked.deviceInfo() },
     ).first { reply -> reply !is Reply.NotSent }

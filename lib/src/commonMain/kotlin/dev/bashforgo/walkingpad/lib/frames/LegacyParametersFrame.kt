@@ -60,7 +60,7 @@ internal fun parseLegacyParameters(frame: ByteArray): LegacyParameters? =
             startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),
             sensitivity = Sensitivity.fromByte(frame[INDEX_OF_SENSITIVITY_BYTE]),
             panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
-            childLock = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
+            isChildLockOn = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
             unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
             maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE]),
         )

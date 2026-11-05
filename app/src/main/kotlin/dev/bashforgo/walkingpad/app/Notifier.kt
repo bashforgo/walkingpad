@@ -82,23 +82,25 @@ class Notifier(
 
     private suspend fun postLinkNotifications() {
         combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
-            Triple(
+            LinkNotification(
                 linkNotificationText(linkState, treadmillState),
                 startStopAction(linkState, treadmillState),
                 isWorkoutTimeTicking(linkState, treadmillState),
+                isPromoted(treadmillState),
             )
         }
             // Status changes at every poll; repost only when what shows does. The chronometer
             // ticks by itself, from the workout time at the repost.
             .distinctUntilChanged()
-            .collect { (text, startStopAction, isWorkoutTimeTicking) ->
+            .collect { linkNotification ->
                 val workoutTime = Treadmill.state.value.status?.time
                 notificationManager.notify(
                     LINK_NOTIFICATION_ID,
                     linkNotification(
-                        text,
-                        startStopAction,
-                        workoutTime.takeIf { isWorkoutTimeTicking },
+                        linkNotification.text,
+                        linkNotification.startStopAction,
+                        workoutTime.takeIf { linkNotification.isWorkoutTimeTicking },
+                        linkNotification.isPromoted,
                     ),
                 )
             }
@@ -143,12 +145,13 @@ class Notifier(
     /**
      * A promoted ongoing notification (a Live Update), so it shows on the always-on display, its
      * status bar chip ticking [workoutTime] while it's given. Promotion needs a standard template:
-     * no custom views.
+     * no custom views. Not promoted if [isPromoted] is false.
      */
     private fun linkNotification(
         text: String,
         startStopAction: StartStopButtonState? = null,
         workoutTime: Duration? = null,
+        isPromoted: Boolean = true,
     ): Notification = Notification.Builder(context, CHANNEL_ID)
         .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
         .setContentTitle(context.getString(R.string.app_name))
@@ -156,7 +159,7 @@ class Notifier(
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .setOnlyAlertOnce(true)
         .setOngoing(true)
-        .setRequestPromotedOngoing(true)
+        .setRequestPromotedOngoing(isPromoted)
         .setContentIntent(openApp())
         .apply {
             if (workoutTime == null) {
@@ -213,11 +216,11 @@ class Notifier(
     ): String {
         val status = treadmillState.status.takeUnless { treadmillState.isStale }
         val phase = treadmillState.phase
+        val isUnknown = linkState != LinkState.Up || status == null || phase == null
         return when {
-            linkState != LinkState.Up || status == null || phase == null ->
-                linkDescription(context.resources, linkState)
+            isUnknown -> linkDescription(context.resources, linkState)
 
-            status.errorCode != ErrorCode.NONE -> context.getString(errorCodeText(status.errorCode))
+            status.hasError -> context.getString(errorCodeText(status.errorCode))
 
             else -> context.getString(
                 R.string.link_up_status,
@@ -226,6 +229,26 @@ class Notifier(
             )
         }
     }
+}
+
+private data class LinkNotification(
+    val text: String,
+    val startStopAction: StartStopButtonState?,
+    val isWorkoutTimeTicking: Boolean,
+    val isPromoted: Boolean,
+)
+
+/**
+ * Whether the link notification is promoted (a Live Update): only around a workout, while the belt
+ * can be started or stopped.
+ */
+internal fun isPromoted(treadmillState: TreadmillState): Boolean = when (treadmillState.phase) {
+    Phase.Ready, is Phase.Countdown, Phase.Running, Phase.RampingDown, Phase.Stopped,
+    Phase.SafetyPinOut,
+    -> true
+
+    Phase.Standby, Phase.Cooldown, Phase.Calibrating, Phase.ChildLocked, is Phase.Unknown, null,
+    -> false
 }
 
 /**
@@ -239,17 +262,19 @@ internal fun startStopAction(
 ): StartStopButtonState? {
     val status = treadmillState.status
     val phase = treadmillState.phase
+    val isUnknown =
+        linkState != LinkState.Up || treadmillState.isStale || status == null || phase == null
     return when {
-        linkState != LinkState.Up || treadmillState.isStale -> null
+        isUnknown -> null
 
-        status == null || phase == null || status.errorCode != ErrorCode.NONE -> null
+        status.hasError -> null
 
-        else -> StartStopButtonState.fromPhase(phase, status).takeIf { startStopButtonState ->
-            startStopButtonState == StartStopButtonState.Start ||
-                startStopButtonState == StartStopButtonState.Stop
-        }
+        else -> StartStopButtonState.fromPhaseAndStatus(phase, status)
+            .takeIf { startStopButtonState -> startStopButtonState in START_STOP_ACTIONS }
     }
 }
+
+private val START_STOP_ACTIONS = setOf(StartStopButtonState.Start, StartStopButtonState.Stop)
 
 /**
  * Whether the link notification's chronometer ticks the workout time: while the belt runs, the

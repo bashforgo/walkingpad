@@ -19,7 +19,12 @@ public data class Status(
 ) {
     /** Whether a workout is on the counters: time, distance or steps above 0. */
     val hasWorkout: Boolean
-        get() = time > Duration.ZERO || distance.meters > 0u || numberOfSteps > 0u
+        get() {
+            val hasTime = time > Duration.ZERO
+            val hasDistance = distance.meters > 0u
+            val hasSteps = numberOfSteps > 0u
+            return hasTime || hasDistance || hasSteps
+        }
 
     /** Whether nothing is going on: the belt neither runs nor counts down, and no [hasWorkout]. */
     val isIdle: Boolean get() = beltState !in BELT_MOVING && !hasWorkout
@@ -30,11 +35,36 @@ public data class Status(
     /** Whether the start/stop toggle stops the belt: whenever it runs, in either mode. */
     val canStop: Boolean get() = beltState == BeltState.RUNNING
 
+    /** Whether the treadmill reports an error, [errorCode]. */
+    val hasError: Boolean get() = errorCode != ErrorCode.NONE
+
+    /**
+     * Whether the treadmill acts on a write of [mode]. It ignores every mode write in child lock,
+     * and standby would clear a [hasWorkout], so that is refused too. See [Handrail.canSetMode].
+     */
+    public fun canSetMode(mode: Mode): Boolean {
+        val isInChildLock = this.mode == Mode.CHILD_LOCK
+        val wouldClearWorkout = mode == Mode.STANDBY && hasWorkout
+        return !isInChildLock && !wouldClearWorkout
+    }
+
+    /**
+     * Whether the treadmill turns the child lock on or off: not while the belt runs, also while it
+     * slows down after a stop, which the status doesn't tell apart. It beeps but ignores the write.
+     */
+    val canSetChildLock: Boolean get() = beltState != BeltState.RUNNING
+
+    /**
+     * Whether a top speed written now applies at once. While the belt runs, the treadmill takes
+     * it at the next start.
+     */
+    val canApplyMaxSpeedsNow: Boolean get() = beltState != BeltState.RUNNING
+
     /**
      * Whether the belt follows a speed set: only while it runs in manual mode. It also runs while
      * it slows down after a stop, which the status doesn't tell apart.
      */
-    val takesSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
+    val canTakeSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
 }
 
 private val BELT_MOVING = setOf(

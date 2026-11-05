@@ -1,7 +1,6 @@
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 
@@ -31,8 +30,9 @@ sealed interface TreadmillUiState {
             val phase = treadmillState.phase
             if (status == null || phase == null) return Unknown
             val propertyValues = treadmillState.propertyValues
+            val isSpeedChangeable = phase == Phase.Running && limits != null && status.canTakeSpeed
             val treadmillView = when {
-                status.errorCode != ErrorCode.NONE -> TreadmillView.Error(status.errorCode)
+                status.hasError -> TreadmillView.Error(status.errorCode)
 
                 phase == Phase.Standby -> TreadmillView.Standby
 
@@ -43,8 +43,8 @@ sealed interface TreadmillUiState {
                 else -> TreadmillView.Awake(
                     status,
                     calories = propertyValues?.get(Property.CALORIES),
-                    startStopButtonState = StartStopButtonState.fromPhase(phase, status),
-                    canChangeSpeed = phase == Phase.Running && limits != null && status.takesSpeed,
+                    startStopButtonState = StartStopButtonState.fromPhaseAndStatus(phase, status),
+                    canChangeSpeed = isSpeedChangeable,
                     selectedSpeed = selectedSpeed,
                     unitSystem = treadmillState.unitSystem,
                 )

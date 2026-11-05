@@ -14,8 +14,8 @@
     <string name="workout_turn_off_child_lock">Turn off the child lock</string>
     <string name="workout_stop_calibration">Stop calibration</string>
     <string name="workout_hold_for_standby">Hold for standby</string>
-    <string name="workout_hold_to_wake">Hold to wake</string>
-    <string name="workout_power">Wake the treadmill</string>
+    <string name="workout_hold_to_power_on">Hold to power on</string>
+    <string name="workout_power_on">Power on the treadmill</string>
     <string name="workout_faster">Faster</string>
     <string name="workout_faster_label">+</string>
     <string name="workout_slower">Slower</string>
@@ -43,12 +43,12 @@
     <string name="settings_mode">Mode</string>
     <string name="settings_mode_manual">Manual</string>
     <string name="settings_mode_auto">Auto</string>
-    <string name="settings_wake">Wake</string>
+    <string name="settings_power_on">Power on</string>
     <string name="settings_mode_handrail_up">Fold the handrail down to switch modes</string>
     <string name="settings_startup_speed">Startup speed</string>
     <string name="settings_max_walking_speed">Top speed, handrail down</string>
     <string name="settings_max_speed">Top speed, handrail up</string>
-    <string name="settings_top_speed_next_start">Top speeds take effect when the belt next starts</string>
+    <string name="settings_max_speed_next_start">Top speeds take effect when the belt next starts</string>
     <string name="settings_sensitivity">Auto mode sensitivity</string>
     <string name="settings_sensitivity_low">Low</string>
     <string name="settings_sensitivity_medium">Medium</string>

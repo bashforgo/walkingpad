@@ -15,19 +15,18 @@ target speed (`workoutUiState`), and every branch below is picked from that.
 flowchart TD
     main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
     main -->|"Associated (starts LinkService)"| workout["WorkoutScreen"]
+    main -->|"Associated(linkState, canOpenSettings)"| linkBar["Destinations' LinkBar, above the back stack: LinkIndicator, settings or close"]
     workout -->|"settings button (not on Error); back"| settings["SettingsScreen"]
     settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]
     advanced -->|"Unpair the treadmill: Association.disassociate"| init
     advanced -->|"Calibrate (Ready or Standby): startCalibration()"| workout
     workout --- inputs
     subgraph inputs ["workoutUiState(...)"]
-        linkState["Treadmill.linkState"]
         state["Treadmill.state: TreadmillState"]
         limits["Treadmill.limits"]
         targetSpeed["WorkoutViewModel targetSpeed (long press)"]
     end
     inputs --> ui["WorkoutUiState"]
-    ui -->|linkState| indicator["LinkBar: LinkIndicator, settings button"]
     ui -->|treadmill| treadmill{"TreadmillUiState"}
     treadmill -->|"no status or phase yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
@@ -35,11 +34,11 @@ flowchart TD
     lastSeen --> treadmillView{"TreadmillView"}
     live --> treadmillView
     treadmillView -->|"errorCode ≠ NONE, over all below"| error["Error: ErrorCodeNotice, nothing else"]
-    treadmillView -->|"Phase.Standby"| standby["Standby: SoleActionButton, hold to wake"]
+    treadmillView -->|"Phase.Standby"| standby["Standby: SoleActionButton, hold to power on"]
     treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleActionButton, hold to unlock"]
     treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleActionButton, tap to stop"]
     treadmillView -->|"any other phase"| awake["Awake: Readouts, SpeedButtons, StartStopButton"]
-    awake --> startStopButtonState{"StartStopButtonState, from Phase"}
+    awake --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
     startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
     startStopButtonState -->|Cooldown| coolingDown["CoolingDown: no press"]
@@ -79,7 +78,7 @@ it).
 
 `Phase` is the status's belt state, told apart further where one status can't. Mode standby gives
 `Standby` from any state but `Cooldown`, which holds whatever the mode, so the screen never
-offers to wake or power off during it. Mode calibration gives `Calibrating` and mode child lock
+offers to power on or off during it. Mode calibration gives `Calibrating` and mode child lock
 `ChildLocked`, likewise from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown`
 (logged as an error) follow their belt state from any state and are left out below. Only the
 ramp-down and the cooldown depend on earlier statuses.

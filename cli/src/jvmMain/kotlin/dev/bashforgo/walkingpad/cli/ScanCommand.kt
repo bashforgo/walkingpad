@@ -25,7 +25,6 @@ internal class ScanCommand : SuspendingCliktCommand(name = "scan") {
         candidates.sortedByDescending(Candidate::rssi).forEach(::echo)
     }
 
-    // The latest advertisement of each device seen within the scan timeout.
     private suspend fun collectCandidates(): Collection<Candidate> = coroutineScope {
         val latestByDevice = WalkingPad.scan()
             .runningFold(emptyMap<String, Candidate>()) { latest, candidate ->

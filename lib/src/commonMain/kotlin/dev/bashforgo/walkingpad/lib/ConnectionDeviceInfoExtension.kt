@@ -15,5 +15,6 @@ import kotlin.time.Clock
  */
 public suspend fun Connection.deviceInfo(): Reply<DeviceInfo> =
     sendIf(deviceInfoRequest(Clock.System.now()), ::parseDeviceInfo) { status ->
-        status.beltState == BeltState.RUNNING || !status.hasWorkout
+        val isBeltRunning = status.beltState == BeltState.RUNNING
+        isBeltRunning || !status.hasWorkout
     }

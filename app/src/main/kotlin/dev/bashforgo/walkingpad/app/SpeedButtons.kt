@@ -54,7 +54,6 @@ fun SpeedButtons(
     fun pressed(isAtEdge: Boolean) = hapticFeedback.performHapticFeedback(
         if (isAtEdge) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
     )
-    // The buttons the speed floats above and that is long-pressed.
     var popupOwner by remember { mutableStateOf<SpeedDirection?>(null) }
     var longPressedButton by remember { mutableStateOf<SpeedDirection?>(null) }
     val scope = rememberCoroutineScope()
@@ -104,11 +103,10 @@ fun SpeedButtons(
             },
         ) {
             Text(stringResource(direction.label), style = MaterialTheme.typography.displayMedium)
-            if (popupOwner == direction) {
-                treadmillView.selectedSpeed?.let { speed ->
-                    PopupAbove(Modifier.padding(bottom = 8.dp)) {
-                        SelectedSpeed(speed, treadmillView.unitSystem)
-                    }
+            val selectedSpeed = treadmillView.selectedSpeed
+            if (popupOwner == direction && selectedSpeed != null) {
+                PopupAbove(Modifier.padding(bottom = 8.dp)) {
+                    SelectedSpeed(selectedSpeed, treadmillView.unitSystem)
                 }
             }
         }

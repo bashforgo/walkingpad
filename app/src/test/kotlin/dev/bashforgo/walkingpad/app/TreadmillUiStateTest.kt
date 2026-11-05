@@ -91,7 +91,7 @@ class TreadmillUiStateTest {
             StartStopButtonState.Countdown(numberOfSecondsToStart = 2),
             startStopButtonState,
         )
-        assertFalse(startStopButtonState.takesPress)
+        assertFalse(startStopButtonState.canPress)
     }
 
     @Test
@@ -99,7 +99,7 @@ class TreadmillUiStateTest {
         val startStopButtonState = awake(walking, Phase.RampingDown).startStopButtonState
 
         assertEquals(StartStopButtonState.RampingDown, startStopButtonState)
-        assertFalse(startStopButtonState.takesPress)
+        assertFalse(startStopButtonState.canPress)
     }
 
     @Test
@@ -120,7 +120,7 @@ class TreadmillUiStateTest {
         val startStopButtonState = awake(countdown1, Phase.Cooldown).startStopButtonState
 
         assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
-        assertFalse(startStopButtonState.takesPress)
+        assertFalse(startStopButtonState.canPress)
     }
 
     @Test
@@ -129,7 +129,7 @@ class TreadmillUiStateTest {
         val startStopButtonState = awake(pinOut).startStopButtonState
 
         assertEquals(StartStopButtonState.SafetyPinOut, startStopButtonState)
-        assertFalse(startStopButtonState.takesPress)
+        assertFalse(startStopButtonState.canPress)
     }
 
     @Test

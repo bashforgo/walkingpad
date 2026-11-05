@@ -22,6 +22,10 @@ internal val childLockOnFrame = bytes("F8 B2 04 10 01 01 05 CD FD")
 // Captured from the treadmill: its reply to reading STARTUP_TYPE alone.
 internal val startupTypeFrame = bytes("F8 B2 02 13 00 C7 FD")
 
+// Built to the treadmill's B2 layout: its reply to reading HANDRAIL alone.
+internal val handrailDownFrame = bytes("F8 B2 02 15 00 C9 FD")
+internal val handrailUpFrame = bytes("F8 B2 02 15 01 CA FD")
+
 // Captured from the treadmill: one notification replying to a 15-ID read, in three frames.
 internal val splitFrames = listOf(
     bytes("F8 B2 0F 01 02 09 00 0C 00 0D 00 00 15 00 07 3C 11 28 77 FD"),

@@ -30,7 +30,7 @@ fun StartStopButton(
         onLongPress = onLongPress,
         modifier = modifier.fillMaxWidth().height(BELT_BUTTON_HEIGHT),
         enabled = enabled,
-        onLongPressLabel = holdForStandby.takeIf { startStopButtonState.takesPress },
+        onLongPressLabel = holdForStandby.takeIf { startStopButtonState.canPress },
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
@@ -56,7 +56,7 @@ fun StartStopButton(
                 StartStopButtonState.Unavailable -> stringResource(R.string.workout_no_value)
             }
             Text(label, style = MaterialTheme.typography.displaySmall)
-            if (startStopButtonState.takesPress) {
+            if (startStopButtonState.canPress) {
                 Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
             }
         }

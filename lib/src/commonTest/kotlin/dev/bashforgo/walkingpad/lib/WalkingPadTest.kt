@@ -60,8 +60,10 @@ class WalkingPadTest {
 
     @Test
     fun failsAndDisconnectsWhenConnectingFails() = runTest {
-        val peripheral =
-            FakePeripheral(backgroundScope.coroutineContext, failsToConnect = true) { emptyList() }
+        val peripheral = FakePeripheral(
+            backgroundScope.coroutineContext,
+            shouldFailToConnect = true,
+        ) { emptyList() }
         val walkingPad = WalkingPad(peripheral)
 
         assertFailsWith<IllegalStateException> { walkingPad.withConnection {} }
@@ -73,7 +75,7 @@ class WalkingPadTest {
     @Test
     fun failsWithDisconnectedWhenTheLinkDropsWhileConnecting() = runTest {
         val walkingPad = WalkingPad(
-            FakePeripheral(backgroundScope.coroutineContext, startsNotifying = false) {
+            FakePeripheral(backgroundScope.coroutineContext, shouldStartNotifying = false) {
                 emptyList()
             },
         )

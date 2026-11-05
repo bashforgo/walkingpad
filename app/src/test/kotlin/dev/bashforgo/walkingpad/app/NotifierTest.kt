@@ -13,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class NotifierTest {
@@ -85,5 +86,24 @@ class NotifierTest {
     @Test
     fun holdsTheWorkoutTimeWhileStale() {
         assertFalse(isWorkoutTimeTicking(LinkState.Up, seen(running).afterLinkChange()))
+    }
+
+    @Test
+    fun promotesTheNotificationWhileRunning() {
+        assertTrue(isPromoted(seen(running)))
+    }
+
+    @Test
+    fun doesNotPromoteTheNotificationDuringTheCooldown() {
+        val countdown1 = ready.copy(beltState = BeltState.COUNTDOWN_1)
+        val treadmillState = seen(countdown1).after(countdown1, at + 5.seconds)
+
+        assertFalse(isPromoted(treadmillState))
+    }
+
+    @Test
+    fun doesNotPromoteTheNotificationInStandbyOrWithoutAStatus() {
+        assertFalse(isPromoted(seen(ready.copy(mode = Mode.STANDBY))))
+        assertFalse(isPromoted(TreadmillState()))
     }
 }

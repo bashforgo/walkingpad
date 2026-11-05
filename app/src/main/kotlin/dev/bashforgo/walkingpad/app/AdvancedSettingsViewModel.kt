@@ -19,15 +19,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The advanced settings screen: the link, the [phase], [noLoadStop] as last read, and the [dump],
+ * The advanced settings screen: the [phase], [isNoLoadStopOn] as last read, and the [dump],
  * polled while the screen shows, null until the first read. [isWriting] from a change until the
  * treadmill's echo, while the changed value shows as an optimistic update.
  */
 data class AdvancedSettingsUiState(
-    val linkState: LinkState,
     val isLive: Boolean,
     val phase: Phase? = null,
-    val noLoadStop: Boolean? = null,
+    val isNoLoadStopOn: Boolean? = null,
     val isWriting: Boolean = false,
     val dump: TreadmillDump? = null,
 )
@@ -39,7 +38,6 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
 
     val uiState: StateFlow<AdvancedSettingsUiState> =
         combine(
-            Treadmill.linkState,
             Treadmill.state,
             Treadmill.settings,
             dumps(),
@@ -50,7 +48,7 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
-            AdvancedSettingsUiState(Treadmill.linkState.value, isLive = false),
+            AdvancedSettingsUiState(isLive = false),
         )
 
     /** Sets [property] to [value], shown with [optimisticUpdate] until the treadmill's echo. */
@@ -94,12 +92,10 @@ private fun dumps(): Flow<TreadmillDump?> = flow {
 private val DUMP_POLL_INTERVAL = 1.seconds
 
 private fun advancedSettingsUiState(
-    linkState: LinkState,
     treadmillState: TreadmillState,
     settings: PropertyValues?,
     dump: TreadmillDump?,
 ): AdvancedSettingsUiState = AdvancedSettingsUiState(
-    linkState,
     isLive = !treadmillState.isStale,
     treadmillState.phase,
     settings?.get(Property.NO_LOAD_STOP),

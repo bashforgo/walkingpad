@@ -44,7 +44,6 @@ internal val previewAwake = TreadmillView.Awake(
 )
 
 internal val previewSettings = SettingsUiState(
-    LinkState.Up,
     isLive = true,
     isDeviceInfoNeeded = false,
     mode = Mode.AUTO,
@@ -55,15 +54,14 @@ internal val previewSettings = SettingsUiState(
     maxWalkingSpeed = SpeedSetting(Speed(6.0), limitsOf(Speed(4.0), Speed(6.0))),
     maxSpeed = SpeedSetting(Speed(12.0), limitsOf(Speed(4.0), Speed(12.0))),
     sensitivity = Sensitivity.MEDIUM,
-    childLock = false,
+    isChildLockOn = false,
     unitSystem = UnitSystem.METRIC,
 )
 
 internal val previewAdvancedSettings = AdvancedSettingsUiState(
-    LinkState.Up,
     isLive = true,
     phase = Phase.Ready,
-    noLoadStop = true,
+    isNoLoadStopOn = true,
     dump = TreadmillDump(
         deviceInfo = null,
         propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage),

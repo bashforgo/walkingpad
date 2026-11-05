@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.lib
 
 /** The state of the link [WalkingPad.link] keeps up. */
 public sealed interface Link {
-    /** Connecting. */
     public data object Connecting : Link
 
     /** Connected: send through [connection] until the next [Link]. */

@@ -26,10 +26,11 @@ sealed interface StartStopButtonState {
      * Whether it takes a press, a tap or the long press for standby: not while the belt starts,
      * stops or cools down, nor while the safety pin is out.
      */
-    val takesPress: Boolean get() = this == Start || this == Stop || this == Unavailable
+    val canPress: Boolean get() = this in setOf(Start, Stop, Unavailable)
 
     companion object {
-        fun fromPhase(phase: Phase, status: Status): StartStopButtonState = when {
+        /** What the button shows at [phase]; [status] tells whether it can start. */
+        fun fromPhaseAndStatus(phase: Phase, status: Status): StartStopButtonState = when {
             phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
             phase == Phase.RampingDown -> RampingDown
             phase == Phase.Cooldown -> CoolingDown

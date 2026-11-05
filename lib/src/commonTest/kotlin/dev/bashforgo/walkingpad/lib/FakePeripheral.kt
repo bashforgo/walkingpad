@@ -25,14 +25,14 @@ import kotlinx.coroutines.launch
 /**
  * A fake treadmill: each write gets the notifications [notificationsFor] gives on the notify
  * characteristic, later, as BLE does. A write [failure] picks fails instead. Without
- * [startsNotifying], observing never starts. With [failsToConnect], every connect fails.
+ * [shouldStartNotifying], observing never starts. With [shouldFailToConnect], every connect fails.
  */
 @OptIn(ExperimentalKableApi::class)
 internal class FakePeripheral(
     context: CoroutineContext,
     private val failure: (ByteArray) -> Throwable? = { null },
-    private val startsNotifying: Boolean = true,
-    private val failsToConnect: Boolean = false,
+    private val shouldStartNotifying: Boolean = true,
+    private val shouldFailToConnect: Boolean = false,
     private val notificationsFor: (ByteArray) -> List<ByteArray>,
 ) : Peripheral {
     override val scope = CoroutineScope(context + SupervisorJob(context.job))
@@ -58,7 +58,7 @@ internal class FakePeripheral(
     override suspend fun connect(): CoroutineScope {
         (state.value as? State.Connected)?.let { connected -> return connected.scope }
         numberOfConnections++
-        check(!failsToConnect) { "Connecting failed" }
+        check(!shouldFailToConnect) { "Connecting failed" }
         val connectionScope =
             CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
         state.value = State.Connected(connectionScope)
@@ -75,7 +75,7 @@ internal class FakePeripheral(
         onSubscription: suspend () -> Unit,
     ): Flow<ByteArray> {
         require(characteristic == NOTIFY_CHARACTERISTIC) { "Observed $characteristic" }
-        return if (startsNotifying) {
+        return if (shouldStartNotifying) {
             notifications.onSubscription { onSubscription() }
         } else {
             flow { awaitCancellation() }

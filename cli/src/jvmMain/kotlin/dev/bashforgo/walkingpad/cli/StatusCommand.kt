@@ -21,16 +21,15 @@ internal class StatusCommand : DeviceCommand("status") {
 
     private val pollInterval by pollInterval()
     private val watch by watch(Duration.INFINITE)
-    private val keepConnected by option(
+    private val shouldKeepConnected by option(
         "-k",
         "--keep-connected",
         help = "Reconnect when the link drops or goes silent, and print each link state",
     ).flag()
 
-    // flatMapLatest is experimental.
     @OptIn(ExperimentalCoroutinesApi::class)
     override suspend fun run(walkingPad: WalkingPad) {
-        if (keepConnected) {
+        if (shouldKeepConnected) {
             // The watch covers the whole link, reconnects included.
             withTimeoutOrNull(watch) {
                 walkingPad.link()

@@ -36,12 +36,13 @@ fun PanelChips(
                     val selected = panel?.contains(readout) ?: false
                     // The panel needs at least one readout.
                     val isLastInPanel = panel == setOf(readout)
+                    val canToggle = panel != null && !isLastInPanel
                     FilterChip(
                         selected = selected,
+                        // Enabled only with a panel.
                         onClick = {
-                            panel?.let {
-                                onChange(if (selected) panel - readout else panel + readout)
-                            }
+                            val readouts = panel.orEmpty()
+                            onChange(if (selected) readouts - readout else readouts + readout)
                         },
                         label = {
                             Text(
@@ -51,7 +52,7 @@ fun PanelChips(
                             )
                         },
                         modifier = Modifier.weight(1f).height(CHIP_HEIGHT),
-                        enabled = enabled && panel != null && !isLastInPanel,
+                        enabled = enabled && canToggle,
                     )
                 }
             }

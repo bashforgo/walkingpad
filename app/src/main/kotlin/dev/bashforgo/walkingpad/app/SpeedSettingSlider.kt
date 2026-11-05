@@ -34,7 +34,6 @@ fun SpeedSettingSlider(
     enabled: Boolean = true,
     onValueChange: (Speed) -> Unit = {},
 ) {
-    // Where the user holds the thumb, until released.
     var thumbSpeed by remember { mutableStateOf<Speed?>(null) }
     val speed = speedSetting.speed
     val limits = speedSetting.limits
@@ -47,7 +46,8 @@ fun SpeedSettingSlider(
             )
         }
         // A slider needs two ends.
-        if (speed == null || limits == null || limits.maximumSpeed.kmh <= limits.minimumSpeed.kmh) {
+        val hasTwoEnds = limits != null && limits.maximumSpeed.kmh > limits.minimumSpeed.kmh
+        if (speed == null || !hasTwoEnds) {
             Slider(value = 0f, onValueChange = {}, enabled = false)
         } else {
             val minimumTenths = limits.minimumSpeed.tenths

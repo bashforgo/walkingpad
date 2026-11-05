@@ -40,7 +40,9 @@ internal fun speedSettingLimitsOf(
     val maxWalkingSpeed = values[Property.MAX_WALKING_SPEED]
     val startupSpeed = values[Property.STARTUP_SPEED]
     val isReported = maxSpeed != null && maxWalkingSpeed != null && startupSpeed != null
-    if (!isReported || deviceInfo.sportSpeed.kmh <= 0) return null
+    val hasSportSpeed = deviceInfo.sportSpeed.kmh > 0
+    val isUsable = isReported && hasSportSpeed
+    if (!isUsable) return null
     val floor = Speed(maxOf(minimum.kmh, startupSpeed.kmh))
     val lowerMaxSpeed = Speed(minOf(maxSpeed.kmh, maxWalkingSpeed.kmh))
     return SpeedSettingLimits(

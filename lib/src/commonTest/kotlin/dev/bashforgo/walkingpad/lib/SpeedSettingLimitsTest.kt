@@ -26,7 +26,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun linkTheTopSpeeds() {
+    fun linkTheMaxSpeeds() {
         assertEquals(
             SpeedSettingLimits(
                 maxSpeed = Limits(Speed(4.5), Speed(12.0)),
@@ -49,7 +49,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun topSpeedStartsAtTheStartupSpeedWithoutATopWalkingSpeed() {
+    fun maxSpeedStartsAtTheStartupSpeedWithoutAMaxWalkingSpeed() {
         assertEquals(
             Limits(Speed(4.0), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
@@ -58,7 +58,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun startupSpeedGoesUpToTheTopSpeedWithoutATopWalkingSpeed() {
+    fun startupSpeedGoesUpToTheMaxSpeedWithoutAMaxWalkingSpeed() {
         assertEquals(
             Limits(Speed(0.5), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))

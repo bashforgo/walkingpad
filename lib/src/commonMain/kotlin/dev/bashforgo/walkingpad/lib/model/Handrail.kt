@@ -17,6 +17,12 @@ public enum class Handrail(internal val codes: Set<UInt> = emptySet()) {
 
     constructor(code: UInt) : this(setOf(code))
 
+    /** Whether the treadmill takes a write of [mode]: with the handrail up, not [Mode.AUTO]. */
+    public fun canSetMode(mode: Mode): Boolean {
+        val isAutoWithHandrailUp = this == UP && mode == Mode.AUTO
+        return !isAutoWithHandrailUp
+    }
+
     internal companion object {
         fun fromCode(code: UInt): Handrail = entryOf(code, UNKNOWN, Handrail::codes)
 

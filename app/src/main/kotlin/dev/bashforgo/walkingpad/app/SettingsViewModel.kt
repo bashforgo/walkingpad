@@ -13,6 +13,7 @@ import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
+import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -26,17 +27,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The settings screen: the link, the [mode] from the status and the [phase], the [handrail] from
- * the property poll and the settings read on opening, each null until read. [isLive] while the status is current; [isDeviceInfoNeeded]
- * while the treadmill doesn't answer the read, or the device info for the speed limits is missing.
+ * The settings screen: the [status] with its [mode] and the [phase], the [handrail]
+ * from the property poll and the settings read on opening, each null until read. [isLive] while
+ * the status is current; [isDeviceInfoNeeded] while the treadmill doesn't answer the read, or the
+ * device info for the speed limits is missing.
  * [isWriting] from a change until the treadmill's echo (or the read without one), while the
  * changed value shows as an optimistic update.
  */
 data class SettingsUiState(
-    val linkState: LinkState,
     val isLive: Boolean,
     val isDeviceInfoNeeded: Boolean,
     val mode: Mode? = null,
+    val status: Status? = null,
     val phase: Phase? = null,
     val handrail: Handrail? = null,
     val panel: Set<PanelReadout>? = null,
@@ -44,7 +46,7 @@ data class SettingsUiState(
     val maxWalkingSpeed: SpeedSetting = SpeedSetting(),
     val maxSpeed: SpeedSetting = SpeedSetting(),
     val sensitivity: Sensitivity? = null,
-    val childLock: Boolean? = null,
+    val isChildLockOn: Boolean? = null,
     val unitSystem: UnitSystem? = null,
     val isWriting: Boolean = false,
 )
@@ -60,7 +62,6 @@ class SettingsViewModel : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> =
         combine(
-            Treadmill.linkState,
             Treadmill.state,
             Treadmill.settings,
             Treadmill.speedSettingLimits,
@@ -71,7 +72,7 @@ class SettingsViewModel : ViewModel() {
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
-            SettingsUiState(Treadmill.linkState.value, isLive = false, isDeviceInfoNeeded = false),
+            SettingsUiState(isLive = false, isDeviceInfoNeeded = false),
         )
 
     init {
@@ -80,8 +81,8 @@ class SettingsViewModel : ViewModel() {
 
     fun setMode(mode: Mode) = write({ copy(mode = mode) }) { Treadmill.setMode(mode) }
 
-    /** Wakes the treadmill from standby, into manual mode. */
-    fun wake() = write({ copy(mode = Mode.MANUAL) }) { Treadmill.powerOn() }
+    /** Powers the treadmill on from standby, into manual mode. */
+    fun powerOn() = write({ copy(mode = Mode.MANUAL) }) { Treadmill.powerOn() }
 
     /** Sets [property] to [value], shown with [optimisticUpdate] until the treadmill's echo. */
     fun <T> setSetting(
@@ -90,8 +91,8 @@ class SettingsViewModel : ViewModel() {
         optimisticUpdate: SettingsUiState.() -> SettingsUiState,
     ) = write(optimisticUpdate) { Treadmill.setSetting(property, value) }
 
-    fun setChildLock(childLock: Boolean) =
-        write({ copy(childLock = childLock) }) { Treadmill.setChildLock(childLock) }
+    fun setChildLock(isChildLockOn: Boolean) =
+        write({ copy(isChildLockOn = isChildLockOn) }) { Treadmill.setChildLock(isChildLockOn) }
 
     /** Sends the device info request now; this ends a stopped workout. */
     fun requestDeviceInfoNow() = Treadmill.requestDeviceInfoNow()
@@ -101,9 +102,9 @@ class SettingsViewModel : ViewModel() {
     // again until then.
     private suspend fun readSettings() {
         combine(Treadmill.state, Treadmill.deviceInfo) { treadmillState, deviceInfo ->
-            !treadmillState.isStale to deviceInfo
-        }.distinctUntilChanged().collectLatest { (isLive, deviceInfo) ->
-            if (isLive) probeSettings(isDeviceInfoKnown = deviceInfo != null)
+            SettingsProbe(!treadmillState.isStale, deviceInfo != null)
+        }.distinctUntilChanged().collectLatest { probe ->
+            if (probe.isLive) probeSettings(probe.isDeviceInfoKnown)
         }
     }
 
@@ -136,18 +137,19 @@ class SettingsViewModel : ViewModel() {
 
 private val PROBE_INTERVAL = 2.seconds
 
+private data class SettingsProbe(val isLive: Boolean, val isDeviceInfoKnown: Boolean)
+
 /** From [treadmillState]'s status and the [settings] with their [speedSettingLimits]. */
 internal fun settingsUiState(
-    linkState: LinkState,
     treadmillState: TreadmillState,
     settings: PropertyValues?,
     speedSettingLimits: SpeedSettingLimits?,
     isDeviceInfoNeeded: Boolean,
 ): SettingsUiState = SettingsUiState(
-    linkState,
     isLive = !treadmillState.isStale,
     isDeviceInfoNeeded,
     treadmillState.status?.mode,
+    treadmillState.status,
     treadmillState.phase,
     treadmillState.propertyValues?.get(Property.HANDRAIL),
     settings?.get(Property.PANEL),

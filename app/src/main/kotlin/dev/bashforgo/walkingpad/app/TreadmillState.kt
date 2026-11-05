@@ -65,7 +65,9 @@ private val COUNTDOWN_STEP_LIMIT = 3.seconds
 
 // Only while the belt runs in manual mode and the remote doesn't change the speed.
 private fun keepsRequestedSpeed(status: Status): Boolean =
-    status.takesSpeed && status.remoteKey !in REMOTE_SPEED_KEYS
+    status.canTakeSpeed && !isRemoteChangingSpeed(status)
+
+private fun isRemoteChangingSpeed(status: Status): Boolean = status.remoteKey in REMOTE_SPEED_KEYS
 
 // MODE switches a running belt to auto mode, where the user's position sets the speed.
 private val REMOTE_SPEED_KEYS = setOf(RemoteKey.UP, RemoteKey.DOWN, RemoteKey.MODE)
@@ -109,21 +111,19 @@ sealed interface Phase {
     companion object {
         /**
          * The phase at [status], after [previous]; [isCooldown] if countdown 1 is held. The
-         * cooldown wins over standby mode, so nothing offers to wake the treadmill during it.
+         * cooldown wins over standby mode, so nothing offers to power on the treadmill during it.
          */
-        fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase = when {
-            isCooldown -> Cooldown
-
-            status.mode == Mode.STANDBY -> Standby
-
-            status.mode == Mode.CALIBRATION -> Calibrating
-
-            status.mode == Mode.CHILD_LOCK -> ChildLocked
-
-            status.beltState == BeltState.RUNNING &&
-                (previous == RampingDown || status.remoteKey == RemoteKey.STOP) -> RampingDown
-
-            else -> of(status.beltState)
+        fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase {
+            val isRunning = status.beltState == BeltState.RUNNING
+            val isStopping = previous == RampingDown || status.remoteKey == RemoteKey.STOP
+            return when {
+                isCooldown -> Cooldown
+                status.mode == Mode.STANDBY -> Standby
+                status.mode == Mode.CALIBRATION -> Calibrating
+                status.mode == Mode.CHILD_LOCK -> ChildLocked
+                isRunning && isStopping -> RampingDown
+                else -> of(status.beltState)
+            }
         }
 
         private fun of(beltState: BeltState): Phase = when (beltState) {

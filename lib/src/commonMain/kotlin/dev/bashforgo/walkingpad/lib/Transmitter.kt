@@ -64,9 +64,9 @@ internal fun transmitter(
             // What came during the last throttle interval competes for this write too.
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
-                val wrote =
+                val wasWritten =
                     maybeWrite(walkingPad.peripheral, item, isRequestInFlight, numberOfFrames)
-                if (wrote) delay(walkingPad.throttleInterval)
+                if (wasWritten) delay(walkingPad.throttleInterval)
             }
         }
     }.invokeOnCompletion {

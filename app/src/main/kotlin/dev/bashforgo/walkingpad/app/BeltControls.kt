@@ -10,14 +10,13 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 
-/** The height of every belt control button. */
 internal val BELT_BUTTON_HEIGHT = 120.dp
 
 /**
  * Speed +/- and start/stop for an awake treadmill. A press on +/- sends at once; long-pressed, it
  * moves the target speed and sends it on release. The speed callbacks return whether the new
  * speed is at a limit, for a stronger haptic. Holding start/stop puts the treadmill into standby.
- * None takes a press unless [enabled]; start/stop only where [StartStopButtonState.takesPress].
+ * None takes a press unless [enabled]; start/stop only where [StartStopButtonState.canPress].
  */
 @Composable
 fun BeltControls(
@@ -42,7 +41,7 @@ fun BeltControls(
         )
         StartStopButton(
             treadmillView.startStopButtonState,
-            enabled = enabled && treadmillView.startStopButtonState.takesPress,
+            enabled = enabled && treadmillView.startStopButtonState.canPress,
             onTap = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 when (treadmillView.startStopButtonState) {

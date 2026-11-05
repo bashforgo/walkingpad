@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The main screen: the link, and what the treadmill is doing. */
-data class WorkoutUiState(val linkState: LinkState, val treadmillUiState: TreadmillUiState)
+/** The main screen: what the treadmill is doing. */
+data class WorkoutUiState(val treadmillUiState: TreadmillUiState)
 
 class WorkoutViewModel : ViewModel() {
     // Moved by a long press, sent on release.
@@ -23,7 +23,6 @@ class WorkoutViewModel : ViewModel() {
 
     val uiState: StateFlow<WorkoutUiState> =
         combine(
-            Treadmill.linkState,
             Treadmill.state,
             Treadmill.limits,
             targetSpeed,
@@ -32,7 +31,6 @@ class WorkoutViewModel : ViewModel() {
             viewModelScope,
             SharingStarted.WhileSubscribed(),
             workoutUiState(
-                Treadmill.linkState.value,
                 Treadmill.state.value,
                 Treadmill.limits.value,
                 targetSpeed.value,
@@ -42,9 +40,10 @@ class WorkoutViewModel : ViewModel() {
     init {
         viewModelScope.launch {
             Treadmill.state.collect { treadmillState ->
-                val takesSpeed = treadmillState.status?.takesSpeed ?: false
+                val canTakeSpeed = treadmillState.status?.canTakeSpeed ?: false
+                val hasLostSpeedControl = treadmillState.isStale || !canTakeSpeed
                 // A long press cut short by the belt stopping is never sent.
-                if (treadmillState.isStale || !takesSpeed) targetSpeed.value = null
+                if (hasLostSpeedControl) targetSpeed.value = null
             }
         }
     }
@@ -89,14 +88,14 @@ class WorkoutViewModel : ViewModel() {
 
     fun powerOn() = request(Treadmill::powerOn)
 
-    private fun steppedSpeed(numberOfSteps: Int, tenthsPerStep: Int): Pair<Speed, Limits>? {
+    private fun steppedSpeed(numberOfSteps: Int, tenthsPerStep: Int): SteppedSpeed? {
         val treadmillState = Treadmill.state.value
         val status = treadmillState.status
         val limits = Treadmill.limits.value
         if (treadmillState.isStale || status == null || limits == null) return null
         val speed = targetSpeed.value ?: treadmillState.requestedSpeed ?: status.speed
         val stepped = stepOnGrid(speed, numberOfSteps, tenthsPerStep, treadmillState.unitSystem)
-        return limits.coerce(stepped) to limits
+        return SteppedSpeed(limits.coerce(stepped), limits)
     }
 
     private fun request(send: suspend () -> Reply<*>) {
@@ -105,6 +104,8 @@ class WorkoutViewModel : ViewModel() {
 }
 
 private const val TENTHS_PER_TAP = 5
+
+private data class SteppedSpeed(val speed: Speed, val limits: Limits)
 
 /**
  * [speed] moved by [numberOfSteps] steps of [tenthsPerStep] tenths of [unitSystem]'s unit (km/h
@@ -129,17 +130,12 @@ internal fun stepOnGrid(
     return Speed.ofTenths(stepped, unitSystem)
 }
 
-/**
- * [linkState] for the link indicator, the treadmill from [treadmillState]. A long press's
- * [targetSpeed] shows over the requested speed.
- */
+/** The treadmill from [treadmillState]; a long press's [targetSpeed] shows over the requested. */
 internal fun workoutUiState(
-    linkState: LinkState,
     treadmillState: TreadmillState,
     limits: Limits?,
     targetSpeed: Speed?,
 ): WorkoutUiState = WorkoutUiState(
-    linkState,
     TreadmillUiState.fromTreadmillState(
         treadmillState,
         limits,

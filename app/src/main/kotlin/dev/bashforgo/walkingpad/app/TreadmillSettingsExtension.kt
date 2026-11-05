@@ -37,10 +37,9 @@ private val mutableSpeedSettingLimits = MutableStateFlow<SpeedSettingLimits?>(nu
 /** Reads [settings], and [speedSettingLimits] if the device info is known. */
 suspend fun Treadmill.readSettings(): Reply<PropertyValues> {
     val reply = request { connection -> connection.properties(SETTING_PROPERTIES) }
-    if (reply is Reply.Received) {
-        mutableSettings.value = reply.value
-        readSpeedSettingLimits()
-    }
+    if (reply !is Reply.Received) return reply
+    mutableSettings.value = reply.value
+    readSpeedSettingLimits()
     return reply
 }
 
@@ -63,11 +62,12 @@ suspend fun <T> Treadmill.setSetting(property: WritableProperty<T>, value: T): R
 }
 
 /**
- * Sets the child lock, then reads the status, which shows it as [Mode.CHILD_LOCK]: the treadmill
- * often leaves the property out of reads.
+ * Sets the child lock, then reads the status, whose mode shows it ([Mode.CHILD_LOCK] while on): the
+ * treadmill often leaves the property out of reads. [Reply.NotSent], with no status read, while
+ * the belt runs.
  */
-suspend fun Treadmill.setChildLock(childLock: Boolean): Reply<Status> =
-    setSetting(Property.CHILD_LOCK, childLock).then { requestStatus(Connection::status) }
+suspend fun Treadmill.setChildLock(isChildLockOn: Boolean): Reply<Status> =
+    setSetting(Property.CHILD_LOCK, isChildLockOn).then { requestStatus(Connection::status) }
 
 suspend fun Treadmill.turnOffChildLock(): Reply<Status> = setChildLock(false)
 

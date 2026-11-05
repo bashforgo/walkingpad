@@ -67,7 +67,6 @@ class WorkoutViewModelTest {
     @Test
     fun selectsTheTargetSpeedOverTheRequestedOne() {
         val workoutUiState = workoutUiState(
-            LinkState.Up,
             TreadmillState(
                 walking,
                 phase = Phase.Running,
@@ -84,9 +83,8 @@ class WorkoutViewModelTest {
     }
 
     @Test
-    fun showsTheLastSeenWhileReconnecting() {
+    fun showsTheLastSeenWhileStale() {
         val workoutUiState = workoutUiState(
-            LinkState.Connecting,
             TreadmillState(walking, phase = Phase.Running),
             limits = null,
             targetSpeed = null,

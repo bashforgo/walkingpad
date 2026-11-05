@@ -45,11 +45,10 @@ class LinkService : LifecycleService() {
             combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
                 .distinctUntilChanged()
                 .collectLatest { stopDelay ->
-                    if (stopDelay != null) {
-                        delay(stopDelay)
-                        logger.info { "Stopping: app hidden and no workout" }
-                        stopSelf()
-                    }
+                    if (stopDelay == null) return@collectLatest
+                    delay(stopDelay)
+                    logger.info { "Stopping: app hidden and no workout" }
+                    stopSelf()
                 }
         }
     }

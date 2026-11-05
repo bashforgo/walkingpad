@@ -43,10 +43,14 @@ private tailrec fun resync(buffer: List<Byte>): List<Byte> {
 
 private const val MIN_LENGTH = 4
 
-private fun isFrame(buffer: List<Byte>): Boolean = buffer.size >= MIN_LENGTH &&
-    buffer.last() == FRAME_END &&
-    buffer.size == (getExpectedLength(buffer) ?: buffer.size) &&
-    buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
+private fun isFrame(buffer: List<Byte>): Boolean {
+    val hasMinLength = buffer.size >= MIN_LENGTH
+    if (!hasMinLength) return false
+    val endsWithFrameEnd = buffer.last() == FRAME_END
+    val hasExpectedLength = buffer.size == (getExpectedLength(buffer) ?: buffer.size)
+    val hasValidChecksum = buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))
+    return endsWithFrameEnd && hasExpectedLength && hasValidChecksum
+}
 
 private val FIXED_LENGTH_COMMANDS = setOf(
     STATUS_COMMAND_BYTE,

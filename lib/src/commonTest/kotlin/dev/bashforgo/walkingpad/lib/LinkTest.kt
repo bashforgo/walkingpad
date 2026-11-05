@@ -121,7 +121,7 @@ class LinkTest {
 
     @Test
     fun retriesEverySecondWhileConnectingFails() = runTest {
-        val peripheral = fakePeripheral(failsToConnect = true) { emptyList() }
+        val peripheral = fakePeripheral(shouldFailToConnect = true) { emptyList() }
 
         backgroundScope.launch { WalkingPad(peripheral).link().collect(links::add) }
         advanceTimeBy(2.5.seconds)
@@ -167,11 +167,11 @@ class LinkTest {
     private fun kind(link: Link) = link.toString().substringBefore("(")
 
     private fun TestScope.fakePeripheral(
-        failsToConnect: Boolean = false,
+        shouldFailToConnect: Boolean = false,
         notificationsFor: (ByteArray) -> List<ByteArray>,
     ) = FakePeripheral(
         backgroundScope.coroutineContext,
-        failsToConnect = failsToConnect,
+        shouldFailToConnect = shouldFailToConnect,
         notificationsFor = notificationsFor,
     )
 }

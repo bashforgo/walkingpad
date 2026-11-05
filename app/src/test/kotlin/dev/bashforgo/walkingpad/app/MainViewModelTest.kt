@@ -1,0 +1,73 @@
+package dev.bashforgo.walkingpad.app
+
+import dev.bashforgo.walkingpad.lib.model.BeltState
+import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
+import dev.bashforgo.walkingpad.lib.model.Mode
+import dev.bashforgo.walkingpad.lib.model.RemoteKey
+import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Status
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+class MainViewModelTest {
+    private val walking = Status(
+        beltState = BeltState.RUNNING,
+        speed = Speed(3.5),
+        mode = Mode.MANUAL,
+        time = 12.minutes,
+        distance = Distance(700u),
+        numberOfSteps = 1100u,
+        errorCode = ErrorCode.NONE,
+        remoteKey = RemoteKey.NONE,
+    )
+
+    @Test
+    fun showsTheInitScreenWithoutAnAssociation() {
+        assertEquals(
+            MainUiState.NotAssociated(isLocationEnabled = true),
+            mainUiState(null, isLocationEnabled = true, LinkState.Up, treadmillStateOf(walking)),
+        )
+    }
+
+    @Test
+    fun opensSettingsBeforeTheFirstStatus() {
+        assertEquals(
+            MainUiState.Associated(LinkState.Up, canOpenSettings = true),
+            mainUiState(MAC_ADDRESS, true, LinkState.Up, TreadmillState()),
+        )
+    }
+
+    @Test
+    fun opensSettingsWhileWalking() {
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(walking))
+
+        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = true), associated)
+    }
+
+    @Test
+    fun hidesSettingsWhileTheErrorShowsAlone() {
+        val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
+
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(error))
+
+        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = false), associated)
+    }
+
+    @Test
+    fun hidesSettingsForTheLastSeenError() {
+        val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
+        val staleState = treadmillStateOf(error).afterLinkChange()
+
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, staleState)
+
+        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = false), associated)
+    }
+
+    private fun treadmillStateOf(status: Status): TreadmillState =
+        TreadmillState().after(status, Instant.parse("2026-11-03T08:00:00Z"))
+}
+
+private const val MAC_ADDRESS = "AA:BB:CC:DD:EE:FF"

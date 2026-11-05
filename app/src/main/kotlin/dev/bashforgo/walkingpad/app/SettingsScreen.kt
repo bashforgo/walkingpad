@@ -42,44 +42,44 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /**
- * The treadmill's settings, read on opening; [onClose] from its close button,
- * [onOpenAdvancedSettings] from the button at the end.
+ * The treadmill's settings, read on opening; [onOpenAdvancedSettings] from the button at the
+ * end.
  */
 @Composable
 fun SettingsScreen(
-    onClose: () -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = viewModel(),
 ) {
     val settingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var wasTopSpeedHintShown by rememberSaveable { mutableStateOf(false) }
+    var wasMaxSpeedHintShown by rememberSaveable { mutableStateOf(false) }
 
     // The treadmill takes its top speeds when the belt starts, so one written while it runs
     // seems to do nothing; said once per visit.
-    fun hintTopSpeed() {
-        if (wasTopSpeedHintShown || settingsUiState.phase !in BELT_RUNNING_PHASES) return
-        Toast.makeText(context, R.string.settings_top_speed_next_start, Toast.LENGTH_LONG).show()
-        wasTopSpeedHintShown = true
+    fun hintMaxSpeed() {
+        val canApplyMaxSpeedsNow = settingsUiState.status?.canApplyMaxSpeedsNow ?: true
+        if (wasMaxSpeedHintShown || canApplyMaxSpeedsNow) return
+        Toast.makeText(context, R.string.settings_max_speed_next_start, Toast.LENGTH_LONG).show()
+        wasMaxSpeedHintShown = true
     }
     SettingsContent(
         settingsUiState,
         onModeChange = viewModel::setMode,
-        onWake = viewModel::wake,
+        onPowerOn = viewModel::powerOn,
         onStartupSpeedChange = { speed ->
             viewModel.setSetting(Property.STARTUP_SPEED, speed) {
                 copy(startupSpeed = startupSpeed.copy(speed = speed))
             }
         },
         onMaxWalkingSpeedChange = { speed ->
-            hintTopSpeed()
+            hintMaxSpeed()
             viewModel.setSetting(Property.MAX_WALKING_SPEED, speed) {
                 copy(maxWalkingSpeed = maxWalkingSpeed.copy(speed = speed))
             }
         },
         onMaxSpeedChange = { speed ->
-            hintTopSpeed()
+            hintMaxSpeed()
             viewModel.setSetting(Property.MAX_SPEED, speed) {
                 copy(maxSpeed = maxSpeed.copy(speed = speed))
             }
@@ -100,20 +100,19 @@ fun SettingsScreen(
         },
         onOpenAdvancedSettings = onOpenAdvancedSettings,
         onRequestDeviceInfoNow = viewModel::requestDeviceInfoNow,
-        onClose = onClose,
         modifier = modifier,
     )
 }
 
 /**
  * [SettingsScreen] without its `ViewModel`, so it previews. Each setting is sent as soon as it
- * changes, a speed on release. The link indicator stays on top while the settings scroll.
+ * changes, a speed on release.
  */
 @Composable
 private fun SettingsContent(
     settingsUiState: SettingsUiState,
     onModeChange: (Mode) -> Unit,
-    onWake: () -> Unit,
+    onPowerOn: () -> Unit,
     onStartupSpeedChange: (Speed) -> Unit,
     onMaxWalkingSpeedChange: (Speed) -> Unit,
     onMaxSpeedChange: (Speed) -> Unit,
@@ -123,41 +122,35 @@ private fun SettingsContent(
     onUnitSystemChange: (UnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     onRequestDeviceInfoNow: () -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isLive = settingsUiState.isLive
     val isDeviceInfoPromptShown = isLive && settingsUiState.isDeviceInfoNeeded
     var deviceInfoPromptHeight by remember { mutableIntStateOf(0) }
     Box(modifier.fillMaxSize().padding(16.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            LinkBar(settingsUiState.linkState) {
-                CloseButton(stringResource(R.string.settings_close), onClose)
-            }
-            SettingList(
-                settingsUiState,
-                onModeChange,
-                onWake,
-                onStartupSpeedChange,
-                onMaxWalkingSpeedChange,
-                onMaxSpeedChange,
-                onSensitivityChange,
-                onChildLockChange,
-                onPanelChange,
-                onUnitSystemChange,
-                onOpenAdvancedSettings,
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .alpha(if (isLive) 1f else DIMMED_ALPHA)
-                    // Room to scroll the last setting out from under the prompt.
-                    .padding(
-                        bottom = with(LocalDensity.current) {
-                            if (isDeviceInfoPromptShown) deviceInfoPromptHeight.toDp() else 0.dp
-                        },
-                    ),
-            )
-        }
+        SettingList(
+            settingsUiState,
+            onModeChange,
+            onPowerOn,
+            onStartupSpeedChange,
+            onMaxWalkingSpeedChange,
+            onMaxSpeedChange,
+            onSensitivityChange,
+            onChildLockChange,
+            onPanelChange,
+            onUnitSystemChange,
+            onOpenAdvancedSettings,
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .alpha(if (isLive) 1f else DIMMED_ALPHA)
+                // Room to scroll the last setting out from under the prompt.
+                .padding(
+                    bottom = with(LocalDensity.current) {
+                        if (isDeviceInfoPromptShown) deviceInfoPromptHeight.toDp() else 0.dp
+                    },
+                ),
+        )
         if (isDeviceInfoPromptShown) {
             DeviceInfoPrompt(
                 onRequestDeviceInfoNow,
@@ -173,7 +166,7 @@ private fun SettingsContent(
 private fun SettingList(
     settingsUiState: SettingsUiState,
     onModeChange: (Mode) -> Unit,
-    onWake: () -> Unit,
+    onPowerOn: () -> Unit,
     onStartupSpeedChange: (Speed) -> Unit,
     onMaxWalkingSpeedChange: (Speed) -> Unit,
     onMaxSpeedChange: (Speed) -> Unit,
@@ -186,26 +179,30 @@ private fun SettingList(
 ) {
     // One write at a time. The settings wait for the device info; the mode doesn't, it's a
     // control request. Nothing during the cooldown: what the treadmill does then is untested.
-    val canSetMode = settingsUiState.isLive &&
-        !settingsUiState.isWriting &&
-        settingsUiState.phase != Phase.Cooldown
+    val isCooldown = settingsUiState.phase == Phase.Cooldown
+    val canSetMode = settingsUiState.isLive && !settingsUiState.isWriting && !isCooldown
     val canWrite = canSetMode && !settingsUiState.isDeviceInfoNeeded
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        ModeSegmentedButton(
-            settingsUiState.mode,
-            settingsUiState.handrail,
-            enabled = canSetMode,
-            onModeChange = onModeChange,
-            onWake = onWake,
-        )
-        AnimatedVisibility(settingsUiState.mode == Mode.AUTO) {
-            LabeledSegmentedButton(
-                stringResource(R.string.settings_sensitivity),
-                SENSITIVITY_OPTIONS,
-                settingsUiState.sensitivity,
-                enabled = { canWrite },
-                onSelect = onSensitivityChange,
+        val canSetManual = canSetMode && settingsUiState.status?.canSetMode(Mode.MANUAL) ?: true
+        // The sensitivity grows in under the mode, with its gap inside, so the rest slides down.
+        Column {
+            ModeSegmentedButton(
+                settingsUiState.mode,
+                settingsUiState.handrail,
+                enabled = canSetManual,
+                onModeChange = onModeChange,
+                onPowerOn = onPowerOn,
             )
+            AnimatedVisibility(settingsUiState.mode == Mode.AUTO) {
+                LabeledSegmentedButton(
+                    stringResource(R.string.settings_sensitivity),
+                    SENSITIVITY_OPTIONS,
+                    settingsUiState.sensitivity,
+                    Modifier.padding(top = 24.dp),
+                    enabled = { canWrite },
+                    onSelect = onSensitivityChange,
+                )
+            }
         }
         SpeedSettings(
             settingsUiState,
@@ -214,12 +211,11 @@ private fun SettingList(
             onMaxWalkingSpeedChange,
             onMaxSpeedChange,
         )
-        // The treadmill ignores it while the belt runs, also while it slows down.
-        val canSetChildLock = canWrite && settingsUiState.phase !in BELT_RUNNING_PHASES
+        val canSetChildLock = canWrite && settingsUiState.status?.canSetChildLock ?: true
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),
             CHILD_LOCK_OPTIONS,
-            settingsUiState.childLock,
+            settingsUiState.isChildLockOn,
             enabled = { canSetChildLock },
             onSelect = onChildLockChange,
         )
@@ -285,8 +281,6 @@ private fun SpeedSettings(
     )
 }
 
-private val BELT_RUNNING_PHASES: Set<Phase> = setOf(Phase.Running, Phase.RampingDown)
-
 private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
     Sensitivity.LOW to R.string.settings_sensitivity_low,
     Sensitivity.MEDIUM to R.string.settings_sensitivity_medium,
@@ -307,7 +301,7 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
         SettingsContent(
             settingsUiState,
             onModeChange = {},
-            onWake = {},
+            onPowerOn = {},
             onStartupSpeedChange = {},
             onMaxWalkingSpeedChange = {},
             onMaxSpeedChange = {},
@@ -317,7 +311,6 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
             onUnitSystemChange = {},
             onOpenAdvancedSettings = {},
             onRequestDeviceInfoNow = {},
-            onClose = {},
         )
     }
 }
@@ -333,14 +326,11 @@ private fun StandbyPreview() = SettingsContentPreview(previewSettings.copy(mode 
 @PreviewLightDark
 @Composable
 private fun DeviceInfoNeededPreview() = SettingsContentPreview(
-    SettingsUiState(LinkState.Up, isLive = true, isDeviceInfoNeeded = true, mode = Mode.MANUAL),
+    SettingsUiState(isLive = true, isDeviceInfoNeeded = true, mode = Mode.MANUAL),
 )
 
 @PreviewLightDark
 @Composable
 private fun LinkDownPreview() = SettingsContentPreview(
-    previewSettings.copy(
-        linkState = LinkState.Down(IllegalStateException("GATT 133")),
-        isLive = false,
-    ),
+    previewSettings.copy(isLive = false),
 )

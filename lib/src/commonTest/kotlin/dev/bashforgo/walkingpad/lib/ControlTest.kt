@@ -1,9 +1,11 @@
 package dev.bashforgo.walkingpad.lib
 
+import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.frames.propertiesRequest
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
 import dev.bashforgo.walkingpad.lib.frames.startStopRequest
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
@@ -169,12 +171,56 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsAutoWhateverTheWorkout() = runTest {
-        val peripheral = fakePeripheral(readyManualFrame)
+    fun setModeSendsAutoWhateverTheWorkoutWithTheHandrailDown() = runTest {
+        val peripheral = fakePeripheral(readyManualFrame, handrailDownFrame)
 
         peripheral.withConnection { setMode(Mode.AUTO) }
 
-        assertEquals(frames(statusRequest, modeRequest(Mode.AUTO)), peripheral.writtenFrames)
+        assertEquals(
+            frames(
+                propertiesRequest(setOf(Property.HANDRAIL)),
+                statusRequest,
+                modeRequest(Mode.AUTO),
+            ),
+            peripheral.writtenFrames,
+        )
+    }
+
+    @Test
+    fun setModeSendsOnlyTheReadsWhenTheHandrailIsUp() = runTest {
+        val peripheral = fakePeripheral(readyManualFrame, handrailUpFrame)
+
+        assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.AUTO) })
+        assertEquals(
+            frames(propertiesRequest(setOf(Property.HANDRAIL)), statusRequest),
+            peripheral.writtenFrames,
+        )
+    }
+
+    @Test
+    fun setModeSendsManualWithTheHandrailUpWithoutReadingIt() = runTest {
+        val peripheral = fakePeripheral(readyAutoFrame, handrailUpFrame)
+
+        peripheral.withConnection { setMode(Mode.MANUAL) }
+
+        assertEquals(frames(statusRequest, modeRequest(Mode.MANUAL)), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun setModeSendsAutoWhenTheTreadmillLeavesTheHandrailOut() = runTest {
+        val peripheral = fakePeripheral(readyManualFrame, startupTypeFrame)
+
+        peripheral.withConnection { setMode(Mode.AUTO) }
+
+        assertEquals(modeRequest(Mode.AUTO).frame.asList(), peripheral.writtenFrames.last())
+    }
+
+    @Test
+    fun setModeSendsNothingInChildLock() = runTest {
+        val peripheral = fakePeripheral(childLockFrame, handrailDownFrame)
+
+        assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.MANUAL) })
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -196,9 +242,16 @@ class ControlTest {
         assertEquals(frames(), peripheral.writtenFrames)
     }
 
-    // Replies to every A2 frame, poll or control, with this status, as the treadmill does.
-    private fun TestScope.fakePeripheral(statusFrame: ByteArray) =
-        FakePeripheral(backgroundScope.coroutineContext) { request ->
-            if (request.command == STATUS_COMMAND_BYTE) listOf(statusFrame) else emptyList()
+    // Replies to every A2 frame, poll or control, with this status, as the treadmill does, and to
+    // every B1 read with [propertiesFrame].
+    private fun TestScope.fakePeripheral(
+        statusFrame: ByteArray,
+        propertiesFrame: ByteArray = handrailDownFrame,
+    ) = FakePeripheral(backgroundScope.coroutineContext) { request ->
+        when (request.command) {
+            STATUS_COMMAND_BYTE -> listOf(statusFrame)
+            READ_PROPERTIES_COMMAND_BYTE -> listOf(propertiesFrame)
+            else -> emptyList()
         }
+    }
 }

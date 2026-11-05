@@ -9,8 +9,8 @@ private val logger = KotlinLogging.logger {}
 
 /**
  * A readout on the treadmill's console. [Property.PANEL] has one bit per readout, in the order
- * below. Another known order swaps distance with speed and steps with calories; the firmware
- * doesn't follow that.
+ * below. Another known order
+ * swaps distance with speed and steps with calories; the firmware doesn't follow that.
  */
 public enum class PanelReadout(internal val mask: UInt) {
     TIME(0b00001u),

@@ -23,7 +23,7 @@ public data class LegacyParameters internal constructor(
     val sensitivity: Sensitivity,
     /** The readouts shown on the console. */
     val panel: Set<PanelReadout>,
-    val childLock: Boolean,
+    val isChildLockOn: Boolean,
     val unitSystem: UnitSystem,
     /** Top walking speed (handrail down). */
     val maxWalkingSpeed: Speed,

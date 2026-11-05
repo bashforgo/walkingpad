@@ -68,9 +68,8 @@ object Association {
                     onPending(intentSender)
 
                 override fun onAssociationCreated(associationInfo: AssociationInfo) {
-                    associationInfo.deviceMacAddress?.toString()?.let { macAddress ->
-                        mutableMacAddress.value = macAddress
-                    }
+                    mutableMacAddress.value =
+                        associationInfo.deviceMacAddress?.toString() ?: return
                 }
 
                 override fun onFailure(error: CharSequence?) {

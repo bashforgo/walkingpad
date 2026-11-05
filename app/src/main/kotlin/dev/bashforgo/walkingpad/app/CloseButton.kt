@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 
-/** The close icon in a screen's link bar, [contentDescription] for accessibility services. */
+/** The close icon in a screen's link bar. */
 @Composable
 fun CloseButton(contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier) {

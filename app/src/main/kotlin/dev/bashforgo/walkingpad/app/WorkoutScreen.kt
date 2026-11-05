@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,13 +19,9 @@ import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Speed
 
-/** The treadmill, live, with its controls; [onOpenSettings] from its settings button. */
+/** The treadmill's workout, with its controls. */
 @Composable
-fun WorkoutScreen(
-    onOpenSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: WorkoutViewModel = viewModel(),
-) {
+fun WorkoutScreen(modifier: Modifier = Modifier, viewModel: WorkoutViewModel = viewModel()) {
     val workoutUiState by viewModel.uiState.collectAsStateWithLifecycle()
     WorkoutContent(
         workoutUiState,
@@ -42,7 +34,6 @@ fun WorkoutScreen(
         onTurnOffChildLock = viewModel::turnOffChildLock,
         onPowerOff = viewModel::powerOff,
         onPowerOn = viewModel::powerOn,
-        onOpenSettings = onOpenSettings,
         modifier = modifier,
     )
 }
@@ -63,7 +54,6 @@ private fun WorkoutContent(
     onTurnOffChildLock: () -> Unit,
     onPowerOff: () -> Unit,
     onPowerOn: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val treadmillUiState = workoutUiState.treadmillUiState
@@ -77,19 +67,15 @@ private fun WorkoutContent(
         modifier = modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LinkBar(workoutUiState.linkState) {
-            // The error shows alone.
-            if (treadmillView !is TreadmillView.Error) SettingsButton(onOpenSettings)
-        }
         when (treadmillView) {
             null -> Unit
 
             TreadmillView.Standby -> SoleActionButton(
-                stringResource(R.string.workout_hold_to_wake),
+                stringResource(R.string.workout_hold_to_power_on),
                 enabled = isLive,
                 Modifier.weight(1f).fillMaxWidth(),
                 onLongPress = onPowerOn,
-                onLongPressLabel = stringResource(R.string.workout_power),
+                onLongPressLabel = stringResource(R.string.workout_power_on),
             )
 
             TreadmillView.ChildLocked -> SoleActionButton(
@@ -130,13 +116,6 @@ private fun WorkoutContent(
     }
 }
 
-@Composable
-private fun SettingsButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(Icons.Filled.Settings, stringResource(R.string.workout_settings))
-    }
-}
-
 /** Material's disabled alpha, for what was last seen before the link went down. */
 internal const val DIMMED_ALPHA = 0.38f
 
@@ -154,7 +133,6 @@ private fun WorkoutContentPreview(workoutUiState: WorkoutUiState) = Theme {
             onTurnOffChildLock = {},
             onPowerOff = {},
             onPowerOn = {},
-            onOpenSettings = {},
         )
     }
 }
@@ -162,7 +140,7 @@ private fun WorkoutContentPreview(workoutUiState: WorkoutUiState) = Theme {
 @PreviewLightDark
 @Composable
 private fun WalkingPreview() = WorkoutContentPreview(
-    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(previewAwake)),
+    WorkoutUiState(TreadmillUiState.Live(previewAwake)),
 )
 
 @PreviewLightDark
@@ -171,7 +149,6 @@ private fun ReadyPreview() {
     val ready = previewStatus.copy(beltState = BeltState.READY, speed = Speed(0.0))
     WorkoutContentPreview(
         WorkoutUiState(
-            LinkState.Up,
             TreadmillUiState.Live(
                 previewAwake.copy(
                     status = ready,
@@ -187,37 +164,29 @@ private fun ReadyPreview() {
 @PreviewLightDark
 @Composable
 private fun StandbyPreview() {
-    WorkoutContentPreview(
-        WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.Standby)),
-    )
+    WorkoutContentPreview(WorkoutUiState(TreadmillUiState.Live(TreadmillView.Standby)))
 }
 
 @PreviewLightDark
 @Composable
 private fun ChildLockedPreview() = WorkoutContentPreview(
-    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.ChildLocked)),
+    WorkoutUiState(TreadmillUiState.Live(TreadmillView.ChildLocked)),
 )
 
 @PreviewLightDark
 @Composable
 private fun CalibratingPreview() = WorkoutContentPreview(
-    WorkoutUiState(LinkState.Up, TreadmillUiState.Live(TreadmillView.Calibrating)),
+    WorkoutUiState(TreadmillUiState.Live(TreadmillView.Calibrating)),
 )
 
 @PreviewLightDark
 @Composable
 private fun ErrorPreview() = WorkoutContentPreview(
-    WorkoutUiState(
-        LinkState.Up,
-        TreadmillUiState.Live(TreadmillView.Error(ErrorCode.LOW_VOLTAGE)),
-    ),
+    WorkoutUiState(TreadmillUiState.Live(TreadmillView.Error(ErrorCode.LOW_VOLTAGE))),
 )
 
 @PreviewLightDark
 @Composable
-private fun LinkDownPreview() = WorkoutContentPreview(
-    WorkoutUiState(
-        LinkState.Down(IllegalStateException("GATT 133")),
-        TreadmillUiState.LastSeen(previewAwake),
-    ),
+private fun LastSeenPreview() = WorkoutContentPreview(
+    WorkoutUiState(TreadmillUiState.LastSeen(previewAwake)),
 )

@@ -1,8 +1,11 @@
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
+import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.WRITE_PROPERTY_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
+import dev.bashforgo.walkingpad.lib.frames.propertyWriteRequest
+import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
@@ -12,6 +15,7 @@ import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
@@ -156,6 +160,51 @@ class SetPropertyTest {
 
         assertEquals(Reply.Received(StartupType.REMOTE_CONTROL), readBack)
     }
+
+    @Test
+    fun checkedSetsTheChildLockWhileTheBeltIsStopped() = runTest {
+        val peripheral = childLockPeripheral(readyManualFrame)
+
+        val readBack = peripheral.withConnection { setProperty(Property.CHILD_LOCK, true) }
+
+        assertEquals(Reply.Received(true), readBack)
+        assertEquals(
+            frames(statusRequest, propertyWriteRequest(Property.CHILD_LOCK, 1u)),
+            peripheral.writtenFrames,
+        )
+    }
+
+    @Test
+    fun checkedSendsNoChildLockWhileTheBeltRuns() = runTest {
+        val peripheral = childLockPeripheral(statusFrame)
+
+        assertIs<Reply.NotSent>(
+            peripheral.withConnection { setProperty(Property.CHILD_LOCK, true) },
+        )
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun uncheckedSetsTheChildLockWhileTheBeltRuns() = runTest {
+        val peripheral = childLockPeripheral(statusFrame)
+
+        peripheral.withConnection { unchecked.setProperty(Property.CHILD_LOCK, true) }
+
+        assertEquals(
+            frames(propertyWriteRequest(Property.CHILD_LOCK, 1u)),
+            peripheral.writtenFrames,
+        )
+    }
+
+    // Replies to every A2 poll with [statusFrame] and to every B3 write with the child lock on.
+    private fun TestScope.childLockPeripheral(statusFrame: ByteArray) =
+        FakePeripheral(backgroundScope.coroutineContext) { request ->
+            when (request.command) {
+                STATUS_COMMAND_BYTE -> listOf(statusFrame)
+                WRITE_PROPERTY_COMMAND_BYTE -> listOf(childLockOnFrame)
+                else -> emptyList()
+            }
+        }
 
     private fun speedSettingLimits(maxSpeed: Speed) = Limits(Speed(0.5), maxSpeed).let { limits ->
         SpeedSettingLimits(maxSpeed = limits, maxWalkingSpeed = limits, startupSpeed = limits)

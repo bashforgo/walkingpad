@@ -13,8 +13,11 @@ sealed interface MainUiState {
     /** No treadmill yet: the init screen. Its picker finds nothing while location is off. */
     data class NotAssociated(val isLocationEnabled: Boolean) : MainUiState
 
-    /** Paired: the workout screen. */
-    data object Associated : MainUiState
+    /**
+     * Paired: the workout screen, with the [linkState] for its link bar. [canOpenSettings] unless
+     * the treadmill's error shows alone.
+     */
+    data class Associated(val linkState: LinkState, val canOpenSettings: Boolean) : MainUiState
 }
 
 class MainViewModel(private val application: Application) : AndroidViewModel(application) {
@@ -25,11 +28,18 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
         combine(
             macAddress,
             application.locationEnabledChanges(),
+            Treadmill.linkState,
+            Treadmill.state,
             ::mainUiState,
         ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
-            mainUiState(macAddress.value, application.isLocationEnabled),
+            mainUiState(
+                macAddress.value,
+                application.isLocationEnabled,
+                Treadmill.linkState.value,
+                Treadmill.state.value,
+            ),
         )
 
     fun connect() {
@@ -37,5 +47,13 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
     }
 }
 
-private fun mainUiState(macAddress: String?, isLocationEnabled: Boolean): MainUiState =
-    if (macAddress == null) MainUiState.NotAssociated(isLocationEnabled) else MainUiState.Associated
+internal fun mainUiState(
+    macAddress: String?,
+    isLocationEnabled: Boolean,
+    linkState: LinkState,
+    treadmillState: TreadmillState,
+): MainUiState {
+    if (macAddress == null) return MainUiState.NotAssociated(isLocationEnabled)
+    val hasError = treadmillState.status?.hasError ?: false
+    return MainUiState.Associated(linkState, canOpenSettings = !hasError)
+}

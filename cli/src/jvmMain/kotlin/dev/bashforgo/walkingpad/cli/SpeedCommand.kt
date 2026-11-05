@@ -20,13 +20,13 @@ internal class SpeedCommand :
     private val speed by argument(name = "KMH", help = "Speed in km/h, e.g. 3.5")
         .double()
         .convert { kmh -> Speed(kmh) }
-    private val safe by option(
+    private val isSafe by option(
         "--safe",
         help = "Read the limits first (ends a stopped workout); refuse speeds outside",
     )
         .flag()
 
-    override suspend fun send(connection: Connection) = if (safe) {
+    override suspend fun send(connection: Connection) = if (isSafe) {
         val limits = connection.unchecked.deviceInfo()
             .then { deviceInfo -> connection.limits(deviceInfo) }
             .orFail()

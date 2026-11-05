@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.modeRequest
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -21,15 +22,28 @@ public suspend fun Connection.setSpeed(speed: Speed, limits: Limits): Reply<Unit
 }
 
 /**
- * [UncheckedConnection.setMode] and returns the treadmill's reply, but sends [Mode.STANDBY] only
- * if its status, polled first, shows no workout to clear (time, distance and steps at 0).
- * Otherwise it sends nothing else and returns [Reply.NotSent]. [Mode.AUTO] and [Mode.MANUAL] are
- * sent whatever the status. To end a workout, see [powerOff].
+ * [UncheckedConnection.setMode] and returns the treadmill's reply, but sends only what the
+ * treadmill acts on, otherwise nothing else and [Reply.NotSent] (see [Status.canSetMode]):
+ * nothing in child lock, [Mode.STANDBY] only if its status, polled first, shows no workout to
+ * clear (time, distance and steps at 0). [Mode.AUTO] also needs the handrail down, so it reads
+ * that first (see [Handrail.canSetMode]); a treadmill that doesn't report it is taken at its
+ * word. [Mode.MANUAL] is sent whatever the workout. To end a workout, see [powerOff].
  */
 public suspend fun Connection.setMode(mode: Mode): Reply<Status> =
-    sendIf(modeRequest(mode), ::parseStatus) { status ->
-        if (status.hasWorkout) mode != Mode.STANDBY else true
+    isHandrailOk(mode).then { isHandrailOk ->
+        sendIf(modeRequest(mode), ::parseStatus) { status ->
+            status.canSetMode(mode) && isHandrailOk
+        }
     }
+
+// Only auto mode depends on the handrail, so other modes don't pay for the read.
+private suspend fun Connection.isHandrailOk(mode: Mode): Reply<Boolean> = if (mode == Mode.AUTO) {
+    properties(setOf(Property.HANDRAIL)).map { values ->
+        values[Property.HANDRAIL]?.canSetMode(mode) ?: true
+    }
+} else {
+    Reply.Received(true)
+}
 
 /**
  * Wakes the treadmill from standby into manual mode and returns its reply.

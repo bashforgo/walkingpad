@@ -81,8 +81,8 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
         },
         // Errors and cancellation aren't a failed connect.
         onFailure = { cause ->
-            if (cause is CancellationException || cause !is Exception) throw cause
-            cause
+            val isFailedConnect = cause is Exception && cause !is CancellationException
+            if (isFailedConnect) cause else throw cause
         },
     )
     walkingPad.disconnect()

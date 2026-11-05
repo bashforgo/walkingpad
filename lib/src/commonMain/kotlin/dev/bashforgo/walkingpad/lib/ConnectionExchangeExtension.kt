@@ -59,15 +59,26 @@ internal suspend fun <T : Any> Connection.sendIf(
     request: Request,
     parse: (ByteArray) -> T?,
     condition: (Status) -> Boolean,
-): Reply<T> = status().then { status ->
-    if (condition(status)) {
-        exchange(request, parse)
-    } else {
-        val notSent = Reply.NotSent("Not sent; the status doesn't allow it: $status")
+): Reply<T> = ifStatus(condition) { exchange(request, parse) }.also { reply ->
+    if (reply is Reply.NotSent) {
         logger.atDebug {
-            message = notSent.message
+            message = reply.message
             payload = request.logPayload()
         }
-        notSent
+    }
+}
+
+/**
+ * Polls the status and, if [condition] holds for it, runs [send]; otherwise sends nothing and
+ * returns [Reply.NotSent] with the status.
+ */
+internal suspend fun <T> Connection.ifStatus(
+    condition: (Status) -> Boolean,
+    send: suspend () -> Reply<T>,
+): Reply<T> = status().then { status ->
+    if (condition(status)) {
+        send()
+    } else {
+        Reply.NotSent("Not sent; the status doesn't allow it: $status")
     }
 }

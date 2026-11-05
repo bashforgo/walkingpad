@@ -19,9 +19,9 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
             ActivityResultContracts.RequestMultiplePermissions(),
         ) { grants ->
             // Without notifications the service still runs; only its notification is hidden.
-            if (grants[Manifest.permission.BLUETOOTH_CONNECT] == true) viewModel.connect()
+            if (grants[Manifest.permission.BLUETOOTH_CONNECT] ?: false) viewModel.connect()
         }
-    if (mainUiState == MainUiState.Associated) {
+    if (mainUiState is MainUiState.Associated) {
         // Connects each time the app comes to the foreground; granted permissions return at
         // once.
         LifecycleStartEffect(Unit) {
@@ -39,7 +39,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
             is MainUiState.NotAssociated ->
                 InitScreen(mainUiState, Modifier.padding(padding))
 
-            MainUiState.Associated -> Destinations(Modifier.padding(padding))
+            is MainUiState.Associated -> Destinations(mainUiState, Modifier.padding(padding))
         }
     }
 }

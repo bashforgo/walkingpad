@@ -65,8 +65,41 @@ class StatusTest {
     fun takesASpeedOnlyRunningInManual() {
         val running = zero.copy(beltState = BeltState.RUNNING)
 
-        assertTrue(running.takesSpeed)
-        assertFalse(running.copy(mode = Mode.AUTO).takesSpeed)
-        assertFalse(zero.takesSpeed)
+        assertTrue(running.canTakeSpeed)
+        assertFalse(running.copy(mode = Mode.AUTO).canTakeSpeed)
+        assertFalse(zero.canTakeSpeed)
+    }
+
+    @Test
+    fun takesNoModeWriteInChildLock() {
+        val childLock = zero.copy(mode = Mode.CHILD_LOCK)
+
+        assertFalse(childLock.canSetMode(Mode.MANUAL))
+        assertFalse(childLock.canSetMode(Mode.AUTO))
+        assertTrue(zero.canSetMode(Mode.AUTO))
+    }
+
+    @Test
+    fun takesStandbyOnlyWithNoWorkoutToClear() {
+        assertTrue(zero.canSetMode(Mode.STANDBY))
+        assertFalse(zero.copy(time = 1.seconds).canSetMode(Mode.STANDBY))
+        assertTrue(zero.copy(time = 1.seconds).canSetMode(Mode.AUTO))
+    }
+
+    @Test
+    fun takesTheChildLockAndMaxSpeedsAtOnceOnlyWhileTheBeltIsNotRunning() {
+        val running = zero.copy(beltState = BeltState.RUNNING)
+
+        assertTrue(zero.canSetChildLock)
+        assertTrue(zero.canApplyMaxSpeedsNow)
+        assertFalse(running.canSetChildLock)
+        assertFalse(running.canApplyMaxSpeedsNow)
+    }
+
+    @Test
+    fun theHandrailUpRefusesOnlyAutoMode() {
+        assertFalse(Handrail.UP.canSetMode(Mode.AUTO))
+        assertTrue(Handrail.UP.canSetMode(Mode.MANUAL))
+        assertTrue(Handrail.DOWN.canSetMode(Mode.AUTO))
     }
 }

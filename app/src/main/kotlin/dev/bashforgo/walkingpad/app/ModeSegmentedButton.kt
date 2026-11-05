@@ -1,7 +1,8 @@
 package dev.bashforgo.walkingpad.app
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -14,9 +15,9 @@ import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 
 /**
- * The treadmill's [mode]: manual or auto. In standby, one Wake segment instead, as a mode write
- * wakes the treadmill; in child lock, disabled, as the treadmill ignores mode writes then. With the
- * [handrail] up, disabled under a hint, as the treadmill refuses auto mode then.
+ * The treadmill's [mode]: manual or auto. In standby, one Power on segment instead, as a mode
+ * write powers on the treadmill. With the [handrail] up, disabled under a hint, as the treadmill
+ * refuses auto mode then; [enabled] is the caller's, which knows the rest (child lock, say).
  */
 @Composable
 fun ModeSegmentedButton(
@@ -25,34 +26,36 @@ fun ModeSegmentedButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onModeChange: (Mode) -> Unit = {},
-    onWake: () -> Unit = {},
+    onPowerOn: () -> Unit = {},
 ) {
-    if (mode == Mode.STANDBY) {
-        LabeledSegmentedButton(
-            stringResource(R.string.settings_mode),
-            WAKE_OPTIONS,
-            mode,
-            modifier,
-            enabled = { enabled },
-            onSelect = { onWake() },
-        )
-    } else {
-        val isHandrailUp = handrail == Handrail.UP
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val isStandby = mode == Mode.STANDBY
+    val canSetAuto = handrail?.canSetMode(Mode.AUTO) ?: true
+    val isHintShown = !isStandby && !canSetAuto
+    Column(modifier) {
+        if (isStandby) {
+            LabeledSegmentedButton(
+                stringResource(R.string.settings_mode),
+                POWER_ON_OPTIONS,
+                mode,
+                enabled = { enabled },
+                onSelect = { onPowerOn() },
+            )
+        } else {
             LabeledSegmentedButton(
                 stringResource(R.string.settings_mode),
                 MODE_OPTIONS,
                 mode,
-                enabled = { enabled && mode != Mode.CHILD_LOCK && !isHandrailUp },
+                enabled = { enabled && canSetAuto },
                 onSelect = onModeChange,
             )
-            if (isHandrailUp) {
-                Text(
-                    stringResource(R.string.settings_mode_handrail_up),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+        }
+        AnimatedVisibility(isHintShown) {
+            Text(
+                stringResource(R.string.settings_mode_handrail_up),
+                Modifier.padding(top = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -60,7 +63,7 @@ fun ModeSegmentedButton(
 private val MODE_OPTIONS: Map<Mode, Int> =
     mapOf(Mode.MANUAL to R.string.settings_mode_manual, Mode.AUTO to R.string.settings_mode_auto)
 
-private val WAKE_OPTIONS: Map<Mode, Int> = mapOf(Mode.MANUAL to R.string.settings_wake)
+private val POWER_ON_OPTIONS: Map<Mode, Int> = mapOf(Mode.MANUAL to R.string.settings_power_on)
 
 @PreviewLightDark
 @Composable

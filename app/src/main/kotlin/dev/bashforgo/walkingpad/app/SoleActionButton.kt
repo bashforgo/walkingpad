@@ -20,7 +20,7 @@ private val SOLE_ACTION_BUTTON_SIZE = 240.dp
 
 /**
  * One big round button showing [label], the only action in a state that allows nothing else
- * (no treadmill paired, standby, child lock, calibration): [onTap] on a tap, [onLongPress] on a
+ * (standby, child lock, calibration): [onTap] on a tap, [onLongPress] on a
  * long press, both only if [enabled]. [onLongPressLabel] describes the long press to
  * accessibility services.
  */
@@ -62,6 +62,6 @@ fun SoleActionButton(
 @Composable
 private fun SoleActionButtonPreview() = Theme {
     Surface {
-        SoleActionButton(stringResource(R.string.workout_hold_to_wake), enabled = true)
+        SoleActionButton(stringResource(R.string.workout_hold_to_power_on), enabled = true)
     }
 }

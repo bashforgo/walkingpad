@@ -28,12 +28,11 @@ import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 
 /**
  * The settings few need, from the settings screen: no-load stop, calibration, disassociating, and
- * everything the treadmill reports, polled while shown. [onClose] from its close button;
+ * everything the treadmill reports, polled while shown.
  * [onCalibrationStart] once a calibration starts, as the workout screen stops it.
  */
 @Composable
 fun AdvancedSettingsScreen(
-    onClose: () -> Unit,
     onCalibrationStart: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AdvancedSettingsViewModel = viewModel(),
@@ -41,9 +40,9 @@ fun AdvancedSettingsScreen(
     val advancedSettingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
     AdvancedSettingsContent(
         advancedSettingsUiState,
-        onNoLoadStopChange = { noLoadStop ->
-            viewModel.setSetting(Property.NO_LOAD_STOP, noLoadStop) {
-                copy(noLoadStop = noLoadStop)
+        onNoLoadStopChange = { isNoLoadStopOn ->
+            viewModel.setSetting(Property.NO_LOAD_STOP, isNoLoadStopOn) {
+                copy(isNoLoadStopOn = isNoLoadStopOn)
             }
         },
         onCalibrate = {
@@ -51,7 +50,6 @@ fun AdvancedSettingsScreen(
             onCalibrationStart()
         },
         onDisassociate = viewModel::disassociate,
-        onClose = onClose,
         modifier = modifier,
     )
 }
@@ -63,62 +61,55 @@ private fun AdvancedSettingsContent(
     onNoLoadStopChange: (Boolean) -> Unit,
     onCalibrate: () -> Unit,
     onDisassociate: () -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isLive = advancedSettingsUiState.isLive
     val phase = advancedSettingsUiState.phase
     // As on the settings screen: one write at a time, nothing during the cooldown.
-    val canWrite = isLive && !advancedSettingsUiState.isWriting && phase != Phase.Cooldown
+    val isCooldown = phase == Phase.Cooldown
+    val canWrite = isLive && !advancedSettingsUiState.isWriting && !isCooldown
     Column(
-        modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .alpha(if (isLive) 1f else DIMMED_ALPHA),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        LinkBar(advancedSettingsUiState.linkState) {
-            CloseButton(stringResource(R.string.advanced_close), onClose)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .alpha(if (isLive) 1f else DIMMED_ALPHA),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
-            LabeledSegmentedButton(
-                stringResource(R.string.advanced_no_load_stop),
-                NO_LOAD_STOP_OPTIONS,
-                advancedSettingsUiState.noLoadStop,
-                enabled = { canWrite },
-                onSelect = onNoLoadStopChange,
-            )
-            Labeled(stringResource(R.string.advanced_calibration)) {
-                OutlinedButton(
-                    onClick = onCalibrate,
-                    Modifier.fillMaxWidth(),
-                    enabled = isLive && phase in CALIBRATION_PHASES,
-                ) {
-                    Text(stringResource(R.string.advanced_calibrate))
-                }
+        LabeledSegmentedButton(
+            stringResource(R.string.advanced_no_load_stop),
+            NO_LOAD_STOP_OPTIONS,
+            advancedSettingsUiState.isNoLoadStopOn,
+            enabled = { canWrite },
+            onSelect = onNoLoadStopChange,
+        )
+        Labeled(stringResource(R.string.advanced_calibration)) {
+            OutlinedButton(
+                onClick = onCalibrate,
+                Modifier.fillMaxWidth(),
+                enabled = isLive && phase in CALIBRATION_PHASES,
+            ) {
+                Text(stringResource(R.string.advanced_calibrate))
             }
-            Labeled(stringResource(R.string.advanced_pairing)) {
-                OutlinedButton(onClick = onDisassociate, Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.advanced_unpair))
-                }
-            }
-            val dump = advancedSettingsUiState.dump
-            DumpGroup(
-                stringResource(R.string.advanced_device_info),
-                deviceInfoLines(dump?.deviceInfo),
-            )
-            DumpGroup(
-                stringResource(R.string.advanced_properties),
-                propertyLines(dump?.propertyValues),
-            )
-            DumpGroup(
-                stringResource(R.string.advanced_legacy_parameters),
-                legacyParameterLines(dump?.legacyParameters),
-            )
         }
+        Labeled(stringResource(R.string.advanced_pairing)) {
+            OutlinedButton(onClick = onDisassociate, Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.advanced_unpair))
+            }
+        }
+        val dump = advancedSettingsUiState.dump
+        DumpGroup(
+            stringResource(R.string.advanced_device_info),
+            deviceInfoLines(dump?.deviceInfo),
+        )
+        DumpGroup(
+            stringResource(R.string.advanced_properties),
+            propertyLines(dump?.propertyValues),
+        )
+        DumpGroup(
+            stringResource(R.string.advanced_legacy_parameters),
+            legacyParameterLines(dump?.legacyParameters),
+        )
     }
 }
 
@@ -161,7 +152,7 @@ private fun legacyParameterLines(legacyParameters: LegacyParameters?): List<Pair
         "startupType" to legacyParameters?.startupType,
         "sensitivity" to legacyParameters?.sensitivity,
         "panel" to legacyParameters?.panel,
-        "childLock" to legacyParameters?.childLock,
+        "childLock" to legacyParameters?.isChildLockOn,
         "unitSystem" to legacyParameters?.unitSystem,
         "maxWalkingSpeed" to legacyParameters?.maxWalkingSpeed,
     )
@@ -175,7 +166,6 @@ private fun AdvancedSettingsContentPreview(advancedSettingsUiState: AdvancedSett
                 onNoLoadStopChange = {},
                 onCalibrate = {},
                 onDisassociate = {},
-                onClose = {},
             )
         }
     }
@@ -187,8 +177,5 @@ private fun AdvancedSettingsPreview() = AdvancedSettingsContentPreview(previewAd
 @PreviewLightDark
 @Composable
 private fun LinkDownPreview() = AdvancedSettingsContentPreview(
-    previewAdvancedSettings.copy(
-        linkState = LinkState.Down(IllegalStateException("GATT 133")),
-        isLive = false,
-    ),
+    previewAdvancedSettings.copy(isLive = false),
 )
