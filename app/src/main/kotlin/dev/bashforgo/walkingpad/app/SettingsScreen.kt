@@ -1,21 +1,13 @@
 package dev.bashforgo.walkingpad.app
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,7 +21,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -161,110 +152,6 @@ private fun SettingsContent(
         }
     }
 }
-
-@Composable
-private fun SettingList(
-    settingsUiState: SettingsUiState,
-    onModeChange: (Mode) -> Unit,
-    onPowerOn: () -> Unit,
-    onStartupSpeedChange: (Speed) -> Unit,
-    onMaxWalkingSpeedChange: (Speed) -> Unit,
-    onMaxSpeedChange: (Speed) -> Unit,
-    onSensitivityChange: (Sensitivity) -> Unit,
-    onChildLockChange: (Boolean) -> Unit,
-    onPanelChange: (Set<PanelReadout>) -> Unit,
-    onUnitSystemChange: (UnitSystem) -> Unit,
-    onOpenAdvancedSettings: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    // One write at a time. The settings wait for the device info; the mode doesn't, it's a
-    // control request. Nothing during the cooldown: what the treadmill does then is untested.
-    val isCooldown = settingsUiState.phase == Phase.Cooldown
-    val canSetMode = settingsUiState.isLive && !settingsUiState.isWriting && !isCooldown
-    val canWrite = canSetMode && !settingsUiState.isDeviceInfoNeeded
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        val canSetManual = canSetMode && settingsUiState.status?.canSetMode(Mode.MANUAL) ?: true
-        // The sensitivity grows in under the mode, with its gap inside, so the rest slides down.
-        Column {
-            ModeSegmentedButton(
-                settingsUiState.mode,
-                settingsUiState.handrail,
-                enabled = canSetManual,
-                onModeChange = onModeChange,
-                onPowerOn = onPowerOn,
-            )
-            AnimatedVisibility(settingsUiState.mode == Mode.AUTO) {
-                LabeledSegmentedButton(
-                    stringResource(R.string.settings_sensitivity),
-                    SENSITIVITY_OPTIONS,
-                    settingsUiState.sensitivity,
-                    Modifier.padding(top = 24.dp),
-                    enabled = { canWrite },
-                    onSelect = onSensitivityChange,
-                )
-            }
-        }
-        SpeedSettings(
-            settingsUiState.startupSpeed,
-            settingsUiState.maxWalkingSpeed,
-            settingsUiState.maxSpeed,
-            // The settings' own unit, so a change shows with its write.
-            settingsUiState.unitSystem ?: UnitSystem.METRIC,
-            enabled = canWrite,
-            onStartupSpeedChange = onStartupSpeedChange,
-            onMaxWalkingSpeedChange = onMaxWalkingSpeedChange,
-            onMaxSpeedChange = onMaxSpeedChange,
-        )
-        val canSetChildLock = canWrite && settingsUiState.status?.canSetChildLock ?: true
-        LabeledSegmentedButton(
-            stringResource(R.string.settings_child_lock),
-            CHILD_LOCK_OPTIONS,
-            settingsUiState.isChildLockOn,
-            enabled = { canSetChildLock },
-            onSelect = onChildLockChange,
-        )
-        PanelChips(settingsUiState.panel, enabled = canWrite, onChange = onPanelChange)
-        LabeledSegmentedButton(
-            stringResource(R.string.settings_unit_system),
-            UNIT_SYSTEM_OPTIONS,
-            settingsUiState.unitSystem,
-            enabled = { canWrite },
-            onSelect = onUnitSystemChange,
-        )
-        OutlinedButton(onClick = onOpenAdvancedSettings, Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.settings_advanced))
-        }
-    }
-}
-
-/** Floats over the settings while the treadmill needs a device info request to read them. */
-@Composable
-private fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modifier = Modifier) {
-    Snackbar(
-        modifier,
-        action = {
-            TextButton(onClick = onRequestDeviceInfoNow) {
-                Text(stringResource(R.string.settings_sync))
-            }
-        },
-    ) {
-        Text(stringResource(R.string.settings_sync_needed))
-    }
-}
-
-private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
-    Sensitivity.LOW to R.string.settings_sensitivity_low,
-    Sensitivity.MEDIUM to R.string.settings_sensitivity_medium,
-    Sensitivity.HIGH to R.string.settings_sensitivity_high,
-)
-
-private val CHILD_LOCK_OPTIONS: Map<Boolean, Int> =
-    mapOf(false to R.string.settings_child_lock_off, true to R.string.settings_child_lock_on)
-
-private val UNIT_SYSTEM_OPTIONS: Map<UnitSystem, Int> = mapOf(
-    UnitSystem.METRIC to R.string.settings_unit_system_metric,
-    UnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
-)
 
 @Composable
 private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {

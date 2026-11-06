@@ -48,3 +48,9 @@ private fun LinkBarPreview() = Theme {
         }
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun NoActionPreview() = Theme {
+    Surface { LinkBar(LinkState.Connecting) }
+}

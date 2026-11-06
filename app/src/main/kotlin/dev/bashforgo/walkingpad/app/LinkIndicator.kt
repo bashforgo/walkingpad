@@ -35,8 +35,25 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+private fun LinkIndicatorPreview(linkState: LinkState) = Theme {
+    Surface { LinkIndicator(linkState) }
+}
+
 @PreviewLightDark
 @Composable
-private fun LinkIndicatorPreview() = Theme {
-    Surface { LinkIndicator(LinkState.Connecting) }
-}
+private fun StoppedPreview() = LinkIndicatorPreview(LinkState.Stopped)
+
+@PreviewLightDark
+@Composable
+private fun ConnectingPreview() = LinkIndicatorPreview(LinkState.Connecting)
+
+@PreviewLightDark
+@Composable
+private fun DownPreview() = LinkIndicatorPreview(
+    LinkState.Down(IllegalStateException("Peripheral disconnected")),
+)
+
+@PreviewLightDark
+@Composable
+private fun UpPreview() = LinkIndicatorPreview(LinkState.Up)

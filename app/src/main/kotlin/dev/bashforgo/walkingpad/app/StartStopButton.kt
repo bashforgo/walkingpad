@@ -64,13 +64,41 @@ fun StartStopButton(
     }
 }
 
-@PreviewLightDark
 @Composable
-private fun StartStopButtonPreview() = Theme {
+private fun StartStopButtonPreview(startStopButtonState: StartStopButtonState) = Theme {
     StartStopButton(
-        StartStopButtonState.Countdown(numberOfSecondsToStart = 2),
-        enabled = false,
+        startStopButtonState,
+        enabled = startStopButtonState.canPress,
         onTap = {},
         onLongPress = {},
     )
 }
+
+@PreviewLightDark
+@Composable
+private fun StartPreview() = StartStopButtonPreview(StartStopButtonState.Start)
+
+@PreviewLightDark
+@Composable
+private fun StopPreview() = StartStopButtonPreview(StartStopButtonState.Stop)
+
+@PreviewLightDark
+@Composable
+private fun CountdownPreview() =
+    StartStopButtonPreview(StartStopButtonState.Countdown(numberOfSecondsToStart = 2))
+
+@PreviewLightDark
+@Composable
+private fun RampingDownPreview() = StartStopButtonPreview(StartStopButtonState.RampingDown)
+
+@PreviewLightDark
+@Composable
+private fun CoolingDownPreview() = StartStopButtonPreview(StartStopButtonState.CoolingDown)
+
+@PreviewLightDark
+@Composable
+private fun SafetyPinOutPreview() = StartStopButtonPreview(StartStopButtonState.SafetyPinOut)
+
+@PreviewLightDark
+@Composable
+private fun UnavailablePreview() = StartStopButtonPreview(StartStopButtonState.Unavailable)

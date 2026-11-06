@@ -87,3 +87,15 @@ private fun SpeedSettingSliderPreview() = Theme {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun UnknownPreview() = Theme {
+    Surface {
+        SpeedSettingSlider(
+            stringResource(R.string.settings_startup_speed),
+            SpeedSetting(),
+            UnitSystem.METRIC,
+        )
+    }
+}
