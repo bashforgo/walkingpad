@@ -1,6 +1,8 @@
 package dev.bashforgo.walkingpad.app
 
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,7 +19,12 @@ fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modifier = Mo
     Snackbar(
         modifier,
         action = {
-            TextButton(onClick = onRequestDeviceInfoNow) {
+            TextButton(
+                onClick = onRequestDeviceInfoNow,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = SnackbarDefaults.actionColor,
+                ),
+            ) {
                 Text(stringResource(R.string.settings_sync))
             }
         },

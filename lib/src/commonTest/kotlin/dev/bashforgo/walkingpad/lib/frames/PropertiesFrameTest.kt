@@ -5,6 +5,7 @@ package dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.childLockStandbyPropertiesFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.rawPropertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
@@ -63,6 +64,14 @@ class PropertiesFrameTest {
     }
 
     @Test
+    fun parsesTheChildLockOffInStandby() {
+        assertEquals(
+            rawPropertyValuesOf(Property.CHILD_LOCK to value("00"), Property.MODE to value("02")),
+            parseProperties(childLockStandbyPropertiesFrame),
+        )
+    }
+
+    @Test
     fun parsesTheReplyToTheConnectRead() {
         assertEquals(
             rawPropertyValuesOf(
@@ -115,7 +124,7 @@ class PropertiesFrameTest {
         assertNull(parseProperties(statusFrame))
     }
 
-    // The frame for imperial.
+    /** The frame for imperial. */
     @Test
     fun propertyWriteRequestCarriesLengthIdAndValue() {
         assertContentEquals(

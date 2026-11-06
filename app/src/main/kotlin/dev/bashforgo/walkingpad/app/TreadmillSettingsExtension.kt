@@ -106,7 +106,7 @@ private suspend fun Treadmill.readSpeedSettingLimits() {
     if (reply is Reply.Received) mutableSpeedSettingLimits.value = reply.value
 }
 
-// Every setting the settings screens show, but the child lock: the status shows it.
+/** Every setting the settings screens show, but the child lock: the status shows it. */
 private val SETTING_PROPERTIES: Set<Property<*>> = setOf(
     Property.PANEL,
     Property.MAX_WALKING_SPEED,

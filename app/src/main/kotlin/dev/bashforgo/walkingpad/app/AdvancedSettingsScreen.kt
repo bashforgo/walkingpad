@@ -66,7 +66,8 @@ private fun AdvancedSettingsContent(
 ) {
     val isLive = advancedSettingsUiState.isLive
     val phase = advancedSettingsUiState.phase
-    // As on the settings screen: one write at a time, nothing during the cooldown.
+
+    /** As on the settings screen: one write at a time, nothing during the cooldown. */
     val isCooldown = phase == Phase.Cooldown
     val canWrite = isLive && !advancedSettingsUiState.isWriting && !isCooldown
     Column(
@@ -118,21 +119,23 @@ private fun AdvancedSettingsContent(
     }
 }
 
-// Where a calibration is known to start: the belt still, no child lock.
+/** Where a calibration is known to start: the belt still, no child lock. */
 private val CALIBRATION_PHASES: Set<Phase> = setOf(Phase.Ready, Phase.Standby)
 
 private val NO_LOAD_STOP_OPTIONS: Map<Boolean, Int> =
     mapOf(false to R.string.advanced_no_load_stop_off, true to R.string.advanced_no_load_stop_on)
 
-// One value per line, raw: its name in the code and its decoded value, a dash if not reported.
+/** One value per line, raw: its name in the code and its decoded value, a dash if not reported. */
 @Composable
 private fun DumpGroup(label: String, lines: List<Pair<String, Any?>>) {
     Labeled(label) {
         lines.forEach { (name, value) ->
             Row {
                 Text(name, Modifier.weight(1f), fontFamily = FontFamily.Monospace)
-                // Times to the second: the treadmill's are whole seconds, the phone's finer than
-                // anyone reads.
+                /**
+                 * Times to the second: the treadmill's are whole seconds, the phone's finer than
+                 * anyone reads.
+                 */
                 val text = when (value) {
                     null -> MISSING
                     is Instant -> Instant.fromEpochSeconds(value.epochSeconds).toString()
@@ -146,7 +149,7 @@ private fun DumpGroup(label: String, lines: List<Pair<String, Any?>>) {
 
 private const val MISSING = "–"
 
-// The same lines in every state, so none jumps: what a state lacks shows as missing.
+/** The same lines in every state, so none jumps: what a state lacks shows as missing. */
 private fun workoutStateLines(workoutState: WorkoutState): List<Pair<String, Any?>> {
     val idleRecordId = when (workoutState) {
         is WorkoutState.None -> workoutState.idleRecordId

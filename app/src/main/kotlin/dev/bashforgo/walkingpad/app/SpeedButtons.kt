@@ -59,7 +59,7 @@ fun SpeedButtons(
     val scope = rememberCoroutineScope()
     var hidePopupJob by remember { mutableStateOf<Job?>(null) }
 
-    // Called from the press's own callbacks, so it shows without a gap.
+    /** Called from the press's own callbacks, so it shows without a gap. */
     fun showPopup(owner: SpeedDirection) {
         hidePopupJob?.cancel()
         popupOwner = owner

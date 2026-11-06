@@ -81,7 +81,7 @@ class WorkoutRecordsTest {
     private fun workoutRecordOf(frame: ByteArray) =
         (parseNextRecord(frame) as NextRecord.Found).workoutRecord
 
-    // Replies to each record request by its count byte.
+    /** Replies to each record request by its count byte. */
     private fun TestScope.fakePeripheral(
         statusFrame: ByteArray,
         records: Map<Byte, List<ByteArray>>,

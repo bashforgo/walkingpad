@@ -29,7 +29,7 @@ public fun Connection.workoutRecords(): Flow<WorkoutRecord> = flow {
     syncRecords(this@workoutRecords, firstRecordRequest, previous = null)
 }
 
-// The treadmill may repeat a record; the same acknowledgment is never sent twice in a row.
+/** The treadmill may repeat a record; the same acknowledgment is never sent twice in a row. */
 private tailrec suspend fun FlowCollector<WorkoutRecord>.syncRecords(
     connection: Connection,
     request: Request,

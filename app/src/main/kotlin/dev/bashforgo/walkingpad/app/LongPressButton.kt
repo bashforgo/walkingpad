@@ -66,7 +66,10 @@ fun LongPressButton(
     } else {
         ButtonDefaults.filledTonalButtonColors()
     }
-    // Only the long press animates: fading to the translucent disabled color flashes on the way.
+
+    /**
+     * Only the long press animates: fading to the translucent disabled color flashes on the way.
+     */
     val containerColor by animateColorAsState(colors.containerColor)
     val contentColor by animateColorAsState(colors.contentColor)
     val scale by animateFloatAsState(if (isLongPressed) LONG_PRESSED_SCALE else 1f)
@@ -109,7 +112,7 @@ fun LongPressButton(
 
 private const val LONG_PRESSED_SCALE = 0.95f
 
-// The gestures replace clickable, so the button states its role and actions itself.
+/** The gestures replace clickable, so the button states its role and actions itself. */
 private fun Modifier.buttonSemantics(
     enabled: Boolean,
     onTap: () -> Unit,
@@ -130,7 +133,10 @@ private fun Modifier.buttonSemantics(
     if (!enabled) disabled()
 }
 
-// Its callbacks read the latest state, so it never restarts.
+/**
+ * Its callbacks read the latest state, so it never restarts. A long press also ends when the
+ * gestures are dropped mid-press, as on disabling.
+ */
 private fun Modifier.longPressGestures(
     interactionSource: MutableInteractionSource,
     onTap: () -> Unit,
@@ -152,7 +158,6 @@ private fun Modifier.longPressGestures(
                 interactionSource.emit(end)
                 if (isLongPressed) onLongPressRelease()
             } finally {
-                // Also when the gestures are dropped mid-press, as on disabling.
                 if (isLongPressed) {
                     isLongPressed = false
                     onLongPressChange(false)

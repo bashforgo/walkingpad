@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun InitScreen(mainUiState: MainUiState.NotAssociated, modifier: Modifier = Modifier) {
     val context = LocalContext.current.applicationContext
-    // The association comes through the CompanionDeviceManager callback, not this result.
+
+    /** The association comes through the CompanionDeviceManager callback, not this result. */
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     InitContent(

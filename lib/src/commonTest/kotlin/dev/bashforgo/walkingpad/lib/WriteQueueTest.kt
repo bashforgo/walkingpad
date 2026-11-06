@@ -40,7 +40,7 @@ private val unitSystemWriteRequest = propertyWriteRequest(Property.UNIT_SYSTEM, 
 private val modeReadRequest = propertiesRequest(setOf(Property.MODE))
 private val speedReadRequest = propertiesRequest(setOf(Property.SPEED))
 
-// The test scheduler's clock and runCurrent are experimental test APIs.
+/** The test scheduler's clock and runCurrent are experimental test APIs. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WriteQueueTest {
     private val writtenAt = mutableListOf<Long>()
@@ -355,14 +355,14 @@ class WriteQueueTest {
         assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.writtenFrames.toSet())
     }
 
-    // Sends no replies; notes the virtual time of each written frame.
+    /** Sends no replies; notes the virtual time of each written frame. */
     private fun TestScope.fakePeripheral(failure: (ByteArray) -> Throwable? = { null }) =
         FakePeripheral(backgroundScope.coroutineContext, failure = failure) {
             writtenAt += currentTime
             emptyList()
         }
 
-    // Queues all of [requests] at once and waits until they're written.
+    /** Queues all of [requests] at once and waits until they're written. */
     private suspend fun enqueueAll(connection: Connection, vararg requests: Request) =
         coroutineScope { requests.forEach { request -> launch { connection.enqueue(request) } } }
 }

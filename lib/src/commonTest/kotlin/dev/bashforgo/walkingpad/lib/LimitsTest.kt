@@ -94,7 +94,7 @@ class LimitsTest {
         )
     }
 
-    // Captured: minimum speed 0.5 km/h.
+    /** Captured: minimum speed 0.5 km/h. */
     private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     private val handrailDown = maximumsWithHandrail("00")

@@ -61,10 +61,13 @@ public class WalkingPad internal constructor(
     }
 }
 
+/**
+ * Logs events only: data would repeat every packet as hex; the packet logs already carry the
+ * bytes.
+ */
 internal val configurePeripheral: PeripheralBuilder.() -> Unit = {
     logging {
         engine = KableLogEngine
-        // Data would repeat every packet as hex; the packet logs already carry the bytes.
         level = Logging.Level.Events
         format = Logging.Format.Compact
     }

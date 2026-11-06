@@ -21,7 +21,7 @@ public enum class PanelReadout(internal val mask: UInt) {
     ;
 
     internal companion object {
-        // Unknown bits are ignored, with a warning.
+        /** Unknown bits are ignored, with a warning. */
         fun fromBitmask(bitmask: UInt): Set<PanelReadout> {
             val readouts = entries.filter { readout -> bitmask and readout.mask != 0u }.toSet()
             val unknownBits = bitmask and toBitmask(readouts).inv()

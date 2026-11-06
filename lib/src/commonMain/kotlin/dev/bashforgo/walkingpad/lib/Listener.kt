@@ -25,7 +25,8 @@ private val logger = KotlinLogging.logger {}
 /**
  * Subscribes to notifications and emits every frame on the returned [Listener] while
  * [connectionScope] lasts, suspending until subscribed. Clears [isRequestInFlight] and counts
- * [numberOfFrames] at each frame, before emitting it.
+ * [numberOfFrames] at each frame, before emitting it. Each notification is logged unparsed, as it
+ * can hold several frames or part of one.
  */
 internal suspend fun listener(
     walkingPad: WalkingPad,
@@ -33,13 +34,12 @@ internal suspend fun listener(
     isRequestInFlight: MutableStateFlow<Boolean>,
     numberOfFrames: MutableStateFlow<Int>,
 ): Listener {
-    // Buffered, so a request holding frames until its write doesn't hold them for the others.
+    /** Buffered, so a request holding frames until its write doesn't hold them for the others. */
     val frames = MutableSharedFlow<IndexedValue<ByteArray>>(extraBufferCapacity = 64)
     val listening = CompletableDeferred<Unit>()
     connectionScope.launch {
         walkingPad.peripheral.observe(NOTIFY_CHARACTERISTIC) { listening.complete(Unit) }
             .onEach { notification ->
-                // A notification can hold several frames or part of one, so it's logged unparsed.
                 logger.atDebug {
                     message = "Received"
                     payload = mapOf("hex" to hex(notification))

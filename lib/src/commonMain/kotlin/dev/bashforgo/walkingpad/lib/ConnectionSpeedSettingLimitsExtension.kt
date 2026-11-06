@@ -20,17 +20,19 @@ public suspend fun Connection.speedSettingLimits(
     speedSettingLimitsOf(deviceInfo, values)
 }
 
-// The highest top walking speed that can be set.
+/** The highest top walking speed that can be set. */
 private val MAX_WALKING_SPEED_CEILING = Speed(6.0)
 
-// The treadmill raises a lower top walking speed to this, whatever the startup speed.
+/** The treadmill raises a lower top walking speed to this, whatever the startup speed. */
 private val MAX_WALKING_SPEED_FLOOR = Speed(2.0)
 
-// The speed settings' bounds: the top speed goes up to the
-// sport speed, the startup speed up to the lower top speed (the top speed if the top walking
-// speed is 0), and neither top speed below the startup speed.
-// The top speeds are linked too: the top walking speed never above the top speed, nor
-// below the treadmill's own floor for it. Null if the treadmill didn't report one of them.
+/**
+ * The speed settings' bounds: the top speed goes up to the
+ * sport speed, the startup speed up to the lower top speed (the top speed if the top walking
+ * speed is 0), and neither top speed below the startup speed.
+ * The top speeds are linked too: the top walking speed never above the top speed, nor
+ * below the treadmill's own floor for it. Null if the treadmill didn't report one of them.
+ */
 internal fun speedSettingLimitsOf(
     deviceInfo: DeviceInfo,
     values: PropertyValues,

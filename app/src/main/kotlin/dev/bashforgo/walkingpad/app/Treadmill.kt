@@ -103,14 +103,14 @@ object Treadmill {
         mutableState.update(transform)
     }
 
-    // A reply's status goes into the state like a polled one.
+    /** A reply's status goes into the state like a polled one. */
     internal suspend fun requestStatus(
         action: String,
         send: suspend (Connection) -> Reply<Status>,
     ): Reply<Status> =
         request(action, send).also { reply -> if (reply is Reply.Received) observe(reply.value) }
 
-    // With the link down, the same reply a connection gives once it has ended.
+    /** With the link down, the same reply a connection gives once it has ended. */
     internal suspend fun <T> request(
         action: String,
         send: suspend (Connection) -> Reply<T>,
@@ -131,19 +131,21 @@ private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
 
 private val mutableLimits = MutableStateFlow<Limits?>(null)
 
-// Buffered, so a request from the UI thread never waits; dropped while no sync waits.
+/** Buffered, so a request from the UI thread never waits; dropped while no sync waits. */
 private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-// While the link is up; else null. Never leaves this file.
+/** While the link is up; else null. Never leaves this file. */
 private val mutableConnection = MutableStateFlow<Connection?>(null)
 
-// Every status goes through here, polled or a reply, so none that carries a key is missed.
+/** Every status goes through here, polled or a reply, so none that carries a key is missed. */
 private fun observe(status: Status) {
     mutableState.update { treadmillState -> treadmillState.after(status, Clock.System.now()) }
 }
 
-// shortcut: the state flows conflate, so a value replaced within a moment can go unlogged; log
-// where it's set if one ever must not.
+/**
+ * shortcut: the state flows conflate, so a value replaced within a moment can go unlogged; log
+ * where it's set if one ever must not.
+ */
 private suspend fun logStateChanges(): Unit = coroutineScope {
     fun <T> logChanges(values: Flow<T>, message: (T) -> String) = launch {
         values.distinctUntilChanged().collect { value -> logger.info { message(value) } }
@@ -167,8 +169,10 @@ private suspend fun logStateChanges(): Unit = coroutineScope {
     logUnexpectedPhases()
 }
 
-// shortcut: the state flow conflates, so an unknown phase replaced within a moment can go
-// unlogged; log in observe() if one ever must not.
+/**
+ * shortcut: the state flow conflates, so an unknown phase replaced within a moment can go
+ * unlogged; log in observe() if one ever must not.
+ */
 private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
     mutableState
         .map { treadmillState -> treadmillState.phase }
@@ -177,8 +181,10 @@ private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
         .collect { phase -> logger.error { "Unexpected belt state: ${phase.beltState}" } }
 }
 
-// shortcut: the state flow conflates, so a workout's last counters before its end can go
-// unlogged; log where it's folded if they ever must not.
+/**
+ * shortcut: the state flow conflates, so a workout's last counters before its end can go
+ * unlogged; log where it's folded if they ever must not.
+ */
 private fun CoroutineScope.logWorkoutChanges(): Job = launch {
     mutableState
         .map { treadmillState -> treadmillState.workoutState }
@@ -212,9 +218,13 @@ private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
     }
 }
 
+/**
+ * The [LinkState] of each of [links]. The state is updated for the link change before the new link
+ * state, so the old status never counts as current on a new link. The connection is cleared when
+ * its link ends: the next link value cancels its block.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLatest { link ->
-    // Before the new link state, so the old status never counts as current on a new link.
     mutableState.update(TreadmillState::afterLinkChange)
     when (link) {
         Link.Connecting -> emit(LinkState.Connecting)
@@ -225,7 +235,6 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
             emit(LinkState.Up)
             val connection = link.connection
             mutableConnection.value = connection
-            // Cleared when this link ends: the next link value cancels this block.
             coroutineContext.job.invokeOnCompletion {
                 mutableConnection.value = null
             }
@@ -243,11 +252,13 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
     }
 }
 
-// Once per connection, at the first status it can't end the workout at, or when asked now, so the
-// info is current after a power cycle, which also needs one device info request before the
-// treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
-// connection asks again. Asks again only when what decides it changes: deviceInfo() polls the
-// status itself.
+/**
+ * Once per connection, at the first status it can't end the workout at, or when asked now, so the
+ * info is current after a power cycle, which also needs one device info request before the
+ * treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
+ * connection asks again. Asks again only when what decides it changes: deviceInfo() polls the
+ * status itself.
+ */
 private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
         statuses
@@ -265,9 +276,11 @@ private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status
     }
 }
 
-// The treadmill takes its speed cap when the belt starts: a top speed written or the handrail
-// moved while it runs caps it only from the next start. So the limits are read again at every
-// start.
+/**
+ * The treadmill takes its speed cap when the belt starts: a top speed written or the handrail
+ * moved while it runs caps it only from the next start. So the limits are read again at every
+ * start.
+ */
 private suspend fun syncLimitsAtStarts(connection: Connection, statuses: Flow<Status>) {
     statuses
         .map { status -> status.beltState == BeltState.RUNNING }
@@ -287,10 +300,12 @@ private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
     }
 }
 
-// What's worth charting, and the record ID to file the workout under. Distance is there because
-// the treadmill sends calories only when distance is asked for too. The handrail, as moving it
-// sends nothing and auto mode needs it down. The unit system, for every speed and distance shown.
-// The read's retries ask again for those left out; calories stay best effort.
+/**
+ * What's worth charting, and the record ID to file the workout under. Distance is there because
+ * the treadmill sends calories only when distance is asked for too. The handrail, as moving it
+ * sends nothing and auto mode needs it down. The unit system, for every speed and distance shown.
+ * The read's retries ask again for those left out; calories stay best effort.
+ */
 private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.DISTANCE,
     Property.CALORIES,
@@ -301,7 +316,7 @@ private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.UNIT_SYSTEM,
 )
 
-// Each poll waits for its reply first, so a status comes about every 400 ms.
+/** Each poll waits for its reply first, so a status comes about every 400 ms. */
 private val STATUS_POLL_INTERVAL = 300.milliseconds
 
 private val PROPERTY_POLL_INTERVAL = 1.seconds

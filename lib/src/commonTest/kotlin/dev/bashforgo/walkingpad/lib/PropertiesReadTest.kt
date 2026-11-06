@@ -26,7 +26,7 @@ import kotlinx.coroutines.test.testTimeSource
 private val REPLY_TIMEOUT = 1.seconds
 private val REPLY_DELAY = 200.milliseconds
 
-// Virtual time can only be read through experimental test APIs.
+/** Virtual time can only be read through experimental test APIs. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PropertiesReadTest {
     private val handrail = Property.HANDRAIL to value(0x00)
@@ -39,7 +39,7 @@ class PropertiesReadTest {
     private val frames = MutableSharedFlow<IndexedValue<ByteArray>>()
     private var numberOfFrames = 0
 
-    // Values from a reply to some earlier request, received just before the first write.
+    /** Values from a reply to some earlier request, received just before the first write. */
     private var earlier: RawPropertyValues? = null
     private val requests = mutableListOf<Set<Property<*>>>()
 
@@ -151,8 +151,10 @@ class PropertiesReadTest {
         assertEquals(1, requests.size)
     }
 
-    // A fake treadmill: replies to each request with a frame per [rawPropertyValuesFor] entry,
-    // REPLY_DELAY later. Each request is [written]; the first comes after the [earlier] values.
+    /**
+     * A fake treadmill: replies to each request with a frame per [rawPropertyValuesFor] entry,
+     * REPLY_DELAY later. Each request is [written]; the first comes after the [earlier] values.
+     */
     private suspend fun read(
         scope: CoroutineScope,
         properties: Set<Property<*>>,
@@ -181,12 +183,12 @@ class PropertiesReadTest {
         frames.emit(IndexedValue(numberOfFrames++, frame(values)))
     }
 
-    // `F7 B1 N ID1 … IDN CHK FD`
+    /** `F7 B1 N ID1 … IDN CHK FD` */
     private fun requested(request: Request) = request.frame.drop(3).take(request.frame[2].toInt())
         .mapNotNull(Property.Companion::fromId)
         .toSet()
 
-    // `F8 B2 N ID1 V1… CHK FD`; parsing doesn't check the checksum.
+    /** `F8 B2 N ID1 V1… CHK FD`; parsing doesn't check the checksum. */
     private fun frame(values: RawPropertyValues): ByteArray {
         val payload = values.flatMap { (property, value) -> listOf(property.id) + value }
         return byteArrayOf(0xF8.toByte(), PROPERTY_VALUES_COMMAND_BYTE, payload.size.toByte()) +

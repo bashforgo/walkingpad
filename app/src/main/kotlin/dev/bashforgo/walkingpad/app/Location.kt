@@ -13,7 +13,10 @@ import kotlinx.coroutines.flow.callbackFlow
 val Context.isLocationEnabled: Boolean
     get() = getSystemService(LocationManager::class.java).isLocationEnabled
 
-/** [isLocationEnabled], now and on every change. */
+/**
+ * [isLocationEnabled], now and on every change. The change is a system broadcast, delivered to
+ * non-exported receivers too.
+ */
 fun Context.locationEnabledChanges(): Flow<Boolean> = callbackFlow {
     val receiver =
         object : BroadcastReceiver() {
@@ -21,7 +24,6 @@ fun Context.locationEnabledChanges(): Flow<Boolean> = callbackFlow {
                 trySend(isLocationEnabled)
             }
         }
-    // A system broadcast, delivered to non-exported receivers too.
     registerReceiver(
         receiver,
         IntentFilter(LocationManager.MODE_CHANGED_ACTION),

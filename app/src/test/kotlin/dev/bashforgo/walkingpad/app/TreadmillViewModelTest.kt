@@ -52,15 +52,15 @@ class TreadmillViewModelTest {
         assertEquals(Speed(4.0), stepOnGrid(Speed(3.5), 1, 5, UnitSystem.METRIC))
     }
 
+    /** 4.0 km/h is 2.49 mph; 3.0 mph is 4.83 km/h. */
     @Test
     fun tapsOntoHalfMphInImperial() {
-        // 4.0 km/h is 2.49 mph; 3.0 mph is 4.83 km/h.
         assertEquals(Speed(4.8), stepOnGrid(Speed(4.0), 1, 5, UnitSystem.IMPERIAL))
     }
 
+    /** 4.0 km/h, sent for 2.5 mph, is 2.49 mph: floored, it would step back onto 2.5. */
     @Test
     fun stepsByTenthsOfAMphFromASpeedOnTheMphGrid() {
-        // 4.0 km/h, sent for 2.5 mph, is 2.49 mph: floored, it would step back onto 2.5.
         assertEquals(Speed(4.2), stepOnGrid(Speed(4.0), 1, 1, UnitSystem.IMPERIAL))
     }
 

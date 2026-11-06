@@ -11,6 +11,11 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+/**
+ * Connects each time the app comes to the foreground, once Bluetooth is granted; granted
+ * permissions return at once. Without notifications the service still runs; only its
+ * notification is hidden.
+ */
 @Composable
 fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewModel()) {
     val mainUiState = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -18,12 +23,9 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions(),
         ) { grants ->
-            // Without notifications the service still runs; only its notification is hidden.
             if (grants[Manifest.permission.BLUETOOTH_CONNECT] ?: false) viewModel.connect()
         }
     if (mainUiState is MainUiState.Associated) {
-        // Connects each time the app comes to the foreground; granted permissions return at
-        // once.
         LifecycleStartEffect(Unit) {
             permissions.launch(
                 arrayOf(

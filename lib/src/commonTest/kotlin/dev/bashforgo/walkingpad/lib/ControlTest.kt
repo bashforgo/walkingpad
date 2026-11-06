@@ -147,6 +147,23 @@ class ControlTest {
     }
 
     @Test
+    fun powerOffSendsStandbyInChildLock() = runTest {
+        val peripheral = fakePeripheral(childLockFrame)
+
+        peripheral.withConnection { powerOff() }
+
+        assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.writtenFrames)
+    }
+
+    @Test
+    fun powerOnDoesNothingInChildLock() = runTest {
+        val peripheral = fakePeripheral(childLockFrame)
+
+        assertIs<Reply.NotSent>(peripheral.withConnection { powerOn() })
+        assertEquals(frames(statusRequest), peripheral.writtenFrames)
+    }
+
+    @Test
     fun togglePowerPutsARunningTreadmillInStandby() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
@@ -165,21 +182,13 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsStandbyWithNoWorkoutToClear() = runTest {
-        val peripheral = fakePeripheral(standbyFrame)
+    fun setModeSendsStandbyWhateverTheWorkout() = runTest {
+        /** Ready with 190 s on the counters: a paused workout. */
+        val peripheral = fakePeripheral(readyManualFrame)
 
         peripheral.withConnection { setMode(Mode.STANDBY) }
 
         assertEquals(frames(statusRequest, modeRequest(Mode.STANDBY)), peripheral.writtenFrames)
-    }
-
-    @Test
-    fun setModeSendsOnlyThePollWhenStandbyWouldClearTheWorkout() = runTest {
-        // Ready with 190 s on the counters: a paused workout.
-        val peripheral = fakePeripheral(readyManualFrame)
-
-        assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.STANDBY) })
-        assertEquals(frames(statusRequest), peripheral.writtenFrames)
     }
 
     @Test
@@ -254,8 +263,10 @@ class ControlTest {
         assertEquals(frames(), peripheral.writtenFrames)
     }
 
-    // Replies to every A2 frame, poll or control, with this status, as the treadmill does, and to
-    // every B1 read with [propertiesFrame].
+    /**
+     * Replies to every A2 frame, poll or control, with this status, as the treadmill does, and to
+     * every B1 read with [propertiesFrame].
+     */
     private fun TestScope.fakePeripheral(
         statusFrame: ByteArray,
         propertiesFrame: ByteArray = handrailDownFrame,

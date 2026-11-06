@@ -27,10 +27,10 @@ internal class StatusCommand : DeviceCommand("status") {
         help = "Reconnect when the link drops or goes silent, and print each link state",
     ).flag()
 
+    /** With [shouldKeepConnected], the watch covers the whole link, reconnects included. */
     @OptIn(ExperimentalCoroutinesApi::class)
     override suspend fun run(walkingPad: WalkingPad) {
         if (shouldKeepConnected) {
-            // The watch covers the whole link, reconnects included.
             withTimeoutOrNull(watch) {
                 walkingPad.link()
                     .onEach { link -> echo(link) }

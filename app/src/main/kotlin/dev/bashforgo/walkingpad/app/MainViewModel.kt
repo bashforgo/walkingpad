@@ -23,7 +23,7 @@ sealed interface MainUiState {
 class MainViewModel(private val application: Application) : AndroidViewModel(application) {
     private val macAddress = Association.macAddress
 
-    // Starts from the current values, so an associated app doesn't flash the init screen.
+    /** Starts from the current values, so an associated app doesn't flash the init screen. */
     val uiState: StateFlow<MainUiState> =
         combine(
             macAddress,

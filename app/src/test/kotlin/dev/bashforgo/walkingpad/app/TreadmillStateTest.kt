@@ -245,7 +245,7 @@ class TreadmillStateTest {
         assertNull(requestedSpeedAfter(walking.copy(mode = Mode.AUTO)))
     }
 
-    // One status a second, as polled.
+    /** One status a second, as polled. */
     private fun phases(vararg statuses: Status): List<Phase?> = statuses
         .withIndex()
         .runningFold(TreadmillState()) { treadmillState, (index, status) ->

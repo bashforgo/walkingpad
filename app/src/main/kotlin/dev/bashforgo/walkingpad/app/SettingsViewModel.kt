@@ -57,7 +57,7 @@ data class SpeedSetting(val speed: Speed? = null, val limits: Limits? = null)
 class SettingsViewModel : ViewModel() {
     private val isDeviceInfoNeeded = MutableStateFlow(false)
 
-    // The written value over what was read, while a write is on.
+    /** The written value over what was read, while a write is on. */
     private val optimisticUpdate = MutableStateFlow<(SettingsUiState.() -> SettingsUiState)?>(null)
 
     val uiState: StateFlow<SettingsUiState> =
@@ -97,9 +97,11 @@ class SettingsViewModel : ViewModel() {
     /** Sends the device info request now; this ends a stopped workout. */
     fun requestDeviceInfoNow() = Treadmill.requestDeviceInfoNow()
 
-    // On opening, on every link (the first status), and once the device info comes. Without a
-    // reply, the treadmill wants a device info request first, from this app or another; it asks
-    // again until then.
+    /**
+     * On opening, on every link (the first status), and once the device info comes. Without a
+     * reply, the treadmill wants a device info request first, from this app or another; it asks
+     * again until then.
+     */
     private suspend fun readSettings() {
         combine(Treadmill.state, Treadmill.deviceInfo) { treadmillState, deviceInfo ->
             SettingsProbe(!treadmillState.isStale, deviceInfo != null)
@@ -124,8 +126,10 @@ class SettingsViewModel : ViewModel() {
         }
     }
 
-    // Set before the launch, so the value shows from the frame it was changed in. Every outcome
-    // ends it: a reply, never an exception.
+    /**
+     * Set before the launch, so the value shows from the frame it was changed in. Every outcome
+     * ends it: a reply, never an exception.
+     */
     private fun write(update: SettingsUiState.() -> SettingsUiState, send: suspend () -> Reply<*>) {
         optimisticUpdate.value = update
         viewModelScope.launch {

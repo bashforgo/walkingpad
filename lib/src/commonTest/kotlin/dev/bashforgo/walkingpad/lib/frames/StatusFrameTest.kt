@@ -13,6 +13,8 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.calibrationStartFrame
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
+import dev.bashforgo.walkingpad.lib.testing.childLockStandbyFrame
+import dev.bashforgo.walkingpad.lib.testing.childLockWakeFrame
 import dev.bashforgo.walkingpad.lib.testing.cooldownFrame
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
@@ -106,6 +108,12 @@ class StatusFrameTest {
     @Test
     fun readsChildLockMode() {
         assertEquals(Mode.CHILD_LOCK, parseStatus(childLockFrame)?.mode)
+    }
+
+    @Test
+    fun readsStandbyFromChildLockAndTheWakeBackIntoIt() {
+        assertEquals(Mode.STANDBY, parseStatus(childLockStandbyFrame)?.mode)
+        assertEquals(Mode.CHILD_LOCK, parseStatus(childLockWakeFrame)?.mode)
     }
 
     @Test

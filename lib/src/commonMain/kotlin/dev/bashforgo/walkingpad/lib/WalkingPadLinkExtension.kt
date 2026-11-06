@@ -65,7 +65,7 @@ public fun WalkingPad.link(
 
 private val logger = KotlinLogging.logger {}
 
-// Keeps a connect that fails at once from spinning.
+/** Keeps a connect that fails at once from spinning. */
 private val RECONNECT_DELAY = 1.seconds
 
 private tailrec suspend fun FlowCollector<Link>.keepUp(
@@ -92,7 +92,7 @@ private tailrec suspend fun FlowCollector<Link>.keepUp(
     keepUp(walkingPad, silenceTimeout)
 }
 
-// Returns why the connection ended: it dropped, or went silent.
+/** Returns why the connection ended: it dropped, or went silent. */
 private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): Throwable = merge(
     flow {
         connection.scope.coroutineContext.job.join()
@@ -103,7 +103,7 @@ private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): 
     },
 ).first()
 
-// Emits once a request written since the last reply has had none for [timeout].
+/** Emits once a request written since the last reply has had none for [timeout]. */
 @OptIn(FlowPreview::class)
 private fun silence(isRequestInFlight: Flow<Boolean>, timeout: Duration): Flow<Unit> =
     isRequestInFlight

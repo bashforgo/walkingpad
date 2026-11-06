@@ -216,8 +216,10 @@ data class Workout(
  */
 internal const val MAX_NUMBER_OF_POLLS_WITHOUT_RECORD_ID = 5
 
-// The first status running after a countdown often carries a wrong step count, also from counters
-// 0; the countdown's is right. Every decision takes the status with it.
+/**
+ * The first status running after a countdown often carries a wrong step count, also from counters
+ * 0; the countdown's is right. Every decision takes the status with it.
+ */
 private fun withRightSteps(previousStatus: Status?, status: Status): Status {
     val countdownStatus = previousStatus?.takeIf { previous -> previous.beltState.isCountdown }
     val isFirstRun = status.beltState == BeltState.RUNNING && countdownStatus != null

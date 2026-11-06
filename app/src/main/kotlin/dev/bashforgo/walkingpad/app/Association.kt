@@ -22,9 +22,10 @@ private val logger = KotlinLogging.logger {}
 /**
  * The `CompanionDeviceManager` association with the treadmill, process-wide like [Treadmill], so
  * the screens and [LinkService] share one [macAddress].
+ *
+ * shortcut: read from the system once per process, so an association dropped outside the app
+ * (system settings, adb) shows only after a restart; listen to the system if that ever matters.
  */
-// shortcut: read from the system once per process, so an association dropped outside the app
-// (system settings, adb) shows only after a restart; listen to the system if that ever matters.
 object Association {
     private val mutableMacAddress = MutableStateFlow<String?>(null)
 

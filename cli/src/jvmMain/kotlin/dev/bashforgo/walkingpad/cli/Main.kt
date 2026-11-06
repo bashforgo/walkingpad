@@ -14,8 +14,10 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-// Not Clikt's main(): it calls exitProcess from inside the command, where the shutdown hook
-// would deadlock waiting for the command to finish.
+/**
+ * Not Clikt's main(): it calls exitProcess from inside the command, where the shutdown hook
+ * would deadlock waiting for the command to finish.
+ */
 fun main(args: Array<String>) {
     val cli = WalkingPadCli().subcommands(
         CalibrateCommand(),

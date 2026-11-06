@@ -49,7 +49,7 @@ public suspend fun Connection.properties(
     )
 }
 
-// Reply frames come within ~300 ms of the request.
+/** Reply frames come within ~300 ms of the request. */
 private val REPLY_TIMEOUT = 1.seconds
 
 /**
@@ -70,7 +70,8 @@ internal suspend fun readProperties(
 ): Reply<PropertyValues> = coroutineScope {
     val values = MutableStateFlow<RawPropertyValues>(emptyMap())
     val numberOfEarlierFrames = CompletableDeferred<Int>()
-    // Undispatched, so it subscribes to the frames before the first request goes out.
+
+    /** Undispatched, so it subscribes to the frames before the first request goes out. */
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
         frames
             .filter { (index, _) -> index >= numberOfEarlierFrames.await() }

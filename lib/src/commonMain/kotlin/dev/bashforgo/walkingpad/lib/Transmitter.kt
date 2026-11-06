@@ -23,16 +23,16 @@ private val logger = KotlinLogging.logger {}
 internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>) {
     /**
      * Queues [request] and suspends until it's written, then replies with the number of frames
-     * received before that: the ones that can't be its reply.
+     * received before that: the ones that can't be its reply. A caller that gives up tells the
+     * sender so; that does nothing once the request is written.
      */
     suspend fun enqueue(request: Request): Reply<Int> {
         val waiter = CompletableDeferred<Reply<Int>>()
         try {
-            // The channel is unlimited, so only a closed one refuses.
+            /** The channel is unlimited, so only a closed one refuses. */
             val isClosed = pendingWrites.trySend(PendingWrite(request, waiter)).isClosed
             return if (isClosed) Reply.Disconnected else waiter.await()
         } finally {
-            // Tells the sender this caller gave up; does nothing once written.
             waiter.cancel()
         }
     }
@@ -44,7 +44,9 @@ internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>)
  * each in the order they came. A request equal to one already queued joins it; one whose callers
  * all gave up isn't written. Sets [isRequestInFlight] before each write, and replies to it with
  * [numberOfFrames] as it was then. When the connection ends, replies [Reply.Disconnected] to
- * whatever is still queued.
+ * whatever is still queued; this also runs when the connection ended before the loop started.
+ * The channel is closed first, so nothing gets in after the drain. What came during the last
+ * throttle interval competes for each write too.
  */
 internal fun transmitter(
     walkingPad: WalkingPad,
@@ -52,7 +54,7 @@ internal fun transmitter(
     isRequestInFlight: MutableStateFlow<Boolean>,
     numberOfFrames: StateFlow<Int>,
 ): Transmitter {
-    // A canceled receive can drop the pending write it took; its caller must not wait forever.
+    /** A canceled receive can drop the pending write it took; its caller must not wait forever. */
     val pendingWrites =
         Channel<PendingWrite>(Channel.UNLIMITED) { pendingWrite ->
             pendingWrite.waiter.complete(Reply.Disconnected)
@@ -61,7 +63,6 @@ internal fun transmitter(
     connectionScope.launch {
         while (true) {
             if (writeQueue.isEmpty()) writeQueue.add(pendingWrites.receive())
-            // What came during the last throttle interval competes for this write too.
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
                 val wasWritten =
@@ -70,8 +71,6 @@ internal fun transmitter(
             }
         }
     }.invokeOnCompletion {
-        // Also runs when the connection ended before the loop started. Closed first, so nothing
-        // gets in after the drain.
         pendingWrites.close()
         drainPendingWrites(pendingWrites, writeQueue)
         val numberOfFailedRequests = generateSequence(writeQueue::poll)
@@ -92,10 +91,14 @@ private fun drainPendingWrites(
     generateSequence { pendingWrites.tryReceive().getOrNull() }.forEach(writeQueue::add)
 }
 
-// Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
-// [isRequestInFlight] before writing, so a quick reply can't come before it. A failed write leaves
-// it set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes
-// on.
+/**
+ * Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
+ * [isRequestInFlight] before writing, so a quick reply can't come before it. A failed write leaves
+ * it set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes
+ * on. Writes without response, as FE02 only supports that. A write that fails because the link
+ * dropped replies [Reply.Disconnected] instead, as the link can drop before Kable ends the
+ * connection.
+ */
 private suspend fun maybeWrite(
     peripheral: Peripheral,
     item: WriteQueue.Item,
@@ -115,7 +118,6 @@ private suspend fun maybeWrite(
     }
     isRequestInFlight.value = true
     val numberOfEarlierFrames = numberOfFrames.value
-    // FE02 only supports write without response.
     runCatching {
         peripheral.write(WRITE_CHARACTERISTIC, item.request.frame, WriteType.WithoutResponse)
     }.onSuccess {
@@ -126,17 +128,16 @@ private suspend fun maybeWrite(
             payload = item.request.logPayload()
             this.cause = cause
         }
-        // The link can drop before Kable ends the connection.
         item.complete(if (cause is NotConnectedException) Reply.Disconnected else Reply.NoReply)
         if (cause is CancellationException) throw cause
     }
     return true
 }
 
-// That many requests queued means falling that many throttle intervals behind.
+/** That many requests queued means falling that many throttle intervals behind. */
 private const val NUMBER_OF_REQUESTS_TO_WARN = 5
 
-// Owned by the sender alone, so it needs no locking.
+/** Owned by the sender alone, so it needs no locking. */
 private class WriteQueue {
     /** A [request] waiting to be written, [sequence]th in line, for the callers in [waiters]. */
     class Item(val request: Request, val sequence: Long) {

@@ -51,10 +51,10 @@ class WorkoutStateTest {
     private val recordId = Instant.parse("2026-11-03T08:00:20Z")
     private val laterRecordId = Instant.parse("2026-11-03T08:30:00Z")
 
-    // Captured: running at 4.0 km/h in manual mode.
+    /** Captured: running at 4.0 km/h in manual mode. */
     private val walking = statusOf(statusFrame)
 
-    // Captured: ready in manual mode with the counters at 0.
+    /** Captured: ready in manual mode with the counters at 0. */
     private val idle = statusOf(readyIdleFrame)
 
     private val firstRun = running(Duration.ZERO).copy(speed = Speed(0.0))
@@ -247,7 +247,7 @@ class WorkoutStateTest {
 
     @Test
     fun endsAtTheLastStatusWhereTheTimeRose() {
-        // Captured: the cooldown after a 2 h workout, counters frozen.
+        /** Captured: the cooldown after a 2 h workout, counters frozen. */
         val cooldown = statusOf(cooldownFrame)
         val replay = startedWalk()
             .status(cooldown.copy(beltState = BeltState.RUNNING, time = cooldown.time - 1.seconds))
@@ -451,7 +451,9 @@ class WorkoutStateTest {
         assertEquals(recordId, replay.ended().recordId)
     }
 
-    // From idle with the power-on record ID, through the countdown, 60 s walked, record ID polled.
+    /**
+     * From idle with the power-on record ID, through the countdown, 60 s walked, record ID polled.
+     */
     private fun startedWalk(): Replay = Replay()
         .status(idle)
         .poll(powerOn)
@@ -462,7 +464,7 @@ class WorkoutStateTest {
         .poll(recordId)
         .walk(to = 60.seconds)
 
-    // Walking at about 3.6 km/h and a step every half second, [time] in.
+    /** Walking at about 3.6 km/h and a step every half second, [time] in. */
     private fun running(time: Duration): Status = walking.copy(
         speed = Speed(3.6),
         time = time,
@@ -475,7 +477,7 @@ class WorkoutStateTest {
     private fun stopped(time: Duration): Status =
         running(time).copy(beltState = BeltState.READY, speed = Speed(0.0))
 
-    // Every change through TreadmillState, as Treadmill does, a status a second.
+    /** Every change through TreadmillState, as Treadmill does, a status a second. */
     private inner class Replay {
         var at = start
         var treadmillState = TreadmillState()
@@ -487,7 +489,7 @@ class WorkoutStateTest {
         fun status(status: Status, after: Duration = 1.seconds) =
             step(after) { treadmillState -> treadmillState.after(status, at) }
 
-        // The steps 3, 2, 1, 0 with [counters]' counters; the first answers the toggle.
+        /** The steps 3, 2, 1, 0 with [counters]' counters; the first answers the toggle. */
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
             val remoteKey = if (beltState == COUNTDOWN.first()) RemoteKey.STOP else RemoteKey.NONE
             replay.status(
@@ -495,7 +497,7 @@ class WorkoutStateTest {
             )
         }
 
-        // A status a second up to [to].
+        /** A status a second up to [to]. */
         fun walk(to: Duration): Replay {
             val from = treadmillState.status?.time ?: Duration.ZERO
             return generateSequence(from + 1.seconds) { time -> time + 1.seconds }
@@ -528,7 +530,7 @@ class WorkoutStateTest {
 
         fun endedOrNull(): Workout? = endedWorkout
 
-        // Every step count a workout took, each once, in order.
+        /** Every step count a workout took, each once, in order. */
         fun numbersOfSteps(): List<UInt> =
             workouts.map { workout -> workout.numberOfSteps }.distinct()
 

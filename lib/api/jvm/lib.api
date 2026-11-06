@@ -544,6 +544,9 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getCalibrationStartFrame ()[B
 	public static final fun getChildLockFrame ()[B
 	public static final fun getChildLockOnFrame ()[B
+	public static final fun getChildLockStandbyFrame ()[B
+	public static final fun getChildLockStandbyPropertiesFrame ()[B
+	public static final fun getChildLockWakeFrame ()[B
 	public static final fun getConnectReadFrame ()[B
 	public static final fun getContinuingAfterWrongStepsFrame ()[B
 	public static final fun getContinuingAt39StepsCountdownFrame ()[B

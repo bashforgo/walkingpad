@@ -71,19 +71,19 @@ class StatusTest {
     }
 
     @Test
-    fun takesNoModeWriteInChildLock() {
+    fun takesOnlyStandbyInChildLock() {
         val childLock = zero.copy(mode = Mode.CHILD_LOCK)
 
         assertFalse(childLock.canSetMode(Mode.MANUAL))
         assertFalse(childLock.canSetMode(Mode.AUTO))
+        assertTrue(childLock.canSetMode(Mode.STANDBY))
         assertTrue(zero.canSetMode(Mode.AUTO))
     }
 
     @Test
-    fun takesStandbyOnlyWithNoWorkoutToClear() {
+    fun takesStandbyWhateverTheWorkout() {
         assertTrue(zero.canSetMode(Mode.STANDBY))
-        assertFalse(zero.copy(time = 1.seconds).canSetMode(Mode.STANDBY))
-        assertTrue(zero.copy(time = 1.seconds).canSetMode(Mode.AUTO))
+        assertTrue(zero.copy(time = 1.seconds).canSetMode(Mode.STANDBY))
     }
 
     @Test

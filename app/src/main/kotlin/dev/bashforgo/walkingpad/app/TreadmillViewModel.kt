@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 private val logger = KotlinLogging.logger {}
 
 class TreadmillViewModel : ViewModel() {
-    // Moved by a long press, sent on release.
+    /** Moved by a long press, sent on release. */
     private val targetSpeed = MutableStateFlow<Speed?>(null)
 
     val uiState: StateFlow<TreadmillUiState> =
@@ -41,8 +41,9 @@ class TreadmillViewModel : ViewModel() {
         viewModelScope.launch {
             Treadmill.state.collect { treadmillState ->
                 val canTakeSpeed = treadmillState.status?.canTakeSpeed ?: false
+
+                /** A long press cut short by the belt stopping is never sent. */
                 val hasLostSpeedControl = treadmillState.isStale || !canTakeSpeed
-                // A long press cut short by the belt stopping is never sent.
                 if (hasLostSpeedControl) targetSpeed.value = null
             }
         }
@@ -119,9 +120,10 @@ internal fun stepOnGrid(
     tenthsPerStep: Int,
     unitSystem: UnitSystem,
 ): Speed {
-    // Rounded, not floored: a speed sent from the mph grid is off it by up to 0.03 mph.
+    /** Rounded, not floored: a speed sent from the mph grid is off it by up to 0.03 mph. */
     val tenths = speed.tenthsIn(unitSystem)
-    // Onto the step grid on the side away from the direction of travel, then whole steps.
+
+    /** Onto the step grid on the side away from the direction of travel, then whole steps. */
     val onGrid = if (numberOfSteps > 0) {
         tenths.floorDiv(tenthsPerStep)
     } else {

@@ -21,7 +21,7 @@ import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import kotlin.time.Duration.Companion.minutes
 
-// Made-up values for the previews, so they may use the test-only builders.
+/** Made-up values for the previews, so they may use the test-only builders. */
 
 internal val previewStatus = Status(
     beltState = BeltState.RUNNING,

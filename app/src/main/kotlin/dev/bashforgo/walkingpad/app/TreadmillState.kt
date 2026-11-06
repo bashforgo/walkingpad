@@ -51,7 +51,7 @@ data class TreadmillState(
         val isCountdown1 = status.beltState == BeltState.COUNTDOWN_1
         val countdown1Since = if (isCountdown1) seen.countdown1Since ?: at else null
         val isOutsideCountdown = seen.phase !in COUNTDOWN_TO_1
-        val isHeld = countdown1Since != null && at - countdown1Since > COUNTDOWN_STEP_LIMIT
+        val isHeld = at - (countdown1Since ?: at) > COUNTDOWN_STEP_LIMIT
         val isCooldown = isCountdown1 && (isOutsideCountdown || isHeld)
         return TreadmillState(
             status = status,
@@ -71,20 +71,22 @@ data class TreadmillState(
     )
 }
 
-// The countdown always reaches 1 from 2; countdown 1 reached any other way is the cooldown.
+/** The countdown always reaches 1 from 2; countdown 1 reached any other way is the cooldown. */
 private val COUNTDOWN_TO_1 = setOf(Phase.Countdown(2), Phase.Countdown(1))
 
-// A countdown step lasts a second; the cooldown holds the step for minutes, should it ever
-// follow countdown 2.
+/**
+ * A countdown step lasts a second; the cooldown holds the step for minutes, should it ever
+ * follow countdown 2.
+ */
 private val COUNTDOWN_STEP_LIMIT = 3.seconds
 
-// Only while the belt runs in manual mode and the remote doesn't change the speed.
+/** Only while the belt runs in manual mode and the remote doesn't change the speed. */
 private fun keepsRequestedSpeed(status: Status): Boolean =
     status.canTakeSpeed && !isRemoteChangingSpeed(status)
 
 private fun isRemoteChangingSpeed(status: Status): Boolean = status.remoteKey in REMOTE_SPEED_KEYS
 
-// MODE switches a running belt to auto mode, where the user's position sets the speed.
+/** MODE switches a running belt to auto mode, where the user's position sets the speed. */
 private val REMOTE_SPEED_KEYS = setOf(RemoteKey.UP, RemoteKey.DOWN, RemoteKey.MODE)
 
 /** What the belt is doing: its [BeltState], told apart further where one status can't. */

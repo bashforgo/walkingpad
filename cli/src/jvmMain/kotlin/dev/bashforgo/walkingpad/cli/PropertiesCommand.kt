@@ -8,7 +8,7 @@ import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.properties
 
-// The default connect read (`F7 B1 06 07 15 16 08 18 1E 27 FD`).
+/** The default connect read (`F7 B1 06 07 15 16 08 18 1E 27 FD`). */
 private val DEFAULT_PROPERTIES = listOf(
     Property.MAX_WALKING_SPEED,
     Property.HANDRAIL,

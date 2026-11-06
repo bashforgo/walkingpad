@@ -1,5 +1,10 @@
 package dev.bashforgo.walkingpad.app
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,12 +22,13 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
 
 /**
  * The back stack of [Destination]s, from the workout screen, with predictive back; shown once
  * the treadmill is associated, as [mainUiState] says. Each screen previews on its own. The link
  * bar stays above the back stack, out of the screens' transitions and of the predictive back
- * animation.
+ * animation. Each screen is on a surface: a back gesture shows the one below it.
  */
 @Composable
 fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modifier) {
@@ -36,11 +42,11 @@ fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modif
                 onClose = { backStack.removeLastOrNull() },
                 Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
             )
-            // Each screen on a surface: a back gesture shows the one below it.
             NavDisplay(
                 backStack,
                 Modifier.weight(1f),
                 onBack = { backStack.removeLastOrNull() },
+                predictivePopTransitionSpec = { swipeEdge -> predictivePopTransition(swipeEdge) },
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator(),
@@ -77,6 +83,20 @@ fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modif
         }
     }
 }
+
+/**
+ * The predictive back animation: the screen shrinks a little and slides away toward [swipeEdge],
+ * the edge the back swipe starts from, uncovering the one below it, which stays still.
+ */
+private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): ContentTransform {
+    val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) 1 else -1
+    return EnterTransition.None togetherWith
+        slideOutHorizontally { width -> direction * width } +
+        scaleOut(targetScale = PREDICTIVE_POP_TARGET_SCALE)
+}
+
+/** How far the screen shrinks as it leaves on a back swipe. */
+private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
  * The [LinkBar] for the link, with the action of the [top] destination: settings on the workout

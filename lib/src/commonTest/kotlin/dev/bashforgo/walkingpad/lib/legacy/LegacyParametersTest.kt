@@ -65,7 +65,7 @@ class LegacyParametersTest {
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
 
-    // Replies to every A6 frame with the parameters.
+    /** Replies to every A6 frame with the parameters. */
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request.command == LEGACY_PARAMETERS_COMMAND_BYTE) {

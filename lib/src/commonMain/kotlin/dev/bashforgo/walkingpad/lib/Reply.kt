@@ -21,10 +21,11 @@ public sealed interface Reply<out T> {
     public data object Disconnected : Reply<Nothing>
 }
 
-// Extensions, not members: only these can be inline, so their lambdas may suspend where the
-// caller can, as with the standard library's Result.
-
-/** [Reply.Received] with [transform] applied to its value; any other reply as it is. */
+/**
+ * [Reply.Received] with [transform] applied to its value; any other reply as it is. Like the other
+ * [Reply] operations, an extension, not a member: only these can be inline, so their lambdas may
+ * suspend where the caller can, as with the standard library's Result.
+ */
 public inline fun <T, R> Reply<T>.map(transform: (T) -> R): Reply<R> = then { value ->
     Reply.Received(transform(value))
 }

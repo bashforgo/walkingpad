@@ -61,6 +61,10 @@ class ExchangeTest {
         assertEquals(Reply.Received(assertNotNull(parseStatus(statusFrame))), status)
     }
 
+    /**
+     * The status request is queued behind the speed request, so that one's reply comes while it
+     * waits.
+     */
     @Test
     fun neverTakesAReplyToAnEarlierRequest() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
@@ -73,13 +77,16 @@ class ExchangeTest {
 
         val status = walkingPad.withConnection { connection ->
             launch { connection.enqueue(speedRequest(Speed(2.0))) }
-            // Queued behind the speed request, so that one's reply comes while it waits.
             connection.exchange(statusRequest, ::parseStatus)
         }
 
         assertEquals(Reply.Received(assertNotNull(parseStatus(readyAutoFrame))), status)
     }
 
+    /**
+     * The status request is written 500 ms after the speed request; it holds the frames until
+     * then.
+     */
     @Test
     fun aRequestWaitingToBeWrittenDoesNotHoldBackAnotherReply() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
@@ -94,7 +101,6 @@ class ExchangeTest {
             val speedReply = async(start = CoroutineStart.UNDISPATCHED) {
                 connection.exchange(speedRequest(Speed(2.0)), ::parseStatus, 100.milliseconds)
             }
-            // Written 500 ms after the speed request; it holds the frames until then.
             launch(start = CoroutineStart.UNDISPATCHED) {
                 connection.exchange(statusRequest, ::parseStatus, 100.milliseconds)
             }

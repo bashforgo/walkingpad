@@ -254,11 +254,11 @@ public open class Property<out T> internal constructor(
                 encode = UInt::fromBoolean,
             )
 
-        // Left out on purpose: boot logo data, 0xFC–0xFF. The treadmill
-        // doesn't return it when asked, so its length can't be checked. Writing it could brick
-        // the treadmill.
-
-        /** Every property, in ID order. */
+        /**
+         * Every property, in ID order. Left out on purpose: boot logo data, 0xFC–0xFF. The
+         * treadmill doesn't return it when asked, so its length can't be checked. Writing it could
+         * brick the treadmill.
+         */
         public val entries: List<Property<*>> = listOf(
             MODE, DISTANCE, PANEL, REMOTE_KEY, TARGET, TUTORIAL, MAX_WALKING_SPEED, INITIAL,
             BELT_STATE, STEPS, CALORIES, SPEED, TIME, CADENCE, HEART_RATE, CHILD_LOCK,
@@ -284,8 +284,10 @@ public class PropertyValues private constructor(private val values: Map<Property
     /** The properties that have a value. */
     public val properties: Set<Property<*>> get() = values.keys
 
-    /** The decoded value of [property], or null if the treadmill didn't report it. */
-    // Safe: every value was decoded by its own property.
+    /**
+     * The decoded value of [property], or null if the treadmill didn't report it. The cast is safe:
+     * every value was decoded by its own property.
+     */
     @Suppress("UNCHECKED_CAST")
     public operator fun <T> get(property: Property<T>): T? = values[property] as T?
 

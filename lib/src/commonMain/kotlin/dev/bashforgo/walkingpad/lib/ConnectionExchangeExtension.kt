@@ -16,7 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private val logger = KotlinLogging.logger {}
 
-// Replies come within ~300 ms of the request.
+/** Replies come within ~300 ms of the request. */
 private val EXCHANGE_TIMEOUT = 3.seconds
 
 /**

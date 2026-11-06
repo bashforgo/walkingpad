@@ -51,7 +51,9 @@ internal abstract class DeviceCommand(name: String) : SuspendingCliktCommand(nam
         return walkingPad.withConnection(block)
     }
 
-    // Rethrows a failure of the block, and a cancellation, which is an IllegalStateException too.
+    /**
+     * Rethrows a failure of the block, and a cancellation, which is an IllegalStateException too.
+     */
     private suspend fun retryOrThrow(cause: Exception, isConnected: Boolean) {
         if (isConnected || cause is CancellationException) throw cause
         echo("Connecting failed (${cause.message}); retrying", err = true)
@@ -59,6 +61,8 @@ internal abstract class DeviceCommand(name: String) : SuspendingCliktCommand(nam
     }
 }
 
-// The Linux host's BlueZ sometimes comes back from service discovery with nothing and drops the
-// link; a retry gets through unless it's a streak, which takes a bluetooth restart.
+/**
+ * The Linux host's BlueZ sometimes comes back from service discovery with nothing and drops the
+ * link; a retry gets through unless it's a streak, which takes a bluetooth restart.
+ */
 private const val NUMBER_OF_CONNECT_RETRIES = 3

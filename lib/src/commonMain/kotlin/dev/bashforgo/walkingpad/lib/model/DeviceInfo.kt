@@ -20,7 +20,7 @@ public data class DeviceInfo internal constructor(
     val protocolVersion: UInt,
 ) {
     private companion object {
-        // Never below it, whatever the device says.
+        /** Never below it, whatever the device says. */
         val MINIMUM_SPEED_FLOOR = Speed(0.5)
     }
 

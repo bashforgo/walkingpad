@@ -24,13 +24,15 @@ import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
 
-// Default importance, so the lock screen shows it even where it hides silent notifications, but
-// no sound or vibration. A new ID: an app can't change an existing channel's sound.
+/**
+ * Default importance, so the lock screen shows it even where it hides silent notifications, but
+ * no sound or vibration. A new ID: an app can't change an existing channel's sound.
+ */
 private const val CHANNEL_ID = "treadmill"
 private const val OLD_CHANNEL_ID = "link"
 private const val LINK_NOTIFICATION_ID = 1
 
-// Its own channel, so an error alerts while the link notification stays silent.
+/** Its own channel, so an error alerts while the link notification stays silent. */
 private const val ERROR_CHANNEL_ID = "error"
 private const val ERROR_NOTIFICATION_ID = 2
 
@@ -85,6 +87,7 @@ class Notifier(
         }
     }
 
+    /** The status changes at every poll; the notification is reposted only when what shows does. */
     private suspend fun postLinkNotifications() {
         combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
             val workoutTime = treadmillState.status?.time
@@ -96,7 +99,6 @@ class Notifier(
                 isPromoted(treadmillState),
             )
         }
-            // Status changes at every poll; repost only when what shows does.
             .distinctUntilChanged(::showsTheSame)
             .collect { linkNotification ->
                 notificationManager.notify(
@@ -111,7 +113,7 @@ class Notifier(
             }
     }
 
-    // One press at a time: the next waits for the treadmill's answer to this one.
+    /** One press at a time: the next waits for the treadmill's answer to this one. */
     private suspend fun sendStartStopPresses() {
         broadcasts(ACTION_START, ACTION_STOP).collect { action ->
             logger.info { "Notification press: $action" }
@@ -122,7 +124,7 @@ class Notifier(
         }
     }
 
-    // Registered only while collected, so a press after the service stopped does nothing.
+    /** Registered only while collected, so a press after the service stopped does nothing. */
     private fun broadcasts(vararg actions: String): Flow<String?> = callbackFlow {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -134,7 +136,7 @@ class Notifier(
         awaitClose { context.unregisterReceiver(receiver) }
     }
 
-    // The last error seen stays until a status shows none, also while the link is down.
+    /** The last error seen stays until a status shows none, also while the link is down. */
     private suspend fun postErrorNotifications() {
         Treadmill.state
             .map { treadmillState -> treadmillState.status?.errorCode ?: ErrorCode.NONE }
@@ -253,7 +255,7 @@ internal data class LinkNotification(
  * workout time by the treadmill's, so it counts as the same only until the two drift apart.
  */
 internal fun showsTheSame(posted: LinkNotification, next: LinkNotification): Boolean {
-    // None at the distant past: two match, and one never drifts close to a ticking one.
+    /** None at the distant past: two match, and one never drifts close to a ticking one. */
     val postedBase = posted.chronometerBase ?: Instant.DISTANT_PAST
     val nextBase = next.chronometerBase ?: Instant.DISTANT_PAST
     val isSameChronometer = (nextBase - postedBase).absoluteValue < MAX_CHRONOMETER_DRIFT
@@ -261,7 +263,9 @@ internal fun showsTheSame(posted: LinkNotification, next: LinkNotification): Boo
     return isSameChronometer && isSameRest
 }
 
-// The workout time comes in whole seconds, a poll late: closer, and it would repost all the time.
+/**
+ * The workout time comes in whole seconds, a poll late: closer, and it would repost all the time.
+ */
 private val MAX_CHRONOMETER_DRIFT = 2.seconds
 
 /**

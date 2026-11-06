@@ -22,7 +22,9 @@ import kotlin.math.roundToInt
  * [speedSetting], [label], in steps of 0.1 km/h within its limits, shown at both ends (a
  * placeholder until known), in [unitSystem]'s unit.
  * [onValueChange] gets the new speed only on release. Disabled while the speed or its limits are
- * unknown, or allow one speed. [value] shows the speed, the thumb's while it's dragged.
+ * unknown, or allow one speed. [value] shows the speed, the thumb's while it's dragged. The slider
+ * has no steps, as they'd draw a dot per 0.1 km/h: the speed snaps by rounding. The limits row is
+ * shown before the limits are known too, so nothing shifts when they come.
  */
 @Composable
 fun SpeedSettingSlider(
@@ -44,7 +46,7 @@ fun SpeedSettingSlider(
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             value(thumbSpeed ?: speed)
         }
-        // A slider needs two ends.
+        /** A slider needs two ends. */
         val hasTwoEnds = limits != null && limits.maximumSpeed.kmh > limits.minimumSpeed.kmh
         if (speed == null || !hasTwoEnds) {
             Slider(value = 0f, onValueChange = {}, enabled = false)
@@ -55,7 +57,6 @@ fun SpeedSettingSlider(
                 value = (thumbSpeed ?: limits.coerce(speed)).tenths.toFloat(),
                 onValueChange = { tenths -> thumbSpeed = Speed.ofTenths(tenths.roundToInt()) },
                 enabled = enabled,
-                // No steps, as they'd draw a dot per 0.1 km/h: the speed snaps by rounding.
                 valueRange = minimumTenths.toFloat()..maximumTenths.toFloat(),
                 onValueChangeFinished = {
                     thumbSpeed?.let(onValueChange)
@@ -63,7 +64,6 @@ fun SpeedSettingSlider(
                 },
             )
         }
-        // Shown before the limits are known too, so nothing shifts when they come.
         Row {
             LimitText(limits?.minimumSpeed, unitSystem, Modifier.weight(1f))
             LimitText(limits?.maximumSpeed, unitSystem)

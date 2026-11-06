@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
-// advanceTimeBy and runCurrent are experimental.
+/** advanceTimeBy and runCurrent are experimental. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LinkTest {
     private val links = mutableListOf<Link>()
@@ -70,18 +70,19 @@ class LinkTest {
         )
     }
 
+    /** The poll at 0 s gets no reply; the reconnect comes 6 s after it. */
     @Test
     fun reconnectsWhenRequestsGetNoReply() = runTest {
         val peripheral = fakePeripheral { emptyList() }
 
         collectStatus(WalkingPad(peripheral).link())
-        // The poll at 0 s gets no reply; the reconnect comes 6 s after it.
         advanceTimeBy(6.5.seconds)
 
         assertEquals(listOf("Connecting", "Up", "Down"), links.map(::kind))
         assertEquals("No reply for 6s", down().cause.message)
     }
 
+    /** Every poll fails to write from 0 s on; the reconnect comes 6 s after the first. */
     @Test
     fun reconnectsWhenWritesFail() = runTest {
         val peripheral = FakePeripheral(
@@ -90,7 +91,6 @@ class LinkTest {
         ) { listOf(statusFrame) }
 
         collectStatus(WalkingPad(peripheral).link())
-        // Every poll fails to write from 0 s on; the reconnect comes 6 s after the first.
         advanceTimeBy(5.5.seconds)
         assertEquals(listOf("Connecting", "Up"), links.map(::kind))
         advanceTimeBy(1.seconds)
@@ -150,7 +150,7 @@ class LinkTest {
         assertIs<State.Disconnected>(walkingPad.connectionState.value)
     }
 
-    // Polls the status of each connection, noting each link state.
+    /** Polls the status of each connection, noting each link state. */
     private fun TestScope.collectStatus(link: Flow<Link>) {
         backgroundScope.launch {
             link.onEach(links::add)
@@ -159,7 +159,7 @@ class LinkTest {
         }
     }
 
-    // Polls as a host does: a poll with no reply is skipped; the end of the connection ends it.
+    /** Polls as a host does: a poll with no reply is skipped; the end of the connection ends it. */
     private tailrec suspend fun pollStatus(connection: Connection) {
         if (connection.status() == Reply.Disconnected) return
         delay(300.milliseconds)

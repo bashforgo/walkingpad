@@ -101,6 +101,26 @@ public val calibrationStartFrame: ByteArray =
 public val childLockFrame: ByteArray =
     bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 01 00 00 00 A8 FD")
 
+/**
+ * The reply to standby sent while the child lock is on: standby, followed by
+ * [childLockStandbyPropertiesFrame].
+ */
+@TestOnly
+public val childLockStandbyFrame: ByteArray =
+    bytes("F8 A2 04 00 02 00 00 00 00 00 00 00 00 00 02 00 00 00 AA FD")
+
+/** The `B2` frame that followed [childLockStandbyFrame]: CHILD_LOCK off, the mode standby. */
+@TestOnly
+public val childLockStandbyPropertiesFrame: ByteArray = bytes("F8 B2 04 10 00 01 02 C9 FD")
+
+/**
+ * The reply to waking from [childLockStandbyFrame]'s standby: back in child lock, followed by
+ * the bytes of [childLockOnFrame].
+ */
+@TestOnly
+public val childLockWakeFrame: ByteArray =
+    bytes("F8 A2 00 00 05 00 00 00 00 00 00 00 00 00 05 00 00 00 AC FD")
+
 /** Every status in the 30 min cooldown after a 2 h workout. */
 @TestOnly
 public val cooldownFrame: ByteArray =

@@ -16,7 +16,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class SpeedSettingLimitsTest {
-    // Captured: minimum speed 0.5 km/h, sport speed 12.0 km/h.
+    /** Captured: minimum speed 0.5 km/h, sport speed 12.0 km/h. */
     private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     @Test

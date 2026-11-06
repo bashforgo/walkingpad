@@ -12,12 +12,14 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public class Connection internal constructor(
     public val walkingPad: WalkingPad,
-    // Canceled when the connection ends.
+    /** Canceled when the connection ends. */
     internal val scope: CoroutineScope,
     internal val transmitter: Transmitter,
     internal val listener: Listener,
-    // Whether a request was written since the last reply. Set at the source, so no write or
-    // reply is missed, however late someone starts watching.
+    /**
+     * Whether a request was written since the last reply. Set at the source, so no write or
+     * reply is missed, however late someone starts watching.
+     */
     internal val isRequestInFlight: StateFlow<Boolean>,
 )
 

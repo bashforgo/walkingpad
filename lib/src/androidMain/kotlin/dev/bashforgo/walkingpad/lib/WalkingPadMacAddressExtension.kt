@@ -8,6 +8,10 @@ import kotlin.time.Duration
  * from a stored companion device association. It connects with Android's autoConnect: connecting
  * waits, with no time limit, until the treadmill is in range.
  *
+ * Once services are discovered, it requests the largest MTU: Android starts at the default MTU, 20
+ * bytes per notification, and the treadmill puts several frames into one notification, so
+ * everything past byte 20 would be lost.
+ *
  * @throws IllegalStateException if the device has no Bluetooth.
  */
 public fun WalkingPad.Companion.fromMacAddress(
@@ -17,12 +21,10 @@ public fun WalkingPad.Companion.fromMacAddress(
     Peripheral(macAddress) {
         configurePeripheral()
         autoConnectIf { true }
-        // Android starts at the default MTU, 20 bytes per notification, and the treadmill puts
-        // several frames into one notification, so everything past byte 20 would be lost.
         onServicesDiscovered { requestMtu(MAX_MTU) }
     },
     throttleInterval,
 )
 
-// The most Android asks for; the treadmill answers with its own maximum.
+/** The most Android asks for; the treadmill answers with its own maximum. */
 private const val MAX_MTU = 517

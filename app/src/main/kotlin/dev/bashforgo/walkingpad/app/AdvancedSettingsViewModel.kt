@@ -34,7 +34,7 @@ data class AdvancedSettingsUiState(
 )
 
 class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(application) {
-    // The written value over what was read, while a write is on.
+    /** The written value over what was read, while a write is on. */
     private val optimisticUpdate =
         MutableStateFlow<(AdvancedSettingsUiState.() -> AdvancedSettingsUiState)?>(null)
 
@@ -68,8 +68,10 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
     /** Disconnects and drops the association: back to pairing. */
     fun disassociate() = Association.disassociate(getApplication())
 
-    // Set before the launch, so the value shows from the frame it was changed in. Every outcome
-    // ends it: a reply, never an exception.
+    /**
+     * Set before the launch, so the value shows from the frame it was changed in. Every outcome
+     * ends it: a reply, never an exception.
+     */
     private fun write(
         update: AdvancedSettingsUiState.() -> AdvancedSettingsUiState,
         send: suspend () -> Reply<*>,
@@ -82,7 +84,7 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
     }
 }
 
-// Each read waits for its replies, then a second; only while the screen collects it.
+/** Each read waits for its replies, then a second; only while the screen collects it. */
 private fun dumps(): Flow<TreadmillDump?> = flow {
     emit(null)
     while (true) {

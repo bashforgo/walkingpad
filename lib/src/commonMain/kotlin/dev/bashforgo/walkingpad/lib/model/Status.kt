@@ -42,13 +42,12 @@ public data class Status(
     val hasError: Boolean get() = errorCode != ErrorCode.NONE
 
     /**
-     * Whether the treadmill acts on a write of [mode]. It ignores every mode write in child lock,
-     * and standby would clear a [hasWorkout], so that is refused too. See [Handrail.canSetMode].
+     * Whether the treadmill acts on a write of [mode]: in child lock it ignores every mode write
+     * but standby. See [Handrail.canSetMode].
      */
     public fun canSetMode(mode: Mode): Boolean {
         val isInChildLock = this.mode == Mode.CHILD_LOCK
-        val wouldClearWorkout = mode == Mode.STANDBY && hasWorkout
-        return !isInChildLock && !wouldClearWorkout
+        return mode == Mode.STANDBY || !isInChildLock
     }
 
     /**

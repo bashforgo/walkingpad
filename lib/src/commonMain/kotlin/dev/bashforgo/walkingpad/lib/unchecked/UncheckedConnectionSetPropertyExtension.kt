@@ -11,7 +11,7 @@ import dev.bashforgo.walkingpad.lib.mapNotNull
 import dev.bashforgo.walkingpad.lib.properties
 import kotlin.time.Duration.Companion.seconds
 
-// The treadmill echoes an applied write within ~200 ms.
+/** The treadmill echoes an applied write within ~200 ms. */
 private val ECHO_TIMEOUT = 1.seconds
 
 /**

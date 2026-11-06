@@ -46,8 +46,10 @@ fun SettingsScreen(
     val context = LocalContext.current
     var wasMaxSpeedHintShown by rememberSaveable { mutableStateOf(false) }
 
-    // The treadmill takes its top speeds when the belt starts, so one written while it runs
-    // seems to do nothing; said once per visit.
+    /**
+     * The treadmill takes its top speeds when the belt starts, so one written while it runs
+     * seems to do nothing; said once per visit.
+     */
     fun hintMaxSpeed() {
         val canApplyMaxSpeedsNow = settingsUiState.status?.canApplyMaxSpeedsNow ?: true
         if (wasMaxSpeedHintShown || canApplyMaxSpeedsNow) return

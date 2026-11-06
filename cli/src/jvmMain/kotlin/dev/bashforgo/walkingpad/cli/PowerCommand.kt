@@ -18,7 +18,8 @@ private val POWER_ACTIONS: Map<String, suspend (Connection) -> Reply<Status>> = 
 internal class PowerCommand :
     ControlCommand(
         "power",
-        "Wake from standby into manual mode (on), go to standby (off: ends the workout), or " +
+        "Wake from standby into manual mode, or child lock if it was on (on), go to standby " +
+            "(off: ends the workout), or " +
             "switch between them (toggle). On and off do nothing if already there.",
     ) {
     private val action by argument(

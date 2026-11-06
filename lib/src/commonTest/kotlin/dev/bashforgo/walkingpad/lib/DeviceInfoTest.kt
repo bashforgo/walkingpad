@@ -44,7 +44,7 @@ class DeviceInfoTest {
 
     @Test
     fun sendsOnlyThePollWhenItWouldEndTheWorkout() = runTest {
-        // Ready with 190 s on the counters: a paused workout.
+        /** Ready with 190 s on the counters: a paused workout. */
         val peripheral = fakePeripheral(readyManualFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { deviceInfo() })
@@ -62,7 +62,9 @@ class DeviceInfoTest {
         assertEquals(listOf(DEVICE_INFO_COMMAND_BYTE), peripheral.writes.map(ByteArray::command))
     }
 
-    // Replies to status polls with [statusFrame] and to device info requests with the device info.
+    /**
+     * Replies to status polls with [statusFrame] and to device info requests with the device info.
+     */
     private fun TestScope.fakePeripheral(statusFrame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {

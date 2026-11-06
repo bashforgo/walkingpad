@@ -48,7 +48,7 @@ class FramesTest {
 
     @Test
     fun dropsAFrameCutOffAfterItsStartByte() = runTest {
-        // Captured on Android at the default MTU: a B2 frame, then the start of one cut off.
+        /** Captured on Android at the default MTU: a B2 frame, then the start of one cut off. */
         val cutOff = bytes("F8 B2 0E 02 00 00 0B 00 00 09 13 00 19 6A E9 2C 0F 90 FD F8")
         val status = bytes("F8 A2 00 00 01 00 00 31 00 00 00 00 00 05 00 00 00 00 D9 FD")
 
