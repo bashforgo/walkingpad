@@ -26,7 +26,7 @@ sealed interface TreadmillView {
      * not sent yet, or else the last one sent while the belt still follows it. Speeds and
      * distances show in [unitSystem]'s units.
      */
-    data class Workout(
+    data class Normal(
         val status: Status,
         val calories: Energy?,
         val startStopButtonState: StartStopButtonState,

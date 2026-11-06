@@ -78,7 +78,7 @@ class TreadmillViewModelTest {
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(Speed(4.6), assertIs<TreadmillView.Workout>(treadmillView).selectedSpeed)
+        assertEquals(Speed(4.6), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
     }
 
     @Test

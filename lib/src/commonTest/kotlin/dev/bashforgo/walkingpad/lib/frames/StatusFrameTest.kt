@@ -1,10 +1,7 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.frames
 
-import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.calibrationStartFrame
-import dev.bashforgo.walkingpad.lib.childLockFrame
-import dev.bashforgo.walkingpad.lib.cooldownFrame
-import dev.bashforgo.walkingpad.lib.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -12,7 +9,13 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.calibrationStartFrame
+import dev.bashforgo.walkingpad.lib.testing.childLockFrame
+import dev.bashforgo.walkingpad.lib.testing.cooldownFrame
+import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

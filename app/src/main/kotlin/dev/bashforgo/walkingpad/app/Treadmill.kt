@@ -22,7 +22,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
@@ -40,6 +43,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
@@ -159,17 +163,53 @@ private suspend fun logStateChanges(): Unit = coroutineScope {
     }
     logChanges(mutableDeviceInfo) { deviceInfo -> "Device info: $deviceInfo" }
     logChanges(mutableLimits) { limits -> "Limits: $limits" }
+    logWorkoutChanges()
     logUnexpectedPhases()
 }
 
 // shortcut: the state flow conflates, so an unknown phase replaced within a moment can go
 // unlogged; log in observe() if one ever must not.
-private suspend fun logUnexpectedPhases() {
+private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
     mutableState
         .map { treadmillState -> treadmillState.phase }
         .distinctUntilChanged()
         .filterIsInstance<Phase.Unknown>()
         .collect { phase -> logger.error { "Unexpected belt state: ${phase.beltState}" } }
+}
+
+// shortcut: the state flow conflates, so a workout's last counters before its end can go
+// unlogged; log where it's folded if they ever must not.
+private fun CoroutineScope.logWorkoutChanges(): Job = launch {
+    mutableState
+        .map { treadmillState -> treadmillState.workoutState }
+        .runningReduce { previous, workoutState ->
+            logWorkoutChange(previous, workoutState)
+            workoutState
+        }
+        .collect()
+}
+
+private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
+    val previousWorkout = previous.workout
+    val workout = current.workout
+    val previousRecordId = previousWorkout?.recordId
+    val recordId = workout?.recordId
+    val isNewWorkout = workout?.startedAt != previousWorkout?.startedAt
+    if (previous::class != current::class) {
+        logger.info { "Workout state: ${current::class.simpleName}" }
+    }
+    when {
+        isNewWorkout -> {
+            if (previousWorkout != null) logger.info { "Workout ended: $previousWorkout" }
+            if (workout != null) logger.info { "Workout started: $workout" }
+        }
+
+        recordId == previousRecordId -> Unit
+
+        previousRecordId == null -> logger.info { "Workout record ID: $recordId" }
+
+        else -> logger.warn { "Workout record ID replaced: $previousRecordId → $recordId" }
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

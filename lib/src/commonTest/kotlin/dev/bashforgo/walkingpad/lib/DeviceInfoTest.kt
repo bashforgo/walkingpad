@@ -1,9 +1,16 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.DEVICE_INFO_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.standbyFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test

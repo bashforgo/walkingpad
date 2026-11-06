@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.State
@@ -8,6 +10,11 @@ import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
+import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test

@@ -25,6 +25,7 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
+import kotlin.time.Instant
 
 /**
  * The settings few need, from the settings screen: no-load stop, calibration, disassociating, and
@@ -97,6 +98,10 @@ private fun AdvancedSettingsContent(
                 Text(stringResource(R.string.advanced_unpair))
             }
         }
+        DumpGroup(
+            stringResource(R.string.advanced_workout),
+            workoutStateLines(advancedSettingsUiState.workoutState),
+        )
         val dump = advancedSettingsUiState.dump
         DumpGroup(
             stringResource(R.string.advanced_device_info),
@@ -126,13 +131,45 @@ private fun DumpGroup(label: String, lines: List<Pair<String, Any?>>) {
         lines.forEach { (name, value) ->
             Row {
                 Text(name, Modifier.weight(1f), fontFamily = FontFamily.Monospace)
-                Text("${value ?: MISSING}", fontFamily = FontFamily.Monospace)
+                // Times to the second: the treadmill's are whole seconds, the phone's finer than
+                // anyone reads.
+                val text = when (value) {
+                    null -> MISSING
+                    is Instant -> Instant.fromEpochSeconds(value.epochSeconds).toString()
+                    else -> value.toString()
+                }
+                Text(text, fontFamily = FontFamily.Monospace)
             }
         }
     }
 }
 
 private const val MISSING = "–"
+
+// The same lines in every state, so none jumps: what a state lacks shows as missing.
+private fun workoutStateLines(workoutState: WorkoutState): List<Pair<String, Any?>> {
+    val idleRecordId = when (workoutState) {
+        is WorkoutState.None -> workoutState.idleRecordId
+        is WorkoutState.Confirmed -> workoutState.idleRecordId
+        is WorkoutState.Unconfirmed -> null
+    }
+    val unconfirmed = workoutState as? WorkoutState.Unconfirmed
+    return listOf(
+        "state" to workoutState::class.simpleName,
+        "idleRecordId" to idleRecordId,
+        "numberOfPropertyPolls" to unconfirmed?.numberOfPropertyPolls,
+    ) + workoutLines("", workoutState.workout) + workoutLines("latest.", unconfirmed?.latest)
+}
+
+private fun workoutLines(prefix: String, workout: Workout?): List<Pair<String, Any?>> = listOf(
+    "${prefix}startedAt" to workout?.startedAt,
+    "${prefix}recordId" to workout?.recordId,
+    "${prefix}time" to workout?.time,
+    "${prefix}distance" to workout?.distance,
+    "${prefix}numberOfSteps" to workout?.numberOfSteps,
+    "${prefix}calories" to workout?.calories,
+    "${prefix}lastCountedAt" to workout?.lastCountedAt,
+)
 
 private fun deviceInfoLines(deviceInfo: DeviceInfo?): List<Pair<String, Any?>> = listOf(
     "model" to deviceInfo?.model,

@@ -1,17 +1,20 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.frames
 
-import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
-import dev.bashforgo.walkingpad.lib.legacyParametersFrame
-import dev.bashforgo.walkingpad.lib.maxWalkingSpeedSetFrame
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import dev.bashforgo.walkingpad.lib.startupSpeedWriteFrame
-import dev.bashforgo.walkingpad.lib.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.legacyParametersFrame
+import dev.bashforgo.walkingpad.lib.testing.maxWalkingSpeedSetFrame
+import dev.bashforgo.walkingpad.lib.testing.startupSpeedWriteFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

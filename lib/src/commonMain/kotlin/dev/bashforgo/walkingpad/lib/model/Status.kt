@@ -8,7 +8,10 @@ public data class Status(
     /** Not precise: while speeding up it runs well ahead of the real belt speed. */
     val speed: Speed,
     val mode: Mode,
-    /** Time on the console's clock for the current workout. */
+    /**
+     * Time on the console's clock for the current workout. It, [distance] and [numberOfSteps] count
+     * only while someone walks: on a running belt with no one on it, they freeze.
+     */
     val time: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,

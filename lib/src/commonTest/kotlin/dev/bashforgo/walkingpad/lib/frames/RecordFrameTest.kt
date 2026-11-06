@@ -1,12 +1,15 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.frames
 
-import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
-import dev.bashforgo.walkingpad.lib.noMoreRecordsFrame
-import dev.bashforgo.walkingpad.lib.recordFrame
-import dev.bashforgo.walkingpad.lib.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.noMoreRecordsFrame
+import dev.bashforgo.walkingpad.lib.testing.recordFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

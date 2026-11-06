@@ -1,7 +1,13 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.PROPERTY_VALUES_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.Request
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.rawPropertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -42,7 +48,7 @@ class PropertiesReadTest {
         assertEquals(
             REPLY_DELAY,
             testTimeSource.measureTime {
-                val all = rawPropertyValues(handrail, maxSpeed, initial)
+                val all = rawPropertyValuesOf(handrail, maxSpeed, initial)
                 assertEquals(
                     Reply.Received(PropertyValues.fromRawPropertyValues(all)),
                     read(backgroundScope, wanted) { listOf(all) },
@@ -55,12 +61,12 @@ class PropertiesReadTest {
     @Test
     fun mergesAReplySplitOverFramesAndDropsOthers() = runTest {
         assertEquals(
-            Reply.Received(propertyValues(handrail, maxSpeed, initial)),
+            Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
                 listOf(
-                    rawPropertyValues(handrail, mode),
-                    rawPropertyValues(maxSpeed),
-                    rawPropertyValues(initial),
+                    rawPropertyValuesOf(handrail, mode),
+                    rawPropertyValuesOf(maxSpeed),
+                    rawPropertyValuesOf(initial),
                 )
             },
         )
@@ -69,17 +75,17 @@ class PropertiesReadTest {
     @Test
     fun asksAgainForTheMissingOnes() = runTest {
         assertEquals(
-            Reply.Received(propertyValues(handrail, maxSpeed, initial)),
+            Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
                 val isFirstRequest = requests.size == 1
                 listOf(
                     if (isFirstRequest) {
-                        rawPropertyValues(
+                        rawPropertyValuesOf(
                             handrail,
                             maxSpeed,
                         )
                     } else {
-                        rawPropertyValues(initial)
+                        rawPropertyValuesOf(initial)
                     },
                 )
             },
@@ -93,9 +99,9 @@ class PropertiesReadTest {
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
                 assertEquals(
-                    Reply.Received(propertyValues(handrail, maxSpeed)),
+                    Reply.Received(propertyValuesOf(handrail, maxSpeed)),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
-                        listOf(rawPropertyValues(handrail, maxSpeed))
+                        listOf(rawPropertyValuesOf(handrail, maxSpeed))
                     },
                 )
             },
@@ -120,7 +126,7 @@ class PropertiesReadTest {
 
     @Test
     fun ignoresAFrameFromBeforeItsRequest() = runTest {
-        val all = rawPropertyValues(handrail, maxSpeed, initial)
+        val all = rawPropertyValuesOf(handrail, maxSpeed, initial)
         earlier = zeros(wanted)
 
         assertEquals(

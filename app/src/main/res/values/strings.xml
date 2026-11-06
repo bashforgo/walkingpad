@@ -83,6 +83,7 @@
     <string name="advanced_calibrate">Calibrate</string>
     <string name="advanced_pairing">Pairing</string>
     <string name="advanced_unpair">Unpair the treadmill</string>
+    <string name="advanced_workout">Workout</string>
     <string name="advanced_device_info">Device info (A5)</string>
     <string name="advanced_properties">Properties (B1)</string>
     <string name="advanced_legacy_parameters">Legacy parameters (A6)</string>

@@ -1,13 +1,16 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.connectReadFrame
-import dev.bashforgo.walkingpad.lib.rawPropertyValues
-import dev.bashforgo.walkingpad.lib.recordIdFrame
-import dev.bashforgo.walkingpad.lib.splitFrames
-import dev.bashforgo.walkingpad.lib.statusFrame
-import dev.bashforgo.walkingpad.lib.value
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
+import dev.bashforgo.walkingpad.lib.testing.rawPropertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
+import dev.bashforgo.walkingpad.lib.testing.splitFrames
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.value
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -54,7 +57,7 @@ class PropertiesFrameTest {
     @Test
     fun parsesPropertyValues() {
         assertEquals(
-            rawPropertyValues(Property.RECORD_ID to value("6A E3 C5 BC")),
+            rawPropertyValuesOf(Property.RECORD_ID to value("6A E3 C5 BC")),
             parseProperties(recordIdFrame),
         )
     }
@@ -62,7 +65,7 @@ class PropertiesFrameTest {
     @Test
     fun parsesTheReplyToTheConnectRead() {
         assertEquals(
-            rawPropertyValues(
+            rawPropertyValuesOf(
                 Property.HANDRAIL to value("00"),
                 Property.MAX_WALKING_SPEED to value("3C"),
                 Property.MAX_SPEED to value("78"),
@@ -76,7 +79,7 @@ class PropertiesFrameTest {
     @Test
     fun parsesAValueHoldingTheEndByte() {
         assertEquals(
-            rawPropertyValues(
+            rawPropertyValuesOf(
                 Property.DISTANCE to value("00 00"),
                 Property.CALORIES to value("00 00 00"),
                 Property.PANEL to value("07"),
@@ -89,7 +92,7 @@ class PropertiesFrameTest {
     @Test
     fun parsesSeveralPropertyValues() {
         assertEquals(
-            rawPropertyValues(Property.MODE to value("02"), Property.TIME to value("02 48")),
+            rawPropertyValuesOf(Property.MODE to value("02"), Property.TIME to value("02 48")),
             parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD")),
         )
     }
@@ -97,14 +100,14 @@ class PropertiesFrameTest {
     @Test
     fun stopsPropertyValuesAtAnUnknownId() {
         assertEquals(
-            rawPropertyValues(Property.TIME to value("02 48")),
+            rawPropertyValuesOf(Property.TIME to value("02 48")),
             parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD")),
         )
     }
 
     @Test
     fun stopsPropertyValuesAtATruncatedValue() {
-        assertEquals(rawPropertyValues(), parseProperties(bytes("F8 B2 02 0D 02 C3 FD")))
+        assertEquals(rawPropertyValuesOf(), parseProperties(bytes("F8 B2 02 0D 02 C3 FD")))
     }
 
     @Test

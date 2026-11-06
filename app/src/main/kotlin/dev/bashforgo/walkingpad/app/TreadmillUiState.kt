@@ -19,7 +19,7 @@ sealed interface TreadmillUiState {
         /**
          * From [treadmillState], [LastSeen] while it's stale. An error shows
          * over everything else. The speed changes only while
-         * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Workout].
+         * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Normal].
          */
         fun fromTreadmillState(
             treadmillState: TreadmillState,
@@ -40,7 +40,7 @@ sealed interface TreadmillUiState {
 
                 phase == Phase.Calibrating -> TreadmillView.Calibrating
 
-                else -> TreadmillView.Workout(
+                else -> TreadmillView.Normal(
                     status,
                     calories = propertyValues?.get(Property.CALORIES),
                     startStopButtonState = StartStopButtonState.fromPhaseAndStatus(phase, status),

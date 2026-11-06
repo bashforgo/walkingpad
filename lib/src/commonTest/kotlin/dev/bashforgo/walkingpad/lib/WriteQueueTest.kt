@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.NotConnectedException
@@ -9,6 +11,8 @@ import dev.bashforgo.walkingpad.lib.frames.speedRequest
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds

@@ -1,8 +1,12 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import com.juul.kable.State
 import dev.bashforgo.walkingpad.lib.frames.STATUS_COMMAND_BYTE
 import dev.bashforgo.walkingpad.lib.frames.command
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

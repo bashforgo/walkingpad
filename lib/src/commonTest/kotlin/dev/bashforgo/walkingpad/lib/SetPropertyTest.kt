@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.READ_PROPERTIES_COMMAND_BYTE
@@ -10,6 +12,15 @@ import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 import dev.bashforgo.walkingpad.lib.model.StartupType
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.childLockOnFrame
+import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
+import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
+import dev.bashforgo.walkingpad.lib.testing.raisedMaxWalkingSpeedFrame
+import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.startupTypeFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.value
 import dev.bashforgo.walkingpad.lib.unchecked.setProperty
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test

@@ -1,9 +1,15 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.value
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -71,7 +77,7 @@ class SpeedSettingLimitsTest {
         assertNull(
             speedSettingLimitsOf(
                 deviceInfo,
-                propertyValues(
+                propertyValuesOf(
                     Property.MAX_SPEED to value("78"),
                     Property.MAX_WALKING_SPEED to value("3C"),
                 ),
@@ -80,7 +86,7 @@ class SpeedSettingLimitsTest {
     }
 
     private fun speedSettings(max: String, maxWalking: String, startup: String = "28") =
-        propertyValues(
+        propertyValuesOf(
             Property.MAX_SPEED to value(max),
             Property.MAX_WALKING_SPEED to value(maxWalking),
             Property.STARTUP_SPEED to value(startup),

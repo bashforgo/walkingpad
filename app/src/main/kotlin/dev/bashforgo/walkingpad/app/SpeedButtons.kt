@@ -43,7 +43,7 @@ private val SELECTED_SPEED_HIDE_DELAY = 1.seconds
  */
 @Composable
 fun SpeedButtons(
-    treadmillView: TreadmillView.Workout,
+    treadmillView: TreadmillView.Normal,
     enabled: Boolean,
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
@@ -132,7 +132,7 @@ private enum class SpeedDirection(
 private fun SpeedButtonsPreview() = Theme {
     Surface {
         SpeedButtons(
-            previewWorkout,
+            previewNormal,
             enabled = true,
             onStepSpeed = { false },
             onStepTargetSpeed = { false },

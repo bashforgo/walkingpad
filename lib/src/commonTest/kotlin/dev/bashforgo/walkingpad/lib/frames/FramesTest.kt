@@ -1,10 +1,13 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.frames
 
-import dev.bashforgo.walkingpad.lib.bytes
-import dev.bashforgo.walkingpad.lib.deviceInfoFrame
-import dev.bashforgo.walkingpad.lib.recordIdFrame
-import dev.bashforgo.walkingpad.lib.splitFrames
-import dev.bashforgo.walkingpad.lib.timeFrame
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
+import dev.bashforgo.walkingpad.lib.testing.splitFrames
+import dev.bashforgo.walkingpad.lib.testing.timeFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.flowOf

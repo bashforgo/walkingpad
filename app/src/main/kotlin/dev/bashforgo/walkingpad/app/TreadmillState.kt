@@ -19,6 +19,7 @@ import kotlin.time.Instant
  * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
+ * [workoutState] is folded from the same changes, and outlives staleness.
  */
 data class TreadmillState(
     val status: Status? = null,
@@ -27,6 +28,7 @@ data class TreadmillState(
     val requestedSpeed: Speed? = null,
     val countdown1Since: Instant? = null,
     val isStale: Boolean = true,
+    val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
 ) {
     /** The units the console shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
@@ -36,12 +38,16 @@ data class TreadmillState(
      * This state after the link changed. Nothing from before it holds once the next status comes:
      * the belt may have stopped and started again unseen. Until then, it stays to show.
      */
-    fun afterLinkChange(): TreadmillState = copy(isStale = true)
+    fun afterLinkChange(): TreadmillState =
+        copy(isStale = true, workoutState = workoutState.afterLinkChange())
 
     /** This state after [status], received at [at]. */
     fun after(status: Status, at: Instant): TreadmillState {
-        // The property values stay until the next property poll replaces them.
-        val seen = if (isStale) TreadmillState(propertyValues = propertyValues) else this
+        val seen = if (isStale) {
+            TreadmillState(propertyValues = propertyValues, workoutState = workoutState)
+        } else {
+            this
+        }
         val isCountdown1 = status.beltState == BeltState.COUNTDOWN_1
         val countdown1Since = if (isCountdown1) seen.countdown1Since ?: at else null
         val isOutsideCountdown = seen.phase !in COUNTDOWN_TO_1
@@ -54,12 +60,15 @@ data class TreadmillState(
             requestedSpeed = seen.requestedSpeed?.takeIf { keepsRequestedSpeed(status) },
             countdown1Since = countdown1Since,
             isStale = false,
+            workoutState = seen.workoutState.after(seen.status, status, at),
         )
     }
 
     /** This state after a property poll that returned [propertyValues]. */
-    fun after(propertyValues: PropertyValues): TreadmillState =
-        copy(propertyValues = propertyValues)
+    fun after(propertyValues: PropertyValues): TreadmillState = copy(
+        propertyValues = propertyValues,
+        workoutState = workoutState.after(propertyValues, status),
+    )
 }
 
 // The countdown always reaches 1 from 2; countdown 1 reached any other way is the cooldown.

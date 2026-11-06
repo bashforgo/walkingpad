@@ -19,15 +19,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The advanced settings screen: the [phase], [isNoLoadStopOn] as last read, and the [dump],
- * polled while the screen shows, null until the first read. [isWriting] from a change until the
- * treadmill's echo, while the changed value shows as an optimistic update.
+ * The advanced settings screen: the [phase], [isNoLoadStopOn] as last read, the [workoutState] as
+ * folded, and the [dump], polled while the screen shows, null until the first read. [isWriting]
+ * from a change until the treadmill's echo, while the changed value shows as an optimistic
+ * update.
  */
 data class AdvancedSettingsUiState(
     val isLive: Boolean,
     val phase: Phase? = null,
     val isNoLoadStopOn: Boolean? = null,
     val isWriting: Boolean = false,
+    val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
     val dump: TreadmillDump? = null,
 )
 
@@ -99,5 +101,6 @@ private fun advancedSettingsUiState(
     isLive = !treadmillState.isStale,
     treadmillState.phase,
     settings?.get(Property.NO_LOAD_STOP),
+    workoutState = treadmillState.workoutState,
     dump = dump,
 )

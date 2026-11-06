@@ -51,14 +51,14 @@ class TreadmillUiStateTest {
 
     @Test
     fun stopsAWalkingBelt() {
-        assertEquals(StartStopButtonState.Stop, workout(walking).startStopButtonState)
+        assertEquals(StartStopButtonState.Stop, normal(walking).startStopButtonState)
     }
 
     @Test
     fun startsFromReadyInManual() {
         assertEquals(
             StartStopButtonState.Start,
-            workout(walking.copy(beltState = BeltState.READY)).startStopButtonState,
+            normal(walking.copy(beltState = BeltState.READY)).startStopButtonState,
         )
     }
 
@@ -66,26 +66,26 @@ class TreadmillUiStateTest {
     fun doesNotStartInAutoMode() {
         val ready = walking.copy(beltState = BeltState.READY, mode = Mode.AUTO)
 
-        assertEquals(StartStopButtonState.Unavailable, workout(ready).startStopButtonState)
+        assertEquals(StartStopButtonState.Unavailable, normal(ready).startStopButtonState)
     }
 
     @Test
     fun stopsARunningBeltInAutoMode() {
         assertEquals(
             StartStopButtonState.Stop,
-            workout(walking.copy(mode = Mode.AUTO)).startStopButtonState,
+            normal(walking.copy(mode = Mode.AUTO)).startStopButtonState,
         )
     }
 
     @Test
     fun cannotChangeTheSpeedWithoutLimits() {
-        assertFalse(workout(walking).canChangeSpeed)
+        assertFalse(normal(walking).canChangeSpeed)
     }
 
     @Test
     fun countsDownOnTheStartStopButton() {
         val countdown = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = Speed(0.0))
-        val startStopButtonState = workout(countdown).startStopButtonState
+        val startStopButtonState = normal(countdown).startStopButtonState
 
         assertEquals(
             StartStopButtonState.Countdown(numberOfSecondsToStart = 2),
@@ -96,7 +96,7 @@ class TreadmillUiStateTest {
 
     @Test
     fun showsStoppingWhileRampingDown() {
-        val startStopButtonState = workout(walking, Phase.RampingDown).startStopButtonState
+        val startStopButtonState = normal(walking, Phase.RampingDown).startStopButtonState
 
         assertEquals(StartStopButtonState.RampingDown, startStopButtonState)
         assertFalse(startStopButtonState.canPress)
@@ -111,13 +111,13 @@ class TreadmillUiStateTest {
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(Speed(4.2), assertIs<TreadmillView.Workout>(treadmillView).selectedSpeed)
+        assertEquals(Speed(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
     }
 
     @Test
     fun takesNoPressDuringTheCooldown() {
         val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
-        val startStopButtonState = workout(countdown1, Phase.Cooldown).startStopButtonState
+        val startStopButtonState = normal(countdown1, Phase.Cooldown).startStopButtonState
 
         assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
         assertFalse(startStopButtonState.canPress)
@@ -126,7 +126,7 @@ class TreadmillUiStateTest {
     @Test
     fun takesNoPressWithTheSafetyPinOut() {
         val pinOut = walking.copy(beltState = BeltState.SAFETY_PIN_OUT, speed = Speed(0.0))
-        val startStopButtonState = workout(pinOut).startStopButtonState
+        val startStopButtonState = normal(pinOut).startStopButtonState
 
         assertEquals(StartStopButtonState.SafetyPinOut, startStopButtonState)
         assertFalse(startStopButtonState.canPress)
@@ -159,9 +159,9 @@ class TreadmillUiStateTest {
         )
     }
 
-    private fun workout(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Workout {
+    private fun normal(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Normal {
         val treadmillUiState = treadmillUiState(status, phase = phase)
-        return assertIs<TreadmillView.Workout>(
+        return assertIs<TreadmillView.Normal>(
             assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView,
         )
     }

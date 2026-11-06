@@ -1,6 +1,9 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.extensions
 
-import dev.bashforgo.walkingpad.lib.bytes
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFailsWith

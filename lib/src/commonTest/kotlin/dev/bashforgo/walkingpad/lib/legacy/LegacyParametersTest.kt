@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.legacy
 
 import dev.bashforgo.walkingpad.lib.FakePeripheral
@@ -8,8 +10,9 @@ import dev.bashforgo.walkingpad.lib.frames.command
 import dev.bashforgo.walkingpad.lib.frames.legacyParameterRequest
 import dev.bashforgo.walkingpad.lib.frames.legacyParametersRequest
 import dev.bashforgo.walkingpad.lib.frames.parseLegacyParameters
-import dev.bashforgo.walkingpad.lib.legacyParametersFrame
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.legacyParametersFrame
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals

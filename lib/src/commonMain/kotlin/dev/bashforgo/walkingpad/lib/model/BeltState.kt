@@ -11,7 +11,8 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     STOPPED(3u),
 
     /**
-     * Soft powered off, with the treadmill's power button or after some minutes ready; this
+     * Soft powered off, with the treadmill's power button (ignored while the belt runs), a mode
+     * write or after some minutes ready; this
      * resets the workout counters. Polling the status doesn't keep the treadmill out of it, and
      * it comes straight from ready, with no [SLEEP] first. Not an error by itself:
      * [Status.errorCode] tells one.
@@ -47,6 +48,9 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
 
     constructor(code: UInt) : this(setOf(code))
 
+    /** Whether this is a countdown step, [COUNTDOWN_3] to [COUNTDOWN_0], or the cooldown. */
+    public val isCountdown: Boolean get() = this in COUNTDOWN
+
     internal companion object {
         fun fromCode(code: UInt): BeltState = entryOf(code, UNKNOWN, BeltState::codes)
 
@@ -55,3 +59,10 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
         fun fromBytes(bytes: List<Byte>): BeltState = fromCode(UInt.fromBytes(bytes))
     }
 }
+
+private val COUNTDOWN = setOf(
+    BeltState.COUNTDOWN_3,
+    BeltState.COUNTDOWN_2,
+    BeltState.COUNTDOWN_1,
+    BeltState.COUNTDOWN_0,
+)

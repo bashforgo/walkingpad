@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.NextRecord
@@ -8,6 +10,12 @@ import dev.bashforgo.walkingpad.lib.frames.firstRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.nextRecordRequest
 import dev.bashforgo.walkingpad.lib.frames.parseNextRecord
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.firstRecordFrame
+import dev.bashforgo.walkingpad.lib.testing.lastRecordFrame
+import dev.bashforgo.walkingpad.lib.testing.noMoreRecordsFrame
+import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

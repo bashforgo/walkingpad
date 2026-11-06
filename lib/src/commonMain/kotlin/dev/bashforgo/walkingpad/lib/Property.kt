@@ -218,9 +218,9 @@ public open class Property<out T> internal constructor(
         )
 
         /**
-         * On the clock the device info request sets (UTC). While a workout is on the counters,
-         * its start time, which its stored record carries too; otherwise likely the power-on
-         * time.
+         * On the clock the device info request sets (UTC), which can run fast. While a workout is
+         * on the counters, its start time, which its stored record carries too, sent unasked
+         * right before the first running status; otherwise likely the power-on time.
          */
         public val RECORD_ID: Property<Instant> = Property(
             "RECORD_ID",

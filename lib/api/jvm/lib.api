@@ -270,6 +270,7 @@ public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum
 	public static final field STOPPED Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static final field UNKNOWN Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isCountdown ()Z
 	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public static fun values ()[Ldev/bashforgo/walkingpad/lib/model/BeltState;
 }
@@ -539,7 +540,52 @@ public final class dev/bashforgo/walkingpad/lib/model/WorkoutRecord {
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
+	public static final fun getAfterWrongStepsFrame ()[B
+	public static final fun getCalibrationStartFrame ()[B
+	public static final fun getChildLockFrame ()[B
+	public static final fun getChildLockOnFrame ()[B
+	public static final fun getConnectReadFrame ()[B
+	public static final fun getContinuingAfterWrongStepsFrame ()[B
+	public static final fun getContinuingAt39StepsCountdownFrame ()[B
+	public static final fun getContinuingCountdownFrame ()[B
+	public static final fun getContinuingFirstRunFrame ()[B
+	public static final fun getContinuingWrongStepsFirstRunFrame ()[B
+	public static final fun getCooldownFrame ()[B
+	public static final fun getCountdownFrame ()[B
+	public static final fun getCountdownFromIdleFrame ()[B
+	public static final fun getDeviceInfoFrame ()[B
+	public static final fun getFirstRecordFrame ()[B
+	public static final fun getFirstRunFrame ()[B
+	public static final fun getHandrailDownFrame ()[B
+	public static final fun getHandrailUpFrame ()[B
+	public static final fun getIdleRecordIdFrame ()[B
+	public static final fun getLastRecordFrame ()[B
+	public static final fun getLegacyParametersFrame ()[B
+	public static final fun getMaxSpeedFrame ()[B
+	public static final fun getMaxWalkingSpeedSetFrame ()[B
+	public static final fun getNoMoreRecordsFrame ()[B
+	public static final fun getPausedFrame ()[B
+	public static final fun getRaisedMaxWalkingSpeedFrame ()[B
+	public static final fun getReadyAutoFrame ()[B
+	public static final fun getReadyIdleFrame ()[B
+	public static final fun getReadyManualFrame ()[B
+	public static final fun getRecordFrame ()[B
+	public static final fun getRecordIdFrame ()[B
+	public static final fun getSplitFrames ()Ljava/util/List;
+	public static final fun getStandbyFrame ()[B
+	public static final fun getStandbyPropertiesFrames ()Ljava/util/List;
+	public static final fun getStandbyWhileRunningFrame ()[B
+	public static final fun getStartRecordIdFrame ()[B
+	public static final fun getStartupSpeedWriteFrame ()[B
+	public static final fun getStartupTypeFrame ()[B
+	public static final fun getStatusFrame ()[B
+	public static final fun getTimeFrame ()[B
+	public static final fun getWalkingFrames ()Ljava/util/List;
+	public static final fun getWalkingHourFrame ()[B
+	public static final fun getWalkingHourPropertiesFrame ()[B
+	public static final fun getWalkingHourRecordIdFrame ()[B
 	public static final fun getWalkingVoltage ()Ljava/util/List;
+	public static final fun getWrongStepsFirstRunFrame ()[B
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/LimitsOfKt {
@@ -548,10 +594,16 @@ public final class dev/bashforgo/walkingpad/lib/testing/LimitsOfKt {
 
 public final class dev/bashforgo/walkingpad/lib/testing/PropertyValuesOfKt {
 	public static final fun propertyValuesOf ([Lkotlin/Pair;)Ldev/bashforgo/walkingpad/lib/PropertyValues;
+	public static final fun propertyValuesOf ([[B)Ldev/bashforgo/walkingpad/lib/PropertyValues;
+	public static final fun rawValueOf-Qn1smSk (Ldev/bashforgo/walkingpad/lib/Property;I)Ljava/util/List;
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/SpeedSettingLimitsOfKt {
 	public static final fun speedSettingLimitsOf (Ldev/bashforgo/walkingpad/lib/model/Limits;Ldev/bashforgo/walkingpad/lib/model/Limits;Ldev/bashforgo/walkingpad/lib/model/Limits;)Ldev/bashforgo/walkingpad/lib/model/SpeedSettingLimits;
+}
+
+public final class dev/bashforgo/walkingpad/lib/testing/StatusOfKt {
+	public static final fun statusOf ([B)Ldev/bashforgo/walkingpad/lib/model/Status;
 }
 
 public abstract interface annotation class dev/bashforgo/walkingpad/lib/testing/TestOnly : java/lang/annotation/Annotation {

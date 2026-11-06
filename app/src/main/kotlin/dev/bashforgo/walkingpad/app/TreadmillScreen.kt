@@ -100,7 +100,7 @@ private fun TreadmillContent(
                 onTap = onStopCalibration,
             )
 
-            is TreadmillView.Workout -> {
+            is TreadmillView.Normal -> {
                 Readouts(treadmillView, Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA))
                 BeltControls(
                     treadmillView,
@@ -141,7 +141,7 @@ private fun TreadmillContentPreview(treadmillUiState: TreadmillUiState) = Theme 
 @PreviewLightDark
 @Composable
 private fun WalkingPreview() = TreadmillContentPreview(
-    TreadmillUiState.Live(previewWorkout),
+    TreadmillUiState.Live(previewNormal),
 )
 
 @PreviewLightDark
@@ -150,7 +150,7 @@ private fun ReadyPreview() {
     val ready = previewStatus.copy(beltState = BeltState.READY, speed = Speed(0.0))
     TreadmillContentPreview(
         TreadmillUiState.Live(
-            previewWorkout.copy(
+            previewNormal.copy(
                 status = ready,
                 calories = null,
                 startStopButtonState = StartStopButtonState.Start,
@@ -187,5 +187,5 @@ private fun ErrorPreview() = TreadmillContentPreview(
 @PreviewLightDark
 @Composable
 private fun LastSeenPreview() = TreadmillContentPreview(
-    TreadmillUiState.LastSeen(previewWorkout),
+    TreadmillUiState.LastSeen(previewNormal),
 )

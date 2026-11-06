@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.parseProperties
@@ -12,6 +14,12 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
+import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.value
+import dev.bashforgo.walkingpad.lib.testing.walkingFrames
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -89,7 +97,7 @@ class PropertyTest {
     }
 
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =
-        propertyValues(property to value(hex))[property]
+        propertyValuesOf(property to value(hex))[property]
 
     private fun decoded(vararg frames: ByteArray) = PropertyValues.fromRawPropertyValues(
         frames.map { frame ->

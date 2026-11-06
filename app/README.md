@@ -36,8 +36,8 @@ flowchart TD
     treadmillView -->|"Phase.Standby"| standby["Standby: SoleActionButton, hold to power on"]
     treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleActionButton, hold to unlock"]
     treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleActionButton, tap to stop"]
-    treadmillView -->|"any other phase"| workout["Workout: Readouts, SpeedButtons, StartStopButton"]
-    workout --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
+    treadmillView -->|"any other phase"| normal["Normal: Readouts, SpeedButtons, StartStopButton"]
+    normal --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
     startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
     startStopButtonState -->|Cooldown| coolingDown["CoolingDown: no press"]
@@ -70,7 +70,7 @@ flowchart TD
     running -->|"belt stopped"| shown
 ```
 
-`Workout` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and
+`Normal` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and
 `selectedSpeed` (the long press's target speed, else the last one sent while the belt follows
 it).
 
@@ -118,4 +118,26 @@ stateDiagram-v2
     Stale --> Current: status (history starts afresh)
     Current --> Current: status
     Current --> Stale: link change (down, up again, service stopped)
+```
+
+## Workouts
+
+`WorkoutState` is a field of `TreadmillState`, stepped by each of its steps. A workout is on
+while the counters are above 0. It ends when the time counter drops (to 0 or not) or on a split;
+its totals and end time are the last ones seen before. A record ID attaches only when later than
+both the attached one and the idle (power-on) one.
+
+```mermaid
+stateDiagram-v2
+    [*] --> None
+    None --> None: status with counters 0; poll (its record ID kept as the idle one only while idle)
+    None --> Confirmed: counters above 0 (started at now minus its time)
+    Confirmed --> Confirmed: status (counters as sent; a first run frame's steps from the countdown), property poll
+    Confirmed --> None: time drops, counters 0
+    Confirmed --> Confirmed: time drops, counters above 0 (ended, a new one started)
+    Confirmed --> Unconfirmed: link change, restart
+    Unconfirmed --> Unconfirmed: status (the counters since held apart), poll before a status, earlier record ID
+    Unconfirmed --> Confirmed: same record ID, none held, or 5 property polls without either
+    Unconfirmed --> Confirmed: later record ID (split: ended as held, a new one started)
+    Unconfirmed --> None: time drops, counters 0
 ```
