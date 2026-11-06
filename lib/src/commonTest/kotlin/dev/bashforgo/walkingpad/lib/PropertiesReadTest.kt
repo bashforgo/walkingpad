@@ -44,7 +44,7 @@ class PropertiesReadTest {
             testTimeSource.measureTime {
                 val all = rawPropertyValues(handrail, maxSpeed, initial)
                 assertEquals(
-                    Reply.Received(PropertyValues(all)),
+                    Reply.Received(PropertyValues.fromRawPropertyValues(all)),
                     read(backgroundScope, wanted) { listOf(all) },
                 )
             },
@@ -55,7 +55,7 @@ class PropertiesReadTest {
     @Test
     fun mergesAReplySplitOverFramesAndDropsOthers() = runTest {
         assertEquals(
-            Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed, initial))),
+            Reply.Received(propertyValues(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
                 listOf(
                     rawPropertyValues(handrail, mode),
@@ -69,7 +69,7 @@ class PropertiesReadTest {
     @Test
     fun asksAgainForTheMissingOnes() = runTest {
         assertEquals(
-            Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed, initial))),
+            Reply.Received(propertyValues(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
                 val isFirstRequest = requests.size == 1
                 listOf(
@@ -93,7 +93,7 @@ class PropertiesReadTest {
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
                 assertEquals(
-                    Reply.Received(PropertyValues(rawPropertyValues(handrail, maxSpeed))),
+                    Reply.Received(propertyValues(handrail, maxSpeed)),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
                         listOf(rawPropertyValues(handrail, maxSpeed))
                     },
@@ -124,7 +124,7 @@ class PropertiesReadTest {
         earlier = zeros(wanted)
 
         assertEquals(
-            Reply.Received(PropertyValues(all)),
+            Reply.Received(PropertyValues.fromRawPropertyValues(all)),
             read(backgroundScope, wanted) { listOf(all) },
         )
     }

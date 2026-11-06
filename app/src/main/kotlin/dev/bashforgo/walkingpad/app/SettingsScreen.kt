@@ -205,11 +205,15 @@ private fun SettingList(
             }
         }
         SpeedSettings(
-            settingsUiState,
-            canWrite,
-            onStartupSpeedChange,
-            onMaxWalkingSpeedChange,
-            onMaxSpeedChange,
+            settingsUiState.startupSpeed,
+            settingsUiState.maxWalkingSpeed,
+            settingsUiState.maxSpeed,
+            // The settings' own unit, so a change shows with its write.
+            settingsUiState.unitSystem ?: UnitSystem.METRIC,
+            enabled = canWrite,
+            onStartupSpeedChange = onStartupSpeedChange,
+            onMaxWalkingSpeedChange = onMaxWalkingSpeedChange,
+            onMaxSpeedChange = onMaxSpeedChange,
         )
         val canSetChildLock = canWrite && settingsUiState.status?.canSetChildLock ?: true
         LabeledSegmentedButton(
@@ -246,39 +250,6 @@ private fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modif
     ) {
         Text(stringResource(R.string.settings_sync_needed))
     }
-}
-
-@Composable
-private fun SpeedSettings(
-    settingsUiState: SettingsUiState,
-    enabled: Boolean,
-    onStartupSpeedChange: (Speed) -> Unit,
-    onMaxWalkingSpeedChange: (Speed) -> Unit,
-    onMaxSpeedChange: (Speed) -> Unit,
-) {
-    // The settings' own unit, so a change shows with its write.
-    val unitSystem = settingsUiState.unitSystem ?: UnitSystem.METRIC
-    SpeedSettingSlider(
-        stringResource(R.string.settings_startup_speed),
-        settingsUiState.startupSpeed,
-        unitSystem,
-        enabled = enabled,
-        onValueChange = onStartupSpeedChange,
-    )
-    SpeedSettingSlider(
-        stringResource(R.string.settings_max_walking_speed),
-        settingsUiState.maxWalkingSpeed,
-        unitSystem,
-        enabled = enabled,
-        onValueChange = onMaxWalkingSpeedChange,
-    )
-    SpeedSettingSlider(
-        stringResource(R.string.settings_max_speed),
-        settingsUiState.maxSpeed,
-        unitSystem,
-        enabled = enabled,
-        onValueChange = onMaxSpeedChange,
-    )
 }
 
 private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(

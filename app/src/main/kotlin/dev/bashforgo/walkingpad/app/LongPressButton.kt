@@ -177,7 +177,7 @@ private fun LongPressButtonPreview() = Theme {
         modifier = Modifier.size(120.dp),
     ) {
         Text(
-            stringResource(R.string.workout_faster_label),
+            stringResource(R.string.treadmill_faster_label),
             Modifier.padding(16.dp),
             style = MaterialTheme.typography.displayMedium,
         )

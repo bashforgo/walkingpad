@@ -71,22 +71,18 @@ class SpeedSettingLimitsTest {
         assertNull(
             speedSettingLimitsOf(
                 deviceInfo,
-                PropertyValues(
-                    rawPropertyValues(
-                        Property.MAX_SPEED to value("78"),
-                        Property.MAX_WALKING_SPEED to value("3C"),
-                    ),
+                propertyValues(
+                    Property.MAX_SPEED to value("78"),
+                    Property.MAX_WALKING_SPEED to value("3C"),
                 ),
             ),
         )
     }
 
     private fun speedSettings(max: String, maxWalking: String, startup: String = "28") =
-        PropertyValues(
-            rawPropertyValues(
-                Property.MAX_SPEED to value(max),
-                Property.MAX_WALKING_SPEED to value(maxWalking),
-                Property.STARTUP_SPEED to value(startup),
-            ),
+        propertyValues(
+            Property.MAX_SPEED to value(max),
+            Property.MAX_WALKING_SPEED to value(maxWalking),
+            Property.STARTUP_SPEED to value(startup),
         )
 }

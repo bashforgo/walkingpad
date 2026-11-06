@@ -25,6 +25,6 @@ public data class LegacyParameters internal constructor(
     val panel: Set<PanelReadout>,
     val isChildLockOn: Boolean,
     val unitSystem: UnitSystem,
-    /** Top walking speed (handrail down). */
+    /** Top walking speed (handrail down), the same as `Property.MAX_WALKING_SPEED`. */
     val maxWalkingSpeed: Speed,
 )

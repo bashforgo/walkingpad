@@ -9,7 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
-import kotlin.time.Duration
+import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +21,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+
+private val logger = KotlinLogging.logger {}
 
 // Default importance, so the lock screen shows it even where it hides silent notifications, but
 // no sound or vibration. A new ID: an app can't change an existing channel's sound.
@@ -82,24 +87,24 @@ class Notifier(
 
     private suspend fun postLinkNotifications() {
         combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
+            val workoutTime = treadmillState.status?.time
+            val isTicking = isWorkoutTimeTicking(linkState, treadmillState)
             LinkNotification(
                 linkNotificationText(linkState, treadmillState),
                 startStopAction(linkState, treadmillState),
-                isWorkoutTimeTicking(linkState, treadmillState),
+                workoutTime?.let { Clock.System.now() - workoutTime }?.takeIf { isTicking },
                 isPromoted(treadmillState),
             )
         }
-            // Status changes at every poll; repost only when what shows does. The chronometer
-            // ticks by itself, from the workout time at the repost.
-            .distinctUntilChanged()
+            // Status changes at every poll; repost only when what shows does.
+            .distinctUntilChanged(::showsTheSame)
             .collect { linkNotification ->
-                val workoutTime = Treadmill.state.value.status?.time
                 notificationManager.notify(
                     LINK_NOTIFICATION_ID,
                     linkNotification(
                         linkNotification.text,
                         linkNotification.startStopAction,
-                        workoutTime.takeIf { linkNotification.isWorkoutTimeTicking },
+                        linkNotification.chronometerBase,
                         linkNotification.isPromoted,
                     ),
                 )
@@ -109,6 +114,7 @@ class Notifier(
     // One press at a time: the next waits for the treadmill's answer to this one.
     private suspend fun sendStartStopPresses() {
         broadcasts(ACTION_START, ACTION_STOP).collect { action ->
+            logger.info { "Notification press: $action" }
             when (action) {
                 ACTION_START -> Treadmill.start()
                 ACTION_STOP -> Treadmill.stop()
@@ -144,13 +150,13 @@ class Notifier(
 
     /**
      * A promoted ongoing notification (a Live Update), so it shows on the always-on display, its
-     * status bar chip ticking [workoutTime] while it's given. Promotion needs a standard template:
-     * no custom views. Not promoted if [isPromoted] is false.
+     * status bar chip ticking the workout time from [chronometerBase] while it's given. Promotion
+     * needs a standard template: no custom views. Not promoted if [isPromoted] is false.
      */
     private fun linkNotification(
         text: String,
         startStopAction: StartStopButtonState? = null,
-        workoutTime: Duration? = null,
+        chronometerBase: Instant? = null,
         isPromoted: Boolean = true,
     ): Notification = Notification.Builder(context, CHANNEL_ID)
         .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
@@ -162,10 +168,10 @@ class Notifier(
         .setRequestPromotedOngoing(isPromoted)
         .setContentIntent(openApp())
         .apply {
-            if (workoutTime == null) {
+            if (chronometerBase == null) {
                 setShowWhen(false)
             } else {
-                setWhen(System.currentTimeMillis() - workoutTime.inWholeMilliseconds)
+                setWhen(chronometerBase.toEpochMilliseconds())
                 setUsesChronometer(true)
                 setShowWhen(true)
             }
@@ -231,12 +237,32 @@ class Notifier(
     }
 }
 
-private data class LinkNotification(
+/**
+ * What the link notification shows. [chronometerBase] is when the workout time was zero by the
+ * phone's clock, while it ticks.
+ */
+internal data class LinkNotification(
     val text: String,
     val startStopAction: StartStopButtonState?,
-    val isWorkoutTimeTicking: Boolean,
+    val chronometerBase: Instant?,
     val isPromoted: Boolean,
 )
+
+/**
+ * Whether [next] shows the same as [posted]. The chronometer ticks by the phone's clock, the
+ * workout time by the treadmill's, so it counts as the same only until the two drift apart.
+ */
+internal fun showsTheSame(posted: LinkNotification, next: LinkNotification): Boolean {
+    // None at the distant past: two match, and one never drifts close to a ticking one.
+    val postedBase = posted.chronometerBase ?: Instant.DISTANT_PAST
+    val nextBase = next.chronometerBase ?: Instant.DISTANT_PAST
+    val isSameChronometer = (nextBase - postedBase).absoluteValue < MAX_CHRONOMETER_DRIFT
+    val isSameRest = posted.copy(chronometerBase = null) == next.copy(chronometerBase = null)
+    return isSameChronometer && isSameRest
+}
+
+// The workout time comes in whole seconds, a poll late: closer, and it would repost all the time.
+private val MAX_CHRONOMETER_DRIFT = 2.seconds
 
 /**
  * Whether the link notification is promoted (a Live Update): only around a workout, while the belt

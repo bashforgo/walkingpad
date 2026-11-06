@@ -24,7 +24,7 @@ fun StartStopButton(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val holdForStandby = stringResource(R.string.workout_hold_for_standby)
+    val holdForStandby = stringResource(R.string.treadmill_hold_for_standby)
     LongPressButton(
         onTap = onTap,
         onLongPress = onLongPress,
@@ -37,23 +37,24 @@ fun StartStopButton(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val label = when (startStopButtonState) {
-                StartStopButtonState.Start -> stringResource(R.string.workout_start)
+                StartStopButtonState.Start -> stringResource(R.string.treadmill_start)
 
-                StartStopButtonState.Stop -> stringResource(R.string.workout_stop)
+                StartStopButtonState.Stop -> stringResource(R.string.treadmill_stop)
 
                 is StartStopButtonState.Countdown ->
                     stringResource(
-                        R.string.workout_countdown,
+                        R.string.treadmill_countdown,
                         startStopButtonState.numberOfSecondsToStart,
                     )
 
-                StartStopButtonState.RampingDown -> stringResource(R.string.workout_ramping_down)
+                StartStopButtonState.RampingDown -> stringResource(R.string.treadmill_ramping_down)
 
-                StartStopButtonState.CoolingDown -> stringResource(R.string.workout_cooling_down)
+                StartStopButtonState.CoolingDown -> stringResource(R.string.treadmill_cooling_down)
 
-                StartStopButtonState.SafetyPinOut -> stringResource(R.string.workout_safety_pin_out)
+                StartStopButtonState.SafetyPinOut ->
+                    stringResource(R.string.treadmill_safety_pin_out)
 
-                StartStopButtonState.Unavailable -> stringResource(R.string.workout_no_value)
+                StartStopButtonState.Unavailable -> stringResource(R.string.treadmill_no_value)
             }
             Text(label, style = MaterialTheme.typography.displaySmall)
             if (startStopButtonState.canPress) {

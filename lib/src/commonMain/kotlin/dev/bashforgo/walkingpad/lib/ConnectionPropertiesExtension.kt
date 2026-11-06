@@ -100,6 +100,7 @@ internal suspend fun readProperties(
     listening.cancel()
     asked.mapNotNull {
         values.value.takeIf { reported -> reported.isNotEmpty() }
-            ?.let { reported -> PropertyValues(reported.filterKeys(properties::contains)) }
+            ?.filterKeys(properties::contains)
+            ?.let(PropertyValues::fromRawPropertyValues)
     }
 }

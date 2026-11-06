@@ -4,6 +4,7 @@ import dev.bashforgo.walkingpad.lib.bytes
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameter
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
 import dev.bashforgo.walkingpad.lib.legacyParametersFrame
+import dev.bashforgo.walkingpad.lib.maxWalkingSpeedSetFrame
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -113,6 +114,14 @@ class LegacyParametersFrameTest {
     @Test
     fun replyToAWriteHoldsTheNewValue() {
         assertEquals(Speed(3.5), parseLegacyParameters(startupSpeedWriteFrame)?.startupSpeed)
+    }
+
+    @Test
+    fun maxWalkingSpeedFollowsItsProperty() {
+        assertEquals(
+            Speed(5.0),
+            parseLegacyParameters(maxWalkingSpeedSetFrame)?.maxWalkingSpeed,
+        )
     }
 
     @Test

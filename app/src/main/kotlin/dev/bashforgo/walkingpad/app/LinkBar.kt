@@ -43,7 +43,7 @@ private fun LinkBarPreview() = Theme {
     Surface {
         LinkBar(LinkState.Up) {
             IconButton(onClick = {}) {
-                Icon(Icons.Filled.Settings, stringResource(R.string.workout_settings))
+                Icon(Icons.Filled.Settings, stringResource(R.string.treadmill_settings))
             }
         }
     }

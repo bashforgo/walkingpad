@@ -34,7 +34,7 @@ internal val previewStatus = Status(
     remoteKey = RemoteKey.NONE,
 )
 
-internal val previewAwake = TreadmillView.Awake(
+internal val previewWorkout = TreadmillView.Workout(
     previewStatus,
     calories = Energy(84.5),
     startStopButtonState = StartStopButtonState.Stop,

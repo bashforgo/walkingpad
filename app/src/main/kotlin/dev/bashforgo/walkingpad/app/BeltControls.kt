@@ -20,7 +20,7 @@ internal val BELT_BUTTON_HEIGHT = 120.dp
  */
 @Composable
 fun BeltControls(
-    treadmillView: TreadmillView.Awake,
+    treadmillView: TreadmillView.Workout,
     enabled: Boolean,
     onStepSpeed: (Int) -> Boolean,
     onStepTargetSpeed: (Int) -> Boolean,
@@ -70,7 +70,7 @@ fun BeltControls(
 private fun BeltControlsPreview() = Theme {
     Surface {
         BeltControls(
-            previewAwake,
+            previewWorkout,
             enabled = true,
             onStepSpeed = { false },
             onStepTargetSpeed = { false },

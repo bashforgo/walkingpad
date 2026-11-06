@@ -62,6 +62,6 @@ fun SoleActionButton(
 @Composable
 private fun SoleActionButtonPreview() = Theme {
     Surface {
-        SoleActionButton(stringResource(R.string.workout_hold_to_power_on), enabled = true)
+        SoleActionButton(stringResource(R.string.treadmill_hold_to_power_on), enabled = true)
     }
 }

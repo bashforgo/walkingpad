@@ -7,6 +7,7 @@ import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,23 +15,22 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The main screen: what the treadmill is doing. */
-data class WorkoutUiState(val treadmillUiState: TreadmillUiState)
+private val logger = KotlinLogging.logger {}
 
-class WorkoutViewModel : ViewModel() {
+class TreadmillViewModel : ViewModel() {
     // Moved by a long press, sent on release.
     private val targetSpeed = MutableStateFlow<Speed?>(null)
 
-    val uiState: StateFlow<WorkoutUiState> =
+    val uiState: StateFlow<TreadmillUiState> =
         combine(
             Treadmill.state,
             Treadmill.limits,
             targetSpeed,
-            ::workoutUiState,
+            ::treadmillUiState,
         ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
-            workoutUiState(
+            treadmillUiState(
                 Treadmill.state.value,
                 Treadmill.limits.value,
                 targetSpeed.value,
@@ -64,6 +64,7 @@ class WorkoutViewModel : ViewModel() {
      */
     fun stepTargetSpeed(numberOfSteps: Int): Boolean {
         val (speed, limits) = steppedSpeed(numberOfSteps, tenthsPerStep = 1) ?: return false
+        logger.debug { "Target speed: $speed" }
         targetSpeed.value = speed
         return limits.isAtEdge(speed)
     }
@@ -131,14 +132,12 @@ internal fun stepOnGrid(
 }
 
 /** The treadmill from [treadmillState]; a long press's [targetSpeed] shows over the requested. */
-internal fun workoutUiState(
+internal fun treadmillUiState(
     treadmillState: TreadmillState,
     limits: Limits?,
     targetSpeed: Speed?,
-): WorkoutUiState = WorkoutUiState(
-    TreadmillUiState.fromTreadmillState(
-        treadmillState,
-        limits,
-        selectedSpeed = targetSpeed ?: treadmillState.requestedSpeed,
-    ),
+): TreadmillUiState = TreadmillUiState.fromTreadmillState(
+    treadmillState,
+    limits,
+    selectedSpeed = targetSpeed ?: treadmillState.requestedSpeed,
 )

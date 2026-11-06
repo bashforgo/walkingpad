@@ -26,7 +26,7 @@ import androidx.navigation3.ui.NavDisplay
  */
 @Composable
 fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(Destination.Workout)
+    val backStack = rememberNavBackStack(Destination.Treadmill)
     Surface(modifier) {
         Column {
             DestinationsLinkBar(
@@ -46,9 +46,9 @@ fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modif
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
                 entryProvider = entryProvider {
-                    entry<Destination.Workout> {
+                    entry<Destination.Treadmill> {
                         Surface {
-                            WorkoutScreen()
+                            TreadmillScreen()
                         }
                     }
                     entry<Destination.Settings> {
@@ -66,7 +66,7 @@ fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modif
                                 // The calibration screen there has its stop.
                                 onCalibrationStart = {
                                     backStack.retainAll { destination ->
-                                        destination == Destination.Workout
+                                        destination == Destination.Treadmill
                                     }
                                 },
                             )
@@ -92,9 +92,9 @@ private fun DestinationsLinkBar(
 ) {
     LinkBar(mainUiState.linkState, modifier) {
         when (top) {
-            Destination.Workout -> if (mainUiState.canOpenSettings) {
+            Destination.Treadmill -> if (mainUiState.canOpenSettings) {
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Filled.Settings, stringResource(R.string.workout_settings))
+                    Icon(Icons.Filled.Settings, stringResource(R.string.treadmill_settings))
                 }
             }
 

@@ -71,7 +71,7 @@ object Treadmill {
 
     /** Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. */
     suspend fun run(macAddress: String): Unit = coroutineScope {
-        val logging = launch { logUnexpectedPhases() }
+        val logging = launch { logStateChanges() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
             linkStates(walkingPad.link())
@@ -91,6 +91,7 @@ object Treadmill {
      * connection has no device info yet.
      */
     fun requestDeviceInfoNow() {
+        logger.info { "Device info requested now" }
         immediateDeviceInfoRequests.tryEmit(Unit)
     }
 
@@ -99,14 +100,21 @@ object Treadmill {
     }
 
     // A reply's status goes into the state like a polled one.
-    internal suspend fun requestStatus(send: suspend (Connection) -> Reply<Status>): Reply<Status> =
-        request(send).also { reply -> if (reply is Reply.Received) observe(reply.value) }
+    internal suspend fun requestStatus(
+        action: String,
+        send: suspend (Connection) -> Reply<Status>,
+    ): Reply<Status> =
+        request(action, send).also { reply -> if (reply is Reply.Received) observe(reply.value) }
 
     // With the link down, the same reply a connection gives once it has ended.
-    internal suspend fun <T> request(send: suspend (Connection) -> Reply<T>): Reply<T> {
+    internal suspend fun <T> request(
+        action: String,
+        send: suspend (Connection) -> Reply<T>,
+    ): Reply<T> {
+        logger.debug { "$action: requesting" }
         val reply =
             mutableConnection.value?.let { connection -> send(connection) } ?: Reply.Disconnected
-        if (reply !is Reply.Received) logger.info { "Request not done: $reply" }
+        logger.info { "$action: $reply" }
         return reply
     }
 }
@@ -128,6 +136,30 @@ private val mutableConnection = MutableStateFlow<Connection?>(null)
 // Every status goes through here, polled or a reply, so none that carries a key is missed.
 private fun observe(status: Status) {
     mutableState.update { treadmillState -> treadmillState.after(status, Clock.System.now()) }
+}
+
+// shortcut: the state flows conflate, so a value replaced within a moment can go unlogged; log
+// where it's set if one ever must not.
+private suspend fun logStateChanges(): Unit = coroutineScope {
+    fun <T> logChanges(values: Flow<T>, message: (T) -> String) = launch {
+        values.distinctUntilChanged().collect { value -> logger.info { message(value) } }
+    }
+    logChanges(mutableLinkState) { linkState -> "Link: $linkState" }
+    logChanges(mutableState.map { treadmillState -> treadmillState.isStale }) { isStale ->
+        "Stale: $isStale"
+    }
+    logChanges(mutableState.map { treadmillState -> treadmillState.phase }) { phase ->
+        "Phase: $phase"
+    }
+    logChanges(mutableState.map { treadmillState -> treadmillState.requestedSpeed }) { speed ->
+        "Requested speed: $speed"
+    }
+    logChanges(mutableState.map { treadmillState -> treadmillState.unitSystem }) { unitSystem ->
+        "Unit system: $unitSystem"
+    }
+    logChanges(mutableDeviceInfo) { deviceInfo -> "Device info: $deviceInfo" }
+    logChanges(mutableLimits) { limits -> "Limits: $limits" }
+    logUnexpectedPhases()
 }
 
 // shortcut: the state flow conflates, so an unknown phase replaced within a moment can go

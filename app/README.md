@@ -7,27 +7,26 @@ of the statuses (`TreadmillState.after`), with no FSM library.
 ## UI states
 
 What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a
-Navigation 3 back stack of `Destination`s holds the workout screen and, on top, the settings
-screen. The workout screen's `WorkoutUiState` combines `Treadmill`'s flows with the long press's
-target speed (`workoutUiState`), and every branch below is picked from that.
+Navigation 3 back stack of `Destination`s holds the treadmill screen and, on top, the settings
+screen. The treadmill screen's `TreadmillUiState` combines `Treadmill`'s flows with the long
+press's target speed (`treadmillUiState`), and every branch below is picked from that.
 
 ```mermaid
 flowchart TD
     main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
-    main -->|"Associated (starts LinkService)"| workout["WorkoutScreen"]
+    main -->|"Associated (starts LinkService)"| treadmillScreen["TreadmillScreen"]
     main -->|"Associated(linkState, canOpenSettings)"| linkBar["Destinations' LinkBar, above the back stack: LinkIndicator, settings or close"]
-    workout -->|"settings button (not on Error); back"| settings["SettingsScreen"]
+    treadmillScreen -->|"settings button (not on Error); back"| settings["SettingsScreen"]
     settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]
     advanced -->|"Unpair the treadmill: Association.disassociate"| init
-    advanced -->|"Calibrate (Ready or Standby): startCalibration()"| workout
-    workout --- inputs
-    subgraph inputs ["workoutUiState(...)"]
+    advanced -->|"Calibrate (Ready or Standby): startCalibration()"| treadmillScreen
+    treadmillScreen --- inputs
+    subgraph inputs ["treadmillUiState(...)"]
         state["Treadmill.state: TreadmillState"]
         limits["Treadmill.limits"]
-        targetSpeed["WorkoutViewModel targetSpeed (long press)"]
+        targetSpeed["TreadmillViewModel targetSpeed (long press)"]
     end
-    inputs --> ui["WorkoutUiState"]
-    ui -->|treadmill| treadmill{"TreadmillUiState"}
+    inputs --> treadmill{"TreadmillUiState"}
     treadmill -->|"no status or phase yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
     treadmill -->|current| live["Live: controls work"]
@@ -37,8 +36,8 @@ flowchart TD
     treadmillView -->|"Phase.Standby"| standby["Standby: SoleActionButton, hold to power on"]
     treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleActionButton, hold to unlock"]
     treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleActionButton, tap to stop"]
-    treadmillView -->|"any other phase"| awake["Awake: Readouts, SpeedButtons, StartStopButton"]
-    awake --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
+    treadmillView -->|"any other phase"| workout["Workout: Readouts, SpeedButtons, StartStopButton"]
+    workout --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
     startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
     startStopButtonState -->|Cooldown| coolingDown["CoolingDown: no press"]
@@ -60,6 +59,7 @@ flowchart TD
     read -->|NoReply| needed["isDeviceInfoNeeded: Sync prompt, settings disabled (mode stays)"]
     needed -->|"every 2 s while NoReply"| read
     needed -->|"Sync: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
+    shown -->|"speeds closed to their values; opened, a slider each"| shown
     shown -->|"a write: its value shown, every control off until the echo, kept as is"| shown
     shown -->|"first top speed write while Running or RampingDown"| toast["Toast: takes effect at the next start"]
     shown -->|"handrail up (property poll)"| handrailUp["Mode disabled, hint to fold the handrail down"]
@@ -70,7 +70,7 @@ flowchart TD
     running -->|"belt stopped"| shown
 ```
 
-`Awake` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and
+`Workout` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and
 `selectedSpeed` (the long press's target speed, else the last one sent while the belt follows
 it).
 
@@ -81,7 +81,9 @@ it).
 offers to power on or off during it. Mode calibration gives `Calibrating` and mode child lock
 `ChildLocked`, likewise from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown`
 (logged as an error) follow their belt state from any state and are left out below. Only the
-ramp-down and the cooldown depend on earlier statuses.
+ramp-down and the cooldown depend on earlier statuses. The countdown always reaches 1 from 2, so
+`COUNTDOWN_1` reached any other way, the first status after a link change included, is the
+cooldown; one held over 3 s too.
 
 ```mermaid
 stateDiagram-v2
@@ -99,7 +101,7 @@ stateDiagram-v2
     Countdown0 --> Running
     Running --> RampingDown: stop key (remote or toggle)
     RampingDown --> Ready: belt leaves RUNNING
-    Running --> Countdown1: 2 h workout ends
+    Running --> Cooldown: 2 h workout ends (COUNTDOWN_1 not after COUNTDOWN_2)
     Countdown1 --> Cooldown: COUNTDOWN_1 held over 3 s
     Cooldown --> Ready: 30 min later, counters reset
 ```

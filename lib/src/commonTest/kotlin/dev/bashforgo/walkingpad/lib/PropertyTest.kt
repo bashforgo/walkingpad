@@ -89,9 +89,9 @@ class PropertyTest {
     }
 
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =
-        PropertyValues(rawPropertyValues(property to value(hex)))[property]
+        propertyValues(property to value(hex))[property]
 
-    private fun decoded(vararg frames: ByteArray) = PropertyValues(
+    private fun decoded(vararg frames: ByteArray) = PropertyValues.fromRawPropertyValues(
         frames.map { frame ->
             assertNotNull(parseProperties(frame))
         }.reduce { merged, values ->

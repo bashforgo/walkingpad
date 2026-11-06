@@ -16,9 +16,9 @@ import kotlin.time.Instant
  * down. [status] and [propertyValues] are the latest, each null until the first; a property the
  * treadmill left out of the latest reply is missing. [phase] is null until the first status;
  * [requestedSpeed] is the last speed the app sent, while the belt still follows it.
- * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell the cooldown
- * from the countdown. [isStale] from a link change (down, or up again) until the next status:
- * this state then only shows what was last seen, and requests can't be sent.
+ * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
+ * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
+ * status: this state then only shows what was last seen, and requests can't be sent.
  */
 data class TreadmillState(
     val status: Status? = null,
@@ -42,9 +42,11 @@ data class TreadmillState(
     fun after(status: Status, at: Instant): TreadmillState {
         // The property values stay until the next property poll replaces them.
         val seen = if (isStale) TreadmillState(propertyValues = propertyValues) else this
-        val countdown1Since =
-            if (status.beltState == BeltState.COUNTDOWN_1) seen.countdown1Since ?: at else null
-        val isCooldown = countdown1Since != null && at - countdown1Since > COUNTDOWN_STEP_LIMIT
+        val isCountdown1 = status.beltState == BeltState.COUNTDOWN_1
+        val countdown1Since = if (isCountdown1) seen.countdown1Since ?: at else null
+        val isOutsideCountdown = seen.phase !in COUNTDOWN_TO_1
+        val isHeld = countdown1Since != null && at - countdown1Since > COUNTDOWN_STEP_LIMIT
+        val isCooldown = isCountdown1 && (isOutsideCountdown || isHeld)
         return TreadmillState(
             status = status,
             propertyValues = seen.propertyValues,
@@ -60,7 +62,11 @@ data class TreadmillState(
         copy(propertyValues = propertyValues)
 }
 
-// A countdown step lasts a second; the cooldown holds the step for minutes.
+// The countdown always reaches 1 from 2; countdown 1 reached any other way is the cooldown.
+private val COUNTDOWN_TO_1 = setOf(Phase.Countdown(2), Phase.Countdown(1))
+
+// A countdown step lasts a second; the cooldown holds the step for minutes, should it ever
+// follow countdown 2.
 private val COUNTDOWN_STEP_LIMIT = 3.seconds
 
 // Only while the belt runs in manual mode and the remote doesn't change the speed.
@@ -93,7 +99,10 @@ sealed interface Phase {
 
     data object Stopped : Phase
 
-    /** The cooldown after a long workout, which looks like a held [BeltState.COUNTDOWN_1]. */
+    /**
+     * The cooldown after a long workout, which looks like a held [BeltState.COUNTDOWN_1]: one not
+     * reached from [BeltState.COUNTDOWN_2], or held longer than a countdown step.
+     */
     data object Cooldown : Phase
 
     /** The safety pin is out. */
@@ -110,7 +119,7 @@ sealed interface Phase {
 
     companion object {
         /**
-         * The phase at [status], after [previous]; [isCooldown] if countdown 1 is held. The
+         * The phase at [status], after [previous]; [isCooldown] if countdown 1 is the cooldown. The
          * cooldown wins over standby mode, so nothing offers to power on the treadmill during it.
          */
         fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase {

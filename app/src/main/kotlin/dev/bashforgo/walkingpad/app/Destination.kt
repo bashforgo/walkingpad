@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Destination : NavKey {
     @Serializable
-    data object Workout : Destination
+    data object Treadmill : Destination
 
     @Serializable
     data object Settings : Destination

@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.extensions.fromBoolean
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
-import dev.bashforgo.walkingpad.lib.extensions.toBytes
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -277,27 +276,40 @@ public open class Property<out T> internal constructor(
 /** Property values as sent: each property's value bytes, not yet decoded. */
 internal typealias RawPropertyValues = Map<Property<*>, List<Byte>>
 
-/** Values read from the treadmill, by [Property]. A property it didn't report is missing. */
-public class PropertyValues internal constructor(private val raw: RawPropertyValues) {
+/**
+ * Values read from the treadmill, by [Property], each decoded once as it arrived. A property it
+ * didn't report is missing.
+ */
+public class PropertyValues private constructor(private val values: Map<Property<*>, *>) {
     /** The properties that have a value. */
-    public val properties: Set<Property<*>> get() = raw.keys
+    public val properties: Set<Property<*>> get() = values.keys
 
     /** The decoded value of [property], or null if the treadmill didn't report it. */
-    public operator fun <T> get(property: Property<T>): T? = raw[property]?.let(property.decode)
+    // Safe: every value was decoded by its own property.
+    @Suppress("UNCHECKED_CAST")
+    public operator fun <T> get(property: Property<T>): T? = values[property] as T?
 
     /**
-     * These values with [property] at [value], as after the treadmill echoed a write of it
-     * (`Connection.setProperty`). Fails if [property] can't be set to [value].
+     * These values with [property] at [value], the treadmill's echo of a write of it
+     * (`Connection.setProperty`).
      */
     public fun <T> with(property: WritableProperty<T>, value: T): PropertyValues =
-        PropertyValues(raw + (property to property.encode(value).toBytes(property.length).toList()))
+        PropertyValues(values + (property to value))
 
-    override fun equals(other: Any?): Boolean = other is PropertyValues && raw == other.raw
+    override fun equals(other: Any?): Boolean = other is PropertyValues && values == other.values
 
-    override fun hashCode(): Int = raw.hashCode()
+    override fun hashCode(): Int = values.hashCode()
 
     override fun toString(): String =
         properties.joinToString(prefix = "{", postfix = "}") { property ->
-            "$property=${get(property)}"
+            "$property=${values[property]}"
         }
+
+    internal companion object {
+        /** Each property's value bytes, as sent, decoded. */
+        fun fromRawPropertyValues(rawPropertyValues: RawPropertyValues): PropertyValues =
+            PropertyValues(
+                rawPropertyValues.mapValues { (property, bytes) -> property.decode(bytes) },
+            )
+    }
 }

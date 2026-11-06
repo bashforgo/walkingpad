@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.minutes
 
-class WorkoutViewModelTest {
+class TreadmillViewModelTest {
     private val walking = Status(
         beltState = BeltState.RUNNING,
         speed = Speed(3.5),
@@ -66,7 +66,7 @@ class WorkoutViewModelTest {
 
     @Test
     fun selectsTheTargetSpeedOverTheRequestedOne() {
-        val workoutUiState = workoutUiState(
+        val treadmillUiState = treadmillUiState(
             TreadmillState(
                 walking,
                 phase = Phase.Running,
@@ -76,20 +76,19 @@ class WorkoutViewModelTest {
             limits = null,
             targetSpeed = Speed(4.6),
         )
-        val treadmillView =
-            assertIs<TreadmillUiState.Live>(workoutUiState.treadmillUiState).treadmillView
+        val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(Speed(4.6), assertIs<TreadmillView.Awake>(treadmillView).selectedSpeed)
+        assertEquals(Speed(4.6), assertIs<TreadmillView.Workout>(treadmillView).selectedSpeed)
     }
 
     @Test
     fun showsTheLastSeenWhileStale() {
-        val workoutUiState = workoutUiState(
+        val treadmillUiState = treadmillUiState(
             TreadmillState(walking, phase = Phase.Running),
             limits = null,
             targetSpeed = null,
         )
 
-        assertIs<TreadmillUiState.LastSeen>(workoutUiState.treadmillUiState)
+        assertIs<TreadmillUiState.LastSeen>(treadmillUiState)
     }
 }

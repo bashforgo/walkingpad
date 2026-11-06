@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.dp
 
 /** The workout of an awake treadmill: speed, time, distance, steps and calories. */
 @Composable
-fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) {
+fun Readouts(treadmillView: TreadmillView.Workout, modifier: Modifier = Modifier) {
     val status = treadmillView.status
-    val noValue = stringResource(R.string.workout_no_value)
+    val noValue = stringResource(R.string.treadmill_no_value)
     val resources = LocalResources.current
     val unitSystem = treadmillView.unitSystem
     Column(
@@ -29,14 +29,14 @@ fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) 
             style = MaterialTheme.typography.displayLarge,
         )
         val time = status.time.toComponents { hours, minutes, seconds, _ ->
-            stringResource(R.string.workout_time, hours, minutes, seconds)
+            stringResource(R.string.treadmill_time, hours, minutes, seconds)
         }
         listOf(
             time,
             distanceText(resources, status.distance, unitSystem),
-            stringResource(R.string.workout_steps, status.numberOfSteps),
+            stringResource(R.string.treadmill_steps, status.numberOfSteps),
             treadmillView.calories?.let { calories ->
-                stringResource(R.string.workout_calories, calories.kcal)
+                stringResource(R.string.treadmill_calories, calories.kcal)
             } ?: noValue,
         ).forEach { readout -> Text(readout, style = MaterialTheme.typography.headlineSmall) }
     }
@@ -45,5 +45,5 @@ fun Readouts(treadmillView: TreadmillView.Awake, modifier: Modifier = Modifier) 
 @PreviewLightDark
 @Composable
 private fun ReadoutsPreview() = Theme {
-    Surface { Readouts(previewAwake) }
+    Surface { Readouts(previewWorkout) }
 }

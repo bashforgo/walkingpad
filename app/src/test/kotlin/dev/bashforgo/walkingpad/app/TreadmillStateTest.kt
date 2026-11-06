@@ -34,7 +34,8 @@ class TreadmillStateTest {
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
-    private val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
+    private val countdown2 = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = Speed(0.0))
+    private val countdown1 = countdown2.copy(beltState = BeltState.COUNTDOWN_1)
 
     @Test
     fun runs() {
@@ -69,7 +70,7 @@ class TreadmillStateTest {
     fun countsDown() {
         val phases = phases(
             walking.copy(beltState = BeltState.COUNTDOWN_3),
-            walking.copy(beltState = BeltState.COUNTDOWN_2),
+            countdown2,
             countdown1,
             walking.copy(beltState = BeltState.COUNTDOWN_0),
         )
@@ -79,16 +80,36 @@ class TreadmillStateTest {
 
     @Test
     fun keepsCountingDownForAStepOfCountdown1() {
-        val treadmillState =
-            TreadmillState().after(countdown1, start).after(countdown1, start + 1.seconds)
+        val treadmillState = TreadmillState()
+            .after(countdown2, start)
+            .after(countdown1, start + 1.seconds)
+            .after(countdown1, start + 2.seconds)
 
         assertEquals(Phase.Countdown(1), treadmillState.phase)
     }
 
     @Test
-    fun coolsDownWhileCountdown1IsHeld() {
-        val treadmillState =
-            TreadmillState().after(countdown1, start).after(countdown1, start + 5.seconds)
+    fun coolsDownAtCountdown1NotReachedFromCountdown2() {
+        val treadmillState = TreadmillState().after(countdown1, start)
+
+        assertEquals(Phase.Cooldown, treadmillState.phase)
+    }
+
+    @Test
+    fun keepsCoolingDownWhileCountdown1IsHeld() {
+        val treadmillState = TreadmillState()
+            .after(countdown1, start)
+            .after(countdown1, start + 5.minutes)
+
+        assertEquals(Phase.Cooldown, treadmillState.phase)
+    }
+
+    @Test
+    fun coolsDownWhenCountdown1FromCountdown2IsHeld() {
+        val treadmillState = TreadmillState()
+            .after(countdown2, start)
+            .after(countdown1, start + 1.seconds)
+            .after(countdown1, start + 5.seconds)
 
         assertEquals(Phase.Cooldown, treadmillState.phase)
     }
@@ -117,9 +138,11 @@ class TreadmillStateTest {
     @Test
     fun timesCountdown1AfreshEachTime() {
         val treadmillState = TreadmillState()
-            .after(countdown1, start)
-            .after(walking, start + 1.seconds)
-            .after(countdown1, start + 10.minutes)
+            .after(countdown2, start)
+            .after(countdown1, start + 1.seconds)
+            .after(walking, start + 2.seconds)
+            .after(countdown2, start + 10.minutes)
+            .after(countdown1, start + 10.minutes + 1.seconds)
 
         assertEquals(Phase.Countdown(1), treadmillState.phase)
     }
@@ -127,11 +150,11 @@ class TreadmillStateTest {
     @Test
     fun forgetsTheCountdownOnALinkChange() {
         val treadmillState = TreadmillState()
-            .after(countdown1, start)
+            .after(countdown2, start)
             .afterLinkChange()
-            .after(countdown1, start + 10.minutes)
+            .after(countdown1, start + 1.seconds)
 
-        assertEquals(Phase.Countdown(1), treadmillState.phase)
+        assertEquals(Phase.Cooldown, treadmillState.phase)
     }
 
     @Test

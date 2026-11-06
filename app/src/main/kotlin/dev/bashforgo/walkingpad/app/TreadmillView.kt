@@ -21,11 +21,12 @@ sealed interface TreadmillView {
     data class Error(val errorCode: ErrorCode) : TreadmillView
 
     /**
-     * Awake. [calories] is null until the treadmill reports it; [selectedSpeed] is
-     * the speed a long press is moving, not sent yet, or else the last one sent while the belt
-     * still follows it. Speeds and distances show in [unitSystem]'s units.
+     * Awake: the workout's readouts and the belt controls, whatever the belt does. [calories] is
+     * null until the treadmill reports it; [selectedSpeed] is the speed a long press is moving,
+     * not sent yet, or else the last one sent while the belt still follows it. Speeds and
+     * distances show in [unitSystem]'s units.
      */
-    data class Awake(
+    data class Workout(
         val status: Status,
         val calories: Energy?,
         val startStopButtonState: StartStopButtonState,

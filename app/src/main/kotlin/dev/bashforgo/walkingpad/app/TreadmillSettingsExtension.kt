@@ -36,7 +36,9 @@ private val mutableSpeedSettingLimits = MutableStateFlow<SpeedSettingLimits?>(nu
 
 /** Reads [settings], and [speedSettingLimits] if the device info is known. */
 suspend fun Treadmill.readSettings(): Reply<PropertyValues> {
-    val reply = request { connection -> connection.properties(SETTING_PROPERTIES) }
+    val reply = request("Read settings") { connection ->
+        connection.properties(SETTING_PROPERTIES)
+    }
     if (reply !is Reply.Received) return reply
     mutableSettings.value = reply.value
     readSpeedSettingLimits()
@@ -49,7 +51,7 @@ suspend fun Treadmill.readSettings(): Reply<PropertyValues> {
  * depend on it. An echo of another value, or none, reads [settings] again instead.
  */
 suspend fun <T> Treadmill.setSetting(property: WritableProperty<T>, value: T): Reply<T> {
-    val reply = request { connection ->
+    val reply = request("Set $property to $value") { connection ->
         connection.setProperty(property, value, mutableSpeedSettingLimits.value)
     }
     if (reply == Reply.Received(value)) {
@@ -67,7 +69,9 @@ suspend fun <T> Treadmill.setSetting(property: WritableProperty<T>, value: T): R
  * the belt runs.
  */
 suspend fun Treadmill.setChildLock(isChildLockOn: Boolean): Reply<Status> =
-    setSetting(Property.CHILD_LOCK, isChildLockOn).then { requestStatus(Connection::status) }
+    setSetting(Property.CHILD_LOCK, isChildLockOn).then {
+        requestStatus("Read status", Connection::status)
+    }
 
 suspend fun Treadmill.turnOffChildLock(): Reply<Status> = setChildLock(false)
 
@@ -84,17 +88,21 @@ data class TreadmillDump(
  */
 suspend fun Treadmill.readDump(): TreadmillDump = TreadmillDump(
     deviceInfo.value,
-    request { connection ->
+    request("Read every property") { connection ->
         connection.properties(Property.entries.toSet(), numberOfRetries = 0)
     }.valueOrNull(),
-    request { connection -> connection.unchecked.legacyParameters() }.valueOrNull(),
+    request("Read legacy parameters") { connection ->
+        connection.unchecked.legacyParameters()
+    }.valueOrNull(),
 )
 
 private fun <T> Reply<T>.valueOrNull(): T? = (this as? Reply.Received)?.value
 
 private suspend fun Treadmill.readSpeedSettingLimits() {
     val deviceInfo = deviceInfo.value ?: return
-    val reply = request { connection -> connection.speedSettingLimits(deviceInfo) }
+    val reply = request("Read speed setting limits") { connection ->
+        connection.speedSettingLimits(deviceInfo)
+    }
     if (reply is Reply.Received) mutableSpeedSettingLimits.value = reply.value
 }
 

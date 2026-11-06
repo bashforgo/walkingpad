@@ -41,8 +41,9 @@ class WalkingPadTest {
                 Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))),
                 connection.unchecked.deviceInfo(),
             )
+            val connectReadValues = assertNotNull(parseProperties(connectReadFrame))
             assertEquals(
-                Reply.Received(PropertyValues(assertNotNull(parseProperties(connectReadFrame)))),
+                Reply.Received(PropertyValues.fromRawPropertyValues(connectReadValues)),
                 connection.properties(connectRead),
             )
             assertEquals(

@@ -80,11 +80,9 @@ class LimitsTest {
         assertNull(
             limitsOf(
                 deviceInfo,
-                PropertyValues(
-                    rawPropertyValues(
-                        Property.MAX_WALKING_SPEED to value("3C"),
-                        Property.MAX_SPEED to value("78"),
-                    ),
+                propertyValues(
+                    Property.MAX_WALKING_SPEED to value("3C"),
+                    Property.MAX_SPEED to value("78"),
                 ),
             ),
         )
@@ -103,11 +101,9 @@ class LimitsTest {
         ),
     )
 
-    private fun maximumsWithHandrail(handrail: String) = PropertyValues(
-        rawPropertyValues(
-            Property.HANDRAIL to value(handrail),
-            Property.MAX_WALKING_SPEED to value("3C"),
-            Property.MAX_SPEED to value("78"),
-        ),
+    private fun maximumsWithHandrail(handrail: String) = propertyValues(
+        Property.HANDRAIL to value(handrail),
+        Property.MAX_WALKING_SPEED to value("3C"),
+        Property.MAX_SPEED to value("78"),
     )
 }

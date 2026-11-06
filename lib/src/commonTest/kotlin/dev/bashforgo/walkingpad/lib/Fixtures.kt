@@ -67,12 +67,20 @@ internal val legacyParametersFrame =
 internal val startupSpeedWriteFrame =
     bytes("F8 A6 00 00 44 FD 00 78 23 00 02 07 00 00 3C 00 00 00 C7 FD")
 
+// Captured from the treadmill: its reply to the parameters query after the top walking speed
+// (B3 0x07) was set to 5.0 km/h.
+internal val maxWalkingSpeedSetFrame =
+    bytes("F8 A6 00 00 33 FD 00 78 28 00 02 0F 00 00 32 00 00 00 B9 FD")
+
 internal fun bytes(hex: String): ByteArray =
     hex.hexToByteArray(HexFormat { bytes.byteSeparator = " " })
 
 internal fun value(hex: String) = bytes(hex).asList()
 
 internal fun rawPropertyValues(vararg values: Pair<Property<*>, List<Byte>>) = mapOf(*values)
+
+internal fun propertyValues(vararg values: Pair<Property<*>, List<Byte>>) =
+    PropertyValues.fromRawPropertyValues(mapOf(*values))
 
 // Captured from the treadmill: a sync of two one-minute walks, each ended with standby.
 internal val firstRecordFrame = bytes("F8 A7 6A E7 AA BE 00 4C 00 07 00 63 00 00 01 C3 00 01 DB FD")

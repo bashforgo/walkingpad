@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -23,7 +22,7 @@ import kotlin.math.roundToInt
  * [speedSetting], [label], in steps of 0.1 km/h within its limits, shown at both ends (a
  * placeholder until known), in [unitSystem]'s unit.
  * [onValueChange] gets the new speed only on release. Disabled while the speed or its limits are
- * unknown, or allow one speed.
+ * unknown, or allow one speed. [value] shows the speed, the thumb's while it's dragged.
  */
 @Composable
 fun SpeedSettingSlider(
@@ -33,6 +32,9 @@ fun SpeedSettingSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onValueChange: (Speed) -> Unit = {},
+    value: @Composable (speed: Speed?) -> Unit = { speed ->
+        RollingSpeedText(speed, unitSystem, style = MaterialTheme.typography.titleMedium)
+    },
 ) {
     var thumbSpeed by remember { mutableStateOf<Speed?>(null) }
     val speed = speedSetting.speed
@@ -40,10 +42,7 @@ fun SpeedSettingSlider(
     Column(modifier) {
         Row {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(
-                speedOrNoValueText(thumbSpeed ?: speed, unitSystem),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            value(thumbSpeed ?: speed)
         }
         // A slider needs two ends.
         val hasTwoEnds = limits != null && limits.maximumSpeed.kmh > limits.minimumSpeed.kmh
@@ -74,17 +73,7 @@ fun SpeedSettingSlider(
 
 @Composable
 private fun LimitText(limit: Speed?, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
-    Text(
-        speedOrNoValueText(limit, unitSystem),
-        modifier,
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
-
-@Composable
-private fun speedOrNoValueText(speed: Speed?, unitSystem: UnitSystem): String = when (speed) {
-    null -> stringResource(R.string.workout_no_value)
-    else -> speedText(LocalResources.current, speed, unitSystem)
+    RollingSpeedText(limit, unitSystem, modifier, style = MaterialTheme.typography.bodySmall)
 }
 
 @PreviewLightDark
