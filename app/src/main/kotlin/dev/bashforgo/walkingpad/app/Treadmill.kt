@@ -18,13 +18,18 @@ import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import io.github.oshai.kotlinlogging.KotlinLogging
+import java.time.ZoneId
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaInstant
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +45,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -76,6 +82,7 @@ object Treadmill {
     /** Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. */
     suspend fun run(macAddress: String): Unit = coroutineScope {
         val logging = launch { logStateChanges() }
+        val historyWriting = launch { writeHistoryChanges() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
             linkStates(walkingPad.link())
@@ -86,6 +93,7 @@ object Treadmill {
             mutableState.update(TreadmillState::afterLinkChange)
             mutableLinkState.value = LinkState.Stopped
             logging.cancel()
+            historyWriting.cancel()
         }
     }
 
@@ -137,9 +145,20 @@ private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCap
 /** While the link is up; else null. Never leaves this file. */
 private val mutableConnection = MutableStateFlow<Connection?>(null)
 
+/**
+ * Every status received, also one the state flow drops as equal to the last: a pause's are all
+ * alike. Dropped while the history is busy; the next one comes within a poll.
+ */
+private val observedStatuses =
+    MutableSharedFlow<Status>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
 /** Every status goes through here, polled or a reply, so none that carries a key is missed. */
 private fun observe(status: Status) {
     mutableState.update { treadmillState -> treadmillState.after(status, Clock.System.now()) }
+    observedStatuses.tryEmit(status)
 }
 
 /**
@@ -167,6 +186,25 @@ private suspend fun logStateChanges(): Unit = coroutineScope {
     logChanges(mutableLimits) { limits -> "Limits: $limits" }
     logWorkoutChanges()
     logUnexpectedPhases()
+}
+
+/**
+ * Writes every state change to [History] on [dispatcher], in the phone's time and zone, and checks
+ * at every status received whether a snapshot is due, also while the state stays the same.
+ *
+ * shortcut: the state flow conflates, so a state replaced within a moment can go unwritten. Each
+ * write follows from the two states it compares, so that loses at most the snapshot of a change
+ * undone within the moment; write where it's folded if that ever matters.
+ */
+private suspend fun writeHistoryChanges(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    treadmillStateChanges(mutableState, observedStatuses)
+        .onEach { change ->
+            val at = Clock.System.now()
+            val zoneOffset = ZoneId.systemDefault().rules.getOffset(at.toJavaInstant())
+            writeHistory(History.queries, change.previous, change.current, at, zoneOffset)
+        }
+        .flowOn(dispatcher)
+        .collect()
 }
 
 /**

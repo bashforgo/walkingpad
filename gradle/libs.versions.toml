@@ -22,6 +22,7 @@ slf4j = "2.0.20"
 navigation3 = "1.2.1"
 serialization = "1.12.0"
 startup = "1.2.0"
+sqldelight = "2.4.1"
 
 [libraries]
 kable-core = { module = "com.juul.kable:kable-core", version.ref = "kable" }
@@ -48,6 +49,10 @@ startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-android = { module = "com.github.tony19:logback-android", version.ref = "logback-android" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
+sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
+sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+# Not 3.38: its window functions come back as String.
+sqldelight-sqlite-dialect = { module = "app.cash.sqldelight:sqlite-3-35-dialect", version.ref = "sqldelight" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -58,3 +63,4 @@ android-lint = { id = "com.android.lint", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }

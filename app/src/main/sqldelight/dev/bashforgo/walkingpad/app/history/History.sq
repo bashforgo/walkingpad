@@ -1,0 +1,119 @@
+-- What the stats read: every workout, and the status at its changes and every 10 s. Times are
+-- UTC epoch milliseconds, durations seconds, speeds 0.1 km/h, distances meters. Enums are stored
+-- by name: renaming an entry in :lib needs a migration, or reading old rows throws. Foreign keys
+-- are off by default on every connection: each driver turns them on.
+
+import dev.bashforgo.walkingpad.app.WorkoutSource;
+import dev.bashforgo.walkingpad.lib.model.BeltState;
+import dev.bashforgo.walkingpad.lib.model.Distance;
+import dev.bashforgo.walkingpad.lib.model.Energy;
+import dev.bashforgo.walkingpad.lib.model.ErrorCode;
+import dev.bashforgo.walkingpad.lib.model.Mode;
+import dev.bashforgo.walkingpad.lib.model.Speed;
+import java.time.ZoneOffset;
+import kotlin.time.Duration;
+import kotlin.time.Instant;
+import kotlin.uuid.Uuid;
+
+-- One row per workout: the fold's Workout. While Unconfirmed, the held workout, never the latest
+-- one, so a split leaves the old row as it was.
+CREATE TABLE workout (
+    -- A deleted newest row's id comes back; nothing outside the database holds one. Something
+    -- that keeps an id across a delete (a saved screen) needs AUTOINCREMENT.
+    id INTEGER PRIMARY KEY,
+    -- Health Connect's clientRecordId, random at insert: the id restarts at 1 when the app's
+    -- data is cleared, Health Connect's sessions don't.
+    clientRecordId TEXT AS Uuid NOT NULL UNIQUE,
+    -- LIVE, or RECORD for a stored workout synced later (totals only, no snapshots, ended).
+    source TEXT AS WorkoutSource NOT NULL,
+    -- The phone's clock. For a RECORD, the record's timestamp, on the treadmill's clock.
+    startedAt INTEGER AS Instant NOT NULL,
+    -- The phone's, at the start: local days and time of day.
+    zoneOffset INTEGER AS ZoneOffset NOT NULL,
+    -- The end time: the last status where the time counter rose.
+    lastCountedAt INTEGER AS Instant NOT NULL,
+    time INTEGER AS Duration NOT NULL,
+    distance INTEGER AS Distance NOT NULL,
+    numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
+    -- Best effort: null until the treadmill reports them.
+    calories REAL AS Energy,
+    -- The treadmill's key for it, the dedup key against stored workouts; null until polled.
+    recordId INTEGER AS Instant UNIQUE,
+    isEnded INTEGER AS kotlin.Boolean NOT NULL,
+    CHECK (source = 'LIVE' OR isEnded = 1)
+);
+
+-- At most one workout open: the one a restart continues.
+CREATE UNIQUE INDEX openWorkout ON workout(isEnded) WHERE isEnded = 0;
+
+-- The status when a workout starts, on every change of speed, belt state, mode or error, and
+-- 10 s after the last one during a workout. Ordered by id, the order they came in: the phone's
+-- clock can jump. More than 10 s between a workout's rows is a gap (a link drop, a killed
+-- service).
+CREATE TABLE snapshot (
+    id INTEGER PRIMARY KEY,
+    -- Null outside a workout.
+    workoutId INTEGER REFERENCES workout(id) ON DELETE CASCADE,
+    at INTEGER AS Instant NOT NULL,
+    beltState TEXT AS BeltState NOT NULL,
+    speed INTEGER AS Speed NOT NULL,
+    mode TEXT AS Mode NOT NULL,
+    errorCode TEXT AS ErrorCode NOT NULL,
+    -- The counters as the workout fold takes them: the first run frame's steps corrected.
+    time INTEGER AS Duration NOT NULL,
+    distance INTEGER AS Distance NOT NULL,
+    numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
+    -- The latest property poll's, raw; null when it left them out.
+    voltage INTEGER AS kotlin.UInt,
+    electricCurrent INTEGER AS kotlin.UInt
+);
+
+-- A workout's snapshots, in order (an index ends in the rowid, id), and the cascade's lookup.
+CREATE INDEX snapshotWorkout ON snapshot(workoutId);
+
+insertLiveWorkout:
+INSERT INTO workout(
+    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, time, distance, numberOfSteps,
+    calories, recordId, isEnded
+)
+VALUES (
+    :clientRecordId, 'LIVE', :startedAt, :zoneOffset, :lastCountedAt, :time, :distance,
+    :numberOfSteps, :calories, :recordId, 0
+)
+RETURNING id;
+
+updateWorkout:
+UPDATE workout
+SET lastCountedAt = :lastCountedAt, time = :time, distance = :distance,
+    numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId
+WHERE id = :id;
+
+endWorkout:
+UPDATE workout SET isEnded = 1 WHERE id = ?;
+
+openWorkout:
+SELECT * FROM workout WHERE isEnded = 0;
+
+workouts:
+SELECT * FROM workout ORDER BY id;
+
+insertSnapshot:
+INSERT INTO snapshot(
+    workoutId, at, beltState, speed, mode, errorCode, time, distance, numberOfSteps, voltage,
+    electricCurrent
+)
+VALUES (
+    :workoutId, :at, :beltState, :speed, :mode, :errorCode, :time, :distance, :numberOfSteps,
+    :voltage, :electricCurrent
+);
+
+lastSnapshot:
+SELECT * FROM snapshot ORDER BY id DESC LIMIT 1;
+
+snapshotsOf:
+SELECT * FROM snapshot WHERE workoutId = ? ORDER BY id;
+
+-- On a split, the new walk's snapshots go to its own workout. :since is the new walk's
+-- startedAt, which a restarted fold recomputes from the next status.
+moveSnapshots:
+UPDATE snapshot SET workoutId = :toWorkoutId WHERE workoutId = :fromWorkoutId AND at >= :since;

@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -215,13 +214,3 @@ data class Workout(
  * Property polls [WorkoutState.Unconfirmed] waits for a record ID before taking the same walk.
  */
 internal const val MAX_NUMBER_OF_POLLS_WITHOUT_RECORD_ID = 5
-
-/**
- * The first status running after a countdown often carries a wrong step count, also from counters
- * 0; the countdown's is right. Every decision takes the status with it.
- */
-private fun withRightSteps(previousStatus: Status?, status: Status): Status {
-    val countdownStatus = previousStatus?.takeIf { previous -> previous.beltState.isCountdown }
-    val isFirstRun = status.beltState == BeltState.RUNNING && countdownStatus != null
-    return if (isFirstRun) status.copy(numberOfSteps = countdownStatus.numberOfSteps) else status
-}

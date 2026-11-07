@@ -6,6 +6,7 @@ plugins {
     // Navigation 3 saves the back stack's keys with kotlinx.serialization.
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.sqldelight)
 }
 
 android {
@@ -71,9 +72,20 @@ dependencies {
     // kotlin-logging nor logback-android brings the SLF4J API at runtime.
     runtimeOnly(libs.slf4j.api)
     runtimeOnly(libs.logback.android)
+    implementation(libs.sqldelight.android.driver)
     // Android unit tests run on JUnit 4; without the KMP plugin, kotlin-test needs it named.
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.sqldelight.sqlite.driver)
+}
+
+sqldelight {
+    databases {
+        create("HistoryDatabase") {
+            packageName = "dev.bashforgo.walkingpad.app.history"
+            dialect(libs.sqldelight.sqlite.dialect)
+        }
+    }
 }
 
 detekt {
@@ -83,6 +95,14 @@ detekt {
 
 tasks.named("check") {
     dependsOn(tasks.withType<Detekt>().matching { task -> task.name != "detekt" })
+}
+
+// SQLDelight's generated queries aren't ours to lint. shortcut: detekt then can't resolve their
+// types ("compiler errors found during analysis") until it puts a variant's compiled classes on
+// its classpath under AGP's built-in Kotlin (detekt PR #9403); adding them here would replace the
+// classpath it sets as a convention.
+tasks.withType<Detekt>().configureEach {
+    exclude { element -> element.file.invariantSeparatorsPath.contains("/build/generated/") }
 }
 
 // Release unit tests exist only for the Compose Preview task (gradle.properties); debug runs them.

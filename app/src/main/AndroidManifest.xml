@@ -33,7 +33,7 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
-        <!-- Runs AssociationInitializer at process start, before any activity or service. -->
+        <!-- Runs the initializers at process start, before any activity or service. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -41,6 +41,9 @@
             tools:node="merge">
             <meta-data
                 android:name="dev.bashforgo.walkingpad.app.AssociationInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="dev.bashforgo.walkingpad.app.HistoryInitializer"
                 android:value="androidx.startup" />
         </provider>
     </application>
