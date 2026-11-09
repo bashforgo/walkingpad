@@ -1,5 +1,8 @@
 package dev.bashforgo.walkingpad.app
 
+import dev.bashforgo.walkingpad.app.association.isLocationEnabled
+import dev.bashforgo.walkingpad.app.link.LinkState
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode

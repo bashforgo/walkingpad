@@ -3,7 +3,7 @@
 -- by name: renaming an entry in :lib needs a migration, or reading old rows throws. Foreign keys
 -- are off by default on every connection: each driver turns them on.
 
-import dev.bashforgo.walkingpad.app.WorkoutSource;
+import dev.bashforgo.walkingpad.app.history.WorkoutSource;
 import dev.bashforgo.walkingpad.lib.model.BeltState;
 import dev.bashforgo.walkingpad.lib.model.Distance;
 import dev.bashforgo.walkingpad.lib.model.Energy;

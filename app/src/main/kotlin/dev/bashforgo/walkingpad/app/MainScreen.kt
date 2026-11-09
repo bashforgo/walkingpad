@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.bashforgo.walkingpad.app.association.InitScreen
+import dev.bashforgo.walkingpad.app.navigation.Destinations
 
 /**
  * Connects each time the app comes to the foreground, once Bluetooth is granted; granted

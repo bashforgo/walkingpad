@@ -1,0 +1,172 @@
+package dev.bashforgo.walkingpad.app.treadmill
+
+import dev.bashforgo.walkingpad.lib.Property
+import dev.bashforgo.walkingpad.lib.PropertyValues
+import dev.bashforgo.walkingpad.lib.model.BeltState
+import dev.bashforgo.walkingpad.lib.model.Mode
+import dev.bashforgo.walkingpad.lib.model.RemoteKey
+import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+/**
+ * What the treadmill is doing, folded from what it sends ([after]) and kept while the link is
+ * down. [status] and [propertyValues] are the latest, each null until the first; a property the
+ * treadmill left out of the latest reply is missing. [phase] is null until the first status;
+ * [requestedSpeed] is the last speed the app sent, while the belt still follows it.
+ * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
+ * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
+ * status: this state then only shows what was last seen, and requests can't be sent.
+ * [workoutState] is folded from the same changes, and outlives staleness.
+ */
+data class TreadmillState(
+    val status: Status? = null,
+    val propertyValues: PropertyValues? = null,
+    val phase: Phase? = null,
+    val requestedSpeed: Speed? = null,
+    val countdown1Since: Instant? = null,
+    val isStale: Boolean = true,
+    val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
+) {
+    /** The units the console shows, from the latest property poll; metric until known. */
+    val unitSystem: UnitSystem
+        get() = propertyValues?.get(Property.UNIT_SYSTEM) ?: UnitSystem.METRIC
+
+    /**
+     * This state after the link changed. Nothing from before it holds once the next status comes:
+     * the belt may have stopped and started again unseen. Until then, it stays to show.
+     */
+    fun afterLinkChange(): TreadmillState =
+        copy(isStale = true, workoutState = workoutState.afterLinkChange())
+
+    /** This state after [status], received at [at]. */
+    fun after(status: Status, at: Instant): TreadmillState {
+        val seen = if (isStale) {
+            TreadmillState(propertyValues = propertyValues, workoutState = workoutState)
+        } else {
+            this
+        }
+        val isCountdown1 = status.beltState == BeltState.COUNTDOWN_1
+        val countdown1Since = if (isCountdown1) seen.countdown1Since ?: at else null
+        val isOutsideCountdown = seen.phase !in COUNTDOWN_TO_1
+        val isHeld = at - (countdown1Since ?: at) > COUNTDOWN_STEP_LIMIT
+        val isCooldown = isCountdown1 && (isOutsideCountdown || isHeld)
+        return TreadmillState(
+            status = status,
+            propertyValues = seen.propertyValues,
+            phase = Phase.at(status, seen.phase, isCooldown),
+            requestedSpeed = seen.requestedSpeed?.takeIf { keepsRequestedSpeed(status) },
+            countdown1Since = countdown1Since,
+            isStale = false,
+            workoutState = seen.workoutState.after(seen.status, status, at),
+        )
+    }
+
+    /** This state after a property poll that returned [propertyValues]. */
+    fun after(propertyValues: PropertyValues): TreadmillState = copy(
+        propertyValues = propertyValues,
+        workoutState = workoutState.after(propertyValues, status),
+    )
+}
+
+/** The countdown always reaches 1 from 2; countdown 1 reached any other way is the cooldown. */
+private val COUNTDOWN_TO_1 = setOf(Phase.Countdown(2), Phase.Countdown(1))
+
+/**
+ * A countdown step lasts a second; the cooldown holds the step for minutes, should it ever
+ * follow countdown 2.
+ */
+private val COUNTDOWN_STEP_LIMIT = 3.seconds
+
+/** Only while the belt runs in manual mode and the remote doesn't change the speed. */
+private fun keepsRequestedSpeed(status: Status): Boolean =
+    status.canTakeSpeed && !isRemoteChangingSpeed(status)
+
+private fun isRemoteChangingSpeed(status: Status): Boolean = status.remoteKey in REMOTE_SPEED_KEYS
+
+/** MODE switches a running belt to auto mode, where the user's position sets the speed. */
+private val REMOTE_SPEED_KEYS = setOf(RemoteKey.UP, RemoteKey.DOWN, RemoteKey.MODE)
+
+/** What the belt is doing: its [BeltState], told apart further where one status can't. */
+sealed interface Phase {
+    /** Soft powered off. */
+    data object Standby : Phase
+
+    data object Ready : Phase
+
+    /** The countdown before the belt starts: 3, 2, 1, 0, then [Running]. */
+    data class Countdown(val numberOfSecondsToStart: Int) : Phase
+
+    data object Running : Phase
+
+    /**
+     * Slowing down after a stop. The status doesn't say: the belt keeps running while it slows,
+     * so this follows the stop key ([RemoteKey.STOP], from the remote or the toggle) until the
+     * belt no longer runs.
+     */
+    data object RampingDown : Phase
+
+    data object Stopped : Phase
+
+    /**
+     * The cooldown after a long workout, which looks like a held [BeltState.COUNTDOWN_1]: one not
+     * reached from [BeltState.COUNTDOWN_2], or held longer than a countdown step.
+     */
+    data object Cooldown : Phase
+
+    /** The safety pin is out. */
+    data object SafetyPinOut : Phase
+
+    /** The belt calibrates ([Mode.CALIBRATION]); only a calibration stop ends it. */
+    data object Calibrating : Phase
+
+    /** The child lock is on ([Mode.CHILD_LOCK]): the remote and the toggle are ignored. */
+    data object ChildLocked : Phase
+
+    /** A belt state the app doesn't expect. */
+    data class Unknown(val beltState: BeltState) : Phase
+
+    companion object {
+        /**
+         * The phase at [status], after [previous]; [isCooldown] if countdown 1 is the cooldown. The
+         * cooldown wins over standby mode, so nothing offers to power on the treadmill during it.
+         */
+        fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase {
+            val isRunning = status.beltState == BeltState.RUNNING
+            val isStopping = previous == RampingDown || status.remoteKey == RemoteKey.STOP
+            return when {
+                isCooldown -> Cooldown
+                status.mode == Mode.STANDBY -> Standby
+                status.mode == Mode.CALIBRATION -> Calibrating
+                status.mode == Mode.CHILD_LOCK -> ChildLocked
+                isRunning && isStopping -> RampingDown
+                else -> of(status.beltState)
+            }
+        }
+
+        private fun of(beltState: BeltState): Phase = when (beltState) {
+            BeltState.READY -> Ready
+
+            BeltState.COUNTDOWN_3 -> Countdown(numberOfSecondsToStart = 3)
+
+            BeltState.COUNTDOWN_2 -> Countdown(numberOfSecondsToStart = 2)
+
+            BeltState.COUNTDOWN_1 -> Countdown(numberOfSecondsToStart = 1)
+
+            BeltState.COUNTDOWN_0 -> Countdown(numberOfSecondsToStart = 0)
+
+            BeltState.RUNNING -> Running
+
+            BeltState.STOPPED -> Stopped
+
+            BeltState.STANDBY -> Standby
+
+            BeltState.SAFETY_PIN_OUT -> SafetyPinOut
+
+            BeltState.PAUSED, BeltState.SLEEP, BeltState.OTHER, BeltState.UNKNOWN ->
+                Unknown(beltState)
+        }
+    }
+}
