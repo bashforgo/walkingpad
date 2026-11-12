@@ -7,25 +7,35 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.association.InitScreen
+import dev.bashforgo.walkingpad.app.health.connect.HEALTH_CONNECT_PERMISSIONS
+import dev.bashforgo.walkingpad.app.health.connect.HealthConnectWriter
 import dev.bashforgo.walkingpad.app.navigation.Destinations
 
 /**
- * Connects each time the app comes to the foreground, once Bluetooth is granted; granted
- * permissions return at once. Without notifications the service still runs; only its
- * notification is hidden.
+ * Connects each time the app comes to the foreground, once Bluetooth is granted, then asks for
+ * Health Connect; granted permissions return at once. Without notifications the service still
+ * runs; only its notification is hidden. Without Health Connect, nothing is written there; with
+ * it, what waits is written at once.
  */
 @Composable
 fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewModel()) {
     val mainUiState = viewModel.uiState.collectAsStateWithLifecycle().value
+    val healthConnectPermissions =
+        rememberLauncherForActivityResult(
+            PermissionController.createRequestPermissionResultContract(),
+            HealthConnectWriter::updatePermissions,
+        )
     val permissions =
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions(),
         ) { grants ->
             if (grants[Manifest.permission.BLUETOOTH_CONNECT] ?: false) viewModel.connect()
+            healthConnectPermissions.launch(HEALTH_CONNECT_PERMISSIONS)
         }
     if (mainUiState is MainUiState.Associated) {
         LifecycleStartEffect(Unit) {

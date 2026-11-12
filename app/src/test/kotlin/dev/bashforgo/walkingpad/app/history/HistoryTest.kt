@@ -2,8 +2,6 @@
 
 package dev.bashforgo.walkingpad.app.history
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import dev.bashforgo.walkingpad.app.history.HistoryDatabase
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
@@ -22,7 +20,6 @@ import dev.bashforgo.walkingpad.lib.testing.readyIdleFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf
 import java.time.ZoneOffset
-import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -275,13 +272,6 @@ class HistoryTest {
             return this
         }
     }
-}
-
-private fun inMemoryQueries(): HistoryQueries {
-    val properties = Properties().apply { setProperty("foreign_keys", "true") }
-    val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, properties)
-    HistoryDatabase.Schema.create(driver)
-    return historyDatabase(driver).historyQueries
 }
 
 private val COUNTDOWN = listOf(

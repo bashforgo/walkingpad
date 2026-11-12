@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.link
+package dev.bashforgo.walkingpad.app
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,8 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import dev.bashforgo.walkingpad.app.MainActivity
-import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
@@ -52,7 +51,7 @@ private const val ACTION_START = "dev.bashforgo.walkingpad.app.action.START"
 private const val ACTION_STOP = "dev.bashforgo.walkingpad.app.action.STOP"
 
 /**
- * Shows [Treadmill]'s state in Android notifications: the link notification, [LinkService]'s
+ * Shows [Treadmill]'s state in Android notifications: the link notification, [MainService]'s
  * foreground one, and the error notification. Creates their channels, then calls
  * [startForeground] with the link notification, before [Treadmill] runs.
  */

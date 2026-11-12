@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.app.ui
 
 import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.link.LinkState
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 
 /** The text for [linkState] in the UI and the notification. */
 fun linkDescription(resources: Resources, linkState: LinkState): String = when (linkState) {

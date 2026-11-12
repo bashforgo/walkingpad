@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.link.LinkState
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**

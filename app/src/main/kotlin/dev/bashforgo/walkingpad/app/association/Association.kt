@@ -10,7 +10,7 @@ import android.content.Intent
 import android.content.IntentSender
 import android.os.ParcelUuid
 import androidx.startup.Initializer
-import dev.bashforgo.walkingpad.app.link.LinkService
+import dev.bashforgo.walkingpad.app.MainService
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.lib.WALKINGPAD_SERVICE
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -23,7 +23,7 @@ private val logger = KotlinLogging.logger {}
 
 /**
  * The `CompanionDeviceManager` association with the treadmill, process-wide like [Treadmill], so
- * the screens and [LinkService] share one [macAddress].
+ * the screens and [MainService] share one [macAddress].
  *
  * shortcut: read from the system once per process, so an association dropped outside the app
  * (system settings, adb) shows only after a restart; listen to the system if that ever matters.
@@ -84,7 +84,7 @@ object Association {
 
     /** Disconnects and drops every association: back to pairing. */
     fun disassociate(context: Context) {
-        context.stopService(Intent(context, LinkService::class.java))
+        context.stopService(Intent(context, MainService::class.java))
         val companionDeviceManager = context.companionDeviceManager()
         companionDeviceManager.myAssociations.forEach { associationInfo ->
             companionDeviceManager.disassociate(associationInfo.id)

@@ -1,0 +1,203 @@
+@file:OptIn(TestOnly::class)
+
+package dev.bashforgo.walkingpad.app.health.connect
+
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.SpeedRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.testing.FakeHealthConnectClient
+import androidx.health.connect.client.time.TimeRangeFilter
+import dev.bashforgo.walkingpad.app.history.inMemoryQueries
+import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Energy
+import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.statusOf
+import java.time.ZoneOffset
+import kotlin.reflect.KClass
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlin.time.toJavaInstant
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+
+class HealthConnectWriterTest {
+    private val start = Instant.parse("2026-11-09T08:00:00Z")
+    private val zoneOffset = ZoneOffset.ofHours(1)
+
+    /** Captured: running at 4.0 km/h in manual mode. */
+    private val walking = statusOf(statusFrame)
+
+    private val queries = inMemoryQueries()
+    private val client = FakeHealthConnectClient()
+
+    @Test
+    fun writesTheSessionWithItsTotals() = runTest {
+        val workoutId = startedWorkout()
+        updatedWorkout(workoutId, calories = Energy(42.0))
+
+        writeWorkouts(client, queries)
+
+        val session = records(ExerciseSessionRecord::class).single()
+        assertEquals(start.toJavaInstant(), session.startTime)
+        assertEquals((start + 10.minutes).toJavaInstant(), session.endTime)
+        assertEquals(zoneOffset, session.startZoneOffset)
+        assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, session.exerciseType)
+        assertEquals(1000L, records(StepsRecord::class).single().count)
+        assertEquals(700.0, records(DistanceRecord::class).single().distance.inMeters)
+        assertEquals(
+            42.0,
+            records(ActiveCaloriesBurnedRecord::class).single().energy.inKilocalories,
+        )
+    }
+
+    @Test
+    fun writesTheSpeedOfTheSnapshotsInsideTheSession() = runTest {
+        val workoutId = startedWorkout()
+        snapshot(workoutId, start + 1.seconds, Speed(4.0))
+        snapshot(workoutId, start + 5.minutes, Speed(5.5))
+        updatedWorkout(workoutId)
+        snapshot(workoutId, start + 11.minutes, Speed(0.0))
+
+        writeWorkouts(client, queries)
+
+        val samples = records(SpeedRecord::class).single().samples
+        assertEquals(listOf(4.0, 5.5), samples.map { sample -> sample.speed.inKilometersPerHour })
+    }
+
+    @Test
+    fun replacesAChangedWorkoutsRecords() = runTest {
+        val workoutId = startedWorkout()
+        writeWorkouts(client, queries)
+        updatedWorkout(workoutId)
+
+        writeWorkouts(client, queries)
+
+        assertEquals(1, records(ExerciseSessionRecord::class).size)
+        assertEquals(1000L, records(StepsRecord::class).single().count)
+    }
+
+    @Test
+    fun writesAWorkoutOnlyAfterItChanges() = runTest {
+        val workoutId = startedWorkout()
+        writeWorkouts(client, queries)
+        assertTrue(queries.workoutsToWrite().executeAsList().isEmpty())
+
+        queries.endWorkout(workoutId)
+
+        assertEquals(workoutId, queries.workoutsToWrite().executeAsList().single().id)
+    }
+
+    @Test
+    fun leavesOutStepsAndCaloriesUntilThereAreAny() = runTest {
+        startedWorkout(numberOfSteps = 0u)
+
+        writeWorkouts(client, queries)
+
+        assertEquals(1, records(ExerciseSessionRecord::class).size)
+        assertTrue(records(StepsRecord::class).isEmpty())
+        assertTrue(records(ActiveCaloriesBurnedRecord::class).isEmpty())
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun writesWhatsLeftOnceThePermissionsAreGranted() = runTest {
+        startedWorkout()
+        val arePermissionsGranted = MutableStateFlow(false)
+        val writing = launch { writeChanges(client, queries, arePermissionsGranted) }
+        runCurrent()
+        assertTrue(records(ExerciseSessionRecord::class).isEmpty())
+
+        arePermissionsGranted.value = true
+        runCurrent()
+
+        assertEquals(1, records(ExerciseSessionRecord::class).size)
+        writing.cancel()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun writesChangesAtMostEveryInterval() = runTest {
+        val workoutId = startedWorkout()
+        val writing = launch { writeChanges(client, queries, MutableStateFlow(true)) }
+        runCurrent()
+        assertEquals(100L, records(StepsRecord::class).single().count)
+
+        updatedWorkout(workoutId)
+        advanceTimeBy(HEALTH_CONNECT_WRITE_INTERVAL - 1.seconds)
+        assertEquals(100L, records(StepsRecord::class).single().count)
+        advanceTimeBy(2.seconds)
+        assertEquals(1000L, records(StepsRecord::class).single().count)
+        writing.cancel()
+    }
+
+    @Test
+    fun writesNoRecordBeforeTheTimeCounterRises() {
+        startedWorkout(lastCountedAt = start)
+        val workout = queries.workouts().executeAsList().single()
+
+        assertTrue(healthConnectRecords(workout, emptyList()).isEmpty())
+    }
+
+    private fun startedWorkout(
+        numberOfSteps: UInt = 100u,
+        lastCountedAt: Instant = start + 1.minutes,
+    ): Long = queries.insertLiveWorkout(
+        clientRecordId = Uuid.random(),
+        startedAt = start,
+        zoneOffset = zoneOffset,
+        lastCountedAt = lastCountedAt,
+        time = 1.minutes,
+        distance = Distance(70u),
+        numberOfSteps = numberOfSteps,
+        calories = null,
+        recordId = null,
+    ).executeAsOne()
+
+    private fun updatedWorkout(workoutId: Long, calories: Energy? = null) {
+        queries.updateWorkout(
+            lastCountedAt = start + 10.minutes,
+            time = 10.minutes,
+            distance = Distance(700u),
+            numberOfSteps = 1000u,
+            calories = calories,
+            recordId = null,
+            id = workoutId,
+        )
+    }
+
+    private fun snapshot(workoutId: Long, at: Instant, speed: Speed) {
+        queries.insertSnapshot(
+            workoutId = workoutId,
+            at = at,
+            beltState = walking.beltState,
+            speed = speed,
+            mode = walking.mode,
+            errorCode = walking.errorCode,
+            time = walking.time,
+            distance = walking.distance,
+            numberOfSteps = walking.numberOfSteps,
+            voltage = null,
+            electricCurrent = null,
+        )
+    }
+
+    private suspend fun <T : Record> records(recordType: KClass<T>): List<T> {
+        val allTime = TimeRangeFilter.after(Instant.DISTANT_PAST.toJavaInstant())
+        return client.readRecords(ReadRecordsRequest(recordType, allTime)).records
+    }
+}

@@ -73,10 +73,13 @@ dependencies {
     runtimeOnly(libs.slf4j.api)
     runtimeOnly(libs.logback.android)
     implementation(libs.sqldelight.android.driver)
+    implementation(libs.sqldelight.coroutines.extensions)
+    implementation(libs.health.connect.client)
     // Android unit tests run on JUnit 4; without the KMP plugin, kotlin-test needs it named.
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqldelight.sqlite.driver)
+    testImplementation(libs.health.connect.testing)
 }
 
 sqldelight {
@@ -84,6 +87,9 @@ sqldelight {
         create("HistoryDatabase") {
             packageName = "dev.bashforgo.walkingpad.app.history"
             dialect(libs.sqldelight.sqlite.dialect)
+            // Every released schema, as <version>.db, so `check` verifies each .sqm migration.
+            schemaOutputDirectory = file("src/main/sqldelight/databases")
+            verifyMigrations = true
         }
     }
 }

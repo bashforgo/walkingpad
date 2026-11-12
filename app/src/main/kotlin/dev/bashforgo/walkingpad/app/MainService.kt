@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.link
+package dev.bashforgo.walkingpad.app
 
 import android.content.pm.ServiceInfo
 import androidx.lifecycle.Lifecycle
@@ -6,6 +6,8 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import dev.bashforgo.walkingpad.app.association.Association
+import dev.bashforgo.walkingpad.app.health.connect.HealthConnectWriter
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -23,11 +25,12 @@ import kotlinx.coroutines.launch
 private val logger = KotlinLogging.logger {}
 
 /**
- * Runs [Treadmill] in the foreground, so the link survives the screen going off and the app going
- * to the background; [Notifier] shows its state. Started when the app comes to the foreground, it
- * stops itself as [stopAfter] says.
+ * The app's foreground service, a thin layer that keeps the process up for the parts doing the
+ * work: [Treadmill] keeps the link, [Notifier] shows its state, [HealthConnectWriter] gets written
+ * before it stops. Started when the app comes to the foreground, it stops itself as [stopAfter]
+ * says.
  */
-class LinkService : LifecycleService() {
+class MainService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
         val notifier = Notifier(this) { id, notification ->
@@ -41,7 +44,7 @@ class LinkService : LifecycleService() {
         }
         lifecycleScope.launch {
             Treadmill.run(macAddress)
-            stopSelf()
+            stop()
         }
         lifecycleScope.launch { notifier.run() }
         lifecycleScope.launch {
@@ -51,9 +54,19 @@ class LinkService : LifecycleService() {
                     if (stopDelay == null) return@collectLatest
                     delay(stopDelay)
                     logger.info { "Stopping: app hidden and no workout" }
-                    stopSelf()
+                    stop()
                 }
         }
+    }
+
+    /**
+     * Writes to Health Connect first, while still in the foreground: once stopped, with the app
+     * hidden, the process gets frozen. The history may store the workout's end only after that
+     * write; the end changes nothing Health Connect gets, so it waits for the next write.
+     */
+    private suspend fun stop() {
+        HealthConnectWriter.writeNow()
+        stopSelf()
     }
 
     private fun isAppVisible(): Flow<Boolean> =
@@ -62,11 +75,11 @@ class LinkService : LifecycleService() {
         }
 }
 
-/** How long [LinkService] keeps trying with the app hidden and the link down. */
+/** How long [MainService] keeps trying with the app hidden and the link down. */
 internal val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
 
 /**
- * When [LinkService] stops: null while it keeps running, else after the returned delay. It runs
+ * When [MainService] stops: null while it keeps running, else after the returned delay. It runs
  * while the app is visible or [treadmillState]'s last status isn't [Status.isIdle] (a pause
  * counts as busy). With the app hidden and [linkState] not up, it stops after
  * [HIDDEN_RECONNECT_TIMEOUT], as the treadmill may have lost power.

@@ -1,0 +1,3 @@
+-- Health Connect: every stored workout counts as not yet written.
+ALTER TABLE workout ADD COLUMN clientRecordVersion INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE workout ADD COLUMN writtenClientRecordVersion INTEGER;

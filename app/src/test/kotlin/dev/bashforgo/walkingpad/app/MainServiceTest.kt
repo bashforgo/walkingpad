@@ -1,5 +1,6 @@
-package dev.bashforgo.walkingpad.app.link
+package dev.bashforgo.walkingpad.app
 
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -14,7 +15,7 @@ import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
-class LinkServiceTest {
+class MainServiceTest {
     private val idle = Status(
         beltState = BeltState.READY,
         speed = Speed(0.0),

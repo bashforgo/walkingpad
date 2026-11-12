@@ -1,6 +1,6 @@
 # app
 
-The Android app. `Treadmill` owns all talk with the treadmill; `LinkService` keeps it running in
+The Android app. `Treadmill` owns all talk with the treadmill; `MainService` keeps it running in
 the foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function
 of the statuses (`TreadmillState.after`), with no FSM library.
 
@@ -14,7 +14,7 @@ press's target speed (`treadmillUiState`), and every branch below is picked from
 ```mermaid
 flowchart TD
     main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
-    main -->|"Associated (starts LinkService)"| treadmillScreen["TreadmillScreen"]
+    main -->|"Associated (starts MainService)"| treadmillScreen["TreadmillScreen"]
     main -->|"Associated(linkState, canOpenSettings)"| linkBar["Destinations' LinkBar, above the back stack: LinkIndicator, settings or close"]
     treadmillScreen -->|"settings button (not on Error); back"| settings["SettingsScreen"]
     settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]

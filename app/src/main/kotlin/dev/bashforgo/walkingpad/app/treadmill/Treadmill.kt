@@ -1,10 +1,9 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.MainService
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.treadmillStateChanges
 import dev.bashforgo.walkingpad.app.history.writeHistory
-import dev.bashforgo.walkingpad.app.link.LinkService
-import dev.bashforgo.walkingpad.app.link.LinkState
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
@@ -66,7 +65,7 @@ private val logger = KotlinLogging.logger {}
 /**
  * The associated treadmill, the only one talking to it: [run] keeps it connected and polled, and
  * every request goes through here. Its state is process-wide and outlives the link and the
- * [LinkService] that runs it, so what was last seen stays known.
+ * [MainService] that runs it, so what was last seen stays known.
  */
 object Treadmill {
     /** What the link is doing, [LinkState.Stopped] while [run] isn't running. */

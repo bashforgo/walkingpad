@@ -1,0 +1,161 @@
+package dev.bashforgo.walkingpad.app.health.connect
+
+import android.content.Context
+import android.os.RemoteException
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.SpeedRecord
+import androidx.health.connect.client.records.StepsRecord
+import androidx.lifecycle.ProcessLifecycleInitializer
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.startup.Initializer
+import app.cash.sqldelight.coroutines.asFlow
+import dev.bashforgo.walkingpad.app.history.History
+import dev.bashforgo.walkingpad.app.history.HistoryInitializer
+import dev.bashforgo.walkingpad.app.history.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.Workout
+import io.github.oshai.kotlinlogging.KotlinLogging
+import java.io.IOException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private val logger = KotlinLogging.logger {}
+
+/**
+ * Exports [History] to Health Connect for as long as the process lives, started at process start
+ * by [HealthConnectInitializer], while all [HEALTH_CONNECT_PERMISSIONS] are granted: what's left
+ * from earlier at once, then every workout change.
+ */
+object HealthConnectWriter {
+    /** Set once by [start], at process start. */
+    private lateinit var client: HealthConnectClient
+
+    /**
+     * Whether all [HEALTH_CONNECT_PERMISSIONS] are granted: checked at [start], then told by
+     * [updatePermissions]. Revoking one kills the process, as for runtime permissions, so it never
+     * turns false while running.
+     */
+    private val arePermissionsGranted = MutableStateFlow(false)
+
+    /** Takes the gate's request's [grantedPermissions]: once all are granted, writing starts. */
+    fun updatePermissions(grantedPermissions: Set<String>) {
+        arePermissionsGranted.value = grantedPermissions.containsAll(HEALTH_CONNECT_PERMISSIONS)
+    }
+
+    /**
+     * Writes what's left on [dispatcher] now, while all permissions are granted: before the process
+     * may get frozen. Alongside a write under way, it writes the same versions again; harmless.
+     */
+    suspend fun writeNow(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+        if (arePermissionsGranted.value) {
+            withContext(dispatcher) { writeWorkouts(client, History.queries) }
+        }
+    }
+
+    /** Writes on [dispatcher], as the database calls block. */
+    internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+        client = HealthConnectClient.getOrCreate(context)
+        ProcessLifecycleOwner.get().lifecycleScope.launch(dispatcher) {
+            val grantedPermissions = client.permissionController.getGrantedPermissions()
+            updatePermissions(grantedPermissions)
+            writeChanges(client, History.queries, arePermissionsGranted)
+        }
+    }
+}
+
+/**
+ * While [arePermissionsGranted], writes the workouts to write at once, then at their changes, at
+ * most every [HEALTH_CONNECT_WRITE_INTERVAL]: the latest change waits out the interval.
+ */
+internal suspend fun writeChanges(
+    client: HealthConnectClient,
+    queries: HistoryQueries,
+    arePermissionsGranted: Flow<Boolean>,
+) {
+    arePermissionsGranted.collectLatest { areGranted ->
+        if (areGranted) {
+            queries.workoutsToWrite().asFlow().conflate().collect {
+                writeWorkouts(client, queries)
+                delay(HEALTH_CONNECT_WRITE_INTERVAL)
+            }
+        }
+    }
+}
+
+/**
+ * Health Connect limits writes per period and per day, foreground and background, and publishes
+ * no numbers (developer.android.com/health-and-fitness/health-connect/rate-limiting). shortcut: a
+ * minute is a guess that keeps a 2 h workout at 120 writes; measure if it's ever limited.
+ */
+internal val HEALTH_CONNECT_WRITE_INTERVAL: Duration = 1.minutes
+
+/** What [writeWorkouts] writes. */
+internal val HEALTH_CONNECT_PERMISSIONS: Set<String> = setOf(
+    ExerciseSessionRecord::class,
+    StepsRecord::class,
+    DistanceRecord::class,
+    ActiveCaloriesBurnedRecord::class,
+    SpeedRecord::class,
+).map(HealthPermission::getWritePermission).toSet()
+
+/**
+ * Writes every workout changed since its last write, each with its snapshots. A failure is logged;
+ * the workouts it left stay to write next time.
+ */
+internal suspend fun writeWorkouts(client: HealthConnectClient, queries: HistoryQueries) {
+    try {
+        queries.workoutsToWrite().executeAsList().forEach { workout ->
+            writeWorkout(client, queries, workout)
+        }
+    } catch (cause: RemoteException) {
+        logger.error(cause) { "Health Connect write failed" }
+    } catch (cause: IOException) {
+        logger.error(cause) { "Health Connect write failed" }
+    } catch (cause: SecurityException) {
+        logger.error(cause) { "Health Connect write failed" }
+    }
+}
+
+/**
+ * Marked as written at the version read, so a change made meanwhile stays to write. No
+ * transaction: Health Connect can't join one, and holding one over its call blocks the history.
+ */
+private suspend fun writeWorkout(
+    client: HealthConnectClient,
+    queries: HistoryQueries,
+    workout: Workout,
+) {
+    val snapshots = queries.snapshotsOf(workout.id).executeAsList()
+    val records = healthConnectRecords(workout, snapshots)
+    if (records.isNotEmpty()) client.insertRecords(records)
+    queries.markWritten(workout.clientRecordVersion, workout.id)
+    logger.info {
+        "Workout ${workout.id} written to Health Connect: ${records.size} records, " +
+            "version ${workout.clientRecordVersion}"
+    }
+}
+
+/**
+ * Starts [HealthConnectWriter] at process start, through `androidx.startup` (see the manifest),
+ * once [History] is open.
+ */
+class HealthConnectInitializer : Initializer<HealthConnectWriter> {
+    override fun create(context: Context): HealthConnectWriter =
+        HealthConnectWriter.apply { start(context) }
+
+    override fun dependencies(): List<Class<out Initializer<*>>> =
+        listOf(HistoryInitializer::class.java, ProcessLifecycleInitializer::class.java)
+}

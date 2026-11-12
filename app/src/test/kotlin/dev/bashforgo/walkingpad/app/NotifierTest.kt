@@ -1,5 +1,6 @@
-package dev.bashforgo.walkingpad.app.link
+package dev.bashforgo.walkingpad.app
 
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.BeltState

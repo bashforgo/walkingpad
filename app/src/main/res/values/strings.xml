@@ -129,4 +129,7 @@
     <string name="link_phase_child_locked">Child lock on</string>
     <!-- %1$s: the belt state's code name. -->
     <string name="link_phase_unknown">Unexpected belt state %1$s</string>
+
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_text">WalkingPad writes your treadmill workouts to Health Connect: each session with its steps, distance, calories and speed. It reads nothing from Health Connect, and it has no internet access, so nothing it records leaves your phone.</string>
 </resources>

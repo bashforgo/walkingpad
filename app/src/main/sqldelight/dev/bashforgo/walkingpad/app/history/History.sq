@@ -40,6 +40,10 @@ CREATE TABLE workout (
     -- The treadmill's key for it, the dedup key against stored workouts; null until polled.
     recordId INTEGER AS Instant UNIQUE,
     isEnded INTEGER AS kotlin.Boolean NOT NULL,
+    -- Health Connect's clientRecordVersion: raised by every change, so a newer write wins.
+    clientRecordVersion INTEGER NOT NULL DEFAULT 0,
+    -- The clientRecordVersion last written to Health Connect; null until then.
+    writtenClientRecordVersion INTEGER,
     CHECK (source = 'LIVE' OR isEnded = 1)
 );
 
@@ -85,11 +89,19 @@ RETURNING id;
 updateWorkout:
 UPDATE workout
 SET lastCountedAt = :lastCountedAt, time = :time, distance = :distance,
-    numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId
+    numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId,
+    clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
 
 endWorkout:
-UPDATE workout SET isEnded = 1 WHERE id = ?;
+UPDATE workout SET isEnded = 1, clientRecordVersion = clientRecordVersion + 1 WHERE id = ?;
+
+-- What Health Connect doesn't have yet.
+workoutsToWrite:
+SELECT * FROM workout WHERE writtenClientRecordVersion IS NOT clientRecordVersion ORDER BY id;
+
+markWritten:
+UPDATE workout SET writtenClientRecordVersion = :clientRecordVersion WHERE id = :id;
 
 openWorkout:
 SELECT * FROM workout WHERE isEnded = 0;

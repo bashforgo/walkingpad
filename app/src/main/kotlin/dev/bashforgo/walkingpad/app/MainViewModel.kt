@@ -7,8 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.association.Association
 import dev.bashforgo.walkingpad.app.association.isLocationEnabled
 import dev.bashforgo.walkingpad.app.association.locationEnabledChanges
-import dev.bashforgo.walkingpad.app.link.LinkService
-import dev.bashforgo.walkingpad.app.link.LinkState
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import kotlinx.coroutines.flow.SharingStarted
@@ -50,7 +49,7 @@ class MainViewModel(private val application: Application) : AndroidViewModel(app
         )
 
     fun connect() {
-        application.startForegroundService(Intent(application, LinkService::class.java))
+        application.startForegroundService(Intent(application, MainService::class.java))
     }
 }
 

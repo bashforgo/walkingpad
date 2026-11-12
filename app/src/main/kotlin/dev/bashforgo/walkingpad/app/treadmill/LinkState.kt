@@ -1,6 +1,4 @@
-package dev.bashforgo.walkingpad.app.link
-
-import dev.bashforgo.walkingpad.app.treadmill.Treadmill
+package dev.bashforgo.walkingpad.app.treadmill
 
 /** What [Treadmill]'s link is doing. */
 sealed interface LinkState {

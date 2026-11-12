@@ -23,6 +23,9 @@ navigation3 = "1.2.1"
 serialization = "1.12.0"
 startup = "1.2.0"
 sqldelight = "2.4.1"
+# Alpha: connect-testing, the only source of FakeHealthConnectClient, requires 1.2.0-alpha05 or later.
+health-connect = "1.2.0-alpha06"
+health-connect-testing = "1.0.0-alpha04"
 
 [libraries]
 kable-core = { module = "com.juul.kable:kable-core", version.ref = "kable" }
@@ -50,7 +53,10 @@ slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-android = { module = "com.github.tony19:logback-android", version.ref = "logback-android" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
 sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
-sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
+sqldelight-sqlite-driver ={ module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+health-connect-client = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
+health-connect-testing = { module = "androidx.health.connect:connect-testing", version.ref = "health-connect-testing" }
 # Not 3.38: its window functions come back as String.
 sqldelight-sqlite-dialect = { module = "app.cash.sqldelight:sqlite-3-35-dialect", version.ref = "sqldelight" }
 
