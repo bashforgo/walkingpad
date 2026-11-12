@@ -33,9 +33,9 @@ flowchart TD
     lastSeen --> treadmillView{"TreadmillView"}
     live --> treadmillView
     treadmillView -->|"errorCode ≠ NONE, over all below"| error["Error: ErrorCodeNotice, nothing else"]
-    treadmillView -->|"Phase.Standby"| standby["Standby: SoleActionButton, hold to power on"]
-    treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleActionButton, hold to unlock"]
-    treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleActionButton, tap to stop"]
+    treadmillView -->|"Phase.Standby"| standby["Standby: SoleLongPressButton, hold to power on"]
+    treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleLongPressButton, hold to unlock"]
+    treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleTapButton, tap to stop"]
     treadmillView -->|"any other phase"| normal["Normal: Readouts, SpeedButtons, StartStopButton"]
     normal --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]

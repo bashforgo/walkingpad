@@ -17,7 +17,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
-import dev.bashforgo.walkingpad.app.ui.SoleActionButton
+import dev.bashforgo.walkingpad.app.ui.SoleLongPressButton
+import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewNormal
 import dev.bashforgo.walkingpad.app.ui.previewStatus
@@ -77,20 +78,20 @@ private fun TreadmillContent(
         when (treadmillView) {
             null -> Unit
 
-            TreadmillView.Standby -> SoleActionButton(
+            TreadmillView.Standby -> SoleLongPressButton(
                 stringResource(R.string.treadmill_hold_to_power_on),
+                stringResource(R.string.treadmill_power_on),
                 enabled = isLive,
+                onPowerOn,
                 Modifier.weight(1f).fillMaxWidth(),
-                onLongPress = onPowerOn,
-                onLongPressLabel = stringResource(R.string.treadmill_power_on),
             )
 
-            TreadmillView.ChildLocked -> SoleActionButton(
+            TreadmillView.ChildLocked -> SoleLongPressButton(
                 stringResource(R.string.treadmill_hold_to_unlock),
+                stringResource(R.string.treadmill_turn_off_child_lock),
                 enabled = isLive,
+                onTurnOffChildLock,
                 Modifier.weight(1f).fillMaxWidth(),
-                onLongPress = onTurnOffChildLock,
-                onLongPressLabel = stringResource(R.string.treadmill_turn_off_child_lock),
             )
 
             is TreadmillView.Error -> ErrorCodeNotice(
@@ -99,11 +100,11 @@ private fun TreadmillContent(
             )
 
             // A tap, as for any stop of a running belt.
-            TreadmillView.Calibrating -> SoleActionButton(
+            TreadmillView.Calibrating -> SoleTapButton(
                 stringResource(R.string.treadmill_stop_calibration),
                 enabled = isLive,
+                onStopCalibration,
                 Modifier.weight(1f).fillMaxWidth(),
-                onTap = onStopCalibration,
             )
 
             is TreadmillView.Normal -> {

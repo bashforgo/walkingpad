@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.MainUiState
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.mainUiState
-import dev.bashforgo.walkingpad.app.ui.SoleActionButton
+import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /** First run, or no association: one action that pairs the treadmill. */
@@ -50,11 +50,11 @@ private fun InitContent(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        SoleActionButton(
+        SoleTapButton(
             stringResource(R.string.init_pair),
             enabled = true,
+            onPair,
             Modifier.align(Alignment.Center),
-            onTap = onPair,
         )
         if (!mainUiState.isLocationEnabled) {
             Text(

@@ -41,7 +41,12 @@ private object Above : PopupPositionProvider {
 @Composable
 private fun PopupAbovePreview() = Theme {
     Surface(modifier = Modifier.padding(top = 80.dp).size(240.dp), shape = CircleShape) {
-        SoleActionButton(stringResource(R.string.treadmill_hold_to_power_on), enabled = true)
+        SoleLongPressButton(
+            stringResource(R.string.treadmill_hold_to_power_on),
+            stringResource(R.string.treadmill_power_on),
+            enabled = true,
+            onLongPress = {},
+        )
         PopupAbove(Modifier.padding(bottom = 8.dp)) {
             SelectedSpeed(previewStatus.speed, UnitSystem.METRIC)
         }
