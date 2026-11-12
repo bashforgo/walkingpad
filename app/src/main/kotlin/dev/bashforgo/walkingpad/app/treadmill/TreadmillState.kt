@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /**
- * What the treadmill is doing, folded from what it sends ([after]) and kept while the link is
+ * What the treadmill is doing, folded from what it sends ([next]) and kept while the link is
  * down. [status] and [propertyValues] are the latest, each null until the first; a property the
  * treadmill left out of the latest reply is missing. [phase] is null until the first status;
  * [requestedSpeed] is the last speed the app sent, while the belt still follows it.
@@ -34,15 +34,23 @@ data class TreadmillState(
     val unitSystem: UnitSystem
         get() = propertyValues?.get(Property.UNIT_SYSTEM) ?: UnitSystem.METRIC
 
+    /** The state next after [input]. */
+    fun next(input: TreadmillInput): TreadmillState = when (input) {
+        is TreadmillInput.StatusReceived -> afterStatus(input.status, input.at)
+        is TreadmillInput.PropertiesPolled -> afterPropertyValues(input.propertyValues)
+        TreadmillInput.LinkChanged -> afterLinkChange()
+        is TreadmillInput.SpeedRequested -> copy(requestedSpeed = input.speed)
+    }
+
     /**
      * This state after the link changed. Nothing from before it holds once the next status comes:
      * the belt may have stopped and started again unseen. Until then, it stays to show.
      */
-    fun afterLinkChange(): TreadmillState =
+    private fun afterLinkChange(): TreadmillState =
         copy(isStale = true, workoutState = workoutState.afterLinkChange())
 
     /** This state after [status], received at [at]. */
-    fun after(status: Status, at: Instant): TreadmillState {
+    private fun afterStatus(status: Status, at: Instant): TreadmillState {
         val seen = if (isStale) {
             TreadmillState(propertyValues = propertyValues, workoutState = workoutState)
         } else {
@@ -65,7 +73,7 @@ data class TreadmillState(
     }
 
     /** This state after a property poll that returned [propertyValues]. */
-    fun after(propertyValues: PropertyValues): TreadmillState = copy(
+    private fun afterPropertyValues(propertyValues: PropertyValues): TreadmillState = copy(
         propertyValues = propertyValues,
         workoutState = workoutState.after(propertyValues, status),
     )

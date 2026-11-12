@@ -37,6 +37,6 @@ suspend fun Treadmill.setMode(mode: Mode): Reply<Status> =
 
 /** Sends [speed], kept within [limits], and keeps it as [TreadmillState.requestedSpeed]. */
 suspend fun Treadmill.setSpeed(speed: Speed, limits: Limits): Reply<Unit> {
-    updateState { treadmillState -> treadmillState.copy(requestedSpeed = speed) }
+    fold(TreadmillInput.SpeedRequested(speed))
     return request("Set speed to $speed") { connection -> connection.setSpeed(speed, limits) }
 }

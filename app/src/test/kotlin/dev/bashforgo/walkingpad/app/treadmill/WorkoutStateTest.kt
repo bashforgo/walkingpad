@@ -486,8 +486,9 @@ class WorkoutStateTest {
 
         val workoutState: WorkoutState get() = treadmillState.workoutState
 
-        fun status(status: Status, after: Duration = 1.seconds) =
-            step(after) { treadmillState -> treadmillState.after(status, at) }
+        fun status(status: Status, after: Duration = 1.seconds) = step(after) { treadmillState ->
+            treadmillState.received(status, at)
+        }
 
         /** The steps 3, 2, 1, 0 with [counters]' counters; the first answers the toggle. */
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
@@ -516,13 +517,14 @@ class WorkoutStateTest {
                     Property.CALORIES to rawValueOf(Property.CALORIES, value)
                 },
             )
-            state.after(propertyValuesOf(*values.toTypedArray()))
+            state.polled(propertyValuesOf(*values.toTypedArray()))
         }
 
-        fun poll(vararg frames: ByteArray) =
-            step(Duration.ZERO) { state -> state.after(propertyValuesOf(*frames)) }
+        fun poll(vararg frames: ByteArray) = step(Duration.ZERO) { state ->
+            state.polled(propertyValuesOf(*frames))
+        }
 
-        fun linkChange() = step(Duration.ZERO, TreadmillState::afterLinkChange)
+        fun linkChange() = step(Duration.ZERO, TreadmillState::linkChanged)
 
         fun workout(): Workout = assertIs<Workout>(workoutState.workout)
 

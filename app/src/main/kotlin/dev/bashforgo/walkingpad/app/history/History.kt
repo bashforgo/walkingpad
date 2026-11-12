@@ -1,6 +1,9 @@
 package dev.bashforgo.walkingpad.app.history
 
 import android.content.Context
+import androidx.lifecycle.ProcessLifecycleInitializer
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.startup.Initializer
 import app.cash.sqldelight.ColumnAdapter
@@ -23,21 +26,25 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
 
 /**
  * The stored history: every workout, and the treadmill's status at its changes, process-wide like
- * [Treadmill]. Opened at process start by [HistoryInitializer], before any service writes to it.
+ * [Treadmill]. Started at process start by [HistoryInitializer], before [Treadmill] first reads its
+ * open workout from it.
  */
 object History {
-    /** Set once by [open], at process start. */
+    /** Set once by [start], at process start. */
     private lateinit var database: HistoryDatabase
 
     val queries: HistoryQueries get() = database.historyQueries
 
-    /** Opens the database and continues its open workout, if any, in [Treadmill]'s state. */
-    internal fun open(context: Context) {
+    /** Opens the database, then writes [Treadmill]'s transitions into it on [dispatcher]. */
+    internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
         val callback = object : AndroidSqliteDriver.Callback(schema) {
             override fun onConfigure(db: SupportSQLiteDatabase) {
@@ -46,8 +53,9 @@ object History {
         }
         val driver = AndroidSqliteDriver(schema, context, DATABASE_NAME, callback = callback)
         database = historyDatabase(driver)
-        val workoutState = restoredWorkoutState(queries)
-        Treadmill.updateState { treadmillState -> treadmillState.copy(workoutState = workoutState) }
+        ProcessLifecycleOwner.get().lifecycleScope.launch(dispatcher) {
+            writeTransitions(queries, Treadmill.transitions)
+        }
     }
 }
 
@@ -135,9 +143,10 @@ private fun <T : Any, S> columnAdapter(
     override fun encode(value: T): S = toDatabase(value)
 }
 
-/** Opens [History] at process start, through `androidx.startup` (see the manifest). */
+/** Starts [History] at process start, through `androidx.startup` (see the manifest). */
 class HistoryInitializer : Initializer<History> {
-    override fun create(context: Context): History = History.apply { open(context) }
+    override fun create(context: Context): History = History.apply { start(context) }
 
-    override fun dependencies(): List<Class<out Initializer<*>>> = emptyList()
+    override fun dependencies(): List<Class<out Initializer<*>>> =
+        listOf(ProcessLifecycleInitializer::class.java)
 }

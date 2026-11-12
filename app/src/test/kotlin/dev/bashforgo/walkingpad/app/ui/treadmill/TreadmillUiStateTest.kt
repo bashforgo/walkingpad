@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -179,5 +180,5 @@ class TreadmillUiStateTest {
     )
 
     private fun phaseAt(status: Status): Phase? =
-        TreadmillState().after(status, Instant.parse("2026-11-03T08:00:00Z")).phase
+        TreadmillState().received(status, Instant.parse("2026-11-03T08:00:00Z")).phase
 }

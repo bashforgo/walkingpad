@@ -4,7 +4,9 @@ package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Snapshot
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.poll
@@ -29,13 +31,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 
 class HistoryTest {
     private val start = Instant.parse("2026-11-03T08:00:00Z")
@@ -99,30 +94,14 @@ class HistoryTest {
         assertEquals(listOf(SNAPSHOT_INTERVAL, SNAPSHOT_INTERVAL), spacings)
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun writesSnapshotsWhilePausedThroughTheStateFlow() = runTest {
+    fun writesASnapshotOnlyForAStatusReceived() {
         val replay = startedWalk()
-        val states = MutableStateFlow(replay.treadmillState)
-        val statuses = MutableSharedFlow<Status>(extraBufferCapacity = 1)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            treadmillStateChanges(states, statuses).collect { change ->
-                writeHistory(queries, change.previous, change.current, replay.at, zoneOffset)
-            }
-        }
+        val numberOfSnapshots = snapshotsOfOnlyWorkout().size
 
-        repeat(30) {
-            replay.at += 1.seconds
-            val status = stopped(60.seconds)
-            states.update { treadmillState -> treadmillState.after(status, replay.at) }
-            statuses.emit(status)
-        }
+        replay.poll(recordId, after = SNAPSHOT_INTERVAL)
 
-        val pausedSnapshots = snapshotsOfOnlyWorkout().filter { snapshot ->
-            snapshot.beltState == BeltState.READY
-        }
-        val spacings = pausedSnapshots.zipWithNext { snapshot, next -> next.at - snapshot.at }
-        assertEquals(listOf(SNAPSHOT_INTERVAL, SNAPSHOT_INTERVAL), spacings)
+        assertEquals(numberOfSnapshots, snapshotsOfOnlyWorkout().size)
     }
 
     @Test
@@ -240,8 +219,10 @@ class HistoryTest {
     ) {
         val startedAt: Instant get() = workout().startedAt
 
-        fun status(status: Status, after: Duration = 1.seconds) =
-            step(after) { treadmillState -> treadmillState.after(status, at) }
+        fun status(status: Status, after: Duration = 1.seconds): Replay {
+            at += after
+            return fold(TreadmillInput.StatusReceived(status, at))
+        }
 
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
             replay.status(counters.copy(beltState = beltState, speed = Speed(0.0)))
@@ -255,20 +236,22 @@ class HistoryTest {
                 .fold(this) { replay, time -> replay.status(running(time)) }
         }
 
-        fun poll(recordId: Instant) = step(Duration.ZERO) { state ->
+        fun poll(recordId: Instant, after: Duration = Duration.ZERO): Replay {
+            at += after
             val value = rawValueOf(Property.RECORD_ID, recordId.epochSeconds.toUInt())
-            state.after(propertyValuesOf(Property.RECORD_ID to value))
+            val propertyValues = propertyValuesOf(Property.RECORD_ID to value)
+            return fold(TreadmillInput.PropertiesPolled(propertyValues))
         }
 
-        fun linkChange() = step(Duration.ZERO, TreadmillState::afterLinkChange)
+        fun linkChange() = fold(TreadmillInput.LinkChanged)
 
         fun workout(): Workout = assertIs<Workout>(treadmillState.workoutState.workout)
 
-        private fun step(after: Duration, transform: (TreadmillState) -> TreadmillState): Replay {
-            at += after
+        /** Folds [input] and writes the transition, as Treadmill and History do. */
+        private fun fold(input: TreadmillInput): Replay {
             val previous = treadmillState
-            treadmillState = transform(treadmillState)
-            writeHistory(queries, previous, treadmillState, at, zoneOffset)
+            treadmillState = previous.next(input)
+            writeHistory(queries, TreadmillTransition(input, previous, treadmillState), zoneOffset)
             return this
         }
     }

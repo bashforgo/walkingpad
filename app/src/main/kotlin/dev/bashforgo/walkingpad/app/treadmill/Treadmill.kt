@@ -2,8 +2,7 @@ package dev.bashforgo.walkingpad.app.treadmill
 
 import dev.bashforgo.walkingpad.app.MainService
 import dev.bashforgo.walkingpad.app.history.History
-import dev.bashforgo.walkingpad.app.history.treadmillStateChanges
-import dev.bashforgo.walkingpad.app.history.writeHistory
+import dev.bashforgo.walkingpad.app.history.restoredWorkoutState
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
@@ -22,18 +21,14 @@ import dev.bashforgo.walkingpad.lib.status
 import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
 import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import io.github.oshai.kotlinlogging.KotlinLogging
-import java.time.ZoneId
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaInstant
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -49,14 +44,13 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
@@ -86,7 +80,6 @@ object Treadmill {
     /** Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. */
     suspend fun run(macAddress: String): Unit = coroutineScope {
         val logging = launch { logStateChanges() }
-        val historyWriting = launch { writeHistoryChanges() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
             linkStates(walkingPad.link())
@@ -94,10 +87,9 @@ object Treadmill {
                 .collect { linkState -> mutableLinkState.value = linkState }
         } finally {
             walkingPad.close()
-            mutableState.update(TreadmillState::afterLinkChange)
+            fold(TreadmillInput.LinkChanged)
             mutableLinkState.value = LinkState.Stopped
             logging.cancel()
-            historyWriting.cancel()
         }
     }
 
@@ -111,8 +103,20 @@ object Treadmill {
         immediateDeviceInfoRequests.tryEmit(Unit)
     }
 
-    internal fun updateState(transform: (TreadmillState) -> TreadmillState) {
-        mutableState.update(transform)
+    /**
+     * Every transition of [state], in the order folded, also one that changed nothing. One
+     * collector at a time; they wait while none collects.
+     */
+    internal val transitions: Flow<TreadmillTransition> = transitionQueue.receiveAsFlow()
+
+    /** Folds [input] into [state] and queues the transition. Every change to the state does. */
+    internal fun fold(input: TreadmillInput) {
+        synchronized(stateLock) {
+            val previous = mutableState.value
+            val transition = TreadmillTransition(input, previous, previous.next(input))
+            mutableState.value = transition.current
+            transitionQueue.trySend(transition)
+        }
     }
 
     /** A reply's status goes into the state like a polled one. */
@@ -120,7 +124,7 @@ object Treadmill {
         action: String,
         send: suspend (Connection) -> Reply<Status>,
     ): Reply<Status> =
-        request(action, send).also { reply -> if (reply is Reply.Received) observe(reply.value) }
+        request(action, send).also { reply -> if (reply is Reply.Received) receive(reply.value) }
 
     /** With the link down, the same reply a connection gives once it has ended. */
     internal suspend fun <T> request(
@@ -137,7 +141,19 @@ object Treadmill {
 
 private val mutableLinkState = MutableStateFlow<LinkState>(LinkState.Stopped)
 
-private val mutableState = MutableStateFlow(TreadmillState())
+/**
+ * Starts with the workout the history holds open, if any, so a restart continues it; on a first
+ * run, or with none open, without. Read at its first use, not when this file loads: [poll] loads
+ * it too.
+ */
+private val mutableState by lazy {
+    MutableStateFlow(TreadmillState(workoutState = restoredWorkoutState(History.queries)))
+}
+
+/** Held for each fold, so a transition's previous state is the one it folded. */
+private val stateLock = Any()
+
+private val transitionQueue = Channel<TreadmillTransition>(Channel.UNLIMITED)
 
 private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
 
@@ -150,19 +166,11 @@ private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCap
 private val mutableConnection = MutableStateFlow<Connection?>(null)
 
 /**
- * Every status received, also one the state flow drops as equal to the last: a pause's are all
- * alike. Dropped while the history is busy; the next one comes within a poll.
+ * Folds in [status], polled or a reply, at the time it came. Every status goes through here, so
+ * none that carries a key is missed.
  */
-private val observedStatuses =
-    MutableSharedFlow<Status>(
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
-
-/** Every status goes through here, polled or a reply, so none that carries a key is missed. */
-private fun observe(status: Status) {
-    mutableState.update { treadmillState -> treadmillState.after(status, Clock.System.now()) }
-    observedStatuses.tryEmit(status)
+private fun receive(status: Status) {
+    Treadmill.fold(TreadmillInput.StatusReceived(status, Clock.System.now()))
 }
 
 /**
@@ -193,27 +201,8 @@ private suspend fun logStateChanges(): Unit = coroutineScope {
 }
 
 /**
- * Writes every state change to [History] on [dispatcher], in the phone's time and zone, and checks
- * at every status received whether a snapshot is due, also while the state stays the same.
- *
- * shortcut: the state flow conflates, so a state replaced within a moment can go unwritten. Each
- * write follows from the two states it compares, so that loses at most the snapshot of a change
- * undone within the moment; write where it's folded if that ever matters.
- */
-private suspend fun writeHistoryChanges(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
-    treadmillStateChanges(mutableState, observedStatuses)
-        .onEach { change ->
-            val at = Clock.System.now()
-            val zoneOffset = ZoneId.systemDefault().rules.getOffset(at.toJavaInstant())
-            writeHistory(History.queries, change.previous, change.current, at, zoneOffset)
-        }
-        .flowOn(dispatcher)
-        .collect()
-}
-
-/**
  * shortcut: the state flow conflates, so an unknown phase replaced within a moment can go
- * unlogged; log in observe() if one ever must not.
+ * unlogged; log in receive() if one ever must not.
  */
 private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
     mutableState
@@ -267,7 +256,7 @@ private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLatest { link ->
-    mutableState.update(TreadmillState::afterLinkChange)
+    Treadmill.fold(TreadmillInput.LinkChanged)
     when (link) {
         Link.Connecting -> emit(LinkState.Connecting)
 
@@ -282,13 +271,13 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
             }
             val statuses =
                 poll(STATUS_POLL_INTERVAL, connection::status)
-                    .onEach(::observe)
+                    .onEach(::receive)
                     .shareIn(this, SharingStarted.Eagerly)
             launch { syncDeviceInfo(connection, statuses) }
             launch { syncLimitsAtStarts(connection, statuses) }
             poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
                 .collect { propertyValues ->
-                    mutableState.update { treadmillState -> treadmillState.after(propertyValues) }
+                    Treadmill.fold(TreadmillInput.PropertiesPolled(propertyValues))
                 }
         }
     }

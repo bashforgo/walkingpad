@@ -2,7 +2,8 @@ package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.withRightSteps
@@ -10,58 +11,49 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.Status
 import io.github.oshai.kotlinlogging.KotlinLogging
+import java.time.ZoneId
 import java.time.ZoneOffset
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.runningFold
 
 private val logger = KotlinLogging.logger {}
 
-/** The treadmill's state, [current], right after [previous]: one step to write. */
-internal data class TreadmillStateChange(val previous: TreadmillState, val current: TreadmillState)
-
-/**
- * Every change of [states], and its value again at each of [statuses]: a state flow drops a
- * value equal to the last, so a pause's alike statuses would bring no snapshot. The first is the
- * state at collection, after itself.
- */
-internal fun treadmillStateChanges(
-    states: StateFlow<TreadmillState>,
-    statuses: Flow<Status>,
-): Flow<TreadmillStateChange> = merge(states, statuses.map { states.value })
-    .runningFold<TreadmillState, TreadmillStateChange?>(null) { change, treadmillState ->
-        TreadmillStateChange(change?.current ?: treadmillState, treadmillState)
+/** Writes every one of [transitions] to [queries], in the phone's time zone at the time. */
+internal suspend fun writeTransitions(
+    queries: HistoryQueries,
+    transitions: Flow<TreadmillTransition>,
+) {
+    transitions.collect { transition ->
+        val now = Clock.System.now().toJavaInstant()
+        val zoneOffset = ZoneId.systemDefault().rules.getOffset(now)
+        writeHistory(queries, transition, zoneOffset)
     }
-    .filterNotNull()
+}
 
 /**
- * Writes what [current], the treadmill's state right after [previous], adds to the history, at
- * [at] in [zoneOffset], in one transaction: its workout, and a snapshot of its status when
- * [shouldWriteSnapshot]. Every write follows from the two states alone, so it also holds across a
- * restart.
+ * Writes what [transition] adds to the history, in [zoneOffset], in one transaction: its workout,
+ * and, for a status received, a snapshot of it when [shouldWriteSnapshot]. Every write follows from
+ * the transition alone, so it also holds across a restart.
  */
 internal fun writeHistory(
     queries: HistoryQueries,
-    previous: TreadmillState,
-    current: TreadmillState,
-    at: Instant,
+    transition: TreadmillTransition,
     zoneOffset: ZoneOffset,
 ) = queries.transaction {
+    val previous = transition.previous
+    val current = transition.current
     val workoutId = writeWorkout(queries, previous.workoutState, current.workoutState, zoneOffset)
-    val status = current.status
-    if (current.isStale || status == null) return@transaction
+    val input = transition.input as? TreadmillInput.StatusReceived ?: return@transaction
     val previousStatus = if (previous.isStale) null else previous.status
-    val countedStatus = withRightSteps(previousStatus, status)
+    val countedStatus = withRightSteps(previousStatus, input.status)
     val lastSnapshot = queries.lastSnapshot().executeAsOneOrNull()
-    if (shouldWriteSnapshot(lastSnapshot, status, workoutId, at)) {
-        insertSnapshot(queries, countedStatus, current.propertyValues, workoutId, at)
+    if (shouldWriteSnapshot(lastSnapshot, input.status, workoutId, input.at)) {
+        insertSnapshot(queries, countedStatus, current.propertyValues, workoutId, input.at)
     }
 }
 

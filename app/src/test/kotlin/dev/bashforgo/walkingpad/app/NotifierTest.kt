@@ -2,6 +2,8 @@ package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.linkChanged
+import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -33,7 +35,7 @@ class NotifierTest {
     )
     private val running = ready.copy(beltState = BeltState.RUNNING, speed = Speed(3.5))
 
-    private fun seen(status: Status) = TreadmillState().after(status, at)
+    private fun seen(status: Status) = TreadmillState().received(status, at)
 
     @Test
     fun startsFromReadyInManual() {
@@ -68,7 +70,7 @@ class NotifierTest {
 
     @Test
     fun offersNothingWhileStale() {
-        assertNull(startStopAction(LinkState.Up, seen(running).afterLinkChange()))
+        assertNull(startStopAction(LinkState.Up, seen(running).linkChanged()))
     }
 
     @Test
@@ -88,7 +90,7 @@ class NotifierTest {
 
     @Test
     fun holdsTheWorkoutTimeWhileStale() {
-        assertFalse(isWorkoutTimeTicking(LinkState.Up, seen(running).afterLinkChange()))
+        assertFalse(isWorkoutTimeTicking(LinkState.Up, seen(running).linkChanged()))
     }
 
     @Test
@@ -127,7 +129,7 @@ class NotifierTest {
     @Test
     fun doesNotPromoteTheNotificationDuringTheCooldown() {
         val countdown1 = ready.copy(beltState = BeltState.COUNTDOWN_1)
-        val treadmillState = seen(countdown1).after(countdown1, at + 5.seconds)
+        val treadmillState = seen(countdown1).received(countdown1, at + 5.seconds)
 
         assertFalse(isPromoted(treadmillState))
     }

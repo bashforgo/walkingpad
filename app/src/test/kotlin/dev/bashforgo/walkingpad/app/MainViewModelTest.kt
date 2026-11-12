@@ -3,6 +3,8 @@ package dev.bashforgo.walkingpad.app
 import dev.bashforgo.walkingpad.app.association.isLocationEnabled
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.linkChanged
+import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -62,7 +64,7 @@ class MainViewModelTest {
     @Test
     fun hidesSettingsForTheLastSeenError() {
         val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
-        val staleState = treadmillStateOf(error).afterLinkChange()
+        val staleState = treadmillStateOf(error).linkChanged()
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, staleState)
 
@@ -70,7 +72,7 @@ class MainViewModelTest {
     }
 
     private fun treadmillStateOf(status: Status): TreadmillState =
-        TreadmillState().after(status, Instant.parse("2026-11-03T08:00:00Z"))
+        TreadmillState().received(status, Instant.parse("2026-11-03T08:00:00Z"))
 }
 
 private const val MAC_ADDRESS = "AA:BB:CC:DD:EE:FF"
