@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.LongPressButton
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**

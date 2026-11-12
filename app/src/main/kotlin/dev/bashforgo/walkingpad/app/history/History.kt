@@ -34,8 +34,8 @@ private val logger = KotlinLogging.logger {}
 
 /**
  * The stored history: every workout, and the treadmill's status at its changes, process-wide like
- * [Treadmill]. Started at process start by [HistoryInitializer], before [Treadmill] first reads its
- * open workout from it.
+ * [Treadmill]. Started at process start by [HistoryInitializer], which restores [Treadmill]'s open
+ * workout from it.
  */
 object History {
     /** Set once by [start], at process start. */
@@ -43,7 +43,10 @@ object History {
 
     val queries: HistoryQueries get() = database.historyQueries
 
-    /** Opens the database, then writes [Treadmill]'s transitions into it on [dispatcher]. */
+    /**
+     * Opens the database, restores [Treadmill]'s open workout from it, then writes [Treadmill]'s
+     * transitions into it on [dispatcher].
+     */
     internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
         val callback = object : AndroidSqliteDriver.Callback(schema) {
@@ -53,6 +56,7 @@ object History {
         }
         val driver = AndroidSqliteDriver(schema, context, DATABASE_NAME, callback = callback)
         database = historyDatabase(driver)
+        Treadmill.restore(restoredWorkoutState(queries))
         ProcessLifecycleOwner.get().lifecycleScope.launch(dispatcher) {
             writeTransitions(queries, Treadmill.transitions)
         }

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutClock
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Speed

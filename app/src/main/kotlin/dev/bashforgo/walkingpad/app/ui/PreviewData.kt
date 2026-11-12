@@ -7,7 +7,6 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
-import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState

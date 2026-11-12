@@ -80,6 +80,7 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.sqldelight.sqlite.driver)
     testImplementation(libs.health.connect.testing)
+    testImplementation(libs.konsist)
 }
 
 sqldelight {

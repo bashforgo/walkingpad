@@ -14,11 +14,11 @@ import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.start
 import dev.bashforgo.walkingpad.app.treadmill.stop
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.errorCodeText
 import dev.bashforgo.walkingpad.app.ui.linkDescription
 import dev.bashforgo.walkingpad.app.ui.phaseDescription
 import dev.bashforgo.walkingpad.app.ui.speedText
-import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Instant

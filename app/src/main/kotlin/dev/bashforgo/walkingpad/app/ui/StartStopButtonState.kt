@@ -1,9 +1,12 @@
-package dev.bashforgo.walkingpad.app.ui.treadmill
+package dev.bashforgo.walkingpad.app.ui
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.lib.model.Status
 
-/** What the start/stop button shows, and what a press on it does. */
+/**
+ * What the start/stop button shows, and what a press on it does; also the notification's Start or
+ * Stop action.
+ */
 sealed interface StartStopButtonState {
     data object Start : StartStopButtonState
 

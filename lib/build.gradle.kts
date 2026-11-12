@@ -47,6 +47,7 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
+        jvmTest.dependencies { implementation(libs.konsist) }
         // kotlin-logging needs an SLF4J backend at runtime; the library leaves it to the host.
         listOf(jvmTest, named("androidHostTest")).forEach { sourceSet ->
             sourceSet.dependencies { runtimeOnly(libs.logback.classic) }

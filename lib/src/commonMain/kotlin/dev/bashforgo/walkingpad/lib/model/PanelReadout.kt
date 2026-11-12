@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.lib.model
 
-import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -8,7 +7,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 private val logger = KotlinLogging.logger {}
 
 /**
- * A readout on the treadmill's console. [Property.PANEL] has one bit per readout, in the order
+ * A readout on the treadmill's console. `Property.PANEL` has one bit per readout, in the order
  * below. Another known order
  * swaps distance with speed and steps with calories; the firmware doesn't follow that.
  */

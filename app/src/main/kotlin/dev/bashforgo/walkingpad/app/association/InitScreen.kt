@@ -17,22 +17,23 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.bashforgo.walkingpad.app.MainUiState
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.mainUiState
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 
-/** First run, or no association: one action that pairs the treadmill. */
+/**
+ * First run, or no association: one action that pairs the treadmill, and a hint unless
+ * [isLocationEnabled], as the picker finds nothing then.
+ */
 @Composable
-fun InitScreen(mainUiState: MainUiState.NotAssociated, modifier: Modifier = Modifier) {
+fun InitScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current.applicationContext
 
     /** The association comes through the CompanionDeviceManager callback, not this result. */
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     InitContent(
-        mainUiState,
+        isLocationEnabled,
         onPair = {
             Association.associate(context) { intentSender ->
                 picker.launch(IntentSenderRequest.Builder(intentSender).build())
@@ -45,7 +46,7 @@ fun InitScreen(mainUiState: MainUiState.NotAssociated, modifier: Modifier = Modi
 /** [InitScreen] without its picker, so it previews. */
 @Composable
 private fun InitContent(
-    mainUiState: MainUiState.NotAssociated,
+    isLocationEnabled: Boolean,
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,7 +57,7 @@ private fun InitContent(
             onPair,
             Modifier.align(Alignment.Center),
         )
-        if (!mainUiState.isLocationEnabled) {
+        if (!isLocationEnabled) {
             Text(
                 stringResource(R.string.init_location_off),
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -70,11 +71,11 @@ private fun InitContent(
 @PreviewLightDark
 @Composable
 private fun InitScreenPreview() = Theme {
-    Surface { InitContent(MainUiState.NotAssociated(isLocationEnabled = true), onPair = {}) }
+    Surface { InitContent(isLocationEnabled = true, onPair = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun InitScreenLocationOffPreview() = Theme {
-    Surface { InitContent(MainUiState.NotAssociated(isLocationEnabled = false), onPair = {}) }
+    Surface { InitContent(isLocationEnabled = false, onPair = {}) }
 }

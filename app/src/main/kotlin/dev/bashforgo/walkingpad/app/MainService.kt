@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -28,7 +29,7 @@ private val logger = KotlinLogging.logger {}
  * The app's foreground service, a thin layer that keeps the process up for the parts doing the
  * work: [Treadmill] keeps the link, [Notifier] shows its state, [HealthConnectWriter] gets written
  * before it stops. Started when the app comes to the foreground, it stops itself as [stopAfter]
- * says.
+ * says, or once the treadmill is disassociated.
  */
 class MainService : LifecycleService() {
     override fun onCreate() {
@@ -47,6 +48,11 @@ class MainService : LifecycleService() {
             stop()
         }
         lifecycleScope.launch { notifier.run() }
+        lifecycleScope.launch {
+            Association.macAddress.first { currentMacAddress -> currentMacAddress == null }
+            logger.info { "Stopping: treadmill disassociated" }
+            stop()
+        }
         lifecycleScope.launch {
             combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
                 .distinctUntilChanged()

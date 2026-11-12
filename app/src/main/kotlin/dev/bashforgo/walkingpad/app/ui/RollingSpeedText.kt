@@ -52,5 +52,5 @@ fun RollingSpeedText(
 @PreviewLightDark
 @Composable
 private fun RollingSpeedTextPreview() = Theme {
-    Surface { RollingSpeedText(previewSettings.startupSpeed.speed, UnitSystem.METRIC) }
+    Surface { RollingSpeedText(previewStatus.speed, UnitSystem.METRIC) }
 }

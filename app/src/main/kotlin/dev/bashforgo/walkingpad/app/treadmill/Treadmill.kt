@@ -1,8 +1,5 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
-import dev.bashforgo.walkingpad.app.MainService
-import dev.bashforgo.walkingpad.app.history.History
-import dev.bashforgo.walkingpad.app.history.restoredWorkoutState
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
@@ -59,7 +56,7 @@ private val logger = KotlinLogging.logger {}
 /**
  * The associated treadmill, the only one talking to it: [run] keeps it connected and polled, and
  * every request goes through here. Its state is process-wide and outlives the link and the
- * [MainService] that runs it, so what was last seen stays known.
+ * service that runs it, so what was last seen stays known.
  */
 object Treadmill {
     /** What the link is doing, [LinkState.Stopped] while [run] isn't running. */
@@ -109,6 +106,17 @@ object Treadmill {
      */
     internal val transitions: Flow<TreadmillTransition> = transitionQueue.receiveAsFlow()
 
+    /**
+     * Starts [state] from [workoutState], the workout a restart continues. Once, at process start,
+     * before the first fold.
+     */
+    internal fun restore(workoutState: WorkoutState) {
+        synchronized(stateLock) {
+            check(mutableState.value == TreadmillState()) { "Restored after the first fold" }
+            mutableState.value = TreadmillState(workoutState = workoutState)
+        }
+    }
+
     /** Folds [input] into [state] and queues the transition. Every change to the state does. */
     internal fun fold(input: TreadmillInput) {
         synchronized(stateLock) {
@@ -141,14 +149,7 @@ object Treadmill {
 
 private val mutableLinkState = MutableStateFlow<LinkState>(LinkState.Stopped)
 
-/**
- * Starts with the workout the history holds open, if any, so a restart continues it; on a first
- * run, or with none open, without. Read at its first use, not when this file loads: [poll] loads
- * it too.
- */
-private val mutableState by lazy {
-    MutableStateFlow(TreadmillState(workoutState = restoredWorkoutState(History.queries)))
-}
+private val mutableState = MutableStateFlow(TreadmillState())
 
 /** Held for each fold, so a transition's previous state is the one it folded. */
 private val stateLock = Any()

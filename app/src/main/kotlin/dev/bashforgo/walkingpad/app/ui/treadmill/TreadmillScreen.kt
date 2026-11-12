@@ -19,6 +19,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.SoleLongPressButton
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewNormal
 import dev.bashforgo.walkingpad.app.ui.previewStatus

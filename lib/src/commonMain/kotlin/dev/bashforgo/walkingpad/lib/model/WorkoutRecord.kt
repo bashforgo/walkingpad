@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.lib.model
 
-import dev.bashforgo.walkingpad.lib.Property
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -8,7 +7,7 @@ import kotlin.time.Instant
 public data class WorkoutRecord(
     /**
      * When the workout started, on the treadmill's clock, which the last device info request set
-     * to UTC. The same as [Property.RECORD_ID] during the workout.
+     * to UTC. The same as `Property.RECORD_ID` during the workout.
      */
     val startedAt: Instant,
     val duration: Duration,

@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.linkChanged
 import dev.bashforgo.walkingpad.app.treadmill.received
-import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode

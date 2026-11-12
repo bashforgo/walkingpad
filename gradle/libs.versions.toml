@@ -26,6 +26,9 @@ sqldelight = "2.4.1"
 # Alpha: connect-testing, the only source of FakeHealthConnectClient, requires 1.2.0-alpha05 or later.
 health-connect = "1.2.0-alpha06"
 health-connect-testing = "1.0.0-alpha04"
+# Beta: 0.18.x lets a layer import a declared layer missing from its dependsOn, and has no
+# single-package layers.
+konsist = "1.0.0-beta.1"
 
 [libraries]
 kable-core = { module = "com.juul.kable:kable-core", version.ref = "kable" }
@@ -57,6 +60,7 @@ sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-ex
 sqldelight-sqlite-driver ={ module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 health-connect-client = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 health-connect-testing = { module = "androidx.health.connect:connect-testing", version.ref = "health-connect-testing" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 # Not 3.38: its window functions come back as String.
 sqldelight-sqlite-dialect = { module = "app.cash.sqldelight:sqlite-3-35-dialect", version.ref = "sqldelight" }
 

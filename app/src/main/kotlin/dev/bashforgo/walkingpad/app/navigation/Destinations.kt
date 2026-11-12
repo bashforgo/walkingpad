@@ -23,25 +23,26 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
-import dev.bashforgo.walkingpad.app.MainUiState
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
 
 /**
  * The back stack of [Destination]s, from the workout screen, with predictive back; shown once
- * the treadmill is associated, as [mainUiState] says. Each screen previews on its own. The link
- * bar stays above the back stack, out of the screens' transitions and of the predictive back
- * animation. Each screen is on a surface: a back gesture shows the one below it.
+ * the treadmill is associated. Each screen previews on its own. The link bar, showing
+ * [linkState], stays above the back stack, out of the screens' transitions and of the predictive
+ * back animation. Each screen is on a surface: a back gesture shows the one below it.
  */
 @Composable
-fun Destinations(mainUiState: MainUiState.Associated, modifier: Modifier = Modifier) {
+fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(Destination.Treadmill)
     Surface(modifier) {
         Column {
             DestinationsLinkBar(
-                mainUiState,
+                linkState,
+                canOpenSettings,
                 backStack.lastOrNull(),
                 onOpenSettings = { backStack.add(Destination.Settings) },
                 onClose = { backStack.removeLastOrNull() },
@@ -104,20 +105,21 @@ private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): 
 private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
- * The [LinkBar] for the link, with the action of the [top] destination: settings on the workout
- * screen unless [MainUiState.Associated.canOpenSettings] is off, close on the others.
+ * The [LinkBar] for [linkState], with the action of the [top] destination: settings on the
+ * workout screen if [canOpenSettings], close on the others.
  */
 @Composable
 private fun DestinationsLinkBar(
-    mainUiState: MainUiState.Associated,
+    linkState: LinkState,
+    canOpenSettings: Boolean,
     top: NavKey?,
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LinkBar(mainUiState.linkState, modifier) {
+    LinkBar(linkState, modifier) {
         when (top) {
-            Destination.Treadmill -> if (mainUiState.canOpenSettings) {
+            Destination.Treadmill -> if (canOpenSettings) {
                 IconButton(onClick = onOpenSettings) {
                     Icon(Icons.Filled.Settings, stringResource(R.string.treadmill_settings))
                 }

@@ -51,9 +51,13 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
     Scaffold(modifier) { padding ->
         when (mainUiState) {
             is MainUiState.NotAssociated ->
-                InitScreen(mainUiState, Modifier.padding(padding))
+                InitScreen(mainUiState.isLocationEnabled, Modifier.padding(padding))
 
-            is MainUiState.Associated -> Destinations(mainUiState, Modifier.padding(padding))
+            is MainUiState.Associated -> Destinations(
+                mainUiState.linkState,
+                mainUiState.canOpenSettings,
+                Modifier.padding(padding),
+            )
         }
     }
 }
