@@ -21,8 +21,6 @@ import dev.bashforgo.walkingpad.app.ui.speedText
 import dev.bashforgo.walkingpad.app.ui.treadmill.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
@@ -101,16 +99,14 @@ class Notifier(
     /** The status changes at every poll; the notification is reposted only when what shows does. */
     private suspend fun postLinkNotifications() {
         combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
-            val workoutTime = treadmillState.status?.time
-            val isTicking = isWorkoutTimeTicking(linkState, treadmillState)
             LinkNotification(
                 linkNotificationText(linkState, treadmillState),
                 startStopAction(linkState, treadmillState),
-                workoutTime?.let { Clock.System.now() - workoutTime }?.takeIf { isTicking },
+                chronometerBase(treadmillState),
                 isPromoted(treadmillState),
             )
         }
-            .distinctUntilChanged(::showsTheSame)
+            .distinctUntilChanged()
             .collect { linkNotification ->
                 notificationManager.notify(
                     LINK_NOTIFICATION_ID,
@@ -250,10 +246,7 @@ class Notifier(
     }
 }
 
-/**
- * What the link notification shows. [chronometerBase] is when the workout time was zero by the
- * phone's clock, while it ticks.
- */
+/** What the link notification shows. */
 internal data class LinkNotification(
     val text: String,
     val startStopAction: StartStopButtonState?,
@@ -262,22 +255,11 @@ internal data class LinkNotification(
 )
 
 /**
- * Whether [next] shows the same as [posted]. The chronometer ticks by the phone's clock, the
- * workout time by the treadmill's, so it counts as the same only until the two drift apart.
+ * Where the link notification's chronometer counts the workout time from: the
+ * [TreadmillState.workoutClock]'s zero, while it ticks.
  */
-internal fun showsTheSame(posted: LinkNotification, next: LinkNotification): Boolean {
-    /** None at the distant past: two match, and one never drifts close to a ticking one. */
-    val postedBase = posted.chronometerBase ?: Instant.DISTANT_PAST
-    val nextBase = next.chronometerBase ?: Instant.DISTANT_PAST
-    val isSameChronometer = (nextBase - postedBase).absoluteValue < MAX_CHRONOMETER_DRIFT
-    val isSameRest = posted.copy(chronometerBase = null) == next.copy(chronometerBase = null)
-    return isSameChronometer && isSameRest
-}
-
-/**
- * The workout time comes in whole seconds, a poll late: closer, and it would repost all the time.
- */
-private val MAX_CHRONOMETER_DRIFT = 2.seconds
+internal fun chronometerBase(treadmillState: TreadmillState): Instant? =
+    treadmillState.workoutClock?.zeroAt
 
 /**
  * Whether the link notification is promoted (a Live Update): only around a workout, while the belt
@@ -316,10 +298,3 @@ internal fun startStopAction(
 }
 
 private val START_STOP_ACTIONS = setOf(StartStopButtonState.Start, StartStopButtonState.Stop)
-
-/**
- * Whether the link notification's chronometer ticks the workout time: while the belt runs, the
- * link is up and the state is current.
- */
-internal fun isWorkoutTimeTicking(linkState: LinkState, treadmillState: TreadmillState): Boolean =
-    linkState == LinkState.Up && !treadmillState.isStale && treadmillState.phase == Phase.Running

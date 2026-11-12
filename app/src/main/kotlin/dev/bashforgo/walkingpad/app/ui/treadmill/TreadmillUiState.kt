@@ -49,6 +49,7 @@ sealed interface TreadmillUiState {
                     canChangeSpeed = isSpeedChangeable,
                     selectedSpeed = selectedSpeed,
                     unitSystem = treadmillState.unitSystem,
+                    workoutClock = treadmillState.workoutClock,
                 )
             }
             return if (treadmillState.isStale) LastSeen(treadmillView) else Live(treadmillView)

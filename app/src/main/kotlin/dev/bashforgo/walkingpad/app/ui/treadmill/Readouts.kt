@@ -33,11 +33,12 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
             speedText(resources, status.speed, unitSystem),
             style = MaterialTheme.typography.displayLarge,
         )
-        val time = status.time.toComponents { hours, minutes, seconds, _ ->
-            stringResource(R.string.treadmill_time, hours, minutes, seconds)
-        }
+        WorkoutTimeText(
+            status.time,
+            treadmillView.workoutClock,
+            style = MaterialTheme.typography.headlineSmall,
+        )
         listOf(
-            time,
             distanceText(resources, status.distance, unitSystem),
             stringResource(R.string.treadmill_steps, status.numberOfSteps),
             treadmillView.calories?.let { calories ->

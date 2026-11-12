@@ -254,6 +254,27 @@ class TreadmillStateTest {
         assertNull(requestedSpeedAfter(walking.copy(mode = Mode.AUTO)))
     }
 
+    @Test
+    fun ticksTheWorkoutTimeWhileRunning() {
+        val treadmillState = TreadmillState().received(walking, start)
+
+        assertEquals(WorkoutClock(start - walking.time), treadmillState.workoutClock)
+    }
+
+    @Test
+    fun holdsTheWorkoutTimeOnceTheStopKeyRampsDown() {
+        val treadmillState = TreadmillState()
+            .received(walking, start)
+            .received(walking.copy(remoteKey = RemoteKey.STOP), start + 1.seconds)
+
+        assertNull(treadmillState.workoutClock)
+    }
+
+    @Test
+    fun holdsTheWorkoutTimeAfterALinkChange() {
+        assertNull(TreadmillState().received(walking, start).linkChanged().workoutClock)
+    }
+
     /** One status a second, as polled. */
     private fun phases(vararg statuses: Status): List<Phase?> = statuses
         .withIndex()

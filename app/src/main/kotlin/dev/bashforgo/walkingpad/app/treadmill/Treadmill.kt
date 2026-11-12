@@ -347,7 +347,10 @@ private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.UNIT_SYSTEM,
 )
 
-/** Each poll waits for its reply first, so a status comes about every 400 ms. */
+/**
+ * Each poll waits for its reply first, a round trip of 170–200 ms, so a status comes about every
+ * 500 ms.
+ */
 private val STATUS_POLL_INTERVAL = 300.milliseconds
 
 private val PROPERTY_POLL_INTERVAL = 1.seconds

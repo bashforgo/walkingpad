@@ -80,45 +80,12 @@ class NotifierTest {
 
     @Test
     fun ticksTheWorkoutTimeWhileRunning() {
-        assertTrue(isWorkoutTimeTicking(LinkState.Up, seen(running)))
-    }
-
-    @Test
-    fun holdsTheWorkoutTimeWhenStopped() {
-        assertFalse(isWorkoutTimeTicking(LinkState.Up, seen(ready)))
+        assertEquals(at - running.time, chronometerBase(seen(running)))
     }
 
     @Test
     fun holdsTheWorkoutTimeWhileStale() {
-        assertFalse(isWorkoutTimeTicking(LinkState.Up, seen(running).linkChanged()))
-    }
-
-    @Test
-    fun keepsTheNotificationWhileTheChronometerKeepsUp() {
-        val posted = linkNotification(chronometerBase = at)
-
-        assertTrue(showsTheSame(posted, linkNotification(chronometerBase = at + 1.seconds)))
-    }
-
-    @Test
-    fun repostsTheNotificationOnceTheChronometerDrifts() {
-        val posted = linkNotification(chronometerBase = at)
-
-        assertFalse(showsTheSame(posted, linkNotification(chronometerBase = at - 2.seconds)))
-    }
-
-    @Test
-    fun keepsTheNotificationWithoutAChronometer() {
-        val posted = linkNotification(chronometerBase = null)
-
-        assertTrue(showsTheSame(posted, linkNotification(chronometerBase = null)))
-    }
-
-    @Test
-    fun repostsTheNotificationWhenTheChronometerStops() {
-        val posted = linkNotification(chronometerBase = at)
-
-        assertFalse(showsTheSame(posted, linkNotification(chronometerBase = null)))
+        assertNull(chronometerBase(seen(running).linkChanged()))
     }
 
     @Test
@@ -139,7 +106,4 @@ class NotifierTest {
         assertFalse(isPromoted(seen(ready.copy(mode = Mode.STANDBY))))
         assertFalse(isPromoted(TreadmillState()))
     }
-
-    private fun linkNotification(chronometerBase: Instant?) =
-        LinkNotification("Walking", StartStopButtonState.Stop, chronometerBase, isPromoted = true)
 }

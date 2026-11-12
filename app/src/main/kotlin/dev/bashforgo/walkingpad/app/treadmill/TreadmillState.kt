@@ -19,7 +19,8 @@ import kotlin.time.Instant
  * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
- * [workoutState] is folded from the same changes, and outlives staleness.
+ * [workoutState] is folded from the same changes, and outlives staleness. [workoutClock] ticks the
+ * workout time only while [Phase.Running] and current.
  */
 data class TreadmillState(
     val status: Status? = null,
@@ -29,6 +30,7 @@ data class TreadmillState(
     val countdown1Since: Instant? = null,
     val isStale: Boolean = true,
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
+    val workoutClock: WorkoutClock? = null,
 ) {
     /** The units the console shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
@@ -46,8 +48,11 @@ data class TreadmillState(
      * This state after the link changed. Nothing from before it holds once the next status comes:
      * the belt may have stopped and started again unseen. Until then, it stays to show.
      */
-    private fun afterLinkChange(): TreadmillState =
-        copy(isStale = true, workoutState = workoutState.afterLinkChange())
+    private fun afterLinkChange(): TreadmillState = copy(
+        isStale = true,
+        workoutState = workoutState.afterLinkChange(),
+        workoutClock = null,
+    )
 
     /** This state after [status], received at [at]. */
     private fun afterStatus(status: Status, at: Instant): TreadmillState {
@@ -61,14 +66,16 @@ data class TreadmillState(
         val isOutsideCountdown = seen.phase !in COUNTDOWN_TO_1
         val isHeld = at - (countdown1Since ?: at) > COUNTDOWN_STEP_LIMIT
         val isCooldown = isCountdown1 && (isOutsideCountdown || isHeld)
+        val phase = Phase.at(status, seen.phase, isCooldown)
         return TreadmillState(
             status = status,
             propertyValues = seen.propertyValues,
-            phase = Phase.at(status, seen.phase, isCooldown),
+            phase = phase,
             requestedSpeed = seen.requestedSpeed?.takeIf { keepsRequestedSpeed(status) },
             countdown1Since = countdown1Since,
             isStale = false,
             workoutState = seen.workoutState.after(seen.status, status, at),
+            workoutClock = WorkoutClock.at(status, at, phase, seen.workoutClock),
         )
     }
 

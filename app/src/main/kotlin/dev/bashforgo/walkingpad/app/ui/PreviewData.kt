@@ -48,6 +48,7 @@ internal val previewNormal = TreadmillView.Normal(
     canChangeSpeed = true,
     selectedSpeed = null,
     unitSystem = UnitSystem.METRIC,
+    workoutClock = null,
 )
 
 internal val previewSettings = SettingsUiState(
