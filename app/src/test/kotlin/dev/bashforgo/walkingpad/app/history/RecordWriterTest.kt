@@ -248,7 +248,7 @@ class RecordWriterTest {
         assertFalse(canSyncRecords(TreadmillState().received(idle, start), openWorkout))
     }
 
-    private fun onlyWorkout(): Workout = queries.workouts().executeAsList().single()
+    private fun onlyWorkout(): Workout = queries.workoutsNewestFirst().executeAsList().single()
 
     /** [actual] is within the drift estimate's error of [expected]. */
     private fun assertAbout(expected: Instant, actual: Instant) {

@@ -189,7 +189,7 @@ class HealthConnectWriterTest {
     @Test
     fun `writes no record before the duration counter rises`() {
         startedWorkout(lastCountedAt = start)
-        val workout = queries.workouts().executeAsList().single()
+        val workout = queries.workoutsNewestFirst().executeAsList().single()
 
         assertTrue(healthConnectRecords(workout, emptyList()).isEmpty())
     }

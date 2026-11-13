@@ -50,7 +50,7 @@ class HistoryTest {
     fun `writes a walk as one ended workout`() {
         startedWalk().status(idle)
 
-        val workout = queries.workouts().executeAsList().single()
+        val workout = queries.workoutsNewestFirst().executeAsList().single()
         assertEquals(60.seconds, workout.duration)
         assertEquals(recordId, workout.recordId)
         assertEquals(zoneOffset, workout.zoneOffset)
@@ -129,7 +129,7 @@ class HistoryTest {
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
 
-        assertEquals(60.seconds, queries.workouts().executeAsOne().duration)
+        assertEquals(60.seconds, queries.workoutsNewestFirst().executeAsOne().duration)
     }
 
     @Test
@@ -139,7 +139,7 @@ class HistoryTest {
             .status(running(10.minutes), after = 30.minutes)
             .poll(laterRecordId)
 
-        val (ended, workout) = queries.workouts().executeAsList()
+        val (workout, ended) = queries.workoutsNewestFirst().executeAsList()
         assertTrue(ended.isEnded)
         assertEquals(60.seconds, ended.duration)
         assertFalse(workout.isEnded)
@@ -170,7 +170,7 @@ class HistoryTest {
             .poll(recordId)
             .status(running(71.seconds))
 
-        val workout = queries.workouts().executeAsOne()
+        val workout = queries.workoutsNewestFirst().executeAsOne()
         assertEquals(71.seconds, workout.duration)
         assertFalse(workout.isEnded)
     }
@@ -199,7 +199,7 @@ class HistoryTest {
         .walk(to = 60.seconds)
 
     private fun snapshotsOfOnlyWorkout(): List<Snapshot> =
-        queries.snapshotsOf(queries.workouts().executeAsOne().id).executeAsList()
+        queries.snapshotsOf(queries.workoutsNewestFirst().executeAsOne().id).executeAsList()
 
     /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
     private fun running(duration: Duration): Status = walking.copy(
