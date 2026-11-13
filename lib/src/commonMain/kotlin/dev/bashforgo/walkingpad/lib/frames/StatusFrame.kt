@@ -21,7 +21,7 @@ internal val statusRequest: Request = request(STATUS_COMMAND_BYTE, byteArrayOf(0
 private const val INDEX_OF_BELT_STATE_BYTE = 2
 private const val INDEX_OF_SPEED_BYTE = 3
 private const val INDEX_OF_MODE_BYTE = 4
-private val INDEXES_OF_TIME_BYTES = 5..7
+private val INDEXES_OF_DURATION_BYTES = 5..7
 private val INDEXES_OF_DISTANCE_BYTES = 8..10
 private val INDEXES_OF_NUMBER_OF_STEPS_BYTES = 11..13
 private const val INDEX_OF_ERROR_CODE_BYTE = 15
@@ -36,7 +36,7 @@ internal fun parseStatus(frame: ByteArray): Status? = if (frame.command == STATU
         beltState = BeltState.fromByte(frame[INDEX_OF_BELT_STATE_BYTE]),
         speed = Speed.fromByte(frame[INDEX_OF_SPEED_BYTE]),
         mode = Mode.fromByte(frame[INDEX_OF_MODE_BYTE]),
-        time = Duration.fromBytes(frame.slice(INDEXES_OF_TIME_BYTES)),
+        duration = Duration.fromBytes(frame.slice(INDEXES_OF_DURATION_BYTES)),
         distance = Distance.fromBytes(frame.slice(INDEXES_OF_DISTANCE_BYTES)),
         numberOfSteps = UInt.fromBytes(frame.slice(INDEXES_OF_NUMBER_OF_STEPS_BYTES)),
         errorCode = ErrorCode.fromByte(frame[INDEX_OF_ERROR_CODE_BYTE]),

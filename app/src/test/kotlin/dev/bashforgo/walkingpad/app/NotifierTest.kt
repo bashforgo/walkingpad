@@ -27,7 +27,7 @@ class NotifierTest {
         beltState = BeltState.READY,
         speed = Speed(0.0),
         mode = Mode.MANUAL,
-        time = Duration.ZERO,
+        duration = Duration.ZERO,
         distance = Distance(0u),
         numberOfSteps = 0u,
         errorCode = ErrorCode.NONE,
@@ -79,12 +79,12 @@ class NotifierTest {
     }
 
     @Test
-    fun `ticks the workout time while running`() {
-        assertEquals(at - running.time, chronometerBase(seen(running)))
+    fun `ticks the workout duration while running`() {
+        assertEquals(at - running.duration, chronometerBase(seen(running)))
     }
 
     @Test
-    fun `holds the workout time while stale`() {
+    fun `holds the workout duration while stale`() {
         assertNull(chronometerBase(seen(running).linkChanged()))
     }
 

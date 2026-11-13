@@ -9,7 +9,7 @@ import kotlin.time.Clock
 
 /**
  * Asks the connected treadmill for its [DeviceInfo], only if its status, polled first, shows that
- * asking keeps the workout: the belt runs, or there is no workout to end (time, distance and
+ * asking keeps the workout: the belt runs, or there is no workout to end (duration, distance and
  * steps at 0). Otherwise it sends nothing and returns [Reply.NotSent]. See
  * [UncheckedConnection.deviceInfo]; keep the result.
  */

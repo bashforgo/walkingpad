@@ -26,8 +26,8 @@ sealed interface WorkoutState {
     fun afterLinkChange(): WorkoutState
 
     /**
-     * No workout on the counters. [idleRecordId] is the record ID meanwhile, the power-on value,
-     * so it's never taken for a workout's; null until polled.
+     * No workout on the counters. [idleRecordId] is the record ID meanwhile, most likely the
+     * power-on time, so it's never taken for a workout's; null until polled.
      */
     data class None(val idleRecordId: Instant?) : WorkoutState {
         override val workout: Workout? get() = null
@@ -60,7 +60,7 @@ sealed interface WorkoutState {
     data class Confirmed(override val workout: Workout, val idleRecordId: Instant?) :
         WorkoutState {
         /**
-         * Through [None] once the time drops or nothing is on the counters, where [status] may
+         * Through [None] once the duration drops or nothing is on the counters, where [status] may
          * start the next workout; else [workout] counted on.
          */
         override fun after(previousStatus: Status?, status: Status, at: Instant): WorkoutState {
@@ -82,7 +82,7 @@ sealed interface WorkoutState {
     }
 
     /**
-     * After a link change or a restart: the counters may be an unseen new walk's, whose time is
+     * After a link change or a restart: the counters may be an unseen new walk's, whose duration is
      * higher. Holds [workout] as last confirmed and [latest], the workout the counters show since,
      * until a record ID tells them apart.
      */
@@ -92,7 +92,7 @@ sealed interface WorkoutState {
         val numberOfPropertyPolls: Int,
     ) : WorkoutState {
         /**
-         * Through [None] once the time drops or nothing is on the counters, ending [workout] as
+         * Through [None] once the duration drops or nothing is on the counters, ending [workout] as
          * held, where [status] may start the next workout; else [latest] counted on.
          */
         override fun after(previousStatus: Status?, status: Status, at: Instant): WorkoutState {
@@ -144,35 +144,35 @@ sealed interface WorkoutState {
 
 /**
  * A workout as the treadmill counts it, from the belt's start to its counters' reset, pauses
- * included. [startedAt] and [lastCountedAt] (the end time: the last status where [time] rose)
+ * included. [startedAt] and [lastCountedAt] (the end time: the last status where [duration] rose)
  * are the phone's clock; [recordId], the treadmill's key for it, is the treadmill's, null until
  * polled. [calories] are best effort: null until the treadmill reports them, kept while it doesn't.
  */
 data class Workout(
     val startedAt: Instant,
     val recordId: Instant?,
-    val time: Duration,
+    val duration: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,
     val calories: Energy?,
     val lastCountedAt: Instant,
 ) {
-    /** Whether [status] ends this: its time dropped, or nothing is on the counters. */
-    fun hasEndedAt(status: Status): Boolean = status.time < time || !status.hasWorkout
+    /** Whether [status] ends this: its duration dropped, or nothing is on the counters. */
+    fun hasEndedAt(status: Status): Boolean = status.duration < duration || !status.hasWorkout
 
     /** This, counted on by [status] at [at]. */
     fun after(status: Status, at: Instant): Workout = copy(
-        time = status.time,
+        duration = status.duration,
         distance = status.distance,
         numberOfSteps = status.numberOfSteps,
-        lastCountedAt = if (status.time > time) at else lastCountedAt,
+        lastCountedAt = if (status.duration > duration) at else lastCountedAt,
     )
 
     /**
      * This, with [propertyValues]' record ID if later than both [recordId] and [idleRecordId]: the
-     * power-on value comes before any workout's and may be polled first, so the workout's replaces
+     * idle one comes before any workout's and may be polled first, so the workout's replaces
      * it, and it never comes back. And with its calories, unless it has another record ID: going to
-     * standby, the poll has the power-on one and calories 0 before the status zeroes.
+     * standby, the poll has the idle one and calories 0 before the status zeroes.
      */
     fun after(propertyValues: PropertyValues, idleRecordId: Instant?): Workout {
         val polledRecordId = propertyValues[Property.RECORD_ID]
@@ -189,19 +189,19 @@ data class Workout(
 
     /** This, counted on by [latest], the same walk seen later. */
     fun continuedBy(latest: Workout): Workout = copy(
-        time = latest.time,
+        duration = latest.duration,
         distance = latest.distance,
         numberOfSteps = latest.numberOfSteps,
         calories = latest.calories ?: calories,
-        lastCountedAt = if (latest.time > time) latest.lastCountedAt else lastCountedAt,
+        lastCountedAt = if (latest.duration > duration) latest.lastCountedAt else lastCountedAt,
     )
 
     companion object {
         /** The workout on the counters at [status], first seen at [at]. */
         fun fromStatus(status: Status, at: Instant): Workout = Workout(
-            startedAt = at - status.time,
+            startedAt = at - status.duration,
             recordId = null,
-            time = status.time,
+            duration = status.duration,
             distance = status.distance,
             numberOfSteps = status.numberOfSteps,
             calories = null,

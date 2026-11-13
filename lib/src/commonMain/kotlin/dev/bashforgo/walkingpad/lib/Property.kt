@@ -114,9 +114,9 @@ public open class Property<out T> internal constructor(
         public val SPEED: Property<Speed> =
             Property("SPEED", 0x0C, 1, decode = Speed::fromBytes)
 
-        /** Time in the current workout. */
-        public val TIME: Property<Duration> =
-            Property("TIME", 0x0D, 2, decode = Duration::fromBytes)
+        /** Duration of the current workout. */
+        public val DURATION: Property<Duration> =
+            Property("DURATION", 0x0D, 2, decode = Duration::fromBytes)
 
         /** Steps per minute. */
         public val CADENCE: Property<UInt> =
@@ -261,7 +261,7 @@ public open class Property<out T> internal constructor(
          */
         public val entries: List<Property<*>> = listOf(
             MODE, DISTANCE, PANEL, REMOTE_KEY, TARGET, TUTORIAL, MAX_WALKING_SPEED, INITIAL,
-            BELT_STATE, STEPS, CALORIES, SPEED, TIME, CADENCE, HEART_RATE, CHILD_LOCK,
+            BELT_STATE, STEPS, CALORIES, SPEED, DURATION, CADENCE, HEART_RATE, CHILD_LOCK,
             STARTUP_SPEED, SENSITIVITY, STARTUP_TYPE, ERROR_CODE, HANDRAIL, MCU_VERSION,
             UNIT_SYSTEM, MAX_SPEED, RECORD_ID, ASCENSION, VOLTAGE, ELECTRIC_CURRENT, BOOT_LOGO,
             NO_LOAD_STOP,

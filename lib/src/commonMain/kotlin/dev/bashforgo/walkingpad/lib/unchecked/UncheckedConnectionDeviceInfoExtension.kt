@@ -11,7 +11,7 @@ import kotlin.time.Clock
 
 /**
  * Asks the connected treadmill for its [DeviceInfo], whatever its status. This also sets its
- * clock to UTC, which ends the workout if the belt is stopped (time, distance and steps go to
+ * clock to UTC, which ends the workout if the belt is stopped (duration, distance and steps go to
  * 0), though it doesn't always. A running workout is kept. [Connection.deviceInfo] checks the
  * status first.
  */

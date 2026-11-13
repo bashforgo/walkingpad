@@ -18,7 +18,7 @@ import dev.bashforgo.walkingpad.app.ui.distanceText
 import dev.bashforgo.walkingpad.app.ui.previewNormal
 import dev.bashforgo.walkingpad.app.ui.speedText
 
-/** The workout of an awake treadmill: speed, time, distance, steps and calories. */
+/** The workout of an awake treadmill: speed, duration, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
     val status = treadmillView.status
@@ -33,8 +33,8 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
             speedText(resources, status.speed, unitSystem),
             style = MaterialTheme.typography.displayLarge,
         )
-        WorkoutTimeText(
-            status.time,
+        WorkoutDurationText(
+            status.duration,
             treadmillView.workoutClock,
             style = MaterialTheme.typography.headlineSmall,
         )

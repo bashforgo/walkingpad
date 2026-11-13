@@ -20,7 +20,7 @@ import kotlin.time.Instant
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
  * [workoutState] is folded from the same changes, and outlives staleness. [workoutClock] ticks the
- * workout time only while [Phase.Running] and current.
+ * duration only while [Phase.Running] and current.
  */
 data class TreadmillState(
     val status: Status? = null,

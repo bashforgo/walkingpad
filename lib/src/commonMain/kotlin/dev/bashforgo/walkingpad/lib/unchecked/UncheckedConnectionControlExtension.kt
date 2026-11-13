@@ -32,7 +32,7 @@ public suspend fun UncheckedConnection.setSpeed(speed: Speed): Reply<Unit> =
  * switches in any state, also with the safety pin out, but refuses [Mode.AUTO] while the handrail
  * is up ([Property.HANDRAIL]), as it does from the remote.
  * - [Mode.STANDBY] is the soft power-off. It stops a running belt and **clears the workout**
- *   (time, distance and steps).
+ *   (duration, distance and steps).
  * - [Mode.AUTO] and [Mode.MANUAL] wake the treadmill from standby to ready. A running belt keeps
  *   its speed.
  *

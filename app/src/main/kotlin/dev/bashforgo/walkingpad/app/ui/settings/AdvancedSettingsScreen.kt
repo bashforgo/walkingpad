@@ -176,7 +176,7 @@ private fun workoutStateLines(workoutState: WorkoutState): List<Pair<String, Any
 private fun workoutLines(prefix: String, workout: Workout?): List<Pair<String, Any?>> = listOf(
     "${prefix}startedAt" to workout?.startedAt,
     "${prefix}recordId" to workout?.recordId,
-    "${prefix}time" to workout?.time,
+    "${prefix}duration" to workout?.duration,
     "${prefix}distance" to workout?.distance,
     "${prefix}numberOfSteps" to workout?.numberOfSteps,
     "${prefix}calories" to workout?.calories,

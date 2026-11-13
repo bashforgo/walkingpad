@@ -159,7 +159,7 @@ class Notifier(
 
     /**
      * A promoted ongoing notification (a Live Update), so it shows on the always-on display, its
-     * status bar chip ticking the workout time from [chronometerBase] while it's given. Promotion
+     * status bar chip ticking the duration from [chronometerBase] while it's given. Promotion
      * needs a standard template: no custom views. Not promoted if [isPromoted] is false.
      */
     private fun linkNotification(
@@ -255,7 +255,7 @@ internal data class LinkNotification(
 )
 
 /**
- * Where the link notification's chronometer counts the workout time from: the
+ * Where the link notification's chronometer counts the duration from: the
  * [TreadmillState.workoutClock]'s zero, while it ticks.
  */
 internal fun chronometerBase(treadmillState: TreadmillState): Instant? =

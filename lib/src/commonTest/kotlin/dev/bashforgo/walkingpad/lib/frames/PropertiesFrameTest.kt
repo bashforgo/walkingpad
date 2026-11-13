@@ -101,7 +101,7 @@ class PropertiesFrameTest {
     @Test
     fun `parses several property values`() {
         assertEquals(
-            rawPropertyValuesOf(Property.MODE to value("02"), Property.TIME to value("02 48")),
+            rawPropertyValuesOf(Property.MODE to value("02"), Property.DURATION to value("02 48")),
             parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD")),
         )
     }
@@ -109,7 +109,7 @@ class PropertiesFrameTest {
     @Test
     fun `stops property values at an unknown ID`() {
         assertEquals(
-            rawPropertyValuesOf(Property.TIME to value("02 48")),
+            rawPropertyValuesOf(Property.DURATION to value("02 48")),
             parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD")),
         )
     }

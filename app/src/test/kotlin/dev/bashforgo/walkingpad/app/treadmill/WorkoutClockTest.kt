@@ -22,16 +22,16 @@ class WorkoutClockTest {
         beltState = BeltState.RUNNING,
         speed = Speed(3.5),
         mode = Mode.MANUAL,
-        time = 12.minutes,
+        duration = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
-    private val workoutClock = WorkoutClock(at - walking.time)
+    private val workoutClock = WorkoutClock(at - walking.duration)
 
     @Test
-    fun `starts at the time of the first status while running`() {
+    fun `starts at the duration of the first status while running`() {
         assertEquals(workoutClock, WorkoutClock.at(walking, at, Phase.Running, previous = null))
     }
 
@@ -42,7 +42,7 @@ class WorkoutClockTest {
 
     @Test
     fun `shows whole seconds`() {
-        assertEquals(walking.time + 1.seconds, workoutClock.timeAt(at + 1.9.seconds))
+        assertEquals(walking.duration + 1.seconds, workoutClock.durationAt(at + 1.9.seconds))
     }
 
     @Test
@@ -56,35 +56,35 @@ class WorkoutClockTest {
     }
 
     @Test
-    fun `holds while it shows the time`() {
-        assertEquals(workoutClock, after(walking.time + 1.seconds, at + 1.9.seconds))
+    fun `holds while it shows the duration`() {
+        assertEquals(workoutClock, after(walking.duration + 1.seconds, at + 1.9.seconds))
     }
 
     @Test
     fun `holds while a second ahead of a status a round-trip old`() {
-        assertEquals(workoutClock, after(walking.time, at + 1.2.seconds))
+        assertEquals(workoutClock, after(walking.duration, at + 1.2.seconds))
     }
 
     @Test
-    fun `moves earlier when the time ticks before it`() {
-        val earlier = WorkoutClock(at - 200.milliseconds - walking.time)
+    fun `moves earlier when the duration ticks before it`() {
+        val earlier = WorkoutClock(at - 200.milliseconds - walking.duration)
 
-        assertEquals(earlier, after(walking.time + 1.seconds, at + 0.8.seconds))
+        assertEquals(earlier, after(walking.duration + 1.seconds, at + 0.8.seconds))
     }
 
     @Test
-    fun `restarts when the time stops`() {
-        val restarted = WorkoutClock(at + 2.seconds - walking.time)
+    fun `restarts when the duration stops`() {
+        val restarted = WorkoutClock(at + 2.seconds - walking.duration)
 
-        assertEquals(restarted, after(walking.time, at + 2.seconds))
+        assertEquals(restarted, after(walking.duration, at + 2.seconds))
     }
 
     @Test
-    fun `restarts when the time starts over`() {
+    fun `restarts when the duration starts over`() {
         assertEquals(WorkoutClock(at + 1.seconds), after(Duration.ZERO, at + 1.seconds))
     }
 
-    /** [workoutClock] after a running status with [time], received at [receivedAt]. */
-    private fun after(time: Duration, receivedAt: Instant): WorkoutClock? =
-        WorkoutClock.at(walking.copy(time = time), receivedAt, Phase.Running, workoutClock)
+    /** [workoutClock] after a running status with [duration], received at [receivedAt]. */
+    private fun after(duration: Duration, receivedAt: Instant): WorkoutClock? =
+        WorkoutClock.at(walking.copy(duration = duration), receivedAt, Phase.Running, workoutClock)
 }

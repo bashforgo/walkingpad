@@ -20,7 +20,7 @@ import kotlin.time.toJavaInstant
  * [workout] as Health Connect records: its session, its steps, distance and calories over the
  * session, and the speed of its [snapshots]. Each record's clientRecordId is the row's, with a
  * suffix but for the session's, so writing them again replaces them. Records Health Connect would
- * refuse are left out: none until the time counter has risen, no steps before the first, no
+ * refuse are left out: none until the duration counter has risen, no steps before the first, no
  * calories while unknown, no speed without a snapshot inside the session.
  */
 internal fun healthConnectRecords(workout: Workout, snapshots: List<Snapshot>): List<Record> {

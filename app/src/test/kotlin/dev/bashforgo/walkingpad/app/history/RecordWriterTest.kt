@@ -85,38 +85,38 @@ class RecordWriterTest {
         workoutRecords.forEach(::writeRecordAsIs)
 
         val workout = onlyWorkout()
-        assertEquals(lastRecord.duration, workout.time)
+        assertEquals(lastRecord.duration, workout.duration)
         assertEquals(lastRecord.distance, workout.distance)
         assertEquals(lastRecord.startedAt + lastRecord.duration, workout.lastCountedAt)
     }
 
     @Test
-    fun `ignores a record with no more time`() {
+    fun `ignores a record with no more duration`() {
         writeRecordAsIs(lastRecord)
         writeRecordAsIs(lastRecord)
         writeRecordAsIs(workoutRecords.first())
 
         val workout = onlyWorkout()
-        assertEquals(lastRecord.duration, workout.time)
+        assertEquals(lastRecord.duration, workout.duration)
         assertEquals(0L, workout.clientRecordVersion)
     }
 
     @Test
     fun `gives a live workout the higher totals of its record`() {
-        insertEndedLiveWorkout(time = 100.minutes)
+        insertEndedLiveWorkout(duration = 100.minutes)
 
         writeRecordAsIs(lastRecord)
 
         val workout = onlyWorkout()
         assertEquals(WorkoutSource.LIVE, workout.source)
-        assertEquals(lastRecord.duration, workout.time)
+        assertEquals(lastRecord.duration, workout.duration)
         assertEquals(lastRecord.numberOfSteps, workout.numberOfSteps)
         assertEquals(start + lastRecord.duration, workout.lastCountedAt)
     }
 
     @Test
-    fun `keeps a live workout with as much time as its record`() {
-        insertEndedLiveWorkout(time = lastRecord.duration)
+    fun `keeps a live workout with as much duration as its record`() {
+        insertEndedLiveWorkout(duration = lastRecord.duration)
 
         writeRecordAsIs(lastRecord)
 
@@ -126,9 +126,9 @@ class RecordWriterTest {
 
     @Test
     fun `takes the drift at the rate of a reading out`() {
-        val time = withoutDrift(secondWalksRecord.startedAt, idleRecordId, firstWalksReading)
+        val startedAt = withoutDrift(secondWalksRecord.startedAt, idleRecordId, firstWalksReading)
 
-        assertAbout(secondWalksStart, time)
+        assertAbout(secondWalksStart, startedAt)
     }
 
     @Test
@@ -160,9 +160,9 @@ class RecordWriterTest {
         }
 
         val workout = onlyWorkout()
-        assertEquals(pausedWalkRecords.last().duration, workout.time)
+        assertEquals(pausedWalkRecords.last().duration, workout.duration)
         assertEquals(syncedAt, workout.lastCountedAt)
-        assertEquals(syncedAt - workout.time, workout.startedAt)
+        assertEquals(syncedAt - workout.duration, workout.startedAt)
     }
 
     /** The captured records of one walk with a pause, the later one synced 3 h after the first. */
@@ -190,8 +190,8 @@ class RecordWriterTest {
     @Test
     fun `reads the clock from the newest workout seen from its start`() {
         val newerStart = idleRecordId + 2.hours
-        insertWorkoutSeenAt(newerStart, firstSnapshotTime = 1.seconds)
-        insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotTime = 1.seconds)
+        insertWorkoutSeenAt(newerStart, firstSnapshotDuration = 1.seconds)
+        insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotDuration = 1.seconds)
 
         val clockReading = queries.clockReading(idleRecordId, 5.seconds).executeAsOne()
 
@@ -201,8 +201,8 @@ class RecordWriterTest {
     @Test
     fun `reads the clock past a newer workout picked up mid-walk`() {
         val seenStart = idleRecordId + 1.hours
-        insertWorkoutSeenAt(seenStart, firstSnapshotTime = 1.seconds)
-        insertWorkoutSeenAt(idleRecordId + 2.hours, firstSnapshotTime = 10.minutes)
+        insertWorkoutSeenAt(seenStart, firstSnapshotDuration = 1.seconds)
+        insertWorkoutSeenAt(idleRecordId + 2.hours, firstSnapshotDuration = 10.minutes)
 
         val clockReading = queries.clockReading(idleRecordId, 5.seconds).executeAsOne()
 
@@ -211,14 +211,14 @@ class RecordWriterTest {
 
     @Test
     fun `reads no clock from a workout picked up mid-walk`() {
-        insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotTime = 10.minutes)
+        insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotDuration = 10.minutes)
 
         assertNull(queries.clockReading(idleRecordId, 5.seconds).executeAsOneOrNull())
     }
 
     @Test
     fun `reads no clock from a workout before the idle record ID`() {
-        insertWorkoutSeenAt(idleRecordId - 1.hours, firstSnapshotTime = 1.seconds)
+        insertWorkoutSeenAt(idleRecordId - 1.hours, firstSnapshotDuration = 1.seconds)
 
         assertNull(queries.clockReading(idleRecordId, 5.seconds).executeAsOneOrNull())
     }
@@ -242,7 +242,7 @@ class RecordWriterTest {
 
     @Test
     fun `can't sync while a workout is open`() {
-        insertLiveWorkout(time = 1.minutes)
+        insertLiveWorkout(duration = 1.minutes)
         val openWorkout = queries.openWorkout().executeAsOne()
 
         assertFalse(canSyncRecords(TreadmillState().received(idle, start), openWorkout))
@@ -261,42 +261,42 @@ class RecordWriterTest {
         writeRecord(queries, workoutRecord, workoutRecord.startedAt, zoneOffset)
     }
 
-    /** A live workout, started at [startedAt] with [recordId], with [time] counted. */
+    /** A live workout, started at [startedAt] with [recordId], with [duration] counted. */
     private fun insertLiveWorkout(
-        time: Duration,
+        duration: Duration,
         startedAt: Instant = start,
         recordId: Instant = lastRecord.startedAt,
     ): Long = queries.insertLiveWorkout(
         clientRecordId = Uuid.random(),
         startedAt = startedAt,
         zoneOffset = zoneOffset,
-        lastCountedAt = startedAt + time,
-        time = time,
+        lastCountedAt = startedAt + duration,
+        duration = duration,
         distance = Distance(1u),
         numberOfSteps = 1u,
         calories = null,
         recordId = recordId,
     ).executeAsOne()
 
-    private fun insertEndedLiveWorkout(time: Duration) {
-        queries.endWorkout(insertLiveWorkout(time))
+    private fun insertEndedLiveWorkout(duration: Duration) {
+        queries.endWorkout(insertLiveWorkout(duration))
     }
 
     /**
      * An ended live workout started at [startedAt], its record ID an hour later, first seen
-     * [firstSnapshotTime] in.
+     * [firstSnapshotDuration] in.
      */
-    private fun insertWorkoutSeenAt(startedAt: Instant, firstSnapshotTime: Duration) {
+    private fun insertWorkoutSeenAt(startedAt: Instant, firstSnapshotDuration: Duration) {
         val recordId = startedAt + 1.hours
         val workoutId = insertLiveWorkout(20.minutes, startedAt, recordId)
         queries.insertSnapshot(
             workoutId = workoutId,
-            at = startedAt + firstSnapshotTime,
+            at = startedAt + firstSnapshotDuration,
             beltState = walking.beltState,
             speed = walking.speed,
             mode = walking.mode,
             errorCode = walking.errorCode,
-            time = firstSnapshotTime,
+            duration = firstSnapshotDuration,
             distance = walking.distance,
             numberOfSteps = walking.numberOfSteps,
             voltage = null,

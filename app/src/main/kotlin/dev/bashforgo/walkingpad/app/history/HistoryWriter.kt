@@ -127,7 +127,7 @@ private fun startWorkout(queries: HistoryQueries, workout: Workout, zoneOffset: 
         startedAt = workout.startedAt,
         zoneOffset = zoneOffset,
         lastCountedAt = workout.lastCountedAt,
-        time = workout.time,
+        duration = workout.duration,
         distance = workout.distance,
         numberOfSteps = workout.numberOfSteps,
         calories = workout.calories,
@@ -137,7 +137,7 @@ private fun startWorkout(queries: HistoryQueries, workout: Workout, zoneOffset: 
 private fun updateWorkout(queries: HistoryQueries, workoutId: Long, workout: Workout) {
     queries.updateWorkout(
         lastCountedAt = workout.lastCountedAt,
-        time = workout.time,
+        duration = workout.duration,
         distance = workout.distance,
         numberOfSteps = workout.numberOfSteps,
         calories = workout.calories,
@@ -187,7 +187,7 @@ private fun insertSnapshot(
         speed = status.speed,
         mode = status.mode,
         errorCode = status.errorCode,
-        time = status.time,
+        duration = status.duration,
         distance = status.distance,
         numberOfSteps = status.numberOfSteps,
         voltage = propertyValues?.get(Property.VOLTAGE),

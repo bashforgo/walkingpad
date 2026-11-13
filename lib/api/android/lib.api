@@ -99,6 +99,7 @@ public final class dev/bashforgo/walkingpad/lib/Property$Companion {
 	public final fun getCALORIES ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getCHILD_LOCK ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
 	public final fun getDISTANCE ()Ldev/bashforgo/walkingpad/lib/Property;
+	public final fun getDURATION ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getELECTRIC_CURRENT ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getERROR_CODE ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getEntries ()Ljava/util/List;
@@ -119,7 +120,6 @@ public final class dev/bashforgo/walkingpad/lib/Property$Companion {
 	public final fun getSTARTUP_TYPE ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
 	public final fun getSTEPS ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getTARGET ()Ldev/bashforgo/walkingpad/lib/Property;
-	public final fun getTIME ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getTUTORIAL ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getUNIT_SYSTEM ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
 	public final fun getVOLTAGE ()Ldev/bashforgo/walkingpad/lib/Property;
@@ -390,9 +390,9 @@ public final class dev/bashforgo/walkingpad/lib/model/Mode$Companion {
 public final class dev/bashforgo/walkingpad/lib/model/PanelReadout : java/lang/Enum {
 	public static final field CALORIES Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static final field DISTANCE Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
+	public static final field DURATION Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static final field SPEED Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static final field STEPS Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
-	public static final field TIME Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
 	public static fun values ()[Ldev/bashforgo/walkingpad/lib/model/PanelReadout;
@@ -498,6 +498,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getCanStop ()Z
 	public final fun getCanTakeSpeed ()Z
 	public final fun getDistance-Dis94vw ()I
+	public final fun getDuration-UwyO8pc ()J
 	public final fun getErrorCode ()Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
 	public final fun getHasError ()Z
 	public final fun getHasWorkout ()Z
@@ -505,7 +506,6 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getNumberOfSteps-pVg5ArA ()I
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public final fun getSpeed-z22dpgQ ()D
-	public final fun getTime-UwyO8pc ()J
 	public fun hashCode ()I
 	public final fun isIdle ()Z
 	public fun toString ()Ljava/lang/String;

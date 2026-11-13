@@ -28,7 +28,7 @@
     <!-- %1$d: seconds before the belt starts. -->
     <string name="treadmill_countdown">%1$d</string>
     <!-- %1$d: hours, %2$02d: minutes, %3$02d: seconds. -->
-    <string name="treadmill_time">%1$d:%2$02d:%3$02d</string>
+    <string name="treadmill_duration">%1$d:%2$02d:%3$02d</string>
     <!-- %1$.2f: km. -->
     <string name="treadmill_distance">%1$.2f km</string>
     <!-- %1$.2f: miles. -->
@@ -64,7 +64,7 @@
     <string name="settings_child_lock_off">Off</string>
     <string name="settings_child_lock_on">On</string>
     <string name="settings_panel">Console readouts</string>
-    <string name="settings_panel_time">Time</string>
+    <string name="settings_panel_duration">Time</string>
     <string name="settings_panel_distance">Distance</string>
     <string name="settings_panel_speed">Speed</string>
     <string name="settings_panel_steps">Steps</string>
@@ -89,16 +89,16 @@
         <item quantity="one">%1$,d step</item>
         <item quantity="other">%1$,d steps</item>
     </plurals>
-    <!-- %1$s: the distance, %2$s: the walked time. -->
-    <string name="statistics_distance_in_time">%1$s in %2$s</string>
+    <!-- %1$s: the distance, %2$s: the duration. -->
+    <string name="statistics_distance_in_duration">%1$s in %2$s</string>
     <!-- %1$d: hours. -->
-    <string name="statistics_time_whole_hours">%1$dh</string>
+    <string name="statistics_duration_whole_hours">%1$dh</string>
     <!-- %1$d: hours, %2$d: minutes. -->
-    <string name="statistics_time_hours">%1$dh %2$dm</string>
+    <string name="statistics_duration_hours">%1$dh %2$dm</string>
     <!-- %1$d: minutes. -->
-    <string name="statistics_time_minutes">%1$d min</string>
+    <string name="statistics_duration_minutes">%1$d min</string>
     <!-- %1$d: seconds. -->
-    <string name="statistics_time_seconds">%1$d s</string>
+    <string name="statistics_duration_seconds">%1$d s</string>
     <!-- %1$s: the number of steps, %2$s: the average speed. -->
     <string name="statistics_steps_and_speed">%1$s · %2$s</string>
     <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->

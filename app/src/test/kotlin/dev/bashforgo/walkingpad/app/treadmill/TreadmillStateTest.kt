@@ -28,7 +28,7 @@ class TreadmillStateTest {
         beltState = BeltState.RUNNING,
         speed = Speed(3.5),
         mode = Mode.MANUAL,
-        time = 12.minutes,
+        duration = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = ErrorCode.NONE,
@@ -255,14 +255,14 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun `ticks the workout time while running`() {
+    fun `ticks the workout duration while running`() {
         val treadmillState = TreadmillState().received(walking, start)
 
-        assertEquals(WorkoutClock(start - walking.time), treadmillState.workoutClock)
+        assertEquals(WorkoutClock(start - walking.duration), treadmillState.workoutClock)
     }
 
     @Test
-    fun `holds the workout time once the stop key ramps down`() {
+    fun `holds the workout duration once the stop key ramps down`() {
         val treadmillState = TreadmillState()
             .received(walking, start)
             .received(walking.copy(remoteKey = RemoteKey.STOP), start + 1.seconds)
@@ -271,7 +271,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun `holds the workout time after a link change`() {
+    fun `holds the workout duration after a link change`() {
         assertNull(TreadmillState().received(walking, start).linkChanged().workoutClock)
     }
 

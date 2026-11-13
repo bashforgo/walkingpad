@@ -13,7 +13,7 @@ import kotlin.uuid.Uuid
 internal fun workoutRow(
     startedAt: Instant,
     zoneOffset: ZoneOffset = ZoneOffset.UTC,
-    time: Duration = 30.minutes,
+    duration: Duration = 30.minutes,
     distance: Distance = Distance(2000u),
     numberOfSteps: UInt = 3000u,
 ) = Workout(
@@ -22,8 +22,8 @@ internal fun workoutRow(
     source = WorkoutSource.LIVE,
     startedAt = startedAt,
     zoneOffset = zoneOffset,
-    lastCountedAt = startedAt + time,
-    time = time,
+    lastCountedAt = startedAt + duration,
+    duration = duration,
     distance = distance,
     numberOfSteps = numberOfSteps,
     calories = null,

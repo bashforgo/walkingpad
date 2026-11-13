@@ -1,0 +1,3 @@
+-- The counter is the workout's duration, as Status names it.
+ALTER TABLE workout RENAME COLUMN time TO duration;
+ALTER TABLE snapshot RENAME COLUMN time TO duration;

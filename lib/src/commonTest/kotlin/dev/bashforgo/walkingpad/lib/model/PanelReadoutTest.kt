@@ -7,7 +7,7 @@ class PanelReadoutTest {
     @Test
     fun `decodes panel readouts`() {
         assertEquals(
-            setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
+            setOf(PanelReadout.DURATION, PanelReadout.SPEED, PanelReadout.DISTANCE),
             PanelReadout.fromBitmask(0b00111u),
         )
     }
@@ -15,7 +15,7 @@ class PanelReadoutTest {
     @Test
     fun `steps come before calories`() {
         assertEquals(
-            setOf(PanelReadout.TIME, PanelReadout.DISTANCE, PanelReadout.STEPS),
+            setOf(PanelReadout.DURATION, PanelReadout.DISTANCE, PanelReadout.STEPS),
             PanelReadout.fromBitmask(0b01011u),
         )
     }

@@ -56,7 +56,7 @@ internal fun canSyncRecords(treadmillState: TreadmillState, openWorkout: Workout
 private suspend fun syncRecords(queries: HistoryQueries) {
     val idleRecordId = (Treadmill.readIdleRecordId() as? Reply.Received)?.value
     val clockReading = idleRecordId?.let { since ->
-        queries.clockReading(since, MAX_START_SNAPSHOT_TIME).executeAsOneOrNull()
+        queries.clockReading(since, MAX_START_SNAPSHOT_DURATION).executeAsOneOrNull()
     }
     Treadmill.workoutRecords()
         .catch { cause -> logger.warn(cause) { "Records sync failed" } }
@@ -69,7 +69,7 @@ private suspend fun syncRecords(queries: HistoryQueries) {
 }
 
 /** A live workout whose first snapshot is at most this far in was seen from its start. */
-private val MAX_START_SNAPSHOT_TIME = 5.seconds
+private val MAX_START_SNAPSHOT_DURATION = 5.seconds
 
 /**
  * When [workoutRecord] started: its start [withoutDrift], but never so late that it would end
@@ -113,7 +113,7 @@ internal fun withoutDrift(
 /**
  * Stores [workoutRecord] as started at [startedAt] ([startOf]), in [zoneOffset], in one
  * transaction. Its start on the treadmill's clock is its recordId: a new one is a new workout; the
- * workout stored with it is extended to it when it has more time: a later snapshot of the same
+ * workout stored with it is extended to it when it is longer: a later snapshot of the same
  * walk ([extendRecordWorkout]), or the end of a live one whose link dropped before it
  * ([extendLiveWorkout]).
  */
@@ -127,7 +127,7 @@ internal fun writeRecord(
     when {
         workout == null -> insertRecord(queries, workoutRecord, startedAt, zoneOffset)
 
-        workoutRecord.duration <= workout.time ->
+        workoutRecord.duration <= workout.duration ->
             logger.info { "Workout ${workout.id} already has record $workoutRecord" }
 
         workout.source == WorkoutSource.LIVE ->
@@ -148,7 +148,7 @@ private fun insertRecord(
         startedAt = startedAt,
         zoneOffset = zoneOffset,
         lastCountedAt = startedAt + workoutRecord.duration,
-        time = workoutRecord.duration,
+        duration = workoutRecord.duration,
         distance = workoutRecord.distance,
         numberOfSteps = workoutRecord.numberOfSteps,
         calories = workoutRecord.energy,
@@ -158,8 +158,8 @@ private fun insertRecord(
 }
 
 /**
- * Extends the live [workout] to [workoutRecord]: its totals, and its end moved by the time added.
- * Its start is the phone's, so the end stays before the sync.
+ * Extends the live [workout] to [workoutRecord]: its totals, and its end moved by the duration
+ * added. Its start is the phone's, so the end stays before the sync.
  */
 private fun extendLiveWorkout(
     queries: HistoryQueries,
@@ -167,8 +167,8 @@ private fun extendLiveWorkout(
     workoutRecord: WorkoutRecord,
 ) {
     queries.updateWorkout(
-        lastCountedAt = workout.lastCountedAt + (workoutRecord.duration - workout.time),
-        time = workoutRecord.duration,
+        lastCountedAt = workout.lastCountedAt + (workoutRecord.duration - workout.duration),
+        duration = workoutRecord.duration,
         distance = workoutRecord.distance,
         numberOfSteps = workoutRecord.numberOfSteps,
         calories = workoutRecord.energy,
@@ -196,7 +196,7 @@ private fun extendRecordWorkout(
         startedAt = rowStartedAt,
         zoneOffset = if (isMovedBack) zoneOffset else workout.zoneOffset,
         lastCountedAt = rowStartedAt + workoutRecord.duration,
-        time = workoutRecord.duration,
+        duration = workoutRecord.duration,
         distance = workoutRecord.distance,
         numberOfSteps = workoutRecord.numberOfSteps,
         calories = workoutRecord.energy,

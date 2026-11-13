@@ -7,11 +7,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
 /**
- * [workout]'s distance over its walked time, the time counter, which stops while paused; null
- * with no time walked.
+ * [workout]'s distance over its duration, the counter, which stops while paused; null
+ * with no duration.
  */
 fun averageSpeedOf(workout: Workout): Speed? {
-    if (workout.time == Duration.ZERO) return null
+    if (workout.duration == Duration.ZERO) return null
     val kilometers = workout.distance.valueIn(UnitSystem.METRIC)
-    return Speed(kilometers / (workout.time / 1.hours))
+    return Speed(kilometers / (workout.duration / 1.hours))
 }

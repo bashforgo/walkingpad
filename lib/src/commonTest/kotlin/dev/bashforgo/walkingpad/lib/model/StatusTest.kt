@@ -12,7 +12,7 @@ class StatusTest {
         beltState = BeltState.READY,
         speed = Speed(0.0),
         mode = Mode.MANUAL,
-        time = Duration.ZERO,
+        duration = Duration.ZERO,
         distance = Distance(0u),
         numberOfSteps = 0u,
         errorCode = ErrorCode.NONE,
@@ -20,13 +20,13 @@ class StatusTest {
     )
 
     @Test
-    fun `has no workout with time, distance and steps at 0`() {
+    fun `has no workout with duration, distance and steps at 0`() {
         assertFalse(zero.hasWorkout)
     }
 
     @Test
     fun `any counter above 0 is a workout`() {
-        assertTrue(zero.copy(time = 1.seconds).hasWorkout)
+        assertTrue(zero.copy(duration = 1.seconds).hasWorkout)
         assertTrue(zero.copy(distance = Distance(10u)).hasWorkout)
         assertTrue(zero.copy(numberOfSteps = 1u).hasWorkout)
     }
@@ -43,7 +43,7 @@ class StatusTest {
 
     @Test
     fun `is not idle during a pause`() {
-        assertFalse(zero.copy(time = 1.seconds).isIdle)
+        assertFalse(zero.copy(duration = 1.seconds).isIdle)
     }
 
     @Test
@@ -83,7 +83,7 @@ class StatusTest {
     @Test
     fun `takes standby whatever the workout`() {
         assertTrue(zero.canSetMode(Mode.STANDBY))
-        assertTrue(zero.copy(time = 1.seconds).canSetMode(Mode.STANDBY))
+        assertTrue(zero.copy(duration = 1.seconds).canSetMode(Mode.STANDBY))
     }
 
     @Test

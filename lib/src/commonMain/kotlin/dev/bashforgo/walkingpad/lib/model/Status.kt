@@ -9,10 +9,10 @@ public data class Status(
     val speed: Speed,
     val mode: Mode,
     /**
-     * Time on the console's clock for the current workout. It, [distance] and [numberOfSteps] count
-     * only while someone walks: on a running belt with no one on it, they freeze.
+     * The current workout's duration on the console's clock. It, [distance] and [numberOfSteps]
+     * count only while someone walks: on a running belt with no one on it, they freeze.
      */
-    val time: Duration,
+    val duration: Duration,
     val distance: Distance,
     val numberOfSteps: UInt,
     /** The error, [ErrorCode.NONE] when there is none. */
@@ -20,13 +20,13 @@ public data class Status(
     /** The remote button pressed since the previous status, set in one status per press. */
     val remoteKey: RemoteKey,
 ) {
-    /** Whether a workout is on the counters: time, distance or steps above 0. */
+    /** Whether a workout is on the counters: duration, distance or steps above 0. */
     val hasWorkout: Boolean
         get() {
-            val hasTime = time > Duration.ZERO
+            val hasDuration = duration > Duration.ZERO
             val hasDistance = distance.meters > 0u
             val hasSteps = numberOfSteps > 0u
-            return hasTime || hasDistance || hasSteps
+            return hasDuration || hasDistance || hasSteps
         }
 
     /** Whether nothing is going on: the belt neither runs nor counts down, and no [hasWorkout]. */

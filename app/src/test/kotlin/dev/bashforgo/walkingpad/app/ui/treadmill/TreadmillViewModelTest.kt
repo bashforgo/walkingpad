@@ -20,7 +20,7 @@ class TreadmillViewModelTest {
         beltState = BeltState.RUNNING,
         speed = Speed(3.5),
         mode = Mode.MANUAL,
-        time = 12.minutes,
+        duration = 12.minutes,
         distance = Distance(700u),
         numberOfSteps = 1100u,
         errorCode = ErrorCode.NONE,

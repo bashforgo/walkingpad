@@ -20,7 +20,7 @@ class MainServiceTest {
         beltState = BeltState.READY,
         speed = Speed(0.0),
         mode = Mode.MANUAL,
-        time = Duration.ZERO,
+        duration = Duration.ZERO,
         distance = Distance(0u),
         numberOfSteps = 0u,
         errorCode = ErrorCode.NONE,
@@ -28,7 +28,7 @@ class MainServiceTest {
     )
     private val linkDown = LinkState.Down(IllegalStateException())
     private val paused = idle.copy(
-        time = 45.minutes,
+        duration = 45.minutes,
         distance = Distance(2320u),
         numberOfSteps = 3534u,
     )

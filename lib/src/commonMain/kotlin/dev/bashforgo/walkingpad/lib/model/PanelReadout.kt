@@ -12,7 +12,7 @@ private val logger = KotlinLogging.logger {}
  * swaps distance with speed and steps with calories; the firmware doesn't follow that.
  */
 public enum class PanelReadout(internal val mask: UInt) {
-    TIME(0b00001u),
+    DURATION(0b00001u),
     DISTANCE(0b00010u),
     SPEED(0b00100u),
     STEPS(0b01000u),

@@ -51,7 +51,7 @@ class HistoryTest {
         startedWalk().status(idle)
 
         val workout = queries.workouts().executeAsList().single()
-        assertEquals(60.seconds, workout.time)
+        assertEquals(60.seconds, workout.duration)
         assertEquals(recordId, workout.recordId)
         assertEquals(zoneOffset, workout.zoneOffset)
         assertEquals(WorkoutSource.LIVE, workout.source)
@@ -63,7 +63,7 @@ class HistoryTest {
         val replay = startedWalk()
 
         val firstSnapshot = snapshotsOfOnlyWorkout().first()
-        assertEquals(1.seconds, firstSnapshot.time)
+        assertEquals(1.seconds, firstSnapshot.duration)
         assertEquals(replay.startedAt + 1.seconds, firstSnapshot.at)
     }
 
@@ -71,8 +71,8 @@ class HistoryTest {
     fun `writes a snapshot every interval while walking`() {
         startedWalk()
 
-        val times = snapshotsOfOnlyWorkout().map(Snapshot::time)
-        assertEquals((1..51 step 10).map { seconds -> seconds.seconds }, times)
+        val durations = snapshotsOfOnlyWorkout().map(Snapshot::duration)
+        assertEquals((1..51 step 10).map { seconds -> seconds.seconds }, durations)
     }
 
     @Test
@@ -129,7 +129,7 @@ class HistoryTest {
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
 
-        assertEquals(60.seconds, queries.workouts().executeAsOne().time)
+        assertEquals(60.seconds, queries.workouts().executeAsOne().duration)
     }
 
     @Test
@@ -141,11 +141,11 @@ class HistoryTest {
 
         val (ended, workout) = queries.workouts().executeAsList()
         assertTrue(ended.isEnded)
-        assertEquals(60.seconds, ended.time)
+        assertEquals(60.seconds, ended.duration)
         assertFalse(workout.isEnded)
         assertEquals(replay.at - 10.minutes, workout.startedAt)
         val movedSnapshot = queries.snapshotsOf(workout.id).executeAsOne()
-        assertEquals(10.minutes, movedSnapshot.time)
+        assertEquals(10.minutes, movedSnapshot.duration)
     }
 
     @Test
@@ -156,7 +156,7 @@ class HistoryTest {
         val restored = workoutState.workout
         val workout = replay.workout()
         assertEquals(workout.startedAt, restored.startedAt)
-        assertEquals(workout.time, restored.time)
+        assertEquals(workout.duration, restored.duration)
         assertEquals(workout.recordId, restored.recordId)
     }
 
@@ -171,7 +171,7 @@ class HistoryTest {
             .status(running(71.seconds))
 
         val workout = queries.workouts().executeAsOne()
-        assertEquals(71.seconds, workout.time)
+        assertEquals(71.seconds, workout.duration)
         assertFalse(workout.isEnded)
     }
 
@@ -181,7 +181,7 @@ class HistoryTest {
 
         val shouldWrite = shouldWriteSnapshot(
             snapshot,
-            running(snapshot.time).copy(speed = snapshot.speed),
+            running(snapshot.duration).copy(speed = snapshot.speed),
             snapshot.workoutId,
             snapshot.at - 1.minutes,
         )
@@ -201,16 +201,16 @@ class HistoryTest {
     private fun snapshotsOfOnlyWorkout(): List<Snapshot> =
         queries.snapshotsOf(queries.workouts().executeAsOne().id).executeAsList()
 
-    /** Walking at about 3.6 km/h and a step every half second, [time] in. */
-    private fun running(time: Duration): Status = walking.copy(
+    /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
+    private fun running(duration: Duration): Status = walking.copy(
         speed = Speed(3.6),
-        time = time,
-        distance = Distance(time.inWholeSeconds.toUInt()),
-        numberOfSteps = (2 * time.inWholeSeconds).toUInt(),
+        duration = duration,
+        distance = Distance(duration.inWholeSeconds.toUInt()),
+        numberOfSteps = (2 * duration.inWholeSeconds).toUInt(),
     )
 
-    private fun stopped(time: Duration): Status =
-        running(time).copy(beltState = BeltState.READY, speed = Speed(0.0))
+    private fun stopped(duration: Duration): Status =
+        running(duration).copy(beltState = BeltState.READY, speed = Speed(0.0))
 
     /** Every change through TreadmillState and into the history, as Treadmill does. */
     private inner class Replay(
@@ -230,10 +230,10 @@ class HistoryTest {
 
         /** A status a second up to [to]. */
         fun walk(to: Duration): Replay {
-            val from = treadmillState.status?.time ?: Duration.ZERO
-            return generateSequence(from + 1.seconds) { time -> time + 1.seconds }
-                .takeWhile { time -> time <= to }
-                .fold(this) { replay, time -> replay.status(running(time)) }
+            val from = treadmillState.status?.duration ?: Duration.ZERO
+            return generateSequence(from + 1.seconds) { duration -> duration + 1.seconds }
+                .takeWhile { duration -> duration <= to }
+                .fold(this) { replay, duration -> replay.status(running(duration)) }
         }
 
         fun poll(recordId: Instant, after: Duration = Duration.ZERO): Replay {

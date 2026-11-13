@@ -32,9 +32,9 @@ CREATE TABLE workout (
     startedAt INTEGER AS Instant NOT NULL,
     -- The phone's, at the start: local days and time of day.
     zoneOffset INTEGER AS ZoneOffset NOT NULL,
-    -- The end time: the last status where the time counter rose.
+    -- The end time: the last status where the duration counter rose.
     lastCountedAt INTEGER AS Instant NOT NULL,
-    time INTEGER AS Duration NOT NULL,
+    duration INTEGER AS Duration NOT NULL,
     distance INTEGER AS Distance NOT NULL,
     numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
     -- Best effort: null until the treadmill reports them.
@@ -66,7 +66,7 @@ CREATE TABLE snapshot (
     mode TEXT AS Mode NOT NULL,
     errorCode TEXT AS ErrorCode NOT NULL,
     -- The counters as the workout fold takes them: the first run frame's steps corrected.
-    time INTEGER AS Duration NOT NULL,
+    duration INTEGER AS Duration NOT NULL,
     distance INTEGER AS Distance NOT NULL,
     numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
     -- The latest property poll's, raw; null when it left them out.
@@ -79,11 +79,11 @@ CREATE INDEX snapshotWorkout ON snapshot(workoutId);
 
 insertLiveWorkout:
 INSERT INTO workout(
-    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, time, distance, numberOfSteps,
+    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, duration, distance, numberOfSteps,
     calories, recordId, isEnded
 )
 VALUES (
-    :clientRecordId, 'LIVE', :startedAt, :zoneOffset, :lastCountedAt, :time, :distance,
+    :clientRecordId, 'LIVE', :startedAt, :zoneOffset, :lastCountedAt, :duration, :distance,
     :numberOfSteps, :calories, :recordId, 0
 )
 RETURNING id;
@@ -92,17 +92,17 @@ RETURNING id;
 -- clock.
 insertRecordWorkout:
 INSERT INTO workout(
-    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, time, distance, numberOfSteps,
+    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, duration, distance, numberOfSteps,
     calories, recordId, isEnded
 )
 VALUES (
-    :clientRecordId, 'RECORD', :startedAt, :zoneOffset, :lastCountedAt, :time, :distance,
+    :clientRecordId, 'RECORD', :startedAt, :zoneOffset, :lastCountedAt, :duration, :distance,
     :numberOfSteps, :calories, :recordId, 1
 );
 
 updateWorkout:
 UPDATE workout
-SET lastCountedAt = :lastCountedAt, time = :time, distance = :distance,
+SET lastCountedAt = :lastCountedAt, duration = :duration, distance = :distance,
     numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
@@ -111,7 +111,7 @@ WHERE id = :id;
 updateRecordWorkout:
 UPDATE workout
 SET startedAt = :startedAt, zoneOffset = :zoneOffset, lastCountedAt = :lastCountedAt,
-    time = :time, distance = :distance,
+    duration = :duration, distance = :distance,
     numberOfSteps = :numberOfSteps, calories = :calories,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
@@ -140,23 +140,23 @@ workoutWithRecordId:
 SELECT * FROM workout WHERE recordId = ?;
 
 -- The newest live workout started after :since and seen from its start (its first snapshot at
--- most :maxStartTime in), with its recordId: its start on both the phone's clock and the
+-- most :maxStartDuration in), with its recordId: its start on both the phone's clock and the
 -- treadmill's. One picked up mid-walk is left out, as its start is late by its pauses.
 clockReading:
 SELECT startedAt, recordId FROM workout
 WHERE source = 'LIVE' AND recordId IS NOT NULL AND startedAt > :since
-    AND (SELECT time FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
-        <= :maxStartTime
+    AND (SELECT duration FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
+        <= :maxStartDuration
 ORDER BY startedAt DESC
 LIMIT 1;
 
 insertSnapshot:
 INSERT INTO snapshot(
-    workoutId, at, beltState, speed, mode, errorCode, time, distance, numberOfSteps, voltage,
+    workoutId, at, beltState, speed, mode, errorCode, duration, distance, numberOfSteps, voltage,
     electricCurrent
 )
 VALUES (
-    :workoutId, :at, :beltState, :speed, :mode, :errorCode, :time, :distance, :numberOfSteps,
+    :workoutId, :at, :beltState, :speed, :mode, :errorCode, :duration, :distance, :numberOfSteps,
     :voltage, :electricCurrent
 );
 

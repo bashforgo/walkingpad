@@ -45,21 +45,21 @@ class PropertyTest {
         assertEquals(Mode.MANUAL, values[Property.MODE])
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
         assertEquals(Speed(4.0), values[Property.SPEED])
-        assertEquals(35.seconds, values[Property.TIME])
+        assertEquals(35.seconds, values[Property.DURATION])
         assertEquals(Distance(30u), values[Property.DISTANCE])
         assertEquals(Energy(2.02), values[Property.CALORIES])
         assertEquals(Speed(4.0), values[Property.STARTUP_SPEED])
         assertEquals(RemoteKey.NONE, values[Property.REMOTE_KEY])
         assertEquals(Instant.fromEpochSeconds(1793368488), values[Property.RECORD_ID])
         assertEquals(
-            setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
+            setOf(PanelReadout.DURATION, PanelReadout.SPEED, PanelReadout.DISTANCE),
             values[Property.PANEL],
         )
     }
 
     @Test
-    fun `decodes the largest time`() {
-        assertEquals(65_535.seconds, decodedValue(Property.TIME, "FF FF"))
+    fun `decodes the largest duration`() {
+        assertEquals(65_535.seconds, decodedValue(Property.DURATION, "FF FF"))
     }
 
     @Test

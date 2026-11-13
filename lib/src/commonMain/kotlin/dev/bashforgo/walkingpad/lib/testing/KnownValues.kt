@@ -147,7 +147,7 @@ public val walkingHourPropertiesFrame: ByteArray =
 
 /**
  * A status right after standby was set while walking: mode standby, the belt still running down,
- * the counters kept and the time frozen.
+ * the counters kept and the duration frozen.
  */
 @TestOnly
 public val standbyWhileRunningFrame: ByteArray =
@@ -155,7 +155,7 @@ public val standbyWhileRunningFrame: ByteArray =
 
 /**
  * The property poll after [standbyWhileRunningFrame], before the status zeroed: calories 0 and
- * the power-on record ID, in two frames.
+ * the idle record ID, in two frames.
  */
 @TestOnly
 public val standbyPropertiesFrames: List<ByteArray> = listOf(
@@ -163,7 +163,7 @@ public val standbyPropertiesFrames: List<ByteArray> = listOf(
     bytes("F8 B2 0C 09 00 0C 00 0D 00 00 19 6A E9 23 CA 39 FD"),
 )
 
-/** The power-on record ID, polled with no workout on the counters. */
+/** The idle record ID, polled with no workout on the counters. */
 @TestOnly
 public val idleRecordIdFrame: ByteArray = bytes("F8 B2 05 19 6A E9 23 CA 10 FD")
 

@@ -105,7 +105,7 @@ class LegacyParametersFrameTest {
                 startupSpeed = Speed(4.0),
                 startupType = StartupType.REMOTE_CONTROL,
                 sensitivity = Sensitivity.MEDIUM,
-                panel = setOf(PanelReadout.TIME, PanelReadout.SPEED, PanelReadout.DISTANCE),
+                panel = setOf(PanelReadout.DURATION, PanelReadout.SPEED, PanelReadout.DISTANCE),
                 isChildLockOn = false,
                 unitSystem = UnitSystem.METRIC,
                 maxWalkingSpeed = Speed(6.0),

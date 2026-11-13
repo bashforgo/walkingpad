@@ -20,38 +20,38 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/** The workout [time] as the treadmill sent it, or ticking by [workoutClock] while it runs. */
+/** The workout [duration] as the treadmill sent it, or ticking by [workoutClock] while it runs. */
 @Composable
-fun WorkoutTimeText(
-    time: Duration,
+fun WorkoutDurationText(
+    duration: Duration,
     workoutClock: WorkoutClock?,
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val shownTime = if (workoutClock == null) {
-        time
+    val shownDuration = if (workoutClock == null) {
+        duration
     } else {
         remember(workoutClock) { ticks(workoutClock) }
-            .collectAsStateWithLifecycle(workoutClock.timeAt(Clock.System.now()))
+            .collectAsStateWithLifecycle(workoutClock.durationAt(Clock.System.now()))
             .value
     }
-    val text = shownTime.toComponents { hours, minutes, seconds, _ ->
-        stringResource(R.string.treadmill_time, hours, minutes, seconds)
+    val text = shownDuration.toComponents { hours, minutes, seconds, _ ->
+        stringResource(R.string.treadmill_duration, hours, minutes, seconds)
     }
     Text(text, modifier = modifier, style = style)
 }
 
-/** [workoutClock]'s time now, at once and then at every tick. */
+/** [workoutClock]'s duration now, at once and then at every tick. */
 private fun ticks(workoutClock: WorkoutClock): Flow<Duration> = flow {
     while (true) {
         val now = Clock.System.now()
-        emit(workoutClock.timeAt(now))
+        emit(workoutClock.durationAt(now))
         delay(workoutClock.untilNextTick(now))
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun WorkoutTimeTextPreview() = Theme {
-    Surface { WorkoutTimeText(23.minutes, workoutClock = null) }
+private fun WorkoutDurationTextPreview() = Theme {
+    Surface { WorkoutDurationText(23.minutes, workoutClock = null) }
 }

@@ -176,8 +176,13 @@ private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCap
 private val mutableConnection = MutableStateFlow<Connection?>(null)
 
 /**
- * Folds in [status], polled or a reply, at the time it came. Every status goes through here, so
- * none that carries a key is missed.
+ * Folds in [status], polled or a reply, at the time it came. Every status the app gets goes
+ * through here.
+ *
+ * shortcut: a status the library reads for its own checks (before a checked start, stop, mode
+ * write or device info request, and before a records sync) never comes here, so a remote key in
+ * it is missed: a STOP shows no ramp-down, a speed key keeps the requested speed. It takes a press
+ * in the half second of such a read; fold every status frame from the listener if it ever matters.
  */
 private fun receive(status: Status) {
     Treadmill.fold(TreadmillInput.StatusReceived(status, Clock.System.now()))

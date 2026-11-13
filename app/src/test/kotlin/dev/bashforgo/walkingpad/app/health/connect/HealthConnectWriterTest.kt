@@ -125,7 +125,7 @@ class HealthConnectWriterTest {
             startedAt = start,
             zoneOffset = zoneOffset,
             lastCountedAt = start + 2.minutes,
-            time = 2.minutes,
+            duration = 2.minutes,
             distance = Distance(70u),
             numberOfSteps = 118u,
             calories = Energy(4.51),
@@ -187,7 +187,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun `writes no record before the time counter rises`() {
+    fun `writes no record before the duration counter rises`() {
         startedWorkout(lastCountedAt = start)
         val workout = queries.workouts().executeAsList().single()
 
@@ -202,7 +202,7 @@ class HealthConnectWriterTest {
         startedAt = start,
         zoneOffset = zoneOffset,
         lastCountedAt = lastCountedAt,
-        time = 1.minutes,
+        duration = 1.minutes,
         distance = Distance(70u),
         numberOfSteps = numberOfSteps,
         calories = null,
@@ -212,7 +212,7 @@ class HealthConnectWriterTest {
     private fun updatedWorkout(workoutId: Long, calories: Energy? = null) {
         queries.updateWorkout(
             lastCountedAt = start + 10.minutes,
-            time = 10.minutes,
+            duration = 10.minutes,
             distance = Distance(700u),
             numberOfSteps = 1000u,
             calories = calories,
@@ -229,7 +229,7 @@ class HealthConnectWriterTest {
             speed = speed,
             mode = walking.mode,
             errorCode = walking.errorCode,
-            time = walking.time,
+            duration = walking.duration,
             distance = walking.distance,
             numberOfSteps = walking.numberOfSteps,
             voltage = null,

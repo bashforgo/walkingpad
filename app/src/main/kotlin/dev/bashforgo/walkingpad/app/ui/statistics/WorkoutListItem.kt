@@ -29,16 +29,16 @@ import dev.bashforgo.walkingpad.app.ui.speedText
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /**
- * One [workout]: its start time, its distance in its walked time, its steps and average speed in
+ * One [workout]: its start time, its distance in its duration, its steps and average speed in
  * [unitSystem], with a placeholder where its speed profile will be.
  */
 @Composable
 fun WorkoutListItem(workout: Workout, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
     val resources = LocalResources.current
     val headlineText = stringResource(
-        R.string.statistics_distance_in_time,
+        R.string.statistics_distance_in_duration,
         distanceText(resources, workout.distance, unitSystem),
-        walkedTimeText(resources, workout.time),
+        durationText(resources, workout.duration),
     )
     val numberOfSteps = workout.numberOfSteps.toInt()
     val stepsText = pluralStringResource(R.plurals.statistics_steps, numberOfSteps, numberOfSteps)

@@ -47,7 +47,7 @@ import kotlin.time.Instant
 
 class WorkoutStateTest {
     private val start = Instant.parse("2026-11-03T08:00:00Z")
-    private val powerOn = Instant.parse("2026-11-03T07:00:00Z")
+    private val idleRecordId = Instant.parse("2026-11-03T07:00:00Z")
     private val recordId = Instant.parse("2026-11-03T08:00:20Z")
     private val laterRecordId = Instant.parse("2026-11-03T08:30:00Z")
 
@@ -184,7 +184,7 @@ class WorkoutStateTest {
             .walk(to = 90.seconds)
 
         assertEquals(startedAt, replay.workout().startedAt)
-        assertEquals(90.seconds, replay.workout().time)
+        assertEquals(90.seconds, replay.workout().duration)
     }
 
     @Test
@@ -246,11 +246,16 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `ends at the last status where the time rose`() {
+    fun `ends at the last status where the duration rose`() {
         /** Captured: the cooldown after a 2 h workout, counters frozen. */
         val cooldown = statusOf(cooldownFrame)
         val replay = startedWalk()
-            .status(cooldown.copy(beltState = BeltState.RUNNING, time = cooldown.time - 1.seconds))
+            .status(
+                cooldown.copy(
+                    beltState = BeltState.RUNNING,
+                    duration = cooldown.duration - 1.seconds,
+                ),
+            )
             .status(cooldown)
         val lastCountedAt = replay.at
         replay
@@ -258,7 +263,7 @@ class WorkoutStateTest {
             .status(idle)
 
         assertEquals(lastCountedAt, replay.ended().lastCountedAt)
-        assertEquals(cooldown.time, replay.ended().time)
+        assertEquals(cooldown.duration, replay.ended().duration)
     }
 
     @Test
@@ -269,16 +274,16 @@ class WorkoutStateTest {
             .status(idle)
 
         assertIs<WorkoutState.None>(replay.workoutState)
-        assertEquals(60.seconds, replay.ended().time)
+        assertEquals(60.seconds, replay.ended().duration)
     }
 
     @Test
-    fun `ends and starts another when the time comes back lower`() {
+    fun `ends and starts another when the duration comes back lower`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(20.seconds), after = 5.minutes)
 
-        assertEquals(60.seconds, replay.ended().time)
+        assertEquals(60.seconds, replay.ended().duration)
         assertEquals(replay.at - 20.seconds, replay.workout().startedAt)
     }
 
@@ -287,7 +292,7 @@ class WorkoutStateTest {
         val walkingHour = statusOf(walkingHourFrame)
         val replay = Replay().status(walkingHour)
 
-        assertEquals(replay.at - walkingHour.time, replay.workout().startedAt)
+        assertEquals(replay.at - walkingHour.duration, replay.workout().startedAt)
     }
 
     @Test
@@ -300,10 +305,10 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `replaces the power-on record ID of a picked-up walk`() {
+    fun `replaces the idle record ID of a picked-up walk`() {
         val replay = Replay()
             .status(walking)
-            .poll(powerOn)
+            .poll(idleRecordId)
             .poll(recordId)
 
         assertEquals(recordId, replay.workout().recordId)
@@ -313,12 +318,12 @@ class WorkoutStateTest {
     fun `takes no idle record ID for the workouts`() {
         val replay = Replay()
             .status(idle)
-            .poll(powerOn)
+            .poll(idleRecordId)
             .countdown(idle)
             .status(firstRun)
-            .poll(powerOn)
+            .poll(idleRecordId)
             .walk(to = 1.seconds)
-            .poll(powerOn)
+            .poll(idleRecordId)
 
         assertNull(replay.workout().recordId)
         replay.poll(recordId)
@@ -342,7 +347,7 @@ class WorkoutStateTest {
 
     @Test
     fun `keeps the record ID when an earlier one comes`() {
-        val replay = startedWalk().poll(powerOn)
+        val replay = startedWalk().poll(idleRecordId)
 
         assertEquals(recordId, replay.workout().recordId)
     }
@@ -363,7 +368,7 @@ class WorkoutStateTest {
             .status(running(70.seconds), after = 10.seconds)
 
         val workoutState = assertIs<WorkoutState.Unconfirmed>(replay.workoutState)
-        assertEquals(60.seconds, workoutState.workout.time)
+        assertEquals(60.seconds, workoutState.workout.duration)
     }
 
     @Test
@@ -386,7 +391,7 @@ class WorkoutStateTest {
 
         assertIs<WorkoutState.Confirmed>(replay.workoutState)
         assertEquals(startedAt, replay.workout().startedAt)
-        assertEquals(70.seconds, replay.workout().time)
+        assertEquals(70.seconds, replay.workout().duration)
         assertEquals(replay.at, replay.workout().lastCountedAt)
     }
 
@@ -397,7 +402,7 @@ class WorkoutStateTest {
             .status(running(10.minutes), after = 30.minutes)
             .poll(laterRecordId)
 
-        assertEquals(60.seconds, replay.ended().time)
+        assertEquals(60.seconds, replay.ended().duration)
         assertEquals(recordId, replay.ended().recordId)
         assertEquals(laterRecordId, replay.workout().recordId)
         assertEquals(replay.at - 10.minutes, replay.workout().startedAt)
@@ -415,7 +420,7 @@ class WorkoutStateTest {
             .poll(null)
 
         assertIs<WorkoutState.Confirmed>(replay.workoutState)
-        assertEquals(70.seconds, replay.workout().time)
+        assertEquals(70.seconds, replay.workout().duration)
     }
 
     @Test
@@ -436,13 +441,13 @@ class WorkoutStateTest {
         val replay = startedWalk()
             .linkChange()
             .status(running(70.seconds), after = 10.seconds)
-            .poll(powerOn)
+            .poll(idleRecordId)
 
         assertIs<WorkoutState.Unconfirmed>(replay.workoutState)
     }
 
     @Test
-    fun `ends at once when the time drops while unconfirmed`() {
+    fun `ends at once when the duration drops while unconfirmed`() {
         val replay = startedWalk()
             .linkChange()
             .status(idle)
@@ -452,11 +457,11 @@ class WorkoutStateTest {
     }
 
     /**
-     * From idle with the power-on record ID, through the countdown, 60 s walked, record ID polled.
+     * From idle with the idle record ID, through the countdown, 60 s walked, record ID polled.
      */
     private fun startedWalk(): Replay = Replay()
         .status(idle)
-        .poll(powerOn)
+        .poll(idleRecordId)
         .countdown(idle)
         .status(firstRun)
         .poll(recordId)
@@ -464,18 +469,18 @@ class WorkoutStateTest {
         .poll(recordId)
         .walk(to = 60.seconds)
 
-    /** Walking at about 3.6 km/h and a step every half second, [time] in. */
-    private fun running(time: Duration): Status = walking.copy(
+    /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
+    private fun running(duration: Duration): Status = walking.copy(
         speed = Speed(3.6),
-        time = time,
-        distance = Distance(time.inWholeSeconds.toUInt()),
-        numberOfSteps = (2 * time.inWholeSeconds).toUInt(),
+        duration = duration,
+        distance = Distance(duration.inWholeSeconds.toUInt()),
+        numberOfSteps = (2 * duration.inWholeSeconds).toUInt(),
     )
 
     private fun recordIdIn(frame: ByteArray): Instant? = propertyValuesOf(frame)[Property.RECORD_ID]
 
-    private fun stopped(time: Duration): Status =
-        running(time).copy(beltState = BeltState.READY, speed = Speed(0.0))
+    private fun stopped(duration: Duration): Status =
+        running(duration).copy(beltState = BeltState.READY, speed = Speed(0.0))
 
     /** Every change through TreadmillState, as Treadmill does, a status a second. */
     private inner class Replay {
@@ -500,10 +505,10 @@ class WorkoutStateTest {
 
         /** A status a second up to [to]. */
         fun walk(to: Duration): Replay {
-            val from = treadmillState.status?.time ?: Duration.ZERO
-            return generateSequence(from + 1.seconds) { time -> time + 1.seconds }
-                .takeWhile { time -> time <= to }
-                .fold(this) { replay, time -> replay.status(running(time)) }
+            val from = treadmillState.status?.duration ?: Duration.ZERO
+            return generateSequence(from + 1.seconds) { duration -> duration + 1.seconds }
+                .takeWhile { duration -> duration <= to }
+                .fold(this) { replay, duration -> replay.status(running(duration)) }
         }
 
         fun poll(recordId: Instant?, calories: Energy? = null) = step(Duration.ZERO) { state ->

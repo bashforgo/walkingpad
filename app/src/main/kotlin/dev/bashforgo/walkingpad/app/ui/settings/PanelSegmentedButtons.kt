@@ -62,7 +62,7 @@ fun PanelSegmentedButtons(
 private const val NUMBER_OF_COLUMNS = 3
 
 private val PANEL_READOUT_OPTIONS: Map<PanelReadout, Int> = mapOf(
-    PanelReadout.TIME to R.string.settings_panel_time,
+    PanelReadout.DURATION to R.string.settings_panel_duration,
     PanelReadout.DISTANCE to R.string.settings_panel_distance,
     PanelReadout.SPEED to R.string.settings_panel_speed,
     PanelReadout.STEPS to R.string.settings_panel_steps,
