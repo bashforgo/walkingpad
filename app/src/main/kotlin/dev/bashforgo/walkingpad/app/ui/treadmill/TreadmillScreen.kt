@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
+import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.SoleLongPressButton
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
@@ -143,6 +144,7 @@ private fun TreadmillContentPreview(treadmillUiState: TreadmillUiState) = Theme 
     }
 }
 
+@PreviewLandscape
 @PreviewLightDark
 @Composable
 private fun WalkingPreview() = TreadmillContentPreview(

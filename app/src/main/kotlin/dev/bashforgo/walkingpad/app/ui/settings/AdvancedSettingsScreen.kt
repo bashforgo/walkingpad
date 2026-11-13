@@ -27,6 +27,7 @@ import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewAdvancedSettings
 import dev.bashforgo.walkingpad.lib.Property
@@ -210,6 +211,7 @@ private fun AdvancedSettingsContentPreview(advancedSettingsUiState: AdvancedSett
         }
     }
 
+@PreviewLandscape
 @PreviewLightDark
 @Composable
 private fun AdvancedSettingsPreview() = AdvancedSettingsContentPreview(previewAdvancedSettings)

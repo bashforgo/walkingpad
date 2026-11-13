@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 
@@ -68,6 +69,7 @@ private fun InitContent(
     }
 }
 
+@PreviewLandscape
 @PreviewLightDark
 @Composable
 private fun InitScreenPreview() = Theme {

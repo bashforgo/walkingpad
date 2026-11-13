@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
@@ -42,6 +43,7 @@ fun PrivacyPolicyScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@PreviewLandscape
 @PreviewLightDark
 @Composable
 private fun PrivacyPolicyScreenPreview() = Theme { PrivacyPolicyScreen() }

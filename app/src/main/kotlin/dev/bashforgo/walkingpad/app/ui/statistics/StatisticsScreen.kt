@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.CloseButton
+import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
@@ -100,6 +101,7 @@ fun StatisticsContent(
 /** Material's alpha for disabled content. */
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 
+@PreviewLandscape
 @PreviewLightDark
 @Composable
 private fun StatisticsContentPreview() = Theme {

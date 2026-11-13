@@ -73,12 +73,22 @@ object Treadmill {
     /** The treadmill's speed limits, read right after [deviceInfo] and at every belt start. */
     val limits: StateFlow<Limits?> = mutableLimits.asStateFlow()
 
-    /** Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. */
+    /**
+     * Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. A
+     * failure is logged and ends it, so its caller still stops cleanly. Each link change is folded
+     * before its link state is set, so the old status never counts as current on a new link.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(macAddress: String): Unit = coroutineScope {
         val logging = launch { logStateChanges() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
-            linkStates(walkingPad.link())
+            walkingPad.link()
+                .transformLatest { link ->
+                    fold(TreadmillInput.LinkChanged)
+                    emit(LinkState.fromLink(link))
+                    if (link is Link.Up) runConnection(link.connection)
+                }
                 .catch { cause -> logger.error(cause) { "Link failed" } }
                 .collect { linkState -> mutableLinkState.value = linkState }
         } finally {
@@ -263,37 +273,24 @@ private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
 }
 
 /**
- * The [LinkState] of each of [links]. The state is updated for the link change before the new link
- * state, so the old status never counts as current on a new link. The connection is cleared when
- * its link ends: the next link value cancels its block.
+ * Polls [connection] and syncs its device info and limits until its link ends, and holds it for
+ * requests meanwhile.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
-private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLatest { link ->
-    Treadmill.fold(TreadmillInput.LinkChanged)
-    when (link) {
-        Link.Connecting -> emit(LinkState.Connecting)
-
-        is Link.Down -> emit(LinkState.Down(link.cause))
-
-        is Link.Up -> coroutineScope {
-            emit(LinkState.Up)
-            val connection = link.connection
-            mutableConnection.value = connection
-            coroutineContext.job.invokeOnCompletion {
-                mutableConnection.value = null
-            }
-            val statuses =
-                poll(STATUS_POLL_INTERVAL, connection::status)
-                    .onEach(::receive)
-                    .shareIn(this, SharingStarted.Eagerly)
-            launch { syncDeviceInfo(connection, statuses) }
-            launch { syncLimitsAtStarts(connection, statuses) }
-            poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
-                .collect { propertyValues ->
-                    Treadmill.fold(TreadmillInput.PropertiesPolled(propertyValues))
-                }
-        }
+private suspend fun runConnection(connection: Connection): Unit = coroutineScope {
+    mutableConnection.value = connection
+    coroutineContext.job.invokeOnCompletion {
+        mutableConnection.value = null
     }
+    val statuses =
+        poll(STATUS_POLL_INTERVAL, connection::status)
+            .onEach(::receive)
+            .shareIn(this, SharingStarted.Eagerly)
+    launch { syncDeviceInfo(connection, statuses) }
+    launch { syncLimitsAtStarts(connection, statuses) }
+    poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
+        .collect { propertyValues ->
+            Treadmill.fold(TreadmillInput.PropertiesPolled(propertyValues))
+        }
 }
 
 /**
