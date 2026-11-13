@@ -29,10 +29,8 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /**
- * Every setting of [settingsUiState], each sent as soon as it changes, a speed on release. One
- * write at a time. The settings wait for the device info; the mode doesn't, it's a control
- * request. Nothing during the cooldown: what the treadmill does then is untested. The sensitivity
- * grows in under the mode, with its gap inside, so the rest slides down.
+ * Every setting of [settingsUiState], each sent as soon as it changes, a speed on release. The
+ * sensitivity grows in under the mode, with its gap inside, so the rest slides down.
  */
 @Composable
 fun SettingList(
@@ -49,17 +47,14 @@ fun SettingList(
     onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isCooldown = settingsUiState.phase == Phase.Cooldown
-    val canSetMode = settingsUiState.isLive && !settingsUiState.isWriting && !isCooldown
-    val canWrite = canSetMode && !settingsUiState.isDeviceInfoNeeded
+    val canWrite = settingsUiState.canWrite
     var areSpeedsOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        val canSetManual = canSetMode && settingsUiState.status?.canSetMode(Mode.MANUAL) ?: true
         Column {
             ModeSegmentedButton(
                 settingsUiState.mode,
-                settingsUiState.handrail,
-                enabled = canSetManual,
+                settingsUiState.canSetAuto,
+                enabled = settingsUiState.canSetMode,
                 onModeChange = onModeChange,
                 onPowerOn = onPowerOn,
             )
@@ -87,12 +82,11 @@ fun SettingList(
             onMaxSpeedChange = onMaxSpeedChange,
             onOpenChange = { isOpen -> areSpeedsOpen = isOpen },
         )
-        val canSetChildLock = canWrite && settingsUiState.status?.canSetChildLock ?: true
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),
             CHILD_LOCK_OPTIONS,
             settingsUiState.isChildLockOn,
-            enabled = { canSetChildLock },
+            enabled = { settingsUiState.canSetChildLock },
             onSelect = onChildLockChange,
         )
         PanelSegmentedButtons(settingsUiState.panel, enabled = canWrite, onChange = onPanelChange)

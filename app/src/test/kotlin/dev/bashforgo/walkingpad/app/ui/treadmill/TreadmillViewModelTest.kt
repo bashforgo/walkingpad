@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
@@ -10,9 +12,16 @@ import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.limitsOf
+import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.statusOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class TreadmillViewModelTest {
@@ -26,6 +35,122 @@ class TreadmillViewModelTest {
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
+
+    private val liveWalking = TreadmillState(walking, phase = Phase.Running, isStale = false)
+
+    private val limits = limitsOf(Speed(0.5), Speed(6.0))
+
+    @Test
+    fun `steps from the target speed over the requested one`() {
+        val treadmillState = liveWalking.copy(requestedSpeed = Speed(4.0))
+
+        assertEquals(
+            SteppedSpeed(Speed(4.7), limits),
+            steppedSpeed(
+                treadmillState,
+                limits,
+                targetSpeed = Speed(4.6),
+                numberOfSteps = 1,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `steps from the requested speed over the belt's`() {
+        val treadmillState = liveWalking.copy(requestedSpeed = Speed(4.0))
+
+        assertEquals(
+            SteppedSpeed(Speed(4.1), limits),
+            steppedSpeed(
+                treadmillState,
+                limits,
+                targetSpeed = null,
+                numberOfSteps = 1,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `steps from the belt's speed with none requested`() {
+        assertEquals(
+            SteppedSpeed(Speed(3.6), limits),
+            steppedSpeed(
+                liveWalking,
+                limits,
+                targetSpeed = null,
+                numberOfSteps = 1,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `keeps the stepped speed within the limits`() {
+        assertEquals(
+            SteppedSpeed(Speed(6.0), limits),
+            steppedSpeed(
+                liveWalking,
+                limits,
+                targetSpeed = Speed(5.9),
+                numberOfSteps = 5,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `steps nothing while stale`() {
+        val treadmillState = liveWalking.copy(isStale = true)
+
+        assertNull(
+            steppedSpeed(
+                treadmillState,
+                limits,
+                targetSpeed = null,
+                numberOfSteps = 1,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `steps nothing before the limits`() {
+        assertNull(
+            steppedSpeed(
+                liveWalking,
+                limits = null,
+                targetSpeed = null,
+                numberOfSteps = 1,
+                tenthsPerStep = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun `keeps the target speed while walking in manual mode`() {
+        assertFalse(hasLostSpeedControl(liveWalking))
+    }
+
+    @Test
+    fun `drops the target speed while stale`() {
+        assertTrue(hasLostSpeedControl(liveWalking.copy(isStale = true)))
+    }
+
+    @Test
+    fun `drops the target speed once the belt stops`() {
+        val treadmillState = liveWalking.copy(statusOf(readyManualFrame), phase = Phase.Ready)
+
+        assertTrue(hasLostSpeedControl(treadmillState))
+    }
+
+    @Test
+    fun `drops the target speed in auto mode`() {
+        val treadmillState = liveWalking.copy(walking.copy(mode = Mode.AUTO))
+
+        assertTrue(hasLostSpeedControl(treadmillState))
+    }
 
     @Test
     fun `steps by tenths of a kmh`() {

@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
@@ -74,11 +73,6 @@ private fun AdvancedSettingsContent(
     modifier: Modifier = Modifier,
 ) {
     val isLive = advancedSettingsUiState.isLive
-    val phase = advancedSettingsUiState.phase
-
-    /** As on the settings screen: one write at a time, nothing during the cooldown. */
-    val isCooldown = phase == Phase.Cooldown
-    val canWrite = isLive && !advancedSettingsUiState.isWriting && !isCooldown
     Column(
         modifier
             .fillMaxSize()
@@ -91,14 +85,14 @@ private fun AdvancedSettingsContent(
             stringResource(R.string.advanced_no_load_stop),
             NO_LOAD_STOP_OPTIONS,
             advancedSettingsUiState.isNoLoadStopOn,
-            enabled = { canWrite },
+            enabled = { advancedSettingsUiState.canWrite },
             onSelect = onNoLoadStopChange,
         )
         Labeled(stringResource(R.string.advanced_calibration)) {
             OutlinedButton(
                 onClick = onCalibrate,
                 Modifier.fillMaxWidth(),
-                enabled = isLive && phase in CALIBRATION_PHASES,
+                enabled = advancedSettingsUiState.canCalibrate,
             ) {
                 Text(stringResource(R.string.advanced_calibrate))
             }
@@ -127,9 +121,6 @@ private fun AdvancedSettingsContent(
         )
     }
 }
-
-/** Where a calibration is known to start: the belt still, no child lock. */
-private val CALIBRATION_PHASES: Set<Phase> = setOf(Phase.Ready, Phase.Standby)
 
 private val NO_LOAD_STOP_OPTIONS: Map<Boolean, Int> =
     mapOf(false to R.string.advanced_no_load_stop_off, true to R.string.advanced_no_load_stop_on)

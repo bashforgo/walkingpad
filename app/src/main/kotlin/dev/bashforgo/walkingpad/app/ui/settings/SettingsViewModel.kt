@@ -27,12 +27,15 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -59,7 +62,29 @@ data class SettingsUiState(
     val isChildLockOn: Boolean? = null,
     val unitSystem: UnitSystem? = null,
     val isWriting: Boolean = false,
-)
+) {
+    /** Whether the settings can be written: they wait for the device info. */
+    val canWrite: Boolean get() = canWriteSettings(isLive, isWriting, phase) && !isDeviceInfoNeeded
+
+    /**
+     * Whether the mode takes a press, its Power on segment in standby too: not in child lock. It
+     * doesn't wait for the device info, it's a control request.
+     */
+    val canSetMode: Boolean
+        get() {
+            val canStatusTakeMode = status?.canSetMode(Mode.MANUAL) ?: true
+            return canWriteSettings(isLive, isWriting, phase) && canStatusTakeMode
+        }
+
+    /** Whether auto mode can be chosen: the treadmill refuses it with the handrail up. */
+    val canSetAuto: Boolean get() = handrail?.canSetMode(Mode.AUTO) ?: true
+
+    /** Whether the child lock can be written: not while the belt runs. */
+    val canSetChildLock: Boolean get() = canWrite && status?.canSetChildLock ?: true
+
+    /** Whether the sync prompt shows: only while live, as a request needs the link. */
+    val isDeviceInfoPromptShown: Boolean get() = isLive && isDeviceInfoNeeded
+}
 
 /** A speed setting and the speeds it can be set to, each null until read. */
 data class SpeedSetting(val speed: Speed? = null, val limits: Limits? = null)
@@ -67,19 +92,20 @@ data class SpeedSetting(val speed: Speed? = null, val limits: Limits? = null)
 class SettingsViewModel : ViewModel() {
     private val isDeviceInfoNeeded = MutableStateFlow(false)
 
-    /** The written value over what was read, while a write is on. */
-    private val optimisticUpdate = MutableStateFlow<(SettingsUiState.() -> SettingsUiState)?>(null)
+    private val optimisticUpdate = OptimisticUpdate<SettingsUiState>(viewModelScope) {
+        copy(isWriting = true)
+    }
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(
-            Treadmill.state,
-            Treadmill.settings,
-            Treadmill.speedSettingLimits,
-            isDeviceInfoNeeded,
-            ::settingsUiState,
-        ).combine(optimisticUpdate) { settingsUiState, optimisticUpdate ->
-            optimisticUpdate?.invoke(settingsUiState)?.copy(isWriting = true) ?: settingsUiState
-        }.stateIn(
+        optimisticUpdate.over(
+            combine(
+                Treadmill.state,
+                Treadmill.settings,
+                Treadmill.speedSettingLimits,
+                isDeviceInfoNeeded,
+                ::settingsUiState,
+            ),
+        ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
             SettingsUiState(isLive = false, isDeviceInfoNeeded = false),
@@ -89,20 +115,23 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { readSettings() }
     }
 
-    fun setMode(mode: Mode) = write({ copy(mode = mode) }) { Treadmill.setMode(mode) }
+    fun setMode(mode: Mode) =
+        optimisticUpdate.write({ copy(mode = mode) }) { Treadmill.setMode(mode) }
 
     /** Powers the treadmill on from standby, into manual mode. */
-    fun powerOn() = write({ copy(mode = Mode.MANUAL) }) { Treadmill.powerOn() }
+    fun powerOn() = optimisticUpdate.write({ copy(mode = Mode.MANUAL) }) { Treadmill.powerOn() }
 
-    /** Sets [property] to [value], shown with [optimisticUpdate] until the treadmill's echo. */
+    /** Sets [property] to [value], shown with [update] until the treadmill's echo. */
     fun <T> setSetting(
         property: WritableProperty<T>,
         value: T,
-        optimisticUpdate: SettingsUiState.() -> SettingsUiState,
-    ) = write(optimisticUpdate) { Treadmill.setSetting(property, value) }
+        update: SettingsUiState.() -> SettingsUiState,
+    ) = optimisticUpdate.write(update) { Treadmill.setSetting(property, value) }
 
     fun setChildLock(isChildLockOn: Boolean) =
-        write({ copy(isChildLockOn = isChildLockOn) }) { Treadmill.setChildLock(isChildLockOn) }
+        optimisticUpdate.write({ copy(isChildLockOn = isChildLockOn) }) {
+            Treadmill.setChildLock(isChildLockOn)
+        }
 
     /** Sends the device info request now; this ends a stopped workout. */
     fun requestDeviceInfoNow() = Treadmill.requestDeviceInfoNow()
@@ -116,42 +145,42 @@ class SettingsViewModel : ViewModel() {
         combine(Treadmill.state, Treadmill.deviceInfo) { treadmillState, deviceInfo ->
             SettingsProbe(!treadmillState.isStale, deviceInfo != null)
         }.distinctUntilChanged().collectLatest { probe ->
-            if (probe.isLive) probeSettings(probe.isDeviceInfoKnown)
-        }
-    }
-
-    private suspend fun probeSettings(isDeviceInfoKnown: Boolean) {
-        while (true) {
-            when (Treadmill.readSettings()) {
-                is Reply.Received, is Reply.NotSent -> {
-                    isDeviceInfoNeeded.value = !isDeviceInfoKnown
-                    return
-                }
-
-                Reply.NoReply -> isDeviceInfoNeeded.value = true
-
-                Reply.Disconnected -> return
+            if (probe.isLive) {
+                isDeviceInfoNeeded.emitAll(
+                    probeSettings(probe.isDeviceInfoKnown, Treadmill::readSettings),
+                )
             }
-            delay(PROBE_INTERVAL)
-        }
-    }
-
-    /**
-     * Set before the launch, so the value shows from the frame it was changed in. Every outcome
-     * ends it: a reply, never an exception.
-     */
-    private fun write(update: SettingsUiState.() -> SettingsUiState, send: suspend () -> Reply<*>) {
-        optimisticUpdate.value = update
-        viewModelScope.launch {
-            send()
-            optimisticUpdate.value = null
         }
     }
 }
 
-private val PROBE_INTERVAL = 2.seconds
-
 private data class SettingsProbe(val isLive: Boolean, val isDeviceInfoKnown: Boolean)
+
+/**
+ * Whether the device info is needed, after each [readSettings]: a read the treadmill doesn't
+ * answer needs it, and is tried again. A read answered, or not sent, needs it only while
+ * [isDeviceInfoKnown] is false, and ends the probe; so does the link dropping, with nothing.
+ */
+internal fun probeSettings(
+    isDeviceInfoKnown: Boolean,
+    readSettings: suspend () -> Reply<PropertyValues>,
+): Flow<Boolean> = flow {
+    while (true) {
+        when (readSettings()) {
+            is Reply.Received, is Reply.NotSent -> {
+                emit(!isDeviceInfoKnown)
+                return@flow
+            }
+
+            Reply.NoReply -> emit(true)
+
+            Reply.Disconnected -> return@flow
+        }
+        delay(PROBE_INTERVAL)
+    }
+}
+
+private val PROBE_INTERVAL = 2.seconds
 
 /** From [treadmillState]'s status and the [settings] with their [speedSettingLimits]. */
 internal fun settingsUiState(

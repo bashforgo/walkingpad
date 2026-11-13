@@ -15,12 +15,10 @@ import dev.bashforgo.walkingpad.app.treadmill.settings
 import dev.bashforgo.walkingpad.app.treadmill.startCalibration
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WritableProperty
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,34 +39,42 @@ data class AdvancedSettingsUiState(
     val isWriting: Boolean = false,
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
     val dump: TreadmillDump? = null,
-)
+) {
+    /** Whether a setting can be written, as on the settings screen. */
+    val canWrite: Boolean get() = canWriteSettings(isLive, isWriting, phase)
+
+    /** Whether a calibration can start: only where one is known to start. */
+    val canCalibrate: Boolean get() = isLive && phase in CALIBRATION_PHASES
+}
+
+/** Where a calibration is known to start: the belt still, no child lock. */
+private val CALIBRATION_PHASES: Set<Phase> = setOf(Phase.Ready, Phase.Standby)
 
 class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(application) {
-    /** The written value over what was read, while a write is on. */
-    private val optimisticUpdate =
-        MutableStateFlow<(AdvancedSettingsUiState.() -> AdvancedSettingsUiState)?>(null)
+    private val optimisticUpdate = OptimisticUpdate<AdvancedSettingsUiState>(viewModelScope) {
+        copy(isWriting = true)
+    }
 
     val uiState: StateFlow<AdvancedSettingsUiState> =
-        combine(
-            Treadmill.state,
-            Treadmill.settings,
-            dumps(),
-            ::advancedSettingsUiState,
-        ).combine(optimisticUpdate) { advancedSettingsUiState, optimisticUpdate ->
-            optimisticUpdate?.invoke(advancedSettingsUiState)?.copy(isWriting = true)
-                ?: advancedSettingsUiState
-        }.stateIn(
+        optimisticUpdate.over(
+            combine(
+                Treadmill.state,
+                Treadmill.settings,
+                dumps(),
+                ::advancedSettingsUiState,
+            ),
+        ).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(),
             AdvancedSettingsUiState(isLive = false),
         )
 
-    /** Sets [property] to [value], shown with [optimisticUpdate] until the treadmill's echo. */
+    /** Sets [property] to [value], shown with [update] until the treadmill's echo. */
     fun <T> setSetting(
         property: WritableProperty<T>,
         value: T,
-        optimisticUpdate: AdvancedSettingsUiState.() -> AdvancedSettingsUiState,
-    ) = write(optimisticUpdate) { Treadmill.setSetting(property, value) }
+        update: AdvancedSettingsUiState.() -> AdvancedSettingsUiState,
+    ) = optimisticUpdate.write(update) { Treadmill.setSetting(property, value) }
 
     /** Starts a calibration: after a countdown, the belt runs until it is stopped. */
     fun startCalibration() {
@@ -77,21 +83,6 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
 
     /** Disconnects and drops the association: back to pairing. */
     fun disassociate() = Association.disassociate(getApplication())
-
-    /**
-     * Set before the launch, so the value shows from the frame it was changed in. Every outcome
-     * ends it: a reply, never an exception.
-     */
-    private fun write(
-        update: AdvancedSettingsUiState.() -> AdvancedSettingsUiState,
-        send: suspend () -> Reply<*>,
-    ) {
-        optimisticUpdate.value = update
-        viewModelScope.launch {
-            send()
-            optimisticUpdate.value = null
-        }
-    }
 }
 
 /** Each read waits for its replies, then a second; only while the screen collects it. */

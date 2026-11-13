@@ -122,7 +122,7 @@ private fun SettingsContent(
     modifier: Modifier = Modifier,
 ) {
     val isLive = settingsUiState.isLive
-    val isDeviceInfoPromptShown = isLive && settingsUiState.isDeviceInfoNeeded
+    val isDeviceInfoPromptShown = settingsUiState.isDeviceInfoPromptShown
     var deviceInfoPromptHeight by remember { mutableIntStateOf(0) }
     Box(modifier.fillMaxSize().padding(16.dp)) {
         SettingList(

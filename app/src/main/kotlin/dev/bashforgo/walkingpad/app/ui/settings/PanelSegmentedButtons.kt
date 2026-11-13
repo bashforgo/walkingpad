@@ -35,12 +35,6 @@ fun PanelSegmentedButtons(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (readout, text) ->
                     val checked = panel?.contains(readout) ?: false
-
-                    /** The panel needs at least one readout. */
-                    val isLastInPanel = panel == setOf(readout)
-
-                    /** Enabled only with a panel. */
-                    val canToggle = panel != null && !isLastInPanel
                     MultiChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         SegmentedButton(
                             checked = checked,
@@ -49,7 +43,7 @@ fun PanelSegmentedButtons(
                                 onChange(if (isChecked) readouts + readout else readouts - readout)
                             },
                             shape = SegmentedButtonDefaults.itemShape(0, 1),
-                            enabled = enabled && canToggle,
+                            enabled = enabled && canToggle(panel, readout),
                             label = { Text(stringResource(text), maxLines = 1) },
                         )
                     }
@@ -57,6 +51,15 @@ fun PanelSegmentedButtons(
             }
         }
     }
+}
+
+/**
+ * Whether [readout] can be turned on or off in [panel]: only once the panel is read, and never the
+ * last one in it, as the panel needs at least one readout.
+ */
+internal fun canToggle(panel: Set<PanelReadout>?, readout: PanelReadout): Boolean {
+    val isLastInPanel = panel == setOf(readout)
+    return panel != null && !isLastInPanel
 }
 
 private const val NUMBER_OF_COLUMNS = 3

@@ -14,25 +14,23 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Mode
 
 /**
  * The treadmill's [mode]: manual or auto. In standby, one Power on segment instead, as a mode
- * write powers on the treadmill. With the [handrail] up, disabled under a hint, as the treadmill
- * refuses auto mode then; [enabled] is the caller's, which knows the rest (child lock, say).
+ * write powers on the treadmill. Without [canSetAuto] (the handrail up), disabled under a hint;
+ * [enabled] is the caller's, which knows the rest (child lock, say).
  */
 @Composable
 fun ModeSegmentedButton(
     mode: Mode?,
-    handrail: Handrail?,
+    canSetAuto: Boolean,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onModeChange: (Mode) -> Unit = {},
     onPowerOn: () -> Unit = {},
 ) {
     val isStandby = mode == Mode.STANDBY
-    val canSetAuto = handrail?.canSetMode(Mode.AUTO) ?: true
     val isHintShown = !isStandby && !canSetAuto
     Column(modifier) {
         if (isStandby) {
@@ -71,15 +69,15 @@ private val POWER_ON_OPTIONS: Map<Mode, Int> = mapOf(Mode.MANUAL to R.string.set
 @PreviewLightDark
 @Composable
 private fun ModeSegmentedButtonPreview() =
-    Theme { Surface { ModeSegmentedButton(Mode.AUTO, Handrail.DOWN) } }
+    Theme { Surface { ModeSegmentedButton(Mode.AUTO, canSetAuto = true) } }
 
 @PreviewLightDark
 @Composable
 private fun HandrailUpPreview() =
-    Theme { Surface { ModeSegmentedButton(Mode.MANUAL, Handrail.UP) } }
+    Theme { Surface { ModeSegmentedButton(Mode.MANUAL, canSetAuto = false) } }
 
 @PreviewLightDark
 @Composable
 private fun StandbyPreview() = Theme {
-    Surface { ModeSegmentedButton(Mode.STANDBY, Handrail.DOWN) }
+    Surface { ModeSegmentedButton(Mode.STANDBY, canSetAuto = true) }
 }

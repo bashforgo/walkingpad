@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -48,13 +49,7 @@ class TreadmillViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
-            Treadmill.state.collect { treadmillState ->
-                val canTakeSpeed = treadmillState.status?.canTakeSpeed ?: false
-
-                /** A long press cut short by the belt stopping is never sent. */
-                val hasLostSpeedControl = treadmillState.isStale || !canTakeSpeed
-                if (hasLostSpeedControl) targetSpeed.value = null
-            }
+            Treadmill.state.filter(::hasLostSpeedControl).collect { targetSpeed.value = null }
         }
     }
 
@@ -99,15 +94,13 @@ class TreadmillViewModel : ViewModel() {
 
     fun powerOn() = request(Treadmill::powerOn)
 
-    private fun steppedSpeed(numberOfSteps: Int, tenthsPerStep: Int): SteppedSpeed? {
-        val treadmillState = Treadmill.state.value
-        val status = treadmillState.status
-        val limits = Treadmill.limits.value
-        if (treadmillState.isStale || status == null || limits == null) return null
-        val speed = targetSpeed.value ?: treadmillState.requestedSpeed ?: status.speed
-        val stepped = stepOnGrid(speed, numberOfSteps, tenthsPerStep, treadmillState.unitSystem)
-        return SteppedSpeed(limits.coerce(stepped), limits)
-    }
+    private fun steppedSpeed(numberOfSteps: Int, tenthsPerStep: Int): SteppedSpeed? = steppedSpeed(
+        Treadmill.state.value,
+        Treadmill.limits.value,
+        targetSpeed.value,
+        numberOfSteps,
+        tenthsPerStep,
+    )
 
     private fun request(send: suspend () -> Reply<*>) {
         viewModelScope.launch { send() }
@@ -116,7 +109,36 @@ class TreadmillViewModel : ViewModel() {
 
 private const val TENTHS_PER_TAP = 5
 
-private data class SteppedSpeed(val speed: Speed, val limits: Limits)
+/**
+ * Whether a long press's target speed is dropped: while stale, or once the belt won't take a
+ * speed. A long press cut short by the belt stopping is never sent.
+ */
+internal fun hasLostSpeedControl(treadmillState: TreadmillState): Boolean {
+    val canTakeSpeed = treadmillState.status?.canTakeSpeed ?: false
+    return treadmillState.isStale || !canTakeSpeed
+}
+
+/** A speed stepped to, with the [limits] it's kept within. */
+internal data class SteppedSpeed(val speed: Speed, val limits: Limits)
+
+/**
+ * [numberOfSteps] steps of [tenthsPerStep] from the long press's [targetSpeed], else the speed
+ * requested, else the belt's, kept within [limits]. Null while stale, or before a status or the
+ * limits.
+ */
+internal fun steppedSpeed(
+    treadmillState: TreadmillState,
+    limits: Limits?,
+    targetSpeed: Speed?,
+    numberOfSteps: Int,
+    tenthsPerStep: Int,
+): SteppedSpeed? {
+    val status = treadmillState.status
+    if (treadmillState.isStale || status == null || limits == null) return null
+    val speed = targetSpeed ?: treadmillState.requestedSpeed ?: status.speed
+    val stepped = stepOnGrid(speed, numberOfSteps, tenthsPerStep, treadmillState.unitSystem)
+    return SteppedSpeed(limits.coerce(stepped), limits)
+}
 
 /**
  * [speed] moved by [numberOfSteps] steps of [tenthsPerStep] tenths of [unitSystem]'s unit (km/h

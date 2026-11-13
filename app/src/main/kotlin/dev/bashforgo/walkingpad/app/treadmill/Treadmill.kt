@@ -9,7 +9,6 @@ import dev.bashforgo.walkingpad.lib.deviceInfo
 import dev.bashforgo.walkingpad.lib.fromMacAddress
 import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.link
-import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -38,7 +37,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -307,11 +305,7 @@ private fun linkStates(links: Flow<Link>): Flow<LinkState> = links.transformLate
  */
 private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
-        statuses
-            .distinctUntilChanged { previous, status ->
-                previous.beltState == status.beltState && previous.hasWorkout == status.hasWorkout
-            }
-            .map { connection.deviceInfo() },
+        deviceInfoDecidingStatuses(statuses).map { connection.deviceInfo() },
         immediateDeviceInfoRequests.map { connection.unchecked.deviceInfo() },
     ).first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
@@ -328,13 +322,9 @@ private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status
  * start.
  */
 private suspend fun syncLimitsAtStarts(connection: Connection, statuses: Flow<Status>) {
-    statuses
-        .map { status -> status.beltState == BeltState.RUNNING }
-        .distinctUntilChanged()
-        .filter { isRunning -> isRunning }
-        .collect {
-            mutableDeviceInfo.value?.let { deviceInfo -> syncLimits(connection, deviceInfo) }
-        }
+    beltStarts(statuses).collect {
+        mutableDeviceInfo.value?.let { deviceInfo -> syncLimits(connection, deviceInfo) }
+    }
 }
 
 private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
