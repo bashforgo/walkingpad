@@ -8,6 +8,7 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.testing.FakeHealthConnectClient
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -23,6 +24,7 @@ import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -57,6 +59,10 @@ class HealthConnectWriterTest {
         assertEquals((start + 10.minutes).toJavaInstant(), session.endTime)
         assertEquals(zoneOffset, session.startZoneOffset)
         assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, session.exerciseType)
+        assertEquals(
+            Metadata.RECORDING_METHOD_ACTIVELY_RECORDED,
+            session.metadata.recordingMethod,
+        )
         assertEquals(1000L, records(StepsRecord::class).single().count)
         assertEquals(700.0, records(DistanceRecord::class).single().distance.inMeters)
         assertEquals(
@@ -100,6 +106,41 @@ class HealthConnectWriterTest {
         queries.endWorkout(workoutId)
 
         assertEquals(workoutId, queries.workoutsToWrite().executeAsList().single().id)
+    }
+
+    @Test
+    fun leavesAWorkoutInTheFutureToWrite() = runTest {
+        val workoutId = startedWorkout()
+
+        writeWorkouts(client, queries, now = start - 1.hours)
+
+        assertTrue(records(ExerciseSessionRecord::class).isEmpty())
+        assertEquals(workoutId, queries.workoutsToWrite().executeAsList().single().id)
+    }
+
+    @Test
+    fun writesAStoredWorkoutAsAutoRecordedWithoutSpeed() = runTest {
+        queries.insertRecordWorkout(
+            clientRecordId = Uuid.random(),
+            startedAt = start,
+            zoneOffset = zoneOffset,
+            lastCountedAt = start + 2.minutes,
+            time = 2.minutes,
+            distance = Distance(70u),
+            numberOfSteps = 118u,
+            calories = Energy(4.51),
+            recordId = start + 1.hours,
+        )
+
+        writeWorkouts(client, queries)
+
+        val session = records(ExerciseSessionRecord::class).single()
+        assertEquals(
+            Metadata.RECORDING_METHOD_AUTOMATICALLY_RECORDED,
+            session.metadata.recordingMethod,
+        )
+        assertEquals(118L, records(StepsRecord::class).single().count)
+        assertTrue(records(SpeedRecord::class).isEmpty())
     }
 
     @Test

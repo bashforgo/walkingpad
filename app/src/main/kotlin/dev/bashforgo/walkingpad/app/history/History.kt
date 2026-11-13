@@ -45,7 +45,7 @@ object History {
 
     /**
      * Opens the database, restores [Treadmill]'s open workout from it, then writes [Treadmill]'s
-     * transitions into it on [dispatcher].
+     * transitions and stored workouts into it on [dispatcher].
      */
     internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
@@ -57,9 +57,9 @@ object History {
         val driver = AndroidSqliteDriver(schema, context, DATABASE_NAME, callback = callback)
         database = historyDatabase(driver)
         Treadmill.restore(restoredWorkoutState(queries))
-        ProcessLifecycleOwner.get().lifecycleScope.launch(dispatcher) {
-            writeTransitions(queries, Treadmill.transitions)
-        }
+        val scope = ProcessLifecycleOwner.get().lifecycleScope
+        scope.launch(dispatcher) { writeTransitions(queries, Treadmill.transitions) }
+        scope.launch(dispatcher) { writeRecords(queries) }
     }
 }
 

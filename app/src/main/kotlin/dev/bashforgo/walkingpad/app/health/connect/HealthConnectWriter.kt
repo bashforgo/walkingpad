@@ -20,8 +20,10 @@ import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Workout
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.IOException
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -112,13 +114,17 @@ internal val HEALTH_CONNECT_PERMISSIONS: Set<String> = setOf(
 ).map(HealthPermission::getWritePermission).toSet()
 
 /**
- * Writes every workout changed since its last write, each with its snapshots. A failure is logged;
- * the workouts it left stay to write next time.
+ * Writes every workout changed since its last write, each with its snapshots, but one that ends
+ * after [now]. A failure is logged; the workouts it left stay to write next time.
  */
-internal suspend fun writeWorkouts(client: HealthConnectClient, queries: HistoryQueries) {
+internal suspend fun writeWorkouts(
+    client: HealthConnectClient,
+    queries: HistoryQueries,
+    now: Instant = Clock.System.now(),
+) {
     try {
         queries.workoutsToWrite().executeAsList().forEach { workout ->
-            writeWorkout(client, queries, workout)
+            writeWorkout(client, queries, workout, now)
         }
     } catch (cause: RemoteException) {
         logger.error(cause) { "Health Connect write failed" }
@@ -132,12 +138,19 @@ internal suspend fun writeWorkouts(client: HealthConnectClient, queries: History
 /**
  * Marked as written at the version read, so a change made meanwhile stays to write. No
  * transaction: Health Connect can't join one, and holding one over its call blocks the history.
+ * A workout ending after [now], as a stored one can on the treadmill's clock, is left unwritten,
+ * as Health Connect refuses records in the future: it stays to write.
  */
 private suspend fun writeWorkout(
     client: HealthConnectClient,
     queries: HistoryQueries,
     workout: Workout,
+    now: Instant,
 ) {
+    if (workout.lastCountedAt > now) {
+        logger.warn { "Workout ${workout.id} ends in the future: left to write" }
+        return
+    }
     val snapshots = queries.snapshotsOf(workout.id).executeAsList()
     val records = healthConnectRecords(workout, snapshots)
     if (records.isNotEmpty()) client.insertRecords(records)

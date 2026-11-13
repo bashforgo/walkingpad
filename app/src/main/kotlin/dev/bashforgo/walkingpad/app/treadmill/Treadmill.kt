@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -144,6 +145,14 @@ object Treadmill {
             mutableConnection.value?.let { connection -> send(connection) } ?: Reply.Disconnected
         logger.info { "$action: $reply" }
         return reply
+    }
+
+    /** What [open] streams from the connection; fails with the link down. */
+    internal fun <T> requestFlow(action: String, open: (Connection) -> Flow<T>): Flow<T> = flow {
+        val connection = checkNotNull(mutableConnection.value) { "$action: link down" }
+        logger.debug { "$action: requesting" }
+        emitAll(open(connection))
+        logger.info { "$action: done" }
     }
 }
 

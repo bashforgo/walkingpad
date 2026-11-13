@@ -26,7 +26,9 @@ CREATE TABLE workout (
     clientRecordId TEXT AS Uuid NOT NULL UNIQUE,
     -- LIVE, or RECORD for a stored workout synced later (totals only, no snapshots, ended).
     source TEXT AS WorkoutSource NOT NULL,
-    -- The phone's clock. For a RECORD, the record's timestamp, on the treadmill's clock.
+    -- The phone's clock. For a RECORD, the record's timestamp on the treadmill's clock, without
+    -- the drift the newest clockReading shows, if any: a guess at the real time, moved back so it
+    -- ends by its sync.
     startedAt INTEGER AS Instant NOT NULL,
     -- The phone's, at the start: local days and time of day.
     zoneOffset INTEGER AS ZoneOffset NOT NULL,
@@ -86,10 +88,31 @@ VALUES (
 )
 RETURNING id;
 
+-- A stored workout synced from the treadmill: ended, its recordId its start on the treadmill's
+-- clock.
+insertRecordWorkout:
+INSERT INTO workout(
+    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, time, distance, numberOfSteps,
+    calories, recordId, isEnded
+)
+VALUES (
+    :clientRecordId, 'RECORD', :startedAt, :zoneOffset, :lastCountedAt, :time, :distance,
+    :numberOfSteps, :calories, :recordId, 1
+);
+
 updateWorkout:
 UPDATE workout
 SET lastCountedAt = :lastCountedAt, time = :time, distance = :distance,
     numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId,
+    clientRecordVersion = clientRecordVersion + 1
+WHERE id = :id;
+
+-- A stored workout's later snapshot: its totals, and its start, which may move back.
+updateRecordWorkout:
+UPDATE workout
+SET startedAt = :startedAt, zoneOffset = :zoneOffset, lastCountedAt = :lastCountedAt,
+    time = :time, distance = :distance,
+    numberOfSteps = :numberOfSteps, calories = :calories,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
 
@@ -108,6 +131,20 @@ SELECT * FROM workout WHERE isEnded = 0;
 
 workouts:
 SELECT * FROM workout ORDER BY id;
+
+workoutWithRecordId:
+SELECT * FROM workout WHERE recordId = ?;
+
+-- The newest live workout started after :since and seen from its start (its first snapshot at
+-- most :maxStartTime in), with its recordId: its start on both the phone's clock and the
+-- treadmill's. One picked up mid-walk is left out, as its start is late by its pauses.
+clockReading:
+SELECT startedAt, recordId FROM workout
+WHERE source = 'LIVE' AND recordId IS NOT NULL AND startedAt > :since
+    AND (SELECT time FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
+        <= :maxStartTime
+ORDER BY startedAt DESC
+LIMIT 1;
 
 insertSnapshot:
 INSERT INTO snapshot(

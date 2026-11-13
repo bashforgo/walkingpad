@@ -561,6 +561,7 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getCooldownFrame ()[B
 	public static final fun getCountdownFrame ()[B
 	public static final fun getCountdownFromIdleFrame ()[B
+	public static final fun getCumulativeRecordFrames ()Ljava/util/List;
 	public static final fun getDeviceInfoFrame ()[B
 	public static final fun getFirstRecordFrame ()[B
 	public static final fun getFirstRunFrame ()[B
@@ -573,6 +574,7 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getMaxWalkingSpeedSetFrame ()[B
 	public static final fun getNoMoreRecordsFrame ()[B
 	public static final fun getPausedFrame ()[B
+	public static final fun getPausedWalkRecordFrames ()Ljava/util/List;
 	public static final fun getRaisedMaxWalkingSpeedFrame ()[B
 	public static final fun getReadyAutoFrame ()[B
 	public static final fun getReadyIdleFrame ()[B
@@ -615,6 +617,10 @@ public final class dev/bashforgo/walkingpad/lib/testing/StatusOfKt {
 }
 
 public abstract interface annotation class dev/bashforgo/walkingpad/lib/testing/TestOnly : java/lang/annotation/Annotation {
+}
+
+public final class dev/bashforgo/walkingpad/lib/testing/WorkoutRecordOfKt {
+	public static final fun workoutRecordOf ([B)Ldev/bashforgo/walkingpad/lib/model/WorkoutRecord;
 }
 
 public final class dev/bashforgo/walkingpad/lib/unchecked/ConnectionUncheckedExtensionKt {

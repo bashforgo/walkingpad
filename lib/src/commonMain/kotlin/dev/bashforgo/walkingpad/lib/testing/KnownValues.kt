@@ -257,6 +257,28 @@ public val lastRecordFrame: ByteArray =
 public val recordFrame: ByteArray =
     bytes("F8 A7 6A E7 A8 3E 00 45 00 06 00 52 00 00 01 7D 00 00 F9 FD")
 
+/**
+ * One sync during the cooldown after a 2 h walk: three records of that one walk, all with its
+ * start time, oldest first, each with higher totals than the one before. The last equals the
+ * frozen counters.
+ */
+@TestOnly
+public val cumulativeRecordFrames: List<ByteArray> = listOf(
+    bytes("F8 A7 6A EA 46 AF 02 D0 00 4F 04 3C 00 00 13 40 00 02 A6 FD"),
+    bytes("F8 A7 6A EA 46 AF 17 0A 02 51 20 78 00 00 90 0E 00 01 9B FD"),
+    bytes("F8 A7 6A EA 46 AF 1C 25 02 E1 27 FF 00 00 B3 03 00 00 F0 FD"),
+)
+
+/**
+ * One sync after a 2 min walk with no app connected, one pause at about 1 min, ended in standby:
+ * two records of that walk, one per stop.
+ */
+@TestOnly
+public val pausedWalkRecordFrames: List<ByteArray> = listOf(
+    bytes("F8 A7 6A F6 56 B2 00 3D 00 04 00 3E 00 00 00 FC 00 01 8B FD"),
+    bytes("F8 A7 6A F6 56 B2 00 74 00 07 00 76 00 00 01 C3 00 00 C4 FD"),
+)
+
 /** The reply to the first record request, with no records stored. */
 @TestOnly
 public val noMoreRecordsFrame: ByteArray =

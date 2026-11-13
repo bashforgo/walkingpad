@@ -7,9 +7,11 @@ import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.cumulativeRecordFrames
 import dev.bashforgo.walkingpad.lib.testing.noMoreRecordsFrame
 import dev.bashforgo.walkingpad.lib.testing.recordFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
+import dev.bashforgo.walkingpad.lib.testing.workoutRecordOf
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -48,6 +50,17 @@ class RecordFrameTest {
                 numberOfRecordsLeft = 0u,
             ),
             parseNextRecord(recordFrame),
+        )
+    }
+
+    @Test
+    fun recordsOfOneWorkoutShareItsStartTime() {
+        val workoutRecords = cumulativeRecordFrames.map(::workoutRecordOf)
+
+        assertEquals(1, workoutRecords.map(WorkoutRecord::startedAt).distinct().size)
+        assertEquals(
+            listOf(720.seconds, 5898.seconds, 7205.seconds),
+            workoutRecords.map(WorkoutRecord::duration),
         )
     }
 
