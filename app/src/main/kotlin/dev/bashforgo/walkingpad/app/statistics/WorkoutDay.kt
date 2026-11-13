@@ -1,0 +1,20 @@
+package dev.bashforgo.walkingpad.app.statistics
+
+import dev.bashforgo.walkingpad.app.history.Workout
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlin.time.toJavaInstant
+
+/** The [workouts] that started on [date], a local day, in the order given. */
+data class WorkoutDay(val date: LocalDate, val workouts: List<Workout>) {
+    val numberOfSteps: UInt get() = workouts.sumOf(Workout::numberOfSteps)
+}
+
+/** [workouts] by the local day each started on, in the order given. */
+fun workoutDays(workouts: List<Workout>): List<WorkoutDay> = workouts
+    .groupBy { workout -> localStartOf(workout).toLocalDate() }
+    .map { (date, workoutsOnDate) -> WorkoutDay(date, workoutsOnDate) }
+
+/** When [workout] started, at the zone offset it started in. */
+fun localStartOf(workout: Workout): LocalDateTime =
+    LocalDateTime.ofInstant(workout.startedAt.toJavaInstant(), workout.zoneOffset)

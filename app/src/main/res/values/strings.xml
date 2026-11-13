@@ -38,6 +38,7 @@
     <!-- %1$.0f: kcal. -->
     <string name="treadmill_calories">%1$.0f kcal</string>
     <string name="treadmill_settings">Settings</string>
+    <string name="treadmill_statistics">Statistics</string>
 
     <string name="settings_close">Close settings</string>
     <string name="settings_mode">Mode</string>
@@ -74,6 +75,34 @@
     <string name="settings_sync_needed">Settings need a sync with the treadmill. It may clear the current workout.</string>
     <string name="settings_sync">Sync</string>
     <string name="settings_advanced">Advanced settings</string>
+
+    <string name="statistics_title">Statistics</string>
+    <string name="statistics_close">Close statistics</string>
+    <string name="statistics_workouts">Workouts</string>
+    <string name="statistics_summary">Summary</string>
+    <string name="statistics_trends">Trends</string>
+    <string name="statistics_no_workouts">No workouts yet</string>
+    <string name="statistics_today">Today</string>
+    <string name="statistics_yesterday">Yesterday</string>
+    <!-- %1$,d: the number of steps. -->
+    <plurals name="statistics_steps">
+        <item quantity="one">%1$,d step</item>
+        <item quantity="other">%1$,d steps</item>
+    </plurals>
+    <!-- %1$s: the distance, %2$s: the walked time. -->
+    <string name="statistics_distance_in_time">%1$s in %2$s</string>
+    <!-- %1$d: hours. -->
+    <string name="statistics_time_whole_hours">%1$dh</string>
+    <!-- %1$d: hours, %2$d: minutes. -->
+    <string name="statistics_time_hours">%1$dh %2$dm</string>
+    <!-- %1$d: minutes. -->
+    <string name="statistics_time_minutes">%1$d min</string>
+    <!-- %1$d: seconds. -->
+    <string name="statistics_time_seconds">%1$d s</string>
+    <!-- %1$s: the number of steps, %2$s: the average speed. -->
+    <string name="statistics_steps_and_speed">%1$s · %2$s</string>
+    <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
+    <string name="statistics_glyph_placeholder">🚶</string>
 
     <string name="advanced_close">Close advanced settings</string>
     <string name="advanced_no_load_stop">Stop when nobody is on the belt</string>

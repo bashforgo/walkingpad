@@ -5,17 +5,23 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -24,69 +30,102 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
+import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsScreen
+import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
 
 /**
  * The back stack of [Destination]s, from the workout screen, with predictive back; shown once
- * the treadmill is associated. Each screen previews on its own. The link bar, showing
- * [linkState], stays above the back stack, out of the screens' transitions and of the predictive
- * back animation. Each screen is on a surface: a back gesture shows the one below it.
+ * the treadmill is associated. Each screen previews on its own. The top bar, showing
+ * [linkState], stays behind the back stack, out of the screens' transitions and of the predictive
+ * back animation: every screen starts below it but the statistics, which cover it. Each screen is
+ * on a surface: a back gesture shows the one below it.
  */
 @Composable
 fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(Destination.Treadmill)
+
+    /** The statistics cover the top bar, which is then out of TalkBack's reach too. */
+    val isTopBarCovered = backStack.lastOrNull() == Destination.Statistics
+
+    /** Under the statistics, the bar shows the actions of the screen a back swipe uncovers. */
+    val topBarDestination = backStack.dropLast(if (isTopBarCovered) 1 else 0).lastOrNull()
+    val topBarSemantics = if (isTopBarCovered) Modifier.clearAndSetSemantics {} else Modifier
     Surface(modifier) {
-        Column {
-            DestinationsLinkBar(
-                linkState,
-                canOpenSettings,
-                backStack.lastOrNull(),
-                onOpenSettings = { backStack.add(Destination.Settings) },
-                onClose = { backStack.removeLastOrNull() },
-                Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
-            )
-            NavDisplay(
-                backStack,
-                Modifier.weight(1f),
-                onBack = { backStack.removeLastOrNull() },
-                predictivePopTransitionSpec = { swipeEdge -> predictivePopTransition(swipeEdge) },
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    entry<Destination.Treadmill> {
-                        Surface {
-                            TreadmillScreen()
-                        }
-                    }
-                    entry<Destination.Settings> {
-                        Surface {
-                            SettingsScreen(
-                                onOpenAdvancedSettings = {
-                                    backStack.add(Destination.AdvancedSettings)
-                                },
-                            )
-                        }
-                    }
-                    entry<Destination.AdvancedSettings> {
-                        Surface {
-                            AdvancedSettingsScreen(
-                                // The calibration screen there has its stop.
-                                onCalibrationStart = {
-                                    backStack.retainAll { destination ->
-                                        destination == Destination.Treadmill
-                                    }
-                                },
-                            )
-                        }
-                    }
-                },
-            )
+        TopBarLayout(
+            topBar = {
+                DestinationsTopBar(
+                    linkState,
+                    canOpenSettings,
+                    topBarDestination,
+                    onOpenStatistics = { backStack.add(Destination.Statistics) },
+                    onOpenSettings = { backStack.add(Destination.Settings) },
+                    onClose = { backStack.removeLastOrNull() },
+                    Modifier
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp)
+                        .then(topBarSemantics),
+                )
+            },
+        ) { contentPadding ->
+            DestinationsDisplay(backStack, contentPadding, Modifier.fillMaxSize())
         }
     }
+}
+
+/**
+ * The screens on [backStack]: each but the statistics takes [contentPadding], below the top
+ * bar.
+ */
+@Composable
+private fun DestinationsDisplay(
+    backStack: NavBackStack<NavKey>,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val belowTopBar = Modifier.padding(contentPadding)
+    NavDisplay(
+        backStack,
+        modifier,
+        onBack = { backStack.removeLastOrNull() },
+        predictivePopTransitionSpec = { swipeEdge -> predictivePopTransition(swipeEdge) },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Destination.Treadmill> {
+                Surface(belowTopBar) {
+                    TreadmillScreen()
+                }
+            }
+            entry<Destination.Settings> {
+                Surface(belowTopBar) {
+                    SettingsScreen(
+                        onOpenAdvancedSettings = { backStack.add(Destination.AdvancedSettings) },
+                    )
+                }
+            }
+            entry<Destination.AdvancedSettings> {
+                Surface(belowTopBar) {
+                    AdvancedSettingsScreen(
+                        // The calibration screen there has its stop.
+                        onCalibrationStart = {
+                            backStack.retainAll { destination ->
+                                destination == Destination.Treadmill
+                            }
+                        },
+                    )
+                }
+            }
+            entry<Destination.Statistics> {
+                Surface {
+                    StatisticsScreen(onClose = { backStack.removeLastOrNull() })
+                }
+            }
+        },
+    )
 }
 
 /**
@@ -104,26 +143,38 @@ private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): 
 private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
- * The [LinkBar] for [linkState], with the action of the [top] destination: settings on the
- * workout screen if [canOpenSettings], close on the others.
+ * The [TopBar] for [linkState], with the actions of [destination]: statistics and, if
+ * [canOpenSettings], settings on the workout screen; close on the others.
  */
 @Composable
-private fun DestinationsLinkBar(
+private fun DestinationsTopBar(
     linkState: LinkState,
     canOpenSettings: Boolean,
-    top: NavKey?,
+    destination: NavKey?,
+    onOpenStatistics: () -> Unit,
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LinkBar(linkState, modifier) {
-        when (top) {
-            Destination.Treadmill -> if (canOpenSettings) {
-                IconButton(onClick = onOpenSettings) {
+    TopBar(linkState, modifier) {
+        when (destination) {
+            Destination.Treadmill -> {
+                IconButton(onClick = onOpenStatistics) {
                     Icon(
-                        painterResource(R.drawable.ic_settings),
-                        stringResource(R.string.treadmill_settings),
+                        painterResource(R.drawable.ic_bar_chart),
+                        stringResource(R.string.treadmill_statistics),
                     )
+                }
+                if (canOpenSettings) {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            painterResource(R.drawable.ic_settings),
+                            stringResource(R.string.treadmill_settings),
+                        )
+                    }
+                } else {
+                    // Keeps the statistics button in place while the error hides settings.
+                    Spacer(Modifier.size(LocalMinimumInteractiveComponentSize.current))
                 }
             }
 

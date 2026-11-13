@@ -8,15 +8,17 @@ of the statuses (`TreadmillState.after`), with no FSM library.
 
 What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a
 Navigation 3 back stack of `Destination`s holds the treadmill screen and, on top, the settings
-screen. The treadmill screen's `TreadmillUiState` combines `Treadmill`'s flows with the long
-press's target speed (`treadmillUiState`), and every branch below is picked from that.
+or statistics screen. The treadmill screen's `TreadmillUiState` combines `Treadmill`'s flows
+with the long press's target speed (`treadmillUiState`), and every branch below is picked from
+that.
 
 ```mermaid
 flowchart TD
     main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
     main -->|"Associated (starts MainService)"| treadmillScreen["TreadmillScreen"]
-    main -->|"Associated(linkState, canOpenSettings)"| linkBar["Destinations' LinkBar, above the back stack: LinkIndicator, settings or close"]
+    main -->|"Associated(linkState, canOpenSettings)"| topBar["Destinations' TopBar, behind the back stack: LinkIndicator, statistics and settings, or close"]
     treadmillScreen -->|"settings button (not on Error); back"| settings["SettingsScreen"]
+    treadmillScreen -->|"statistics button; back or close"| statistics["StatisticsScreen: covers the TopBar; Workouts tab from WorkoutsViewModel"]
     settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]
     advanced -->|"Unpair the treadmill: Association.disassociate"| init
     advanced -->|"Calibrate (Ready or Standby): startCalibration()"| treadmillScreen

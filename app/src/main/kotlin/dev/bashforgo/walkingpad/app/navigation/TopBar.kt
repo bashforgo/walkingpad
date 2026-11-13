@@ -1,9 +1,9 @@
 package dev.bashforgo.walkingpad.app.navigation
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -19,31 +19,35 @@ import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
- * The [LinkIndicator] for [linkState], and [action] (an icon button) on the right, centered on
- * it. The action's place stays when there is none, so nothing shifts.
+ * The [LinkIndicator] for [linkState], and [actions] (icon buttons) on the right, centered on
+ * it. The bar keeps an icon button's height when there are none, so nothing shifts.
  */
 @Composable
-fun LinkBar(
+fun TopBar(
     linkState: LinkState,
     modifier: Modifier = Modifier,
-    action: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier.fillMaxWidth().heightIn(min = LocalMinimumInteractiveComponentSize.current),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         LinkIndicator(linkState, Modifier.weight(1f))
-        Box(
-            Modifier.size(LocalMinimumInteractiveComponentSize.current),
-            contentAlignment = Alignment.Center,
-        ) {
-            action()
-        }
+        actions()
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun LinkBarPreview() = Theme {
+private fun TopBarPreview() = Theme {
     Surface {
-        LinkBar(LinkState.Up) {
+        TopBar(LinkState.Up) {
+            IconButton(onClick = {}) {
+                Icon(
+                    painterResource(R.drawable.ic_bar_chart),
+                    stringResource(R.string.treadmill_statistics),
+                )
+            }
             IconButton(onClick = {}) {
                 Icon(
                     painterResource(R.drawable.ic_settings),
@@ -57,5 +61,5 @@ private fun LinkBarPreview() = Theme {
 @PreviewLightDark
 @Composable
 private fun NoActionPreview() = Theme {
-    Surface { LinkBar(LinkState.Connecting) }
+    Surface { TopBar(LinkState.Connecting) }
 }

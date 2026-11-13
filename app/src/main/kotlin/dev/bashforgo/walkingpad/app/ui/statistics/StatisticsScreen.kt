@@ -1,0 +1,117 @@
+package dev.bashforgo.walkingpad.app.ui.statistics
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.workoutDays
+import dev.bashforgo.walkingpad.app.ui.CloseButton
+import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import kotlinx.coroutines.launch
+
+/** The statistics, a tab each, closed by [onClose]. */
+@Composable
+fun StatisticsScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
+    StatisticsContent(onClose, modifier) { statisticsTab ->
+        when (statisticsTab) {
+            StatisticsTab.WORKOUTS -> WorkoutsTab()
+            StatisticsTab.SUMMARY, StatisticsTab.TRENDS -> Unit
+        }
+    }
+}
+
+/**
+ * A top row with the title and close, then [StatisticsTab]'s tabs over the [page] of each enabled
+ * one. Swiping a page moves through the enabled tabs.
+ */
+@Composable
+fun StatisticsContent(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    page: @Composable (StatisticsTab) -> Unit,
+) {
+    val enabledTabs = StatisticsTab.entries.filter(StatisticsTab::isEnabled)
+    val pagerState = rememberPagerState { enabledTabs.size }
+    val selectedTab = enabledTabs[pagerState.currentPage]
+    val scope = rememberCoroutineScope()
+    Column(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp)
+                .heightIn(min = LocalMinimumInteractiveComponentSize.current),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.statistics_title),
+                Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            CloseButton(stringResource(R.string.statistics_close), onClose)
+        }
+        PrimaryTabRow(StatisticsTab.entries.indexOf(selectedTab)) {
+            StatisticsTab.entries.forEach { statisticsTab ->
+                Tab(
+                    selected = statisticsTab == selectedTab,
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(enabledTabs.indexOf(statisticsTab))
+                        }
+                    },
+                    enabled = statisticsTab.isEnabled,
+                    text = { Text(stringResource(statisticsTab.title)) },
+                    selectedContentColor = MaterialTheme.colorScheme.primary,
+                    unselectedContentColor = if (statisticsTab.isEnabled) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA)
+                    },
+                )
+            }
+        }
+        HorizontalPager(pagerState, Modifier.weight(1f)) { pageIndex ->
+            page(enabledTabs[pageIndex])
+        }
+    }
+}
+
+/** Material's alpha for disabled content. */
+private const val DISABLED_CONTENT_ALPHA = 0.38f
+
+@PreviewLightDark
+@Composable
+private fun StatisticsContentPreview() = Theme {
+    Surface {
+        StatisticsContent(onClose = {}) {
+            WorkoutsContent(
+                WorkoutsUiState(
+                    workoutDays(previewWorkouts),
+                    previewToday,
+                    UnitSystem.METRIC,
+                ),
+            )
+        }
+    }
+}

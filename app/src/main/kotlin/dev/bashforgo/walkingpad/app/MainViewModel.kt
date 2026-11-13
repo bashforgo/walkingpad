@@ -20,7 +20,7 @@ sealed interface MainUiState {
     data class NotAssociated(val isLocationEnabled: Boolean) : MainUiState
 
     /**
-     * Paired: the workout screen, with the [linkState] for its link bar. [canOpenSettings] unless
+     * Paired: the workout screen, with the [linkState] for its top bar. [canOpenSettings] unless
      * the treadmill's error shows alone.
      */
     data class Associated(val linkState: LinkState, val canOpenSettings: Boolean) : MainUiState

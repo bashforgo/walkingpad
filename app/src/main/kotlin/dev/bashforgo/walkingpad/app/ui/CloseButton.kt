@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.navigation
+package dev.bashforgo.walkingpad.app.ui
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -9,9 +9,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.ui.Theme
 
-/** The close icon in a screen's link bar. */
+/** The close icon of a screen on top of another: in the top bar, or in a screen's own top row. */
 @Composable
 fun CloseButton(contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier) {

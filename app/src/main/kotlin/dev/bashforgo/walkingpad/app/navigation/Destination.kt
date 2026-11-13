@@ -14,4 +14,8 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data object AdvancedSettings : Destination
+
+    /** Covers the top bar: it has its own top row. */
+    @Serializable
+    data object Statistics : Destination
 }

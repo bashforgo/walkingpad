@@ -132,6 +132,10 @@ SELECT * FROM workout WHERE isEnded = 0;
 workouts:
 SELECT * FROM workout ORDER BY id;
 
+-- Newest first by start, not by id: a synced record is stored after walks that came later.
+workoutsNewestFirst:
+SELECT * FROM workout ORDER BY startedAt DESC;
+
 workoutWithRecordId:
 SELECT * FROM workout WHERE recordId = ?;
 

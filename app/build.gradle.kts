@@ -3,7 +3,8 @@ import dev.detekt.gradle.Detekt
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    // Navigation 3 saves the back stack's keys with kotlinx.serialization.
+    // Navigation 3 saves the back stack's keys, and typed DataStore its files, with
+    // kotlinx.serialization.
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.detekt)
     alias(libs.plugins.sqldelight)
@@ -66,6 +67,8 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.startup.runtime)
     implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.datastore)
     implementation(libs.kotlin.logging)
     // The SLF4J backend for the library's kotlin-logging: logcat, with key-values. Neither
     // kotlin-logging nor logback-android brings the SLF4J API at runtime.

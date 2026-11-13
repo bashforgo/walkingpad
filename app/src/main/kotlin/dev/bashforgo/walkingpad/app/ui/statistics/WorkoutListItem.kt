@@ -1,0 +1,85 @@
+package dev.bashforgo.walkingpad.app.ui.statistics
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.statistics.averageSpeedOf
+import dev.bashforgo.walkingpad.app.statistics.localStartOf
+import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.distanceText
+import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.speedText
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
+
+/**
+ * One [workout]: its start time, its distance in its walked time, its steps and average speed in
+ * [unitSystem], with a placeholder where its speed profile will be.
+ */
+@Composable
+fun WorkoutListItem(workout: Workout, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
+    val resources = LocalResources.current
+    val headlineText = stringResource(
+        R.string.statistics_distance_in_time,
+        distanceText(resources, workout.distance, unitSystem),
+        walkedTimeText(resources, workout.time),
+    )
+    val numberOfSteps = workout.numberOfSteps.toInt()
+    val stepsText = pluralStringResource(R.plurals.statistics_steps, numberOfSteps, numberOfSteps)
+    val averageSpeed = averageSpeedOf(workout)
+    val supportingText = if (averageSpeed == null) {
+        stepsText
+    } else {
+        val averageSpeedText = speedText(resources, averageSpeed, unitSystem)
+        stringResource(R.string.statistics_steps_and_speed, stepsText, averageSpeedText)
+    }
+    ListItem(
+        headlineContent = { Text(headlineText) },
+        modifier = modifier,
+        overlineContent = { TimeOfDayText(localStartOf(workout).toLocalTime()) },
+        supportingContent = { Text(supportingText) },
+        trailingContent = {
+            Box(
+                Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.statistics_glyph_placeholder),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        },
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun WorkoutListItemPreview() = Theme {
+    Surface { WorkoutListItem(previewWorkouts.first(), UnitSystem.METRIC) }
+}
+
+@PreviewLightDark
+@Composable
+private fun ImperialPreview() = Theme {
+    Surface { WorkoutListItem(previewWorkouts.first(), UnitSystem.IMPERIAL) }
+}

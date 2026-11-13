@@ -14,6 +14,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.startup.Initializer
 import app.cash.sqldelight.coroutines.asFlow
+import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.HistoryInitializer
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
@@ -26,11 +27,9 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -89,9 +88,8 @@ internal suspend fun writeChanges(
 ) {
     arePermissionsGranted.collectLatest { areGranted ->
         if (areGranted) {
-            queries.workoutsToWrite().asFlow().conflate().collect {
+            queries.workoutsToWrite().asFlow().throttle(HEALTH_CONNECT_WRITE_INTERVAL).collect {
                 writeWorkouts(client, queries)
-                delay(HEALTH_CONNECT_WRITE_INTERVAL)
             }
         }
     }

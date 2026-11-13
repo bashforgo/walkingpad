@@ -2,6 +2,8 @@
 
 package dev.bashforgo.walkingpad.app.ui
 
+import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
@@ -25,7 +27,12 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /** Made-up values for the previews, so they may use the test-only builders. */
 
@@ -74,4 +81,55 @@ internal val previewAdvancedSettings = AdvancedSettingsUiState(
         propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage),
         legacyParameters = null,
     ),
+)
+
+/** The day [previewWorkouts] see as today. */
+internal val previewToday: LocalDate = LocalDate.parse("2026-11-13")
+
+/** Three walks over two days, newest first: a live one, a synced one, a short one. */
+internal val previewWorkouts = listOf(
+    previewWorkout(
+        source = WorkoutSource.LIVE,
+        startedAt = Instant.parse("2026-11-13T12:27:00Z"),
+        time = 68.minutes,
+        distance = Distance(4990u),
+        numberOfSteps = 6812u,
+    ),
+    previewWorkout(
+        source = WorkoutSource.RECORD,
+        startedAt = Instant.parse("2026-11-12T19:56:00Z"),
+        time = 35.minutes,
+        distance = Distance(1440u),
+        numberOfSteps = 2210u,
+    ),
+    previewWorkout(
+        source = WorkoutSource.LIVE,
+        startedAt = Instant.parse("2026-11-12T17:07:00Z"),
+        time = 13.minutes,
+        distance = Distance(430u),
+        numberOfSteps = 702u,
+    ),
+)
+
+private fun previewWorkout(
+    source: WorkoutSource,
+    startedAt: Instant,
+    time: Duration,
+    distance: Distance,
+    numberOfSteps: UInt,
+) = Workout(
+    id = 0,
+    clientRecordId = Uuid.random(),
+    source = source,
+    startedAt = startedAt,
+    zoneOffset = ZoneOffset.UTC,
+    lastCountedAt = startedAt + time,
+    time = time,
+    distance = distance,
+    numberOfSteps = numberOfSteps,
+    calories = null,
+    recordId = null,
+    isEnded = true,
+    clientRecordVersion = 0,
+    writtenClientRecordVersion = null,
 )

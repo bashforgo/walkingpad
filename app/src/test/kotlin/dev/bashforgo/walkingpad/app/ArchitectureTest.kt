@@ -13,8 +13,9 @@ class ArchitectureTest {
         .slice { file -> file.packagee?.name != ROOT_PACKAGE }
 
     /**
-     * The history and its export follow the treadmill, never the other way. `PreviewData.kt`
-     * builds every screen's state for the previews, so it is left out.
+     * The history, its export, its statistics and the remembered console follow the treadmill,
+     * never the other way. `PreviewData.kt` builds every screen's state for the previews, so it
+     * is left out.
      */
     @Test
     fun `packages depend downward only`() {
@@ -23,20 +24,26 @@ class ArchitectureTest {
             val navigation = Layer("Navigation", "$ROOT_PACKAGE.navigation")
             val treadmillScreen = Layer("Treadmill screen", "$ROOT_PACKAGE.ui.treadmill")
             val settingsScreen = Layer("Settings screen", "$ROOT_PACKAGE.ui.settings")
+            val statisticsScreen = Layer("Statistics screen", "$ROOT_PACKAGE.ui.statistics")
             val ui = Layer("UI", "$ROOT_PACKAGE.ui")
             val association = Layer("Association", "$ROOT_PACKAGE.association")
             val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
+            val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
+            val console = Layer("Console", "$ROOT_PACKAGE.console")
             val history = Layer("History", "$ROOT_PACKAGE.history")
             val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
             val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
 
-            navigation.dependsOn(treadmillScreen, settingsScreen, ui, treadmill)
+            navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
             treadmillScreen.dependsOn(ui, treadmill, extensions)
             settingsScreen.dependsOn(ui, association, treadmill)
+            statisticsScreen.dependsOn(ui, statistics, history, console, extensions)
             ui.dependsOn(treadmill)
             association.dependsOn(ui, treadmill)
-            healthConnect.dependsOn(ui, history)
+            healthConnect.dependsOn(ui, history, extensions)
+            statistics.dependsOn(history)
             history.dependsOn(treadmill)
+            console.dependsOn(treadmill)
             treadmill.dependsOnNothing()
             extensions.dependsOnNothing()
         }
