@@ -1,0 +1,58 @@
+import dev.detekt.gradle.Detekt
+
+// A JVM-only KMP module, as :cli is: the Kotlin LSP can't resolve a plain-JVM module's
+// dependency on the KMP :lib module.
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.detekt)
+}
+
+kotlin {
+    jvmToolchain(
+        libs.versions.jvm.toolchain
+            .get()
+            .toInt(),
+    )
+
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+
+    jvm()
+
+    sourceSets {
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
+}
+
+/** Every script's classes and their dependencies. */
+val jvmMain = kotlin.jvm().compilations.getByName("main")
+
+tasks.register<JavaExec>("icons") {
+    description = "Downloads the icons.names Material Symbols into icons.destination."
+    classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    mainClass = "dev.bashforgo.walkingpad.scripts.IconsKt"
+    workingDir = rootDir
+    args(
+        providers.gradleProperty("icons.destination").get(),
+        providers.gradleProperty("icons.names").get(),
+    )
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+}
+
+// The plain `detekt` task has no sources in a KMP module;
+// run the per-compilation tasks (with type resolution) instead.
+tasks.named("check") {
+    dependsOn(
+        tasks.withType<Detekt>().matching { task ->
+            task.name != "detekt" &&
+                !task.name.endsWith("SourceSet")
+        },
+    )
+}

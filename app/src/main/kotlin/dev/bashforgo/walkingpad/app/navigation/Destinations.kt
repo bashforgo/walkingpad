@@ -7,13 +7,12 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -121,7 +120,10 @@ private fun DestinationsLinkBar(
         when (top) {
             Destination.Treadmill -> if (canOpenSettings) {
                 IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Filled.Settings, stringResource(R.string.treadmill_settings))
+                    Icon(
+                        painterResource(R.drawable.ic_settings),
+                        stringResource(R.string.treadmill_settings),
+                    )
                 }
             }
 
