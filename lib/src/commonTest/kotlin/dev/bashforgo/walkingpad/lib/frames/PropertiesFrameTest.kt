@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 
 class PropertiesFrameTest {
     @Test
-    fun propertiesRequestListsTheIds() {
+    fun `propertiesRequest lists the IDs`() {
         assertContentEquals(
             bytes("F7 B1 06 07 15 16 08 18 1E 27 FD"),
             propertiesRequest(
@@ -37,7 +37,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun propertiesRequestFitsOneWrite() {
+    fun `propertiesRequest fits one write`() {
         assertEquals(
             20,
             propertiesRequest(
@@ -47,7 +47,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun propertiesRequestRefusesMoreThanFitsOneWrite() {
+    fun `propertiesRequest refuses more than fits one write`() {
         assertFailsWith<IllegalArgumentException> {
             propertiesRequest(
                 Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet(),
@@ -56,7 +56,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun parsesPropertyValues() {
+    fun `parses property values`() {
         assertEquals(
             rawPropertyValuesOf(Property.RECORD_ID to value("6A E3 C5 BC")),
             parseProperties(recordIdFrame),
@@ -64,7 +64,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun parsesTheChildLockOffInStandby() {
+    fun `parses the child lock off in standby`() {
         assertEquals(
             rawPropertyValuesOf(Property.CHILD_LOCK to value("00"), Property.MODE to value("02")),
             parseProperties(childLockStandbyPropertiesFrame),
@@ -72,7 +72,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun parsesTheReplyToTheConnectRead() {
+    fun `parses the reply to the connect read`() {
         assertEquals(
             rawPropertyValuesOf(
                 Property.HANDRAIL to value("00"),
@@ -86,7 +86,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun parsesAValueHoldingTheEndByte() {
+    fun `parses a value holding the end byte`() {
         assertEquals(
             rawPropertyValuesOf(
                 Property.DISTANCE to value("00 00"),
@@ -99,7 +99,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun parsesSeveralPropertyValues() {
+    fun `parses several property values`() {
         assertEquals(
             rawPropertyValuesOf(Property.MODE to value("02"), Property.TIME to value("02 48")),
             parseProperties(bytes("F8 B2 05 01 02 0D 02 48 11 FD")),
@@ -107,7 +107,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun stopsPropertyValuesAtAnUnknownId() {
+    fun `stops property values at an unknown ID`() {
         assertEquals(
             rawPropertyValuesOf(Property.TIME to value("02 48")),
             parseProperties(bytes("F8 B2 06 0D 02 48 20 01 02 32 FD")),
@@ -115,18 +115,18 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun stopsPropertyValuesAtATruncatedValue() {
+    fun `stops property values at a truncated value`() {
         assertEquals(rawPropertyValuesOf(), parseProperties(bytes("F8 B2 02 0D 02 C3 FD")))
     }
 
     @Test
-    fun ignoresOtherFramesForProperties() {
+    fun `ignores other frames for properties`() {
         assertNull(parseProperties(statusFrame))
     }
 
     /** The frame for imperial. */
     @Test
-    fun propertyWriteRequestCarriesLengthIdAndValue() {
+    fun `propertyWriteRequest carries the length, ID and value`() {
         assertContentEquals(
             bytes("F7 B3 02 17 01 CD FD"),
             propertyWriteRequest(Property.UNIT_SYSTEM, 1u).frame,
@@ -134,7 +134,7 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun propertyWriteRequestRefusesAValueOverItsLength() {
+    fun `propertyWriteRequest refuses a value over its length`() {
         assertFailsWith<IllegalArgumentException> {
             propertyWriteRequest(Property.MAX_SPEED, 256u)
         }

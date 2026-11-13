@@ -36,7 +36,7 @@ import kotlinx.coroutines.test.runTest
 
 class ControlTest {
     @Test
-    fun startTogglesWhenReadyInManualMode() = runTest {
+    fun `start toggles when ready in manual mode`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         val reply = peripheral.withConnection { start() }
@@ -46,7 +46,7 @@ class ControlTest {
     }
 
     @Test
-    fun startDoesNothingInAutoMode() = runTest {
+    fun `start does nothing in auto mode`() = runTest {
         val peripheral = fakePeripheral(readyAutoFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { start() })
@@ -54,7 +54,7 @@ class ControlTest {
     }
 
     @Test
-    fun stopTogglesWhenRunning() = runTest {
+    fun `stop toggles when running`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         peripheral.withConnection { stop() }
@@ -63,7 +63,7 @@ class ControlTest {
     }
 
     @Test
-    fun stopDoesNothingWhenReady() = runTest {
+    fun `stop does nothing when ready`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { stop() })
@@ -71,7 +71,7 @@ class ControlTest {
     }
 
     @Test
-    fun stopDoesNothingDuringTheCountdown() = runTest {
+    fun `stop does nothing during the countdown`() = runTest {
         val peripheral = fakePeripheral(countdownFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { stop() })
@@ -79,7 +79,7 @@ class ControlTest {
     }
 
     @Test
-    fun startDoesNothingDuringTheCountdown() = runTest {
+    fun `start does nothing during the countdown`() = runTest {
         val peripheral = fakePeripheral(countdownFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { start() })
@@ -87,7 +87,7 @@ class ControlTest {
     }
 
     @Test
-    fun toggleStartsWhenReadyInManualMode() = runTest {
+    fun `toggleStartStop starts when ready in manual mode`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         peripheral.withConnection { toggleStartStop() }
@@ -96,7 +96,7 @@ class ControlTest {
     }
 
     @Test
-    fun toggleStopsWhenRunning() = runTest {
+    fun `toggleStartStop stops when running`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         peripheral.withConnection { toggleStartStop() }
@@ -105,7 +105,7 @@ class ControlTest {
     }
 
     @Test
-    fun toggleDoesNothingInAutoMode() = runTest {
+    fun `toggleStartStop does nothing in auto mode`() = runTest {
         val peripheral = fakePeripheral(readyAutoFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { toggleStartStop() })
@@ -113,7 +113,7 @@ class ControlTest {
     }
 
     @Test
-    fun uncheckedToggleSendsTheToggle() = runTest {
+    fun `unchecked toggleStartStop sends the toggle`() = runTest {
         val peripheral = fakePeripheral(readyAutoFrame)
 
         peripheral.withConnection { unchecked.toggleStartStop() }
@@ -122,7 +122,7 @@ class ControlTest {
     }
 
     @Test
-    fun powerOnWakesIntoManualMode() = runTest {
+    fun `powerOn wakes into manual mode`() = runTest {
         val peripheral = fakePeripheral(standbyFrame)
 
         peripheral.withConnection { powerOn() }
@@ -131,7 +131,7 @@ class ControlTest {
     }
 
     @Test
-    fun powerOnDoesNothingWhenOn() = runTest {
+    fun `powerOn does nothing when on`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { powerOn() })
@@ -139,7 +139,7 @@ class ControlTest {
     }
 
     @Test
-    fun powerOffDoesNothingInStandby() = runTest {
+    fun `powerOff does nothing in standby`() = runTest {
         val peripheral = fakePeripheral(standbyFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { powerOff() })
@@ -147,7 +147,7 @@ class ControlTest {
     }
 
     @Test
-    fun powerOffSendsStandbyInChildLock() = runTest {
+    fun `powerOff sends standby in child lock`() = runTest {
         val peripheral = fakePeripheral(childLockFrame)
 
         peripheral.withConnection { powerOff() }
@@ -156,7 +156,7 @@ class ControlTest {
     }
 
     @Test
-    fun powerOnDoesNothingInChildLock() = runTest {
+    fun `powerOn does nothing in child lock`() = runTest {
         val peripheral = fakePeripheral(childLockFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { powerOn() })
@@ -164,7 +164,7 @@ class ControlTest {
     }
 
     @Test
-    fun togglePowerPutsARunningTreadmillInStandby() = runTest {
+    fun `togglePower puts a running treadmill in standby`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         peripheral.withConnection { togglePower() }
@@ -173,7 +173,7 @@ class ControlTest {
     }
 
     @Test
-    fun togglePowerWakesAStandbyTreadmillIntoManualMode() = runTest {
+    fun `togglePower wakes a standby treadmill into manual mode`() = runTest {
         val peripheral = fakePeripheral(standbyFrame)
 
         peripheral.withConnection { togglePower() }
@@ -182,7 +182,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsStandbyWhateverTheWorkout() = runTest {
+    fun `setMode sends standby whatever the workout`() = runTest {
         /** Ready with 190 s on the counters: a paused workout. */
         val peripheral = fakePeripheral(readyManualFrame)
 
@@ -192,7 +192,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsAutoWhateverTheWorkoutWithTheHandrailDown() = runTest {
+    fun `setMode sends auto whatever the workout with the handrail down`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame, handrailDownFrame)
 
         peripheral.withConnection { setMode(Mode.AUTO) }
@@ -208,7 +208,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsOnlyTheReadsWhenTheHandrailIsUp() = runTest {
+    fun `setMode sends only the reads when the handrail is up`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame, handrailUpFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.AUTO) })
@@ -219,7 +219,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsManualWithTheHandrailUpWithoutReadingIt() = runTest {
+    fun `setMode sends manual with the handrail up without reading it`() = runTest {
         val peripheral = fakePeripheral(readyAutoFrame, handrailUpFrame)
 
         peripheral.withConnection { setMode(Mode.MANUAL) }
@@ -228,7 +228,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsAutoWhenTheTreadmillLeavesTheHandrailOut() = runTest {
+    fun `setMode sends auto when the treadmill leaves the handrail out`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame, startupTypeFrame)
 
         peripheral.withConnection { setMode(Mode.AUTO) }
@@ -237,7 +237,7 @@ class ControlTest {
     }
 
     @Test
-    fun setModeSendsNothingInChildLock() = runTest {
+    fun `setMode sends nothing in child lock`() = runTest {
         val peripheral = fakePeripheral(childLockFrame, handrailDownFrame)
 
         assertIs<Reply.NotSent>(peripheral.withConnection { setMode(Mode.MANUAL) })
@@ -245,7 +245,7 @@ class ControlTest {
     }
 
     @Test
-    fun setSpeedSendsASpeedWithinTheLimits() = runTest {
+    fun `setSpeed sends a speed within the limits`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         peripheral.withConnection { setSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
@@ -254,7 +254,7 @@ class ControlTest {
     }
 
     @Test
-    fun setSpeedSendsNothingOutsideTheLimits() = runTest {
+    fun `setSpeed sends nothing outside the limits`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         assertFailsWith<IllegalArgumentException> {

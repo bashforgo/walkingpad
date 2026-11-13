@@ -30,7 +30,7 @@ class LinkTest {
     private val links = mutableListOf<Link>()
 
     @Test
-    fun connectsAndStaysUpWhileRepliesCome() = runTest {
+    fun `connects and stays up while replies come`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         collectStatus(walkingPad.link())
@@ -40,7 +40,7 @@ class LinkTest {
     }
 
     @Test
-    fun reconnectsAfterTheLinkDrops() = runTest {
+    fun `reconnects after the link drops`() = runTest {
         val peripheral = fakePeripheral { listOf(statusFrame) }
         val walkingPad = WalkingPad(peripheral)
 
@@ -55,7 +55,7 @@ class LinkTest {
     }
 
     @Test
-    fun neverAsksForDeviceInfoOnReconnect() = runTest {
+    fun `never asks for device info on reconnect`() = runTest {
         val peripheral = fakePeripheral { listOf(statusFrame) }
         val walkingPad = WalkingPad(peripheral)
 
@@ -72,7 +72,7 @@ class LinkTest {
 
     /** The poll at 0 s gets no reply; the reconnect comes 6 s after it. */
     @Test
-    fun reconnectsWhenRequestsGetNoReply() = runTest {
+    fun `reconnects when requests get no reply`() = runTest {
         val peripheral = fakePeripheral { emptyList() }
 
         collectStatus(WalkingPad(peripheral).link())
@@ -84,7 +84,7 @@ class LinkTest {
 
     /** Every poll fails to write from 0 s on; the reconnect comes 6 s after the first. */
     @Test
-    fun reconnectsWhenWritesFail() = runTest {
+    fun `reconnects when writes fail`() = runTest {
         val peripheral = FakePeripheral(
             backgroundScope.coroutineContext,
             failure = { IllegalStateException("Write failed") },
@@ -100,7 +100,7 @@ class LinkTest {
     }
 
     @Test
-    fun staysUpAfterAnAnsweredRequest() = runTest {
+    fun `stays up after an answered request`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         backgroundScope.launch {
@@ -114,7 +114,7 @@ class LinkTest {
     }
 
     @Test
-    fun staysUpWithoutRequests() = runTest {
+    fun `stays up without requests`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral { emptyList() })
 
         backgroundScope.launch { walkingPad.link().collect(links::add) }
@@ -124,7 +124,7 @@ class LinkTest {
     }
 
     @Test
-    fun retriesEverySecondWhileConnectingFails() = runTest {
+    fun `retries every second while connecting fails`() = runTest {
         val peripheral = fakePeripheral(shouldFailToConnect = true) { emptyList() }
 
         backgroundScope.launch { WalkingPad(peripheral).link().collect(links::add) }
@@ -139,7 +139,7 @@ class LinkTest {
     }
 
     @Test
-    fun disconnectsWhenCollectionStops() = runTest {
+    fun `disconnects when collection stops`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         val collecting = backgroundScope.launch { walkingPad.link().collect(links::add) }

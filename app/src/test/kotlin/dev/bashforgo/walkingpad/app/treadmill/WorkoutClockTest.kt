@@ -31,56 +31,56 @@ class WorkoutClockTest {
     private val workoutClock = WorkoutClock(at - walking.time)
 
     @Test
-    fun startsAtTheTimeOfTheFirstStatusWhileRunning() {
+    fun `starts at the time of the first status while running`() {
         assertEquals(workoutClock, WorkoutClock.at(walking, at, Phase.Running, previous = null))
     }
 
     @Test
-    fun stopsOutsideRunning() {
+    fun `stops outside running`() {
         assertNull(WorkoutClock.at(walking, at, Phase.RampingDown, workoutClock))
     }
 
     @Test
-    fun showsWholeSeconds() {
+    fun `shows whole seconds`() {
         assertEquals(walking.time + 1.seconds, workoutClock.timeAt(at + 1.9.seconds))
     }
 
     @Test
-    fun ticksAtTheNextWholeSecond() {
+    fun `ticks at the next whole second`() {
         assertEquals(800.milliseconds, workoutClock.untilNextTick(at + 1.2.seconds))
     }
 
     @Test
-    fun ticksASecondLaterOnAWholeSecond() {
+    fun `ticks a second later on a whole second`() {
         assertEquals(1.seconds, workoutClock.untilNextTick(at + 1.seconds))
     }
 
     @Test
-    fun holdsWhileItShowsTheTime() {
+    fun `holds while it shows the time`() {
         assertEquals(workoutClock, after(walking.time + 1.seconds, at + 1.9.seconds))
     }
 
     @Test
-    fun holdsWhileASecondAheadOfAStatusARoundTripOld() {
+    fun `holds while a second ahead of a status a round-trip old`() {
         assertEquals(workoutClock, after(walking.time, at + 1.2.seconds))
     }
 
     @Test
-    fun movesEarlierWhenTheTimeTicksBeforeIt() {
+    fun `moves earlier when the time ticks before it`() {
         val earlier = WorkoutClock(at - 200.milliseconds - walking.time)
 
         assertEquals(earlier, after(walking.time + 1.seconds, at + 0.8.seconds))
     }
 
     @Test
-    fun restartsWhenTheTimeStops() {
+    fun `restarts when the time stops`() {
         val restarted = WorkoutClock(at + 2.seconds - walking.time)
 
         assertEquals(restarted, after(walking.time, at + 2.seconds))
     }
 
     @Test
-    fun restartsWhenTheTimeStartsOver() {
+    fun `restarts when the time starts over`() {
         assertEquals(WorkoutClock(at + 1.seconds), after(Duration.ZERO, at + 1.seconds))
     }
 

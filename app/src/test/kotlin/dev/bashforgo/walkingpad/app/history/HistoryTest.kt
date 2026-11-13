@@ -47,7 +47,7 @@ class HistoryTest {
     private val queries = inMemoryQueries()
 
     @Test
-    fun writesAWalkAsOneEndedWorkout() {
+    fun `writes a walk as one ended workout`() {
         startedWalk().status(idle)
 
         val workout = queries.workouts().executeAsList().single()
@@ -59,7 +59,7 @@ class HistoryTest {
     }
 
     @Test
-    fun writesASnapshotWhenTheWorkoutStarts() {
+    fun `writes a snapshot when the workout starts`() {
         val replay = startedWalk()
 
         val firstSnapshot = snapshotsOfOnlyWorkout().first()
@@ -68,7 +68,7 @@ class HistoryTest {
     }
 
     @Test
-    fun writesASnapshotEveryIntervalWhileWalking() {
+    fun `writes a snapshot every interval while walking`() {
         startedWalk()
 
         val times = snapshotsOfOnlyWorkout().map(Snapshot::time)
@@ -76,14 +76,14 @@ class HistoryTest {
     }
 
     @Test
-    fun writesASnapshotOnASpeedChange() {
+    fun `writes a snapshot on a speed change`() {
         startedWalk().status(running(61.seconds).copy(speed = Speed(5.0)))
 
         assertEquals(Speed(5.0), snapshotsOfOnlyWorkout().last().speed)
     }
 
     @Test
-    fun writesSnapshotsWhilePaused() {
+    fun `writes snapshots while paused`() {
         val replay = startedWalk()
         repeat(30) { replay.status(stopped(60.seconds)) }
 
@@ -95,7 +95,7 @@ class HistoryTest {
     }
 
     @Test
-    fun writesASnapshotOnlyForAStatusReceived() {
+    fun `writes a snapshot only for a status received`() {
         val replay = startedWalk()
         val numberOfSnapshots = snapshotsOfOnlyWorkout().size
 
@@ -105,7 +105,7 @@ class HistoryTest {
     }
 
     @Test
-    fun writesNoSnapshotOutsideAWorkoutWhileNothingChanges() {
+    fun `writes no snapshot outside a workout while nothing changes`() {
         Replay().status(idle).status(idle).status(idle, after = 1.minutes)
 
         assertEquals(1, queries.lastSnapshot().executeAsList().size)
@@ -113,7 +113,7 @@ class HistoryTest {
     }
 
     @Test
-    fun takesTheCountdownsStepsInTheFirstRunFrame() {
+    fun `takes the countdown's steps in the first run frame`() {
         Replay()
             .status(idle)
             .countdown(idle.copy(numberOfSteps = 0u))
@@ -124,7 +124,7 @@ class HistoryTest {
     }
 
     @Test
-    fun keepsTheHeldWorkoutWhileUnconfirmed() {
+    fun `keeps the held workout while unconfirmed`() {
         startedWalk()
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
@@ -133,7 +133,7 @@ class HistoryTest {
     }
 
     @Test
-    fun movesTheNewWalksSnapshotsOnASplit() {
+    fun `moves the new walk's snapshots on a split`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
@@ -149,7 +149,7 @@ class HistoryTest {
     }
 
     @Test
-    fun restoresTheOpenWorkoutAsUnconfirmed() {
+    fun `restores the open workout as unconfirmed`() {
         val replay = startedWalk()
 
         val workoutState = assertIs<WorkoutState.Unconfirmed>(restoredWorkoutState(queries))
@@ -161,7 +161,7 @@ class HistoryTest {
     }
 
     @Test
-    fun continuesTheOpenWorkoutAfterARestart() {
+    fun `continues the open workout after a restart`() {
         startedWalk()
         val restarted = TreadmillState(workoutState = restoredWorkoutState(queries))
 
@@ -176,7 +176,7 @@ class HistoryTest {
     }
 
     @Test
-    fun writesASnapshotWhenThePhonesClockWentBack() {
+    fun `writes a snapshot when the phone's clock went back`() {
         val snapshot = startedWalk().let { snapshotsOfOnlyWorkout().last() }
 
         val shouldWrite = shouldWriteSnapshot(

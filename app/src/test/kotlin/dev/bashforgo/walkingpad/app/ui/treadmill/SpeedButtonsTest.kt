@@ -7,12 +7,12 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class SpeedButtonsTest {
     @Test
-    fun repeatsFasterTheLongerItIsPressed() {
+    fun `repeats faster the longer it is pressed`() {
         assertTrue(longPressRepeatDelay(5) < longPressRepeatDelay(0))
     }
 
     @Test
-    fun repeatsNoFasterThanTheMinimum() {
+    fun `repeats no faster than the minimum`() {
         assertEquals(30.milliseconds, longPressRepeatDelay(1000))
     }
 }

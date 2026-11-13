@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 
 class ExchangeTest {
     @Test
-    fun returnsTheFirstReplyParseAccepts() = runTest {
+    fun `returns the first reply parse accepts`() = runTest {
         val walkingPad = walkingPad { listOf(legacyParametersFrame, statusFrame) }
 
         val status = walkingPad.withConnection { connection ->
@@ -35,7 +35,7 @@ class ExchangeTest {
     }
 
     @Test
-    fun isNoReplyWhenNoneComesInTime() = runTest {
+    fun `is NoReply when none comes in time`() = runTest {
         val walkingPad = walkingPad { emptyList() }
 
         assertEquals(
@@ -47,7 +47,7 @@ class ExchangeTest {
     }
 
     @Test
-    fun countsTheTimeoutFromTheWriteNotTheQueue() = runTest {
+    fun `counts the timeout from the write, not the queue`() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
             if (request.contentEquals(statusRequest.frame)) listOf(statusFrame) else emptyList()
         }
@@ -66,7 +66,7 @@ class ExchangeTest {
      * waits.
      */
     @Test
-    fun neverTakesAReplyToAnEarlierRequest() = runTest {
+    fun `never takes a reply to an earlier request`() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
             if (request.contentEquals(statusRequest.frame)) {
                 listOf(readyAutoFrame)
@@ -88,7 +88,7 @@ class ExchangeTest {
      * then.
      */
     @Test
-    fun aRequestWaitingToBeWrittenDoesNotHoldBackAnotherReply() = runTest {
+    fun `a request waiting to be written does not hold back another reply`() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
             if (request.contentEquals(statusRequest.frame)) {
                 emptyList()

@@ -30,7 +30,7 @@ class MainViewModelTest {
     )
 
     @Test
-    fun showsTheInitScreenWithoutAnAssociation() {
+    fun `shows the init screen without an association`() {
         assertEquals(
             MainUiState.NotAssociated(isLocationEnabled = true),
             mainUiState(null, isLocationEnabled = true, LinkState.Up, treadmillStateOf(walking)),
@@ -38,7 +38,7 @@ class MainViewModelTest {
     }
 
     @Test
-    fun opensSettingsBeforeTheFirstStatus() {
+    fun `opens settings before the first status`() {
         assertEquals(
             MainUiState.Associated(LinkState.Up, canOpenSettings = true),
             mainUiState(MAC_ADDRESS, true, LinkState.Up, TreadmillState()),
@@ -46,14 +46,14 @@ class MainViewModelTest {
     }
 
     @Test
-    fun opensSettingsWhileWalking() {
+    fun `opens settings while walking`() {
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(walking))
 
         assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = true), associated)
     }
 
     @Test
-    fun hidesSettingsWhileTheErrorShowsAlone() {
+    fun `hides settings while the error shows alone`() {
         val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(error))
@@ -62,7 +62,7 @@ class MainViewModelTest {
     }
 
     @Test
-    fun hidesSettingsForTheLastSeenError() {
+    fun `hides settings for the last-seen error`() {
         val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
         val staleState = treadmillStateOf(error).linkChanged()
 

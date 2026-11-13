@@ -7,23 +7,23 @@ import kotlin.test.assertNotEquals
 
 class RequestTest {
     @Test
-    fun equalWhenTheFramesAre() {
+    fun `equal when the frames are`() {
         assertEquals(speedRequest(Speed(2.0)), speedRequest(Speed(2.0)))
         assertEquals(speedRequest(Speed(2.0)).hashCode(), speedRequest(Speed(2.0)).hashCode())
     }
 
     @Test
-    fun differentWhenTheFramesAre() {
+    fun `different when the frames are`() {
         assertNotEquals(speedRequest(Speed(2.0)), speedRequest(Speed(2.1)))
     }
 
     @Test
-    fun showsItsFrameAsHex() {
+    fun `shows its frame as hex`() {
         assertEquals("F7 A2 00 00 A2 FD", statusRequest.toString())
     }
 
     @Test
-    fun ranksControlBeforeSettingsBeforeReads() {
+    fun `ranks control before settings before reads`() {
         assertEquals(
             listOf(Priority.CONTROL, Priority.SETTING, Priority.READ),
             Priority.entries.sortedBy(Priority::rank),
@@ -31,14 +31,14 @@ class RequestTest {
     }
 
     @Test
-    fun givesBeltControlTheControlPriority() {
+    fun `gives belt control the control priority`() {
         assertEquals(Priority.CONTROL, speedRequest(Speed(2.0)).priority)
         assertEquals(Priority.CONTROL, startStopRequest.priority)
         assertEquals(Priority.CONTROL, calibrationStopRequest.priority)
     }
 
     @Test
-    fun givesReadsTheReadPriority() {
+    fun `gives reads the read priority`() {
         assertEquals(Priority.READ, statusRequest.priority)
         assertEquals(Priority.READ, legacyParametersRequest.priority)
     }

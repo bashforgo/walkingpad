@@ -20,7 +20,7 @@ class SpeedSettingLimitsTest {
     private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     @Test
-    fun followTheTreadmillsSpeedSettings() {
+    fun `follow the treadmill's speed settings`() {
         assertEquals(
             SpeedSettingLimits(
                 maxSpeed = Limits(Speed(6.0), Speed(12.0)),
@@ -32,7 +32,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun linkTheMaxSpeeds() {
+    fun `link the max speeds`() {
         assertEquals(
             SpeedSettingLimits(
                 maxSpeed = Limits(Speed(4.5), Speed(12.0)),
@@ -44,7 +44,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun topWalkingSpeedStartsAtTheTreadmillsFloorBelowIt() {
+    fun `the top walking speed starts at the treadmill's floor below it`() {
         assertEquals(
             Limits(Speed(2.0), Speed(6.0)),
             speedSettingLimitsOf(
@@ -55,7 +55,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun maxSpeedStartsAtTheStartupSpeedWithoutAMaxWalkingSpeed() {
+    fun `max speed starts at the startup speed without a max walking speed`() {
         assertEquals(
             Limits(Speed(4.0), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
@@ -64,7 +64,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun startupSpeedGoesUpToTheMaxSpeedWithoutAMaxWalkingSpeed() {
+    fun `startup speed goes up to the max speed without a max walking speed`() {
         assertEquals(
             Limits(Speed(0.5), Speed(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
@@ -73,7 +73,7 @@ class SpeedSettingLimitsTest {
     }
 
     @Test
-    fun isNullWithoutTheStartupSpeed() {
+    fun `is null without the startup speed`() {
         assertNull(
             speedSettingLimitsOf(
                 deviceInfo,

@@ -65,7 +65,7 @@ class RecordWriterTest {
     private val queries = inMemoryQueries()
 
     @Test
-    fun storesANewRecordAsAnEndedWorkout() {
+    fun `stores a new record as an ended workout`() {
         val startedAt = lastRecord.startedAt - 1.hours
 
         writeRecord(queries, lastRecord, startedAt, zoneOffset)
@@ -81,7 +81,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun keepsTheLastRecordOfAWalk() {
+    fun `keeps the last record of a walk`() {
         workoutRecords.forEach(::writeRecordAsIs)
 
         val workout = onlyWorkout()
@@ -91,7 +91,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun ignoresARecordWithNoMoreTime() {
+    fun `ignores a record with no more time`() {
         writeRecordAsIs(lastRecord)
         writeRecordAsIs(lastRecord)
         writeRecordAsIs(workoutRecords.first())
@@ -102,7 +102,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun givesALiveWorkoutTheHigherTotalsOfItsRecord() {
+    fun `gives a live workout the higher totals of its record`() {
         insertEndedLiveWorkout(time = 100.minutes)
 
         writeRecordAsIs(lastRecord)
@@ -115,7 +115,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun keepsALiveWorkoutWithAsMuchTimeAsItsRecord() {
+    fun `keeps a live workout with as much time as its record`() {
         insertEndedLiveWorkout(time = lastRecord.duration)
 
         writeRecordAsIs(lastRecord)
@@ -125,14 +125,14 @@ class RecordWriterTest {
     }
 
     @Test
-    fun takesTheDriftAtTheRateOfAReadingOut() {
+    fun `takes the drift at the rate of a reading out`() {
         val time = withoutDrift(secondWalksRecord.startedAt, idleRecordId, firstWalksReading)
 
         assertAbout(secondWalksStart, time)
     }
 
     @Test
-    fun startsARecordWithoutDriftWhenItEndsBeforeTheSync() {
+    fun `starts a record without drift when it ends before the sync`() {
         val syncedAt = Instant.parse("2026-11-12T22:35:46Z")
 
         val startedAt = startOf(secondWalksRecord, idleRecordId, firstWalksReading, syncedAt)
@@ -141,7 +141,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun startsARecordSoItEndsByTheSync() {
+    fun `starts a record so it ends by the sync`() {
         val syncedAt = secondWalksStart + 10.minutes
 
         val startedAt = startOf(secondWalksRecord, idleRecordId, firstWalksReading, syncedAt)
@@ -151,7 +151,7 @@ class RecordWriterTest {
 
     /** The captured records of one walk with a pause, synced an hour before their raw start. */
     @Test
-    fun movesAStoredWorkoutsStartBackSoItsLaterRecordEndsByTheSync() {
+    fun `moves a stored workout's start back so its later record ends by the sync`() {
         val pausedWalkRecords = pausedWalkRecordFrames.map(::workoutRecordOf)
         val syncedAt = pausedWalkRecords.first().startedAt - 1.hours
         pausedWalkRecords.forEach { workoutRecord ->
@@ -167,7 +167,7 @@ class RecordWriterTest {
 
     /** The captured records of one walk with a pause, the later one synced 3 h after the first. */
     @Test
-    fun keepsAStoredWorkoutsStartWhenItsLaterRecordFitsAfterIt() {
+    fun `keeps a stored workout's start when its later record fits after it`() {
         val (firstRecord, laterRecord) = pausedWalkRecordFrames.map(::workoutRecordOf)
         val firstSyncedAt = firstRecord.startedAt - 1.hours
         val firstStartedAt = startOf(firstRecord, idleRecordId, null, firstSyncedAt)
@@ -183,12 +183,12 @@ class RecordWriterTest {
     }
 
     @Test
-    fun keepsATreadmillTimeWithoutAReading() {
+    fun `keeps a treadmill time without a reading`() {
         assertEquals(lastRecord.startedAt, withoutDrift(lastRecord.startedAt, idleRecordId, null))
     }
 
     @Test
-    fun readsTheClockFromTheNewestWorkoutSeenFromItsStart() {
+    fun `reads the clock from the newest workout seen from its start`() {
         val newerStart = idleRecordId + 2.hours
         insertWorkoutSeenAt(newerStart, firstSnapshotTime = 1.seconds)
         insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotTime = 1.seconds)
@@ -199,7 +199,7 @@ class RecordWriterTest {
     }
 
     @Test
-    fun readsTheClockPastANewerWorkoutPickedUpMidWalk() {
+    fun `reads the clock past a newer workout picked up mid-walk`() {
         val seenStart = idleRecordId + 1.hours
         insertWorkoutSeenAt(seenStart, firstSnapshotTime = 1.seconds)
         insertWorkoutSeenAt(idleRecordId + 2.hours, firstSnapshotTime = 10.minutes)
@@ -210,38 +210,38 @@ class RecordWriterTest {
     }
 
     @Test
-    fun readsNoClockFromAWorkoutPickedUpMidWalk() {
+    fun `reads no clock from a workout picked up mid-walk`() {
         insertWorkoutSeenAt(idleRecordId + 1.hours, firstSnapshotTime = 10.minutes)
 
         assertNull(queries.clockReading(idleRecordId, 5.seconds).executeAsOneOrNull())
     }
 
     @Test
-    fun readsNoClockFromAWorkoutBeforeTheIdleRecordId() {
+    fun `reads no clock from a workout before the idle record ID`() {
         insertWorkoutSeenAt(idleRecordId - 1.hours, firstSnapshotTime = 1.seconds)
 
         assertNull(queries.clockReading(idleRecordId, 5.seconds).executeAsOneOrNull())
     }
 
     @Test
-    fun canSyncWhenIdle() {
+    fun `can sync when idle`() {
         assertTrue(canSyncRecords(TreadmillState().received(idle, start), openWorkout = null))
     }
 
     @Test
-    fun cantSyncWhileTheBeltRuns() {
+    fun `can't sync while the belt runs`() {
         assertFalse(canSyncRecords(TreadmillState().received(walking, start), openWorkout = null))
     }
 
     @Test
-    fun cantSyncWhileTheStatusIsStale() {
+    fun `can't sync while the status is stale`() {
         val treadmillState = TreadmillState().received(idle, start).linkChanged()
 
         assertFalse(canSyncRecords(treadmillState, openWorkout = null))
     }
 
     @Test
-    fun cantSyncWhileAWorkoutIsOpen() {
+    fun `can't sync while a workout is open`() {
         insertLiveWorkout(time = 1.minutes)
         val openWorkout = queries.openWorkout().executeAsOne()
 

@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.runTest
 
 class PollTest {
     @Test
-    fun skipsAReadWithNoReplyAndEndsWhenDisconnected() = runTest {
+    fun `skips a read with no reply and ends when disconnected`() = runTest {
         val replies = mutableListOf(
             Reply.NoReply,
             Reply.Received(1),

@@ -22,7 +22,7 @@ import kotlinx.coroutines.test.runTest
 
 class DeviceInfoTest {
     @Test
-    fun asksWhileTheBeltRuns() = runTest {
+    fun `asks while the belt runs`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
         val deviceInfo = peripheral.withConnection { deviceInfo() }
@@ -35,7 +35,7 @@ class DeviceInfoTest {
     }
 
     @Test
-    fun asksWithNoWorkoutToEnd() = runTest {
+    fun `asks with no workout to end`() = runTest {
         assertEquals(
             Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))),
             fakePeripheral(standbyFrame).withConnection { deviceInfo() },
@@ -43,7 +43,7 @@ class DeviceInfoTest {
     }
 
     @Test
-    fun sendsOnlyThePollWhenItWouldEndTheWorkout() = runTest {
+    fun `sends only the poll when it would end the workout`() = runTest {
         /** Ready with 190 s on the counters: a paused workout. */
         val peripheral = fakePeripheral(readyManualFrame)
 
@@ -52,7 +52,7 @@ class DeviceInfoTest {
     }
 
     @Test
-    fun uncheckedAsksWhateverTheStatus() = runTest {
+    fun `unchecked asks whatever the status`() = runTest {
         val peripheral = fakePeripheral(readyManualFrame)
 
         assertEquals(

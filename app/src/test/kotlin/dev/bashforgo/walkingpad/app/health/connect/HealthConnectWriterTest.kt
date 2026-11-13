@@ -48,7 +48,7 @@ class HealthConnectWriterTest {
     private val client = FakeHealthConnectClient()
 
     @Test
-    fun writesTheSessionWithItsTotals() = runTest {
+    fun `writes the session with its totals`() = runTest {
         val workoutId = startedWorkout()
         updatedWorkout(workoutId, calories = Energy(42.0))
 
@@ -72,7 +72,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun writesTheSpeedOfTheSnapshotsInsideTheSession() = runTest {
+    fun `writes the speed of the snapshots inside the session`() = runTest {
         val workoutId = startedWorkout()
         snapshot(workoutId, start + 1.seconds, Speed(4.0))
         snapshot(workoutId, start + 5.minutes, Speed(5.5))
@@ -86,7 +86,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun replacesAChangedWorkoutsRecords() = runTest {
+    fun `replaces a changed workout's records`() = runTest {
         val workoutId = startedWorkout()
         writeWorkouts(client, queries)
         updatedWorkout(workoutId)
@@ -98,7 +98,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun writesAWorkoutOnlyAfterItChanges() = runTest {
+    fun `writes a workout only after it changes`() = runTest {
         val workoutId = startedWorkout()
         writeWorkouts(client, queries)
         assertTrue(queries.workoutsToWrite().executeAsList().isEmpty())
@@ -109,7 +109,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun leavesAWorkoutInTheFutureToWrite() = runTest {
+    fun `leaves a workout in the future to write`() = runTest {
         val workoutId = startedWorkout()
 
         writeWorkouts(client, queries, now = start - 1.hours)
@@ -119,7 +119,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun writesAStoredWorkoutAsAutoRecordedWithoutSpeed() = runTest {
+    fun `writes a stored workout as auto-recorded without speed`() = runTest {
         queries.insertRecordWorkout(
             clientRecordId = Uuid.random(),
             startedAt = start,
@@ -144,7 +144,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun leavesOutStepsAndCaloriesUntilThereAreAny() = runTest {
+    fun `leaves out steps and calories until there are any`() = runTest {
         startedWorkout(numberOfSteps = 0u)
 
         writeWorkouts(client, queries)
@@ -156,7 +156,7 @@ class HealthConnectWriterTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun writesWhatsLeftOnceThePermissionsAreGranted() = runTest {
+    fun `writes what's left once the permissions are granted`() = runTest {
         startedWorkout()
         val arePermissionsGranted = MutableStateFlow(false)
         val writing = launch { writeChanges(client, queries, arePermissionsGranted) }
@@ -172,7 +172,7 @@ class HealthConnectWriterTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun writesChangesAtMostEveryInterval() = runTest {
+    fun `writes changes at most every interval`() = runTest {
         val workoutId = startedWorkout()
         val writing = launch { writeChanges(client, queries, MutableStateFlow(true)) }
         runCurrent()
@@ -187,7 +187,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun writesNoRecordBeforeTheTimeCounterRises() {
+    fun `writes no record before the time counter rises`() {
         startedWorkout(lastCountedAt = start)
         val workout = queries.workouts().executeAsList().single()
 

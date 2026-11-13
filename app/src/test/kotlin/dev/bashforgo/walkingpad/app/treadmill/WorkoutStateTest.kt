@@ -60,7 +60,7 @@ class WorkoutStateTest {
     private val firstRun = running(Duration.ZERO).copy(speed = Speed(0.0))
 
     @Test
-    fun staysWithoutAWorkoutThroughTheCountdown() {
+    fun `stays without a workout through the countdown`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -69,7 +69,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun startsWhenTheCountersRise() {
+    fun `starts when the counters rise`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -81,7 +81,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheCountdownsStepsInTheFirstRunFrame() {
+    fun `takes the countdown's steps in the first run frame`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -93,7 +93,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheCountdownsStepsInTheFirstRunFrameWhenContinuing() {
+    fun `takes the countdown's steps in the first run frame when continuing`() {
         val stop = stopped(60.seconds)
         val replay = startedWalk()
             .status(stop)
@@ -106,7 +106,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun startsNoWorkoutFromTheWrongStepsOfTheFirstRunFrame() {
+    fun `starts no workout from the wrong steps of the first run frame`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -119,7 +119,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun startsOneWorkoutPastTheWrongStepsOfTheFirstRunFrame() {
+    fun `starts one workout past the wrong steps of the first run frame`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -133,7 +133,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheCountdownsStepsInACapturedFirstRunFrameWhenContinuing() {
+    fun `takes the countdown's steps in a captured first run frame when continuing`() {
         val countdown = statusOf(continuingAt39StepsCountdownFrame)
         val replay = Replay().status(countdown.copy(beltState = BeltState.READY))
         val startedAt = replay.workout().startedAt
@@ -148,7 +148,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheStepsOfARightFirstRunFrame() {
+    fun `takes the steps of a right first run frame`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -159,7 +159,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheStepsOfARightFirstRunFrameWhenContinuing() {
+    fun `takes the steps of a right first run frame when continuing`() {
         val paused = statusOf(pausedFrame)
         val replay = Replay().status(paused)
         val startedAt = replay.workout().startedAt
@@ -173,7 +173,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheWorkoutWhenItContinues() {
+    fun `keeps the workout when it continues`() {
         val stop = stopped(60.seconds)
         val replay = startedWalk()
         val startedAt = replay.workout().startedAt
@@ -188,7 +188,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheWorkoutThroughAStopInAutoMode() {
+    fun `keeps the workout through a stop in auto mode`() {
         val replay = startedWalk()
         val startedAt = replay.workout().startedAt
         replay
@@ -200,7 +200,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheWorkoutWithTheSafetyPinOut() {
+    fun `keeps the workout with the safety pin out`() {
         val replay = startedWalk()
         val startedAt = replay.workout().startedAt
         replay
@@ -212,7 +212,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheWorkoutWhileStandbyStillShowsTheCounters() {
+    fun `keeps the workout while standby still shows the counters`() {
         val replay = Replay()
             .status(statusOf(walkingHourFrame))
             .status(statusOf(standbyWhileRunningFrame))
@@ -221,7 +221,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheCaloriesWhenStandbyZeroesThemBeforeTheCounters() {
+    fun `keeps the calories when standby zeroes them before the counters`() {
         val replay = Replay()
             .status(statusOf(walkingHourFrame))
             .poll(walkingHourRecordIdFrame)
@@ -235,7 +235,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun endsWhenStandbyZeroesTheCounters() {
+    fun `ends when standby zeroes the counters`() {
         val replay = startedWalk()
             .status(running(60.seconds).copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY))
             .status(statusOf(standbyFrame))
@@ -246,7 +246,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun endsAtTheLastStatusWhereTheTimeRose() {
+    fun `ends at the last status where the time rose`() {
         /** Captured: the cooldown after a 2 h workout, counters frozen. */
         val cooldown = statusOf(cooldownFrame)
         val replay = startedWalk()
@@ -262,7 +262,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun endsWhenTheCountersComeBackZeroOnTheNextConnection() {
+    fun `ends when the counters come back zero on the next connection`() {
         val replay = startedWalk()
             .status(stopped(60.seconds))
             .linkChange()
@@ -273,7 +273,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun endsAndStartsAnotherWhenTheTimeComesBackLower() {
+    fun `ends and starts another when the time comes back lower`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(20.seconds), after = 5.minutes)
@@ -283,7 +283,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun picksUpAWalkOnTheCounters() {
+    fun `picks up a walk on the counters`() {
         val walkingHour = statusOf(walkingHourFrame)
         val replay = Replay().status(walkingHour)
 
@@ -291,7 +291,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun picksUpTheRecordIdOfAWalkWithoutAnIdleOne() {
+    fun `picks up the record ID of a walk without an idle one`() {
         val replay = Replay()
             .status(statusOf(walkingHourFrame))
             .poll(walkingHourRecordIdFrame)
@@ -300,7 +300,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun replacesThePowerOnRecordIdOfAPickedUpWalk() {
+    fun `replaces the power-on record ID of a picked-up walk`() {
         val replay = Replay()
             .status(walking)
             .poll(powerOn)
@@ -310,7 +310,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesNoIdleRecordIdForTheWorkouts() {
+    fun `takes no idle record ID for the workouts`() {
         val replay = Replay()
             .status(idle)
             .poll(powerOn)
@@ -326,7 +326,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun takesTheRecordIdThatCameBeforeTheFirstRunFrame() {
+    fun `takes the record ID that came before the first run frame`() {
         val replay = Replay()
             .status(idle)
             .poll(idleRecordIdFrame)
@@ -341,14 +341,14 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun keepsTheRecordIdWhenAnEarlierOneComes() {
+    fun `keeps the record ID when an earlier one comes`() {
         val replay = startedWalk().poll(powerOn)
 
         assertEquals(recordId, replay.workout().recordId)
     }
 
     @Test
-    fun keepsTheCaloriesWhenAPollLeavesThemOut() {
+    fun `keeps the calories when a poll leaves them out`() {
         val replay = startedWalk()
             .poll(recordId, calories = Energy(12.0))
             .poll(recordId)
@@ -357,7 +357,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun holdsTheWorkoutAfterALinkChange() {
+    fun `holds the workout after a link change`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(70.seconds), after = 10.seconds)
@@ -367,7 +367,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun waitsForAStatusBeforeTheRecordIdDecides() {
+    fun `waits for a status before the record ID decides`() {
         val replay = startedWalk()
             .linkChange()
             .poll(recordId)
@@ -376,7 +376,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun continuesWhenTheSameRecordIdComesAgain() {
+    fun `continues when the same record ID comes again`() {
         val replay = startedWalk()
         val startedAt = replay.workout().startedAt
         replay
@@ -391,7 +391,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun splitsWhenALaterRecordIdComes() {
+    fun `splits when a later record ID comes`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
@@ -404,7 +404,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun continuesWithoutARecordIdToCompare() {
+    fun `continues without a record ID to compare`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -419,7 +419,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun continuesWhenNoRecordIdComes() {
+    fun `continues when no record ID comes`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(70.seconds), after = 10.seconds)
@@ -432,7 +432,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun waitsOnAnEarlierRecordId() {
+    fun `waits on an earlier record ID`() {
         val replay = startedWalk()
             .linkChange()
             .status(running(70.seconds), after = 10.seconds)
@@ -442,7 +442,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun endsAtOnceWhenTheTimeDropsWhileUnconfirmed() {
+    fun `ends at once when the time drops while unconfirmed`() {
         val replay = startedWalk()
             .linkChange()
             .status(idle)

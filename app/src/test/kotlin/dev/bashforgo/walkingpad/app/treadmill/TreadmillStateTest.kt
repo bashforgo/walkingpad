@@ -38,12 +38,12 @@ class TreadmillStateTest {
     private val countdown1 = countdown2.copy(beltState = BeltState.COUNTDOWN_1)
 
     @Test
-    fun runs() {
+    fun `runs`() {
         assertEquals(Phase.Running, phases(walking).last())
     }
 
     @Test
-    fun keepsTheSpeedRequested() {
+    fun `keeps the speed requested`() {
         val treadmillState = TreadmillState().received(walking, start)
 
         val afterInput = treadmillState.next(TreadmillInput.SpeedRequested(Speed(4.0)))
@@ -52,12 +52,12 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun rampsDownFromTheStopKey() {
+    fun `ramps down from the stop key`() {
         assertEquals(Phase.RampingDown, phases(walking.copy(remoteKey = RemoteKey.STOP)).last())
     }
 
     @Test
-    fun keepsRampingDownWhileTheBeltRuns() {
+    fun `keeps ramping down while the belt runs`() {
         val stop = walking.copy(remoteKey = RemoteKey.STOP)
         val phases = phases(stop, walking.copy(speed = Speed(1.7)))
 
@@ -65,7 +65,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun stopsRampingDownOnceTheBeltStops() {
+    fun `stops ramping down once the belt stops`() {
         val phases = phases(
             walking.copy(remoteKey = RemoteKey.STOP),
             walking.copy(beltState = BeltState.READY),
@@ -76,7 +76,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun countsDown() {
+    fun `counts down`() {
         val phases = phases(
             walking.copy(beltState = BeltState.COUNTDOWN_3),
             countdown2,
@@ -88,7 +88,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun keepsCountingDownForAStepOfCountdown1() {
+    fun `keeps counting down for a step of countdown 1`() {
         val treadmillState = TreadmillState()
             .received(countdown2, start)
             .received(countdown1, start + 1.seconds)
@@ -98,14 +98,14 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun coolsDownAtCountdown1NotReachedFromCountdown2() {
+    fun `cools down at countdown 1, not reached from countdown 2`() {
         val treadmillState = TreadmillState().received(countdown1, start)
 
         assertEquals(Phase.Cooldown, treadmillState.phase)
     }
 
     @Test
-    fun keepsCoolingDownWhileCountdown1IsHeld() {
+    fun `keeps cooling down while countdown 1 is held`() {
         val treadmillState = TreadmillState()
             .received(countdown1, start)
             .received(countdown1, start + 5.minutes)
@@ -114,7 +114,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun coolsDownWhenCountdown1FromCountdown2IsHeld() {
+    fun `cools down when countdown 1 from countdown 2 is held`() {
         val treadmillState = TreadmillState()
             .received(countdown2, start)
             .received(countdown1, start + 1.seconds)
@@ -124,19 +124,19 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun calibratesInCalibrationMode() {
+    fun `calibrates in calibration mode`() {
         assertEquals(Phase.Calibrating, phases(walking.copy(mode = Mode.CALIBRATION)).last())
     }
 
     @Test
-    fun isChildLockedInChildLockMode() {
+    fun `is child locked in child lock mode`() {
         val locked = walking.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
 
         assertEquals(Phase.ChildLocked, phases(locked).last())
     }
 
     @Test
-    fun keepsCoolingDownInStandbyMode() {
+    fun `keeps cooling down in standby mode`() {
         val treadmillState = TreadmillState()
             .received(countdown1, start)
             .received(countdown1.copy(mode = Mode.STANDBY), start + 5.seconds)
@@ -145,7 +145,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun timesCountdown1AfreshEachTime() {
+    fun `times countdown 1 afresh each time`() {
         val treadmillState = TreadmillState()
             .received(countdown2, start)
             .received(countdown1, start + 1.seconds)
@@ -157,7 +157,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun forgetsTheCountdownOnALinkChange() {
+    fun `forgets the countdown on a link change`() {
         val treadmillState = TreadmillState()
             .received(countdown2, start)
             .linkChanged()
@@ -167,7 +167,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun forgetsTheRampDownOnALinkChange() {
+    fun `forgets the ramp-down on a link change`() {
         val treadmillState = TreadmillState()
             .received(walking.copy(remoteKey = RemoteKey.STOP), start)
             .linkChanged()
@@ -177,7 +177,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun forgetsTheRequestedSpeedOnALinkChange() {
+    fun `forgets the requested speed on a link change`() {
         val treadmillState = TreadmillState(requestedSpeed = Speed(4.0))
             .linkChanged()
             .received(walking, start)
@@ -186,7 +186,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun keepsWhatWasLastSeenUntilTheFirstStatusOnALinkChange() {
+    fun `keeps what was last seen until the first status on a link change`() {
         val treadmillState = TreadmillState().received(walking, start).linkChanged()
 
         assertEquals(walking, treadmillState.status)
@@ -194,7 +194,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun keepsThePropertyValuesOnALinkChange() {
+    fun `keeps the property values on a link change`() {
         val propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage)
         val treadmillState = TreadmillState()
             .received(walking, start)
@@ -206,63 +206,63 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun startsStale() {
+    fun `starts stale`() {
         assertTrue(TreadmillState().isStale)
     }
 
     @Test
-    fun isCurrentOnceAStatusComes() {
+    fun `is current once a status comes`() {
         assertFalse(TreadmillState().received(walking, start).isStale)
     }
 
     @Test
-    fun isStaleAfterALinkChange() {
+    fun `is stale after a link change`() {
         assertTrue(TreadmillState().received(walking, start).linkChanged().isStale)
     }
 
     @Test
-    fun takesStandbyFromTheMode() {
+    fun `takes standby from the mode`() {
         val standby = walking.copy(beltState = BeltState.READY, mode = Mode.STANDBY)
 
         assertEquals(Phase.Standby, phases(standby).last())
     }
 
     @Test
-    fun takesAnUnexpectedBeltStateAsUnknown() {
+    fun `takes an unexpected belt state as unknown`() {
         val sleeping = walking.copy(beltState = BeltState.SLEEP)
 
         assertEquals(Phase.Unknown(BeltState.SLEEP), phases(sleeping).last())
     }
 
     @Test
-    fun keepsTheRequestedSpeedWhileWalkingInManual() {
+    fun `keeps the requested speed while walking in manual`() {
         assertEquals(Speed(4.0), requestedSpeedAfter(walking))
     }
 
     @Test
-    fun dropsTheRequestedSpeedWhenTheRemoteChangesIt() {
+    fun `drops the requested speed when the remote changes it`() {
         assertNull(requestedSpeedAfter(walking.copy(remoteKey = RemoteKey.UP)))
     }
 
     @Test
-    fun dropsTheRequestedSpeedOnceTheBeltStops() {
+    fun `drops the requested speed once the belt stops`() {
         assertNull(requestedSpeedAfter(walking.copy(beltState = BeltState.READY)))
     }
 
     @Test
-    fun dropsTheRequestedSpeedInAutoMode() {
+    fun `drops the requested speed in auto mode`() {
         assertNull(requestedSpeedAfter(walking.copy(mode = Mode.AUTO)))
     }
 
     @Test
-    fun ticksTheWorkoutTimeWhileRunning() {
+    fun `ticks the workout time while running`() {
         val treadmillState = TreadmillState().received(walking, start)
 
         assertEquals(WorkoutClock(start - walking.time), treadmillState.workoutClock)
     }
 
     @Test
-    fun holdsTheWorkoutTimeOnceTheStopKeyRampsDown() {
+    fun `holds the workout time once the stop key ramps down`() {
         val treadmillState = TreadmillState()
             .received(walking, start)
             .received(walking.copy(remoteKey = RemoteKey.STOP), start + 1.seconds)
@@ -271,7 +271,7 @@ class TreadmillStateTest {
     }
 
     @Test
-    fun holdsTheWorkoutTimeAfterALinkChange() {
+    fun `holds the workout time after a link change`() {
         assertNull(TreadmillState().received(walking, start).linkChanged().workoutClock)
     }
 

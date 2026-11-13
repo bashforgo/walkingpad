@@ -32,34 +32,34 @@ class TreadmillUiStateTest {
     )
 
     @Test
-    fun showsStandbyInStandbyMode() {
+    fun `shows standby in standby mode`() {
         val standby = walking.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
 
         assertEquals(TreadmillUiState.Live(TreadmillView.Standby), treadmillUiState(standby))
     }
 
     @Test
-    fun showsNoTreadmillBeforeTheFirstStatus() {
+    fun `shows no treadmill before the first status`() {
         assertEquals(TreadmillUiState.Unknown, treadmillUiState(status = null))
     }
 
     @Test
-    fun isLiveWhileTheLinkIsPolled() {
+    fun `is live while the link is polled`() {
         assertIs<TreadmillUiState.Live>(treadmillUiState(walking))
     }
 
     @Test
-    fun showsTheLastSeenWhileStale() {
+    fun `shows the last seen while stale`() {
         assertIs<TreadmillUiState.LastSeen>(treadmillUiState(walking, isStale = true))
     }
 
     @Test
-    fun stopsAWalkingBelt() {
+    fun `stops a walking belt`() {
         assertEquals(StartStopButtonState.Stop, normal(walking).startStopButtonState)
     }
 
     @Test
-    fun startsFromReadyInManual() {
+    fun `starts from ready in manual`() {
         assertEquals(
             StartStopButtonState.Start,
             normal(walking.copy(beltState = BeltState.READY)).startStopButtonState,
@@ -67,14 +67,14 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun doesNotStartInAutoMode() {
+    fun `does not start in auto mode`() {
         val ready = walking.copy(beltState = BeltState.READY, mode = Mode.AUTO)
 
         assertEquals(StartStopButtonState.Unavailable, normal(ready).startStopButtonState)
     }
 
     @Test
-    fun stopsARunningBeltInAutoMode() {
+    fun `stops a running belt in auto mode`() {
         assertEquals(
             StartStopButtonState.Stop,
             normal(walking.copy(mode = Mode.AUTO)).startStopButtonState,
@@ -82,12 +82,12 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun cannotChangeTheSpeedWithoutLimits() {
+    fun `cannot change the speed without limits`() {
         assertFalse(normal(walking).canChangeSpeed)
     }
 
     @Test
-    fun countsDownOnTheStartStopButton() {
+    fun `counts down on the start-stop button`() {
         val countdown = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = Speed(0.0))
         val startStopButtonState = normal(countdown).startStopButtonState
 
@@ -99,7 +99,7 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun showsStoppingWhileRampingDown() {
+    fun `shows stopping while ramping down`() {
         val startStopButtonState = normal(walking, Phase.RampingDown).startStopButtonState
 
         assertEquals(StartStopButtonState.RampingDown, startStopButtonState)
@@ -107,7 +107,7 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun carriesTheSelectedSpeed() {
+    fun `carries the selected speed`() {
         val treadmillUiState = TreadmillUiState.fromTreadmillState(
             TreadmillState(walking, phase = Phase.Running, isStale = false),
             limits = null,
@@ -119,7 +119,7 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun takesNoPressDuringTheCooldown() {
+    fun `takes no press during the cooldown`() {
         val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
         val startStopButtonState = normal(countdown1, Phase.Cooldown).startStopButtonState
 
@@ -128,7 +128,7 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun takesNoPressWithTheSafetyPinOut() {
+    fun `takes no press with the safety pin out`() {
         val pinOut = walking.copy(beltState = BeltState.SAFETY_PIN_OUT, speed = Speed(0.0))
         val startStopButtonState = normal(pinOut).startStopButtonState
 
@@ -137,7 +137,7 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun showsOnlyTheErrorCodeOverEverythingElse() {
+    fun `shows only the error code over everything else`() {
         val standby = walking.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
 
         assertEquals(
@@ -147,14 +147,14 @@ class TreadmillUiStateTest {
     }
 
     @Test
-    fun showsOnlyTheUnlockWithTheChildLockOn() {
+    fun `shows only the unlock with the child lock on`() {
         val locked = walking.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
 
         assertEquals(TreadmillUiState.Live(TreadmillView.ChildLocked), treadmillUiState(locked))
     }
 
     @Test
-    fun showsOnlyTheCalibrationStopWhileCalibrating() {
+    fun `shows only the calibration stop while calibrating`() {
         val calibrating = walking.copy(mode = Mode.CALIBRATION, time = ZERO)
 
         assertEquals(

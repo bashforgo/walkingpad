@@ -23,22 +23,22 @@ import kotlin.test.assertNull
 
 class LegacyParametersFrameTest {
     @Test
-    fun legacyParametersRequestAsksForAll() {
+    fun `legacyParametersRequest asks for all`() {
         assertContentEquals(bytes("F7 A6 00 00 00 00 00 A6 FD"), legacyParametersRequest.frame)
     }
 
     @Test
-    fun calibrationStartRequestSendsOne() {
+    fun `calibrationStartRequest sends one`() {
         assertContentEquals(bytes("F7 A6 02 00 00 00 01 A9 FD"), calibrationStartRequest.frame)
     }
 
     @Test
-    fun calibrationStopRequestSendsZero() {
+    fun `calibrationStopRequest sends zero`() {
         assertContentEquals(bytes("F7 A6 02 00 00 00 00 A8 FD"), calibrationStopRequest.frame)
     }
 
     @Test
-    fun legacyParameterRequestCarriesKeyAndValue() {
+    fun `legacyParameterRequest carries the key and value`() {
         assertContentEquals(
             bytes("F7 A6 09 00 00 00 01 B0 FD"),
             legacyParameterRequest(LegacyParameter.CHILD_LOCK, true).frame,
@@ -46,7 +46,7 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun startupSpeedIsSentInTenthsKmh() {
+    fun `the startup speed is sent in tenths of a kmh`() {
         assertContentEquals(
             bytes("F7 A6 04 00 00 00 28 D2 FD"),
             legacyParameterRequest(LegacyParameter.STARTUP_SPEED, Speed(4.0)).frame,
@@ -54,14 +54,14 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun speedOverOneByteCantBeSet() {
+    fun `a speed over one byte can't be set`() {
         assertFailsWith<IllegalArgumentException> {
             legacyParameterRequest(LegacyParameter.MAX_SPEED, Speed(25.6))
         }
     }
 
     @Test
-    fun sensitivityIsSentAsItsCode() {
+    fun `sensitivity is sent as its code`() {
         assertContentEquals(
             bytes("F7 A6 06 00 00 00 01 AD FD"),
             legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.HIGH).frame,
@@ -69,21 +69,21 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun sensitivityNoneCantBeSet() {
+    fun `sensitivity NONE can't be set`() {
         assertFailsWith<IllegalArgumentException> {
             legacyParameterRequest(LegacyParameter.SENSITIVITY, Sensitivity.NONE)
         }
     }
 
     @Test
-    fun unknownValuesCantBeSet() {
+    fun `unknown values can't be set`() {
         assertFailsWith<IllegalArgumentException> {
             legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.UNKNOWN)
         }
     }
 
     @Test
-    fun panelIsSentAsBitmask() {
+    fun `the panel is sent as a bitmask`() {
         assertContentEquals(
             bytes("F7 A6 07 00 00 00 1F CC FD"),
             legacyParameterRequest(LegacyParameter.PANEL, PanelReadout.entries.toSet()).frame,
@@ -91,14 +91,14 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun emptyPanelCantBeSet() {
+    fun `an empty panel can't be set`() {
         assertFailsWith<IllegalArgumentException> {
             legacyParameterRequest(LegacyParameter.PANEL, emptySet())
         }
     }
 
     @Test
-    fun parsesLegacyParametersFrame() {
+    fun `parses the legacy parameters frame`() {
         assertEquals(
             LegacyParameters(
                 maxSpeed = Speed(12.0),
@@ -115,12 +115,12 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun replyToAWriteHoldsTheNewValue() {
+    fun `the reply to a write holds the new value`() {
         assertEquals(Speed(3.5), parseLegacyParameters(startupSpeedWriteFrame)?.startupSpeed)
     }
 
     @Test
-    fun maxWalkingSpeedFollowsItsProperty() {
+    fun `the max walking speed follows its property`() {
         assertEquals(
             Speed(5.0),
             parseLegacyParameters(maxWalkingSpeedSetFrame)?.maxWalkingSpeed,
@@ -128,7 +128,7 @@ class LegacyParametersFrameTest {
     }
 
     @Test
-    fun ignoresOtherFramesForParameters() {
+    fun `ignores other frames for parameters`() {
         assertNull(parseLegacyParameters(statusFrame))
     }
 }

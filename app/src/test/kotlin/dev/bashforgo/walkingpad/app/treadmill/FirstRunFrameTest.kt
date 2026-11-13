@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 
 class FirstRunFrameTest {
     @Test
-    fun takesTheCountdownsStepsFromCounters0() {
+    fun `takes the countdown's steps from counters at 0`() {
         val status = withRightSteps(
             statusOf(countdownFromIdleFrame),
             statusOf(wrongStepsFirstRunFrame),
@@ -25,7 +25,7 @@ class FirstRunFrameTest {
     }
 
     @Test
-    fun takesTheCountdownsStepsWhenContinuing() {
+    fun `takes the countdown's steps when continuing`() {
         val status = withRightSteps(
             statusOf(continuingAt39StepsCountdownFrame),
             statusOf(continuingWrongStepsFirstRunFrame),
@@ -35,7 +35,7 @@ class FirstRunFrameTest {
     }
 
     @Test
-    fun keepsTheRestOfTheFirstRunFrame() {
+    fun `keeps the rest of the first run frame`() {
         val firstRun = statusOf(continuingWrongStepsFirstRunFrame)
 
         val status = withRightSteps(statusOf(continuingAt39StepsCountdownFrame), firstRun)
@@ -44,21 +44,21 @@ class FirstRunFrameTest {
     }
 
     @Test
-    fun keepsARunningStatusAfterARunningOne() {
+    fun `keeps a running status after a running one`() {
         val running = statusOf(afterWrongStepsFrame)
 
         assertEquals(running, withRightSteps(statusOf(wrongStepsFirstRunFrame), running))
     }
 
     @Test
-    fun keepsTheCountdownItself() {
+    fun `keeps the countdown itself`() {
         val countdown = statusOf(countdownFromIdleFrame)
 
         assertEquals(countdown, withRightSteps(statusOf(pausedFrame), countdown))
     }
 
     @Test
-    fun keepsTheFirstStatusSeen() {
+    fun `keeps the first status seen`() {
         val firstRun = statusOf(wrongStepsFirstRunFrame)
 
         assertEquals(firstRun, withRightSteps(previousStatus = null, firstRun))

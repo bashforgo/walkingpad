@@ -20,40 +20,40 @@ class StatusTest {
     )
 
     @Test
-    fun hasNoWorkoutWithTimeDistanceAndStepsAt0() {
+    fun `has no workout with time, distance and steps at 0`() {
         assertFalse(zero.hasWorkout)
     }
 
     @Test
-    fun anyCounterAbove0IsAWorkout() {
+    fun `any counter above 0 is a workout`() {
         assertTrue(zero.copy(time = 1.seconds).hasWorkout)
         assertTrue(zero.copy(distance = Distance(10u)).hasWorkout)
         assertTrue(zero.copy(numberOfSteps = 1u).hasWorkout)
     }
 
     @Test
-    fun idleWhenReadyWithNoWorkout() {
+    fun `is idle when ready with no workout`() {
         assertTrue(zero.isIdle)
     }
 
     @Test
-    fun notIdleWhileTheBeltCountsDown() {
+    fun `is not idle while the belt counts down`() {
         assertFalse(zero.copy(beltState = BeltState.COUNTDOWN_1).isIdle)
     }
 
     @Test
-    fun notIdleDuringAPause() {
+    fun `is not idle during a pause`() {
         assertFalse(zero.copy(time = 1.seconds).isIdle)
     }
 
     @Test
-    fun startsOnlyFromReadyInManual() {
+    fun `starts only from ready in manual`() {
         assertTrue(zero.canStart)
         assertFalse(zero.copy(mode = Mode.AUTO).canStart)
     }
 
     @Test
-    fun stopsARunningBeltInEitherMode() {
+    fun `stops a running belt in either mode`() {
         val running = zero.copy(beltState = BeltState.RUNNING)
 
         assertTrue(running.canStop)
@@ -62,7 +62,7 @@ class StatusTest {
     }
 
     @Test
-    fun takesASpeedOnlyRunningInManual() {
+    fun `takes a speed only while running in manual`() {
         val running = zero.copy(beltState = BeltState.RUNNING)
 
         assertTrue(running.canTakeSpeed)
@@ -71,7 +71,7 @@ class StatusTest {
     }
 
     @Test
-    fun takesOnlyStandbyInChildLock() {
+    fun `takes only standby in child lock`() {
         val childLock = zero.copy(mode = Mode.CHILD_LOCK)
 
         assertFalse(childLock.canSetMode(Mode.MANUAL))
@@ -81,13 +81,13 @@ class StatusTest {
     }
 
     @Test
-    fun takesStandbyWhateverTheWorkout() {
+    fun `takes standby whatever the workout`() {
         assertTrue(zero.canSetMode(Mode.STANDBY))
         assertTrue(zero.copy(time = 1.seconds).canSetMode(Mode.STANDBY))
     }
 
     @Test
-    fun takesTheChildLockAndMaxSpeedsAtOnceOnlyWhileTheBeltIsNotRunning() {
+    fun `takes the child lock and max speeds at once only while the belt is not running`() {
         val running = zero.copy(beltState = BeltState.RUNNING)
 
         assertTrue(zero.canSetChildLock)
@@ -97,7 +97,7 @@ class StatusTest {
     }
 
     @Test
-    fun theHandrailUpRefusesOnlyAutoMode() {
+    fun `the handrail up refuses only auto mode`() {
         assertFalse(Handrail.UP.canSetMode(Mode.AUTO))
         assertTrue(Handrail.UP.canSetMode(Mode.MANUAL))
         assertTrue(Handrail.DOWN.canSetMode(Mode.AUTO))

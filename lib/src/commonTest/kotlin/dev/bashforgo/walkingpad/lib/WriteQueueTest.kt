@@ -48,7 +48,7 @@ class WriteQueueTest {
     // Order
 
     @Test
-    fun sendsControlThenSettingsThenReadsEachInTheOrderTheyCame() = runTest {
+    fun `sends control, then settings, then reads, each in the order they came`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -78,7 +78,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun keepsTheOrderTheyCameWithinAPriority() = runTest {
+    fun `keeps the order they came within a priority`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
         val reads = Property.entries.take(3).map { property -> propertiesRequest(setOf(property)) }
@@ -92,7 +92,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun letsControlOvertakeReadsThatCameEarlier() = runTest {
+    fun `lets control overtake reads that came earlier`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -115,7 +115,7 @@ class WriteQueueTest {
     // Pacing
 
     @Test
-    fun sendsAtMostOneFramePerThrottleInterval() = runTest {
+    fun `sends at most one frame per throttle interval`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
@@ -126,7 +126,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun usesTheThrottleIntervalItIsGiven() = runTest {
+    fun `uses the throttle interval it is given`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral(), 500.milliseconds)
 
         walkingPad.withConnection { connection ->
@@ -137,7 +137,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun sendsAtOnceAfterBeingIdle() = runTest {
+    fun `sends at once after being idle`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
@@ -150,7 +150,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun spendsNoThrottleIntervalOnADroppedRequest() = runTest {
+    fun `spends no throttle interval on a dropped request`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
@@ -168,7 +168,7 @@ class WriteQueueTest {
     // Merging
 
     @Test
-    fun sendsARequestQueuedTwiceOnce() = runTest {
+    fun `sends a request queued twice once`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -181,7 +181,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun sendsARequestAgainOnceTheFirstWasWritten() = runTest {
+    fun `sends a request again once the first was written`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -194,7 +194,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun sendsAMergedRequestWhileOneOfItsCallersStillWaits() = runTest {
+    fun `sends a merged request while one of its callers still waits`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -213,7 +213,7 @@ class WriteQueueTest {
     // Giving up
 
     @Test
-    fun dropsARequestAllItsCallersGaveUpOn() = runTest {
+    fun `drops a request all its callers gave up on`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -231,7 +231,7 @@ class WriteQueueTest {
     // Failures
 
     @Test
-    fun repliesNoReplyOnlyToTheCallersOfAFailedWrite() = runTest {
+    fun `replies NoReply only to the callers of a failed write`() = runTest {
         val peripheral = fakePeripheral { frame ->
             IllegalStateException("BLE").takeIf { frame.contentEquals(speedRequest.frame) }
         }
@@ -246,7 +246,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun repliesDisconnectedToWhatIsQueuedOnDisconnect() = runTest {
+    fun `replies Disconnected to what is queued on disconnect`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
@@ -259,7 +259,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun repliesDisconnectedWhenTheConnectionEndedBeforeSendingStarted() = runTest {
+    fun `replies Disconnected when the connection ended before sending started`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
         val endedConnectionScope =
             CoroutineScope(StandardTestDispatcher(testScheduler) + Job()).apply { cancel() }
@@ -276,7 +276,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun awaitsAReplyFromBeforeTheWrite() = runTest {
+    fun `awaits a reply from before the write`() = runTest {
         lateinit var connection: Connection
         val isRequestInFlightDuringWrites = mutableListOf<Boolean>()
         val peripheral = FakePeripheral(
@@ -296,7 +296,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun repliesDisconnectedAtOnceOnAnEndedConnection() = runTest {
+    fun `replies Disconnected at once on an ended connection`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         val ended = walkingPad.withConnection { connection ->
@@ -309,7 +309,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun sendsOnTheNextConnectionNothingQueuedOnAnEndedOne() = runTest {
+    fun `sends on the next connection nothing queued on an ended one`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -327,7 +327,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun repliesDisconnectedWhenTheLinkDropsDuringAWrite() = runTest {
+    fun `replies Disconnected when the link drops during a write`() = runTest {
         val peripheral = fakePeripheral { frame ->
             NotConnectedException().takeIf { frame.contentEquals(speedRequest.frame) }
         }
@@ -340,7 +340,7 @@ class WriteQueueTest {
     // Concurrency
 
     @Test
-    fun sendsEachOfManyRequestsFromManyThreadsOnce() = runTest {
+    fun `sends each of many requests from many threads once`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral, 1.milliseconds)
         val requests = (0 until 100).map { tenths -> speedRequest(Speed(tenths / 10.0)) }

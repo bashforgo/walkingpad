@@ -29,7 +29,7 @@ import kotlin.time.Instant
 
 class PropertyTest {
     @Test
-    fun decodesTheConnectRead() {
+    fun `decodes the connect read`() {
         val values = decoded(connectReadFrame)
         assertEquals(Speed(6.0), values[Property.MAX_WALKING_SPEED])
         assertEquals(Speed(12.0), values[Property.MAX_SPEED])
@@ -40,7 +40,7 @@ class PropertyTest {
     }
 
     @Test
-    fun decodesWalkingFrames() {
+    fun `decodes walking frames`() {
         val values = decoded(*walkingFrames.toTypedArray())
         assertEquals(Mode.MANUAL, values[Property.MODE])
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
@@ -58,12 +58,12 @@ class PropertyTest {
     }
 
     @Test
-    fun decodesTheLargestTime() {
+    fun `decodes the largest time`() {
         assertEquals(65_535.seconds, decodedValue(Property.TIME, "FF FF"))
     }
 
     @Test
-    fun decodesTheLargestRecordId() {
+    fun `decodes the largest record ID`() {
         assertEquals(
             Instant.fromEpochSeconds(4_294_967_295),
             decodedValue(Property.RECORD_ID, "FF FF FF FF"),
@@ -71,7 +71,7 @@ class PropertyTest {
     }
 
     @Test
-    fun decodesSettings() {
+    fun `decodes settings`() {
         val values = decoded(
             bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
         )
@@ -81,14 +81,14 @@ class PropertyTest {
     }
 
     @Test
-    fun decodesUnknownCodes() {
+    fun `decodes unknown codes`() {
         val values = decoded(bytes("F8 B2 04 12 07 15 05 E9 FD"))
         assertEquals(Sensitivity.UNKNOWN, values[Property.SENSITIVITY])
         assertEquals(Handrail.UNKNOWN, values[Property.HANDRAIL])
     }
 
     @Test
-    fun withReplacesOneValue() {
+    fun `with replaces one value`() {
         val values = decoded(
             bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
         ).with(Property.STARTUP_SPEED, Speed(3.5))

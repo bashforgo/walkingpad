@@ -38,63 +38,63 @@ class NotifierTest {
     private fun seen(status: Status) = TreadmillState().received(status, at)
 
     @Test
-    fun startsFromReadyInManual() {
+    fun `starts from ready in manual`() {
         assertEquals(StartStopButtonState.Start, startStopAction(LinkState.Up, seen(ready)))
     }
 
     @Test
-    fun stopsWhileRunningInAuto() {
+    fun `stops while running in auto`() {
         val treadmillState = seen(running.copy(mode = Mode.AUTO))
 
         assertEquals(StartStopButtonState.Stop, startStopAction(LinkState.Up, treadmillState))
     }
 
     @Test
-    fun offersNothingWhileCountingDown() {
+    fun `offers nothing while counting down`() {
         val treadmillState = seen(ready.copy(beltState = BeltState.COUNTDOWN_3))
 
         assertNull(startStopAction(LinkState.Up, treadmillState))
     }
 
     @Test
-    fun offersNothingInAutoWithTheBeltStill() {
+    fun `offers nothing in auto with the belt still`() {
         assertNull(startStopAction(LinkState.Up, seen(ready.copy(mode = Mode.AUTO))))
     }
 
     @Test
-    fun offersNothingWithAnError() {
+    fun `offers nothing with an error`() {
         val treadmillState = seen(ready.copy(errorCode = ErrorCode.LOW_VOLTAGE))
 
         assertNull(startStopAction(LinkState.Up, treadmillState))
     }
 
     @Test
-    fun offersNothingWhileStale() {
+    fun `offers nothing while stale`() {
         assertNull(startStopAction(LinkState.Up, seen(running).linkChanged()))
     }
 
     @Test
-    fun offersNothingWithTheLinkDown() {
+    fun `offers nothing with the link down`() {
         assertNull(startStopAction(LinkState.Down(IllegalStateException()), seen(running)))
     }
 
     @Test
-    fun ticksTheWorkoutTimeWhileRunning() {
+    fun `ticks the workout time while running`() {
         assertEquals(at - running.time, chronometerBase(seen(running)))
     }
 
     @Test
-    fun holdsTheWorkoutTimeWhileStale() {
+    fun `holds the workout time while stale`() {
         assertNull(chronometerBase(seen(running).linkChanged()))
     }
 
     @Test
-    fun promotesTheNotificationWhileRunning() {
+    fun `promotes the notification while running`() {
         assertTrue(isPromoted(seen(running)))
     }
 
     @Test
-    fun doesNotPromoteTheNotificationDuringTheCooldown() {
+    fun `does not promote the notification during the cooldown`() {
         val countdown1 = ready.copy(beltState = BeltState.COUNTDOWN_1)
         val treadmillState = seen(countdown1).received(countdown1, at + 5.seconds)
 
@@ -102,7 +102,7 @@ class NotifierTest {
     }
 
     @Test
-    fun doesNotPromoteTheNotificationInStandbyOrWithoutAStatus() {
+    fun `does not promote the notification in standby or without a status`() {
         assertFalse(isPromoted(seen(ready.copy(mode = Mode.STANDBY))))
         assertFalse(isPromoted(TreadmillState()))
     }

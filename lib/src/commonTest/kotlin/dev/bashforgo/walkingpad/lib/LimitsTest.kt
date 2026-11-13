@@ -23,66 +23,66 @@ class LimitsTest {
     private val limits = Limits(Speed(0.5), Speed(6.0))
 
     @Test
-    fun containsSpeedsBetweenTheLimitsBothIncluded() {
+    fun `contains speeds between the limits, both included`() {
         assertTrue(Speed(0.5) in limits)
         assertTrue(Speed(6.0) in limits)
     }
 
     @Test
-    fun doesNotContainSpeedsOutsideTheLimits() {
+    fun `does not contain speeds outside the limits`() {
         assertFalse(Speed(0.4) in limits)
         assertFalse(Speed(6.1) in limits)
     }
 
     @Test
-    fun coerceKeepsASpeedWithinTheLimits() {
+    fun `coerce keeps a speed within the limits`() {
         assertEquals(Speed(3.5), limits.coerce(Speed(3.5)))
     }
 
     @Test
-    fun coerceRaisesASpeedBelowTheMinimum() {
+    fun `coerce raises a speed below the minimum`() {
         assertEquals(Speed(0.5), limits.coerce(Speed(-0.1)))
     }
 
     @Test
-    fun coerceLowersASpeedAboveTheMaximum() {
+    fun `coerce lowers a speed above the maximum`() {
         assertEquals(Speed(6.0), limits.coerce(Speed(6.4)))
     }
 
     @Test
-    fun isAtEdgeAtEitherLimit() {
+    fun `is at the edge at either limit`() {
         assertTrue(limits.isAtEdge(Speed(0.5)))
         assertTrue(limits.isAtEdge(Speed(6.0)))
     }
 
     @Test
-    fun isNotAtEdgeBetweenTheLimits() {
+    fun `is not at the edge between the limits`() {
         assertFalse(limits.isAtEdge(Speed(0.6)))
         assertFalse(limits.isAtEdge(Speed(5.9)))
     }
 
     @Test
-    fun minimumIsTheDeviceInfoMinimum() {
+    fun `minimum is the device info minimum`() {
         assertEquals(Speed(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown)?.minimumSpeed)
     }
 
     @Test
-    fun minimumIsNeverBelowHalfAKmh() {
+    fun `minimum is never below half a kmh`() {
         assertEquals(Speed(0.5), limitsOf(deviceInfoWithMinimum(3), handrailDown)?.minimumSpeed)
     }
 
     @Test
-    fun maximumIsTheTopWalkingSpeedWithTheHandrailDown() {
+    fun `maximum is the top walking speed with the handrail down`() {
         assertEquals(Speed(6.0), limitsOf(deviceInfo, handrailDown)?.maximumSpeed)
     }
 
     @Test
-    fun maximumIsTheMaximumSpeedWithTheHandrailUp() {
+    fun `maximum is the maximum speed with the handrail up`() {
         assertEquals(Speed(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01"))?.maximumSpeed)
     }
 
     @Test
-    fun isNullWithoutTheHandrail() {
+    fun `is null without the handrail`() {
         assertNull(
             limitsOf(
                 deviceInfo,

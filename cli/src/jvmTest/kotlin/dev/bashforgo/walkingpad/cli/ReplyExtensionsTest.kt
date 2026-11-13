@@ -8,19 +8,19 @@ import kotlin.test.assertFailsWith
 
 class ReplyExtensionsTest {
     @Test
-    fun orFailIsTheReceivedValue() {
+    fun `orFail is the received value`() {
         assertEquals(1, Reply.Received(1).orFail())
     }
 
     @Test
-    fun orFailFailsTheCommandWithTheNotSentMessage() {
+    fun `orFail fails the command with the NotSent message`() {
         val error = assertFailsWith<CliktError> { Reply.NotSent("Not sent: ready").orFail() }
 
         assertEquals("Not sent: ready", error.message)
     }
 
     @Test
-    fun orFailFailsTheCommandOnNoReplyAndDisconnected() {
+    fun `orFail fails the command on NoReply and Disconnected`() {
         listOf(Reply.NoReply, Reply.Disconnected).forEach { reply ->
             assertFailsWith<CliktError> { reply.orFail() }
         }

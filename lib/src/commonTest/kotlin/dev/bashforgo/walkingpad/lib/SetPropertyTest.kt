@@ -32,7 +32,7 @@ import kotlinx.coroutines.test.runTest
 
 class SetPropertyTest {
     @Test
-    fun setPropertyTakesTheTreadmillsReplyAsTheReadBack() = runTest {
+    fun `setProperty takes the treadmill's reply as the read-back`() = runTest {
         val peripheral = echoingPeripheral(maxSpeedFrame)
 
         val readBack = peripheral.withConnection {
@@ -44,7 +44,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertyReturnsTheValueTheTreadmillRaisedItTo() = runTest {
+    fun `setProperty returns the value the treadmill raised it to`() = runTest {
         val peripheral = echoingPeripheral(raisedMaxWalkingSpeedFrame)
 
         val readBack = peripheral.withConnection {
@@ -55,7 +55,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertyFindsItsReplyAmongOtherValues() = runTest {
+    fun `setProperty finds its reply among other values`() = runTest {
         val peripheral = echoingPeripheral(childLockOnFrame)
 
         val readBack = peripheral.withConnection {
@@ -66,7 +66,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertyReadsItBackWithoutAReply() = runTest {
+    fun `setProperty reads it back without a reply`() = runTest {
         val peripheral = fakePeripheral(startupTypeFrame)
 
         val readBack = peripheral.withConnection {
@@ -81,7 +81,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertyIsNoReplyWhenNothingReplies() = runTest {
+    fun `setProperty is NoReply when nothing replies`() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { emptyList() }
 
         val readBack = peripheral.withConnection {
@@ -92,7 +92,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun setPropertySendsNothingForAValueItRefuses() = runTest {
+    fun `setProperty sends nothing for a value it refuses`() = runTest {
         val peripheral = fakePeripheral(startupTypeFrame)
 
         assertFailsWith<IllegalArgumentException> {
@@ -104,7 +104,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun speedsAreSentInTenthsKmh() = runTest {
+    fun `speeds are sent in tenths of a kmh`() = runTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
@@ -119,7 +119,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun speedsOverOneByteCantBeSet() = runTest {
+    fun `speeds over one byte can't be set`() = runTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
@@ -129,7 +129,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSetsASpeedWithinItsLimits() = runTest {
+    fun `checked sets a speed within its limits`() = runTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
@@ -140,7 +140,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSendsNothingForASpeedOutsideItsLimits() = runTest {
+    fun `checked sends nothing for a speed outside its limits`() = runTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
@@ -152,7 +152,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSendsNothingForASpeedWithoutLimits() = runTest {
+    fun `checked sends nothing for a speed without limits`() = runTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
@@ -162,7 +162,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSetsAnythingElseWithoutLimits() = runTest {
+    fun `checked sets anything else without limits`() = runTest {
         val peripheral = fakePeripheral(startupTypeFrame)
 
         val readBack = peripheral.withConnection {
@@ -173,7 +173,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSetsTheChildLockWhileTheBeltIsStopped() = runTest {
+    fun `checked sets the child lock while the belt is stopped`() = runTest {
         val peripheral = childLockPeripheral(readyManualFrame)
 
         val readBack = peripheral.withConnection { setProperty(Property.CHILD_LOCK, true) }
@@ -186,7 +186,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun checkedSendsNoChildLockWhileTheBeltRuns() = runTest {
+    fun `checked sends no child lock while the belt runs`() = runTest {
         val peripheral = childLockPeripheral(statusFrame)
 
         assertIs<Reply.NotSent>(
@@ -196,7 +196,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun uncheckedSetsTheChildLockWhileTheBeltRuns() = runTest {
+    fun `unchecked sets the child lock while the belt runs`() = runTest {
         val peripheral = childLockPeripheral(statusFrame)
 
         peripheral.withConnection { unchecked.setProperty(Property.CHILD_LOCK, true) }

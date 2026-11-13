@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 
 class StatusTest {
     @Test
-    fun returnsTheReplyToOnePoll() = runTest {
+    fun `returns the reply to one poll`() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { listOf(statusFrame) }
 
         val status = WalkingPad(peripheral).withConnection { connection -> connection.status() }
@@ -24,7 +24,7 @@ class StatusTest {
     }
 
     @Test
-    fun isDisconnectedOnceTheConnectionHasEnded() = runTest {
+    fun `is Disconnected once the connection has ended`() = runTest {
         val connection = walkingPad().withConnection { connection -> connection }
 
         assertEquals(Reply.Disconnected, connection.status())

@@ -34,12 +34,12 @@ class MainServiceTest {
     )
 
     @Test
-    fun keepsRunningWhileTheAppIsVisible() {
+    fun `keeps running while the app is visible`() {
         assertNull(stopAfter(true, linkDown, TreadmillState(idle)))
     }
 
     @Test
-    fun stopsAtOnceWhenHiddenAndIdle() {
+    fun `stops at once when hidden and idle`() {
         assertEquals(
             Duration.ZERO,
             stopAfter(false, LinkState.Up, TreadmillState(idle)),
@@ -47,24 +47,24 @@ class MainServiceTest {
     }
 
     @Test
-    fun keepsRunningWhenHiddenDuringAPause() {
+    fun `keeps running when hidden during a pause`() {
         assertNull(stopAfter(false, LinkState.Up, TreadmillState(paused)))
     }
 
     @Test
-    fun keepsRunningWhenHiddenDuringTheCountdown() {
+    fun `keeps running when hidden during the countdown`() {
         val countdown = idle.copy(beltState = BeltState.COUNTDOWN_2)
 
         assertNull(stopAfter(false, LinkState.Up, TreadmillState(countdown)))
     }
 
     @Test
-    fun keepsRunningWhenHiddenBeforeTheFirstStatus() {
+    fun `keeps running when hidden before the first status`() {
         assertNull(stopAfter(false, LinkState.Up, TreadmillState()))
     }
 
     @Test
-    fun stopsAfterTheReconnectTimeoutWhenHiddenWithTheLinkDown() {
+    fun `stops after the reconnect timeout when hidden with the link down`() {
         assertEquals(
             HIDDEN_RECONNECT_TIMEOUT,
             stopAfter(false, linkDown, TreadmillState(paused)),

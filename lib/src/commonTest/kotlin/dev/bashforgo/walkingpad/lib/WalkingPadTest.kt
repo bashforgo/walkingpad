@@ -39,7 +39,7 @@ class WalkingPadTest {
     )
 
     @Test
-    fun readsEverythingOverOneConnection() = runTest {
+    fun `reads everything over one connection`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral)
 
@@ -67,7 +67,7 @@ class WalkingPadTest {
     }
 
     @Test
-    fun failsAndDisconnectsWhenConnectingFails() = runTest {
+    fun `fails and disconnects when connecting fails`() = runTest {
         val peripheral = FakePeripheral(
             backgroundScope.coroutineContext,
             shouldFailToConnect = true,
@@ -81,7 +81,7 @@ class WalkingPadTest {
     }
 
     @Test
-    fun failsWithDisconnectedWhenTheLinkDropsWhileConnecting() = runTest {
+    fun `fails with DisconnectedException when the link drops while connecting`() = runTest {
         val walkingPad = WalkingPad(
             FakePeripheral(backgroundScope.coroutineContext, shouldStartNotifying = false) {
                 emptyList()
@@ -96,7 +96,7 @@ class WalkingPadTest {
     }
 
     @Test
-    fun refusesAThrottleIntervalThatIsNotPositive() = runTest {
+    fun `refuses a throttle interval that is not positive`() = runTest {
         assertFailsWith<IllegalArgumentException> { WalkingPad(fakePeripheral(), Duration.ZERO) }
     }
 

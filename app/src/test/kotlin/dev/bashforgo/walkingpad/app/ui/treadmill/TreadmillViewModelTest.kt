@@ -28,46 +28,46 @@ class TreadmillViewModelTest {
     )
 
     @Test
-    fun stepsByTenthsOfAKmh() {
+    fun `steps by tenths of a kmh`() {
         assertEquals(Speed(3.8), stepOnGrid(Speed(3.5), 3, 1, UnitSystem.METRIC))
     }
 
     @Test
-    fun stepsFromASpeedOffTheGrid() {
+    fun `steps from a speed off the grid`() {
         val offTheGrid = Speed(2.1000000000000005)
 
         assertEquals(Speed(2.2), stepOnGrid(offTheGrid, 1, 1, UnitSystem.METRIC))
     }
 
     @Test
-    fun tapsUpToTheNextHalfKmh() {
+    fun `taps up to the next half kmh`() {
         assertEquals(Speed(3.5), stepOnGrid(Speed(3.3), 1, 5, UnitSystem.METRIC))
     }
 
     @Test
-    fun tapsDownToTheNextHalfKmh() {
+    fun `taps down to the next half kmh`() {
         assertEquals(Speed(3.0), stepOnGrid(Speed(3.3), -1, 5, UnitSystem.METRIC))
     }
 
     @Test
-    fun tapsAFullStepFromAHalfKmh() {
+    fun `taps a full step from a half kmh`() {
         assertEquals(Speed(4.0), stepOnGrid(Speed(3.5), 1, 5, UnitSystem.METRIC))
     }
 
     /** 4.0 km/h is 2.49 mph; 3.0 mph is 4.83 km/h. */
     @Test
-    fun tapsOntoHalfMphInImperial() {
+    fun `taps onto a half mph in imperial`() {
         assertEquals(Speed(4.8), stepOnGrid(Speed(4.0), 1, 5, UnitSystem.IMPERIAL))
     }
 
     /** 4.0 km/h, sent for 2.5 mph, is 2.49 mph: floored, it would step back onto 2.5. */
     @Test
-    fun stepsByTenthsOfAMphFromASpeedOnTheMphGrid() {
+    fun `steps by tenths of a mph from a speed on the mph grid`() {
         assertEquals(Speed(4.2), stepOnGrid(Speed(4.0), 1, 1, UnitSystem.IMPERIAL))
     }
 
     @Test
-    fun selectsTheTargetSpeedOverTheRequestedOne() {
+    fun `selects the target speed over the requested one`() {
         val treadmillUiState = treadmillUiState(
             TreadmillState(
                 walking,
@@ -84,7 +84,7 @@ class TreadmillViewModelTest {
     }
 
     @Test
-    fun showsTheLastSeenWhileStale() {
+    fun `shows the last seen while stale`() {
         val treadmillUiState = treadmillUiState(
             TreadmillState(walking, phase = Phase.Running),
             limits = null,

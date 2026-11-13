@@ -32,12 +32,12 @@ private const val STATUS_REMOTE_KEY = 16
 
 class StatusFrameTest {
     @Test
-    fun statusRequestIsTheReadOnlyPoll() {
+    fun `statusRequest is the read-only poll`() {
         assertContentEquals(bytes("F7 A2 00 00 A2 FD"), statusRequest.frame)
     }
 
     @Test
-    fun parsesStatusFrame() {
+    fun `parses the status frame`() {
         assertEquals(
             Status(
                 beltState = BeltState.RUNNING,
@@ -54,32 +54,32 @@ class StatusFrameTest {
     }
 
     @Test
-    fun readsBeltStateFFAsSafetyPinOut() {
+    fun `reads belt state FF as safety pin out`() {
         assertEquals(BeltState.SAFETY_PIN_OUT, statusWith(STATUS_BELT_STATE, 0xFF).beltState)
     }
 
     @Test
-    fun readsBeltState11AsSafetyPinOut() {
+    fun `reads belt state 11 as safety pin out`() {
         assertEquals(BeltState.SAFETY_PIN_OUT, statusWith(STATUS_BELT_STATE, 11).beltState)
     }
 
     @Test
-    fun readsTheErrorCodeAsTheConsoleNumbersIt() {
+    fun `reads the error code as the console numbers it`() {
         assertEquals(ErrorCode.LOW_VOLTAGE, statusWith(STATUS_ERROR_CODE, 4).errorCode)
     }
 
     @Test
-    fun readsAnErrorCodeOutsideTheManualAsUnknown() {
+    fun `reads an error code outside the manual as unknown`() {
         assertEquals(ErrorCode.UNKNOWN, statusWith(STATUS_ERROR_CODE, 0xE0).errorCode)
     }
 
     @Test
-    fun readsCountdownStep() {
+    fun `reads a countdown step`() {
         assertEquals(BeltState.COUNTDOWN_2, statusWith(STATUS_BELT_STATE, 8).beltState)
     }
 
     @Test
-    fun readsCooldownAsCountdownWithFrozenCounters() {
+    fun `reads the cooldown as a countdown with frozen counters`() {
         assertEquals(
             Status(
                 beltState = BeltState.COUNTDOWN_1,
@@ -96,48 +96,48 @@ class StatusFrameTest {
     }
 
     @Test
-    fun readsUnknownBeltState() {
+    fun `reads an unknown belt state`() {
         assertEquals(BeltState.UNKNOWN, statusWith(STATUS_BELT_STATE, 12).beltState)
     }
 
     @Test
-    fun readsCalibrationMode() {
+    fun `reads the calibration mode`() {
         assertEquals(Mode.CALIBRATION, parseStatus(calibrationStartFrame)?.mode)
     }
 
     @Test
-    fun readsChildLockMode() {
+    fun `reads the child lock mode`() {
         assertEquals(Mode.CHILD_LOCK, parseStatus(childLockFrame)?.mode)
     }
 
     @Test
-    fun readsStandbyFromChildLockAndTheWakeBackIntoIt() {
+    fun `reads standby from child lock and the wake back into it`() {
         assertEquals(Mode.STANDBY, parseStatus(childLockStandbyFrame)?.mode)
         assertEquals(Mode.CHILD_LOCK, parseStatus(childLockWakeFrame)?.mode)
     }
 
     @Test
-    fun readsUnknownMode() {
+    fun `reads an unknown mode`() {
         assertEquals(Mode.UNKNOWN, statusWith(STATUS_MODE, 6).mode)
     }
 
     @Test
-    fun readsLongPressModeKey() {
+    fun `reads the long-press mode key`() {
         assertEquals(RemoteKey.LONG_PRESS_MODE, statusWith(STATUS_REMOTE_KEY, 0x81).remoteKey)
     }
 
     @Test
-    fun readsCalibrationKey() {
+    fun `reads the calibration key`() {
         assertEquals(RemoteKey.CALIBRATION, parseStatus(calibrationStartFrame)?.remoteKey)
     }
 
     @Test
-    fun readsUnknownRemoteKey() {
+    fun `reads an unknown remote key`() {
         assertEquals(RemoteKey.UNKNOWN, statusWith(STATUS_REMOTE_KEY, 5).remoteKey)
     }
 
     @Test
-    fun ignoresOtherFramesForStatus() {
+    fun `ignores other frames for status`() {
         assertNull(parseStatus(deviceInfoFrame))
     }
 

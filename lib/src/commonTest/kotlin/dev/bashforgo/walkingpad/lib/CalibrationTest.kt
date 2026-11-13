@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 
 class CalibrationTest {
     @Test
-    fun calibrationStartsAndStops() = runTest {
+    fun `calibration starts and stops`() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { emptyList() }
 
         peripheral.withConnection {

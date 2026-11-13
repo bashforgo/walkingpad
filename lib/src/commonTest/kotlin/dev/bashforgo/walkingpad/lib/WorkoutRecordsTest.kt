@@ -27,7 +27,7 @@ private const val INDEX_OF_RECORD_REQUEST_BYTE = 3
 
 class WorkoutRecordsTest {
     @Test
-    fun acknowledgesEachRecordUntilNoMore() = runTest {
+    fun `acknowledges each record until there are no more`() = runTest {
         val peripheral = fakePeripheral(
             readyManualFrame,
             mapOf(
@@ -50,7 +50,7 @@ class WorkoutRecordsTest {
     }
 
     @Test
-    fun repeatedRecordIsNotAcknowledgedAgain() = runTest {
+    fun `a repeated record is not acknowledged again`() = runTest {
         val peripheral = fakePeripheral(
             readyManualFrame,
             mapOf(
@@ -69,7 +69,7 @@ class WorkoutRecordsTest {
     }
 
     @Test
-    fun failsWhileTheBeltMoves() = runTest {
+    fun `fails while the belt moves`() = runTest {
         val peripheral = fakePeripheral(statusFrame, emptyMap())
 
         assertFailsWith<IllegalStateException> {

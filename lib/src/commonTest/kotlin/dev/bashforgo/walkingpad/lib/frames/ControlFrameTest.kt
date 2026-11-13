@@ -12,37 +12,37 @@ import kotlin.test.assertFailsWith
 
 class ControlFrameTest {
     @Test
-    fun speedRequestCarriesTenthsKmh() {
+    fun `speedRequest carries tenths of a kmh`() {
         assertContentEquals(bytes("F7 A2 01 1E C1 FD"), speedRequest(Speed(3.0)).frame)
     }
 
     @Test
-    fun speedRequestRoundsToTenths() {
+    fun `speedRequest rounds to tenths`() {
         assertContentEquals(speedRequest(Speed(3.0)).frame, speedRequest(Speed(2.96)).frame)
     }
 
     @Test
-    fun speedRequestRejectsNegativeSpeed() {
+    fun `speedRequest rejects a negative speed`() {
         assertFailsWith<IllegalArgumentException> { speedRequest(Speed(-0.1)) }
     }
 
     @Test
-    fun speedRequestRejectsSpeedOverOneByte() {
+    fun `speedRequest rejects a speed over one byte`() {
         assertFailsWith<IllegalArgumentException> { speedRequest(Speed(25.6)) }
     }
 
     @Test
-    fun modeRequestCarriesModeCode() {
+    fun `modeRequest carries the mode code`() {
         assertContentEquals(bytes("F7 A2 02 01 A5 FD"), modeRequest(Mode.MANUAL).frame)
     }
 
     @Test
-    fun modeRequestRejectsModesThatCantBeSet() {
+    fun `modeRequest rejects modes that can't be set`() {
         assertFailsWith<IllegalArgumentException> { modeRequest(Mode.NEWER) }
     }
 
     @Test
-    fun startStopRequestIsTheToggle() {
+    fun `startStopRequest is the toggle`() {
         assertContentEquals(bytes("F7 A2 04 01 A7 FD"), startStopRequest.frame)
     }
 }

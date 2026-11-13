@@ -23,7 +23,7 @@ import kotlinx.coroutines.test.runTest
 
 class LegacyParametersTest {
     @Test
-    fun legacyParametersQueriesAndReturnsTheReply() = runTest {
+    fun `legacyParameters queries and returns the reply`() = runTest {
         val peripheral = fakePeripheral()
 
         val parameters = peripheral.withConnection { unchecked.legacyParameters() }
@@ -36,7 +36,7 @@ class LegacyParametersTest {
     }
 
     @Test
-    fun setLegacyParameterSendsItAndReturnsTheReply() = runTest {
+    fun `setLegacyParameter sends it and returns the reply`() = runTest {
         val peripheral = fakePeripheral()
 
         val parameters = peripheral.withConnection {
@@ -54,7 +54,7 @@ class LegacyParametersTest {
     }
 
     @Test
-    fun setLegacyParameterSendsNothingForAValueItRefuses() = runTest {
+    fun `setLegacyParameter sends nothing for a value it refuses`() = runTest {
         val peripheral = fakePeripheral()
 
         assertFailsWith<IllegalArgumentException> {

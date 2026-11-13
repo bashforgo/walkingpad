@@ -44,7 +44,7 @@ class PropertiesReadTest {
     private val requests = mutableListOf<Set<Property<*>>>()
 
     @Test
-    fun endsAsSoonAsAllAreIn() = runTest {
+    fun `ends as soon as all are in`() = runTest {
         assertEquals(
             REPLY_DELAY,
             testTimeSource.measureTime {
@@ -59,7 +59,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun mergesAReplySplitOverFramesAndDropsOthers() = runTest {
+    fun `merges a reply split over frames and drops others`() = runTest {
         assertEquals(
             Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
@@ -73,7 +73,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun asksAgainForTheMissingOnes() = runTest {
+    fun `asks again for the missing ones`() = runTest {
         assertEquals(
             Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
             read(backgroundScope, wanted) {
@@ -94,7 +94,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun givesUpAfterTheRetries() = runTest {
+    fun `gives up after the retries`() = runTest {
         assertEquals(
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
@@ -117,7 +117,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun splitsIntoRequestsThatFit() = runTest {
+    fun `splits into requests that fit`() = runTest {
         val all = Property.entries.toSet()
         val values = read(backgroundScope, all) { asked -> listOf(zeros(asked)) }
         assertEquals(all, assertIs<Reply.Received<PropertyValues>>(values).value.properties)
@@ -125,7 +125,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun ignoresAFrameFromBeforeItsRequest() = runTest {
+    fun `ignores a frame from before its request`() = runTest {
         val all = rawPropertyValuesOf(handrail, maxSpeed, initial)
         earlier = zeros(wanted)
 
@@ -136,12 +136,12 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun isNoReplyWhenNothingReplies() = runTest {
+    fun `is NoReply when nothing replies`() = runTest {
         assertEquals(Reply.NoReply, read(backgroundScope, wanted) { emptyList() })
     }
 
     @Test
-    fun stopsAtOnceWhenTheConnectionEnds() = runTest {
+    fun `stops at once when the connection ends`() = runTest {
         val all = Property.entries.toSet()
 
         assertEquals(

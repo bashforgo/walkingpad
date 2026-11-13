@@ -16,7 +16,7 @@ import kotlin.time.Instant
 
 class DeviceInfoFrameTest {
     @Test
-    fun deviceInfoRequestCarriesUtcSecondsAndChecksum() {
+    fun `deviceInfoRequest carries UTC seconds and the checksum`() {
         assertContentEquals(
             bytes("F7 A5 6A E3 C8 03 00 00 BD FD"),
             deviceInfoRequest(Instant.fromEpochSeconds(0x6AE3C803)).frame,
@@ -24,7 +24,7 @@ class DeviceInfoFrameTest {
     }
 
     @Test
-    fun parsesInfoFrame() {
+    fun `parses the device info frame`() {
         assertEquals(
             DeviceInfo(
                 model = "RI",
@@ -38,7 +38,7 @@ class DeviceInfoFrameTest {
     }
 
     @Test
-    fun ignoresOtherFramesForInfo() {
+    fun `ignores other frames for device info`() {
         assertNull(parseDeviceInfo(recordIdFrame))
     }
 }

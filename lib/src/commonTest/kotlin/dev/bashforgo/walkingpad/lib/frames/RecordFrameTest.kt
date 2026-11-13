@@ -22,22 +22,22 @@ import kotlin.time.Instant
 
 class RecordFrameTest {
     @Test
-    fun firstRecordRequestStartsTheSync() {
+    fun `firstRecordRequest starts the sync`() {
         assertContentEquals(bytes("F7 A7 AA FF 50 FD"), firstRecordRequest.frame)
     }
 
     @Test
-    fun nextRecordRequestCarriesTheRecordsLeft() {
+    fun `nextRecordRequest carries the records left`() {
         assertContentEquals(bytes("F7 A7 AA 03 54 FD"), nextRecordRequest(3u).frame)
     }
 
     @Test
-    fun recordsLeftOverOneByteCantBeAcknowledged() {
+    fun `records left over one byte can't be acknowledged`() {
         assertFailsWith<IllegalArgumentException> { nextRecordRequest(256u) }
     }
 
     @Test
-    fun parsesNextRecord() {
+    fun `parses the next record`() {
         assertEquals(
             NextRecord.Found(
                 WorkoutRecord(
@@ -54,7 +54,7 @@ class RecordFrameTest {
     }
 
     @Test
-    fun recordsOfOneWorkoutShareItsStartTime() {
+    fun `records of one workout share its start time`() {
         val workoutRecords = cumulativeRecordFrames.map(::workoutRecordOf)
 
         assertEquals(1, workoutRecords.map(WorkoutRecord::startedAt).distinct().size)
@@ -65,12 +65,12 @@ class RecordFrameTest {
     }
 
     @Test
-    fun allZeroRecordEndsTheSync() {
+    fun `an all-zero record ends the sync`() {
         assertEquals(NextRecord.NoMore, parseNextRecord(noMoreRecordsFrame))
     }
 
     @Test
-    fun ignoresOtherFramesForRecords() {
+    fun `ignores other frames for records`() {
         assertNull(parseNextRecord(statusFrame))
     }
 }
