@@ -20,5 +20,5 @@ fun Theme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colorScheme, content = content)
 }
 
-/** Material's disabled alpha, for what was last seen before the link went down. */
+/** Material's disabled alpha, for what was last seen: before the link went down, or a read. */
 internal const val DIMMED_ALPHA = 0.38f

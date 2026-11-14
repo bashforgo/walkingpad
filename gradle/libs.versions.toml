@@ -25,6 +25,7 @@ startup = "1.2.0"
 core = "1.18.0"
 datastore = "1.3.0"
 sqldelight = "2.4.1"
+vico = "3.3.1"
 # Alpha: connect-testing, the only source of FakeHealthConnectClient, requires 1.2.0-alpha05 or later.
 health-connect = "1.2.0-alpha06"
 health-connect-testing = "1.0.0-alpha04"
@@ -65,6 +66,8 @@ sqldelight-sqlite-driver ={ module = "app.cash.sqldelight:sqlite-driver", versio
 health-connect-client = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 health-connect-testing = { module = "androidx.health.connect:connect-testing", version.ref = "health-connect-testing" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico" }
+vico-compose-m3 = { module = "com.patrykandpatrick.vico:compose-m3", version.ref = "vico" }
 # Not 3.38: its window functions come back as String.
 sqldelight-sqlite-dialect = { module = "app.cash.sqldelight:sqlite-3-35-dialect", version.ref = "sqldelight" }
 

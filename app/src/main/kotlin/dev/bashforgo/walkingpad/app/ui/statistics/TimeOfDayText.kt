@@ -1,12 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
+import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -20,9 +20,16 @@ fun TimeOfDayText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val skeleton = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
-    val text = localizedText(time, skeleton, LocalConfiguration.current.locales[0])
-    Text(text, modifier, style = style)
+    Text(timeOfDayText(LocalContext.current, time), modifier, style = style)
+}
+
+/**
+ * [time] of day in the 12 or 24 hour format and the locale of [context], for strings. A [Context],
+ * not `Resources`: the 12 or 24 hour setting is read through one.
+ */
+fun timeOfDayText(context: Context, time: LocalTime): String {
+    val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+    return localizedText(time, skeleton, context.resources.configuration.locales[0])
 }
 
 @PreviewLightDark

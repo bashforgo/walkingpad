@@ -156,6 +156,24 @@
     <string name="summary_metric_change_description">%1$s, %2$s, %3$s</string>
     <!-- %1$s: the day, days or month compared with. -->
     <string name="summary_compared_with">Compared with %1$s</string>
+    <string name="summary_workout_length">Workout length</string>
+    <!-- %1$d: hours, %2$d: minutes, where a bin of workout lengths starts. -->
+    <string name="summary_workout_length_bin">%1$d:%2$02d</string>
+    <!-- %1$s: the length the shortest bin ends at. -->
+    <string name="summary_workout_length_under">Walks most often last under %1$s.</string>
+    <!-- %1$s: where the bin starts, %2$s: where it ends. -->
+    <string name="summary_workout_length_between">Walks most often last %1$s to %2$s.</string>
+    <!-- %1$s: the length the cooldown follows. -->
+    <string name="summary_workout_length_cooldown">Walks most often reach the %1$s cooldown.</string>
+    <!-- %1$d: how many walks, %2$s: the length the cooldown follows. -->
+    <plurals name="summary_cooldown_workouts">
+        <item quantity="one">%1$d reached the %2$s cooldown.</item>
+        <item quantity="other">%1$d reached the %2$s cooldown.</item>
+    </plurals>
+    <string name="summary_time_of_day">Time of day</string>
+    <string name="summary_loading">Loading</string>
+    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: the time walked in it. -->
+    <string name="summary_busiest_hour">Walked most from %1$s to %2$s: %3$s.</string>
 
     <string name="advanced_close">Close advanced settings</string>
     <string name="advanced_no_load_stop">Stop when nobody is on the belt</string>

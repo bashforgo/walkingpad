@@ -163,6 +163,20 @@ SELECT * FROM snapshot ORDER BY id DESC LIMIT 1;
 snapshotsOf:
 SELECT * FROM snapshot WHERE workoutId = ? ORDER BY id;
 
+-- The minutes walked in each hour of the local day, by the workouts :workoutIds: the distinct
+-- minutes, at each workout's zone offset, holding a snapshot with the belt running. One comes at
+-- least every 10 s while it runs, so a pause stays out and a link drop's minutes are lost.
+-- shortcut: one bound variable per workout, and SQLite takes at most 32766; at about 26 walks a
+-- week, that's 20 years. Then: pass the period's local dates instead.
+minutesWalkedByHour:
+SELECT minute / 60 % 24 AS hour, COUNT(DISTINCT minute) AS numberOfMinutes
+FROM (
+    SELECT (snapshot.at / 1000 + workout.zoneOffset) / 60 AS minute
+    FROM snapshot JOIN workout ON workout.id = snapshot.workoutId
+    WHERE snapshot.workoutId IN :workoutIds AND snapshot.beltState = 'RUNNING'
+)
+GROUP BY hour;
+
 -- On a split, the new walk's snapshots go to its own workout. :since is the new walk's
 -- startedAt, which a restarted fold recomputes from the next status.
 moveSnapshots:

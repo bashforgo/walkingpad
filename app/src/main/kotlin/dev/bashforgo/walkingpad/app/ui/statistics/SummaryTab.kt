@@ -1,29 +1,24 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
@@ -43,8 +38,8 @@ fun SummaryTab(modifier: Modifier = Modifier, viewModel: SummaryViewModel = view
 }
 
 /**
- * The period's size and name, then its best workout, its metrics and what they're compared
- * with; or, with no workouts, only that. Nothing until [summaryUiState] is read.
+ * The period's size and name, then its best workout, its charts, its metrics and what they're
+ * compared with; or, with no workouts, only that. Nothing until [summaryUiState] is read.
  */
 @Composable
 fun SummaryContent(
@@ -59,8 +54,7 @@ fun SummaryContent(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp)
-            .animateContentSize(),
+            .padding(vertical = 16.dp),
     ) {
         PeriodSizeSegmentedButton(
             summaryUiState.period.size,
@@ -76,40 +70,15 @@ fun SummaryContent(
             onPreviousClick,
             onNextClick,
         )
-        if (summaryUiState.hasWorkouts) {
-            AnimatedContent(
-                summaryUiState,
-                contentKey = { shownUiState -> shownUiState.bestWorkout?.workout?.clientRecordId },
-            ) { shownUiState ->
-                shownUiState.bestWorkout?.let { bestWorkout ->
-                    BestWorkoutItem(
-                        bestWorkout.workout,
-                        shownUiState.today,
-                        shownUiState.unitSystem,
-                        isBestOfAllIndicatorShown = shownUiState.isBestOfAllIndicatorShown,
-                    )
-                }
-            }
-            SummaryMetrics(summaryUiState, Modifier.padding(16.dp))
-            summaryUiState.comparedDateRange?.let { comparedDateRange ->
-                ComparedWithText(
-                    comparedDateRange,
-                    summaryUiState.today,
-                    Modifier.padding(horizontal = 16.dp),
+        AnimatedContent(summaryUiState, contentKey = SummaryUiState::hasWorkouts) { shownUiState ->
+            if (shownUiState.hasWorkouts) {
+                SummarySections(shownUiState)
+            } else {
+                NoWorkoutsText(
+                    shownUiState.period,
+                    Modifier.fillMaxWidth().padding(16.dp),
                 )
             }
-        } else {
-            val noWorkoutsText = when (summaryUiState.period) {
-                Period.AllTime -> R.string.statistics_no_workouts
-                is Period.Bounded -> R.string.summary_no_workouts
-            }
-            Text(
-                stringResource(noWorkoutsText),
-                Modifier.fillMaxWidth().padding(16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyLarge,
-            )
         }
     }
 }
@@ -133,19 +102,22 @@ private fun NoWorkoutsPreview() = Theme {
         SummaryContent(
             summaryUiState(
                 emptyList(),
-                SummarySelection(PeriodSize.MONTH, previewToday),
+                Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
-                DayOfWeek.MONDAY,
                 UnitSystem.METRIC,
+                periodHourlyMinutes = null,
             ),
         )
     }
 }
 
-private fun previewSummaryUiState(periodSize: PeriodSize) = summaryUiState(
-    previewWorkouts,
-    SummarySelection(periodSize, previewToday),
-    previewToday,
-    DayOfWeek.MONDAY,
-    UnitSystem.METRIC,
-)
+private fun previewSummaryUiState(periodSize: PeriodSize): SummaryUiState {
+    val period = Period.of(periodSize, previewToday, previewToday, DayOfWeek.MONDAY)
+    return summaryUiState(
+        previewWorkouts,
+        period,
+        previewToday,
+        UnitSystem.METRIC,
+        PeriodHourlyMinutes(period, previewHourlyMinutes),
+    )
+}

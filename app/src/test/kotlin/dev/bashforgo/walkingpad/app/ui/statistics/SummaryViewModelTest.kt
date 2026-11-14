@@ -1,8 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.statistics.DurationHistogram.Bin
+import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
+import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
@@ -13,23 +17,32 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class SummaryViewModelTest {
     /** A Saturday: the last 7 days are from 2026-11-08, the 7 before from 2026-11-01. */
     private val today = LocalDate.parse("2026-11-14")
 
+    private fun periodOf(periodSize: PeriodSize, anchor: LocalDate = today) =
+        Period.of(periodSize, anchor, today, DayOfWeek.MONDAY)
+
+    /** With [hourlyMinutes] read for the period shown. */
     private fun summaryUiStateOf(
         workouts: List<Workout>,
         periodSize: PeriodSize = PeriodSize.WEEK,
         anchor: LocalDate = today,
-    ) = summaryUiState(
-        workouts,
-        SummarySelection(periodSize, anchor),
-        today,
-        DayOfWeek.MONDAY,
-        UnitSystem.METRIC,
-    )
+        hourlyMinutes: HourlyMinutes = HourlyMinutes.NONE,
+    ): SummaryUiState {
+        val period = periodOf(periodSize, anchor)
+        return summaryUiState(
+            workouts,
+            period,
+            today,
+            UnitSystem.METRIC,
+            PeriodHourlyMinutes(period, hourlyMinutes),
+        )
+    }
 
     private fun workoutOn(date: String, distance: Distance = Distance(2000u)) =
         workoutRow(Instant.parse("${date}T12:00:00Z"), distance = distance)
@@ -103,6 +116,63 @@ class SummaryViewModelTest {
         assertTrue(summaryUiStateOf(workouts).canShowPrevious)
         assertFalse(summaryUiStateOf(workouts, anchor = today.minusDays(7)).canShowPrevious)
         assertFalse(summaryUiStateOf(workouts, PeriodSize.TOTAL).canShowPrevious)
+    }
+
+    @Test
+    fun `has no duration histogram in a day`() {
+        val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")), PeriodSize.DAY)
+
+        assertNull(summaryUiState.durationHistogram)
+    }
+
+    @Test
+    fun `bins the period's workouts in the duration histogram`() {
+        val workouts = listOf(workoutOn("2026-11-14"), workoutOn("2026-11-01"))
+
+        assertEquals(
+            1,
+            summaryUiStateOf(workouts).durationHistogram?.bins?.sumOf(Bin::numberOfWorkouts),
+        )
+    }
+
+    @Test
+    fun `has no hourly minutes with nothing walked`() {
+        val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")))
+
+        assertNull(summaryUiState.hourlyMinutes)
+    }
+
+    @Test
+    fun `keeps the hourly minutes walked`() {
+        val walked = HourlyMinutes.of(mapOf(9 to 30.minutes))
+
+        val summaryUiState = summaryUiStateOf(emptyList(), hourlyMinutes = walked)
+
+        assertEquals(Loadable.Loaded(walked), summaryUiState.hourlyMinutes)
+    }
+
+    @Test
+    fun `shows the last period's hourly minutes until the period's are read`() {
+        val walked = HourlyMinutes.of(mapOf(9 to 30.minutes))
+        val lastPeriodHourlyMinutes = PeriodHourlyMinutes(periodOf(PeriodSize.DAY), walked)
+
+        val summaryUiState = summaryUiState(
+            emptyList(),
+            periodOf(PeriodSize.WEEK),
+            today,
+            UnitSystem.METRIC,
+            lastPeriodHourlyMinutes,
+        )
+
+        assertEquals(Loadable.Loading(walked), summaryUiState.hourlyMinutes)
+    }
+
+    @Test
+    fun `shows no minutes walked until the first hourly minutes are read`() {
+        val summaryUiState =
+            summaryUiState(emptyList(), periodOf(PeriodSize.WEEK), today, UnitSystem.METRIC, null)
+
+        assertEquals(Loadable.Loading(HourlyMinutes.NONE), summaryUiState.hourlyMinutes)
     }
 
     @Test

@@ -4,6 +4,7 @@ package dev.bashforgo.walkingpad.app.ui
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
+import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
@@ -119,6 +120,11 @@ internal val previewWorkouts = listOf(
         distance = Distance(4120u),
         numberOfSteps = 6480u,
     ),
+)
+
+/** The live [previewWorkouts]' minutes by the hour they were walked in. */
+internal val previewHourlyMinutes = HourlyMinutes.of(
+    mapOf(10 to 22.minutes, 11 to 38.minutes, 12 to 33.minutes, 13 to 35.minutes, 17 to 13.minutes),
 )
 
 private fun previewWorkout(

@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.sqldelight.android.driver)
     implementation(libs.sqldelight.coroutines.extensions)
     implementation(libs.health.connect.client)
+    implementation(libs.vico.compose)
+    implementation(libs.vico.compose.m3)
     // Android unit tests run on JUnit 4; without the KMP plugin, kotlin-test needs it named.
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)

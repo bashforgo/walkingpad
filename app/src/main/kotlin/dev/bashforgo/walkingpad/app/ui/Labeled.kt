@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 
-/** [label] as a header over [content], as every setting is laid out. */
+/** [label] as a header over [content], as every setting and chart is laid out. */
 @Composable
 fun Labeled(
     label: String,

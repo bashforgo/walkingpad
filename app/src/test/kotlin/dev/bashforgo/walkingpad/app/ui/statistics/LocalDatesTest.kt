@@ -15,7 +15,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class WorkoutsViewModelTest {
+class LocalDatesTest {
     @Test
     fun `moves today on at each midnight`() = runTest {
         val dates = localDates(clockFrom("2026-11-13T23:59:00Z[UTC]")).take(3).toList()
