@@ -168,7 +168,7 @@ class Notifier(
         chronometerBase: Instant? = null,
         isPromoted: Boolean = true,
     ): Notification = Notification.Builder(context, CHANNEL_ID)
-        .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+        .setSmallIcon(R.drawable.ic_stat_walkingpad)
         .setContentTitle(context.getString(R.string.app_name))
         .setContentText(text)
         .setVisibility(Notification.VISIBILITY_PUBLIC)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's colors in dark mode, as the launcher themes icons. -->
+<resources>
+    <color name="launcher_background">@android:color/system_accent2_800</color>
+    <color name="launcher_foreground">@android:color/system_accent1_200</color>
+</resources>

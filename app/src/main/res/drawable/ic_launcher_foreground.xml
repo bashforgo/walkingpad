@@ -1,0 +1,19 @@
+<!--
+    The app's mark, a Möbius strip in three plain pieces, a gap where one passes another. The
+    launcher icon's foreground and monochrome layer: 108dp, inside the 66dp safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="320">
+        <path
+            android:fillColor="@color/launcher_foreground"
+            android:fillType="evenOdd"
+            android:pathData="M42.55,36.85L42.63,39.18L45.98,40.54L49.27,42.30L52.23,44.18L57.37,47.83L60.26,49.67L64.14,51.72L68.09,53.34L72.27,50.83L74.00,49.51L75.70,47.97L76.98,46.55L78.07,45.07L78.86,43.72L79.88,41.57L77.68,41.16L66.49,40.23L60.95,39.52L54.24,36.90L52.48,36.41L50.84,36.16L48.09,36.21ZM26.74,58.05L27.56,57.78L28.71,57.81L32.04,59.18L31.41,56.17L31.20,53.67L31.45,50.73L32.18,47.92L33.29,45.31L34.96,42.61L36.63,40.67L39.35,38.15L34.11,38.14L31.95,38.46L30.27,38.94L28.42,39.79L27.03,40.73L25.79,41.91L24.72,43.32L23.52,45.72L22.79,48.19L22.49,50.63L22.61,53.27L22.96,54.80L23.49,56.16L24.18,57.37L25.42,58.94ZM30.44,62.21L40.62,68.71L43.35,69.93L45.33,70.55L48.01,71.16L50.27,71.52L53.23,71.79L58.77,71.83L61.90,71.60L65.00,71.19L68.05,70.62L70.99,69.88L73.79,68.97L75.89,68.13L79.95,66.14L82.53,64.43L83.54,63.50L84.38,62.47L84.93,61.53L85.31,60.51L85.53,59.17L82.16,44.26L80.13,47.37L78.41,49.48L76.36,51.45L73.73,53.46L69.84,55.81L63.91,58.38L59.14,60.17L54.95,61.48L51.43,62.36L47.87,63.01L44.30,63.40L41.45,63.50L38.60,63.38Z" />
+    </group>
+</vector>

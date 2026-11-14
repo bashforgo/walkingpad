@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The launcher icon on the system's dynamic colors, as the launcher themes icons (AOSP's
+    iconloaderlib), so it looks the same with themed icons on or off. A launcher may cache it
+    until something rebuilds its icons.
+-->
+<resources>
+    <color name="launcher_background">@android:color/system_accent1_100</color>
+    <color name="launcher_foreground">@android:color/system_accent1_700</color>
+</resources>
