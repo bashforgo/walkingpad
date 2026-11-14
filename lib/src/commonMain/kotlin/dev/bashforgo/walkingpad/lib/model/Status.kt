@@ -30,7 +30,18 @@ public data class Status(
         }
 
     /** Whether nothing is going on: the belt neither runs nor counts down, and no [hasWorkout]. */
-    val isIdle: Boolean get() = beltState !in BELT_MOVING && !hasWorkout
+    val isIdle: Boolean get() = beltState !in RUNNING_OR_COUNTING_DOWN && !hasWorkout
+
+    /**
+     * Whether the belt moves: while it runs, and in the stopped or paused status that sometimes
+     * ends a ramp-down after a stop, at 0.8 km/h, before ready.
+     */
+    val isBeltMoving: Boolean
+        get() = when (beltState) {
+            BeltState.RUNNING -> true
+            BeltState.PAUSED, BeltState.STOPPED -> speed.tenths > 0
+            else -> false
+        }
 
     /** Whether the start/stop toggle starts the belt: only from ready in manual mode. */
     val canStart: Boolean get() = beltState == BeltState.READY && mode == Mode.MANUAL
@@ -53,23 +64,25 @@ public data class Status(
     /**
      * Whether the treadmill turns the child lock on or off: not while the belt runs, also while it
      * slows down after a stop, which the status doesn't tell apart. It beeps but ignores the write.
+     * True for a ramp-down's last stopped or paused status ([isBeltMoving]): not tried there.
      */
     val canSetChildLock: Boolean get() = beltState != BeltState.RUNNING
 
     /**
      * Whether a top speed written now applies at once. While the belt runs, the treadmill takes
-     * it at the next start.
+     * it at the next start. True for a ramp-down's last stopped or paused status ([isBeltMoving]):
+     * not tried there.
      */
     val canApplyMaxSpeedsNow: Boolean get() = beltState != BeltState.RUNNING
 
     /**
      * Whether the belt follows a speed set: only while it runs in manual mode. It also runs while
-     * it slows down after a stop, which the status doesn't tell apart.
+     * it slows down after a stop, which the status doesn't tell apart until its last step.
      */
     val canTakeSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
 }
 
-private val BELT_MOVING = setOf(
+private val RUNNING_OR_COUNTING_DOWN = setOf(
     BeltState.RUNNING,
     BeltState.COUNTDOWN_0,
     BeltState.COUNTDOWN_1,

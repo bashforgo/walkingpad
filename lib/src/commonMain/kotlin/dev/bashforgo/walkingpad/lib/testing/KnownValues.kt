@@ -71,6 +71,14 @@ public val walkingFrames: List<ByteArray> = listOf(
 public val statusFrame: ByteArray =
     bytes("F8 A2 01 28 01 00 07 6C 00 00 D2 00 0B 30 00 00 00 00 4C FD")
 
+/**
+ * The last step of a ramp-down after a stop from the app, in manual mode: stopped, at 0.8 km/h,
+ * before ready.
+ */
+@TestOnly
+public val rampDownStoppedFrame: ByteArray =
+    bytes("F8 A2 03 08 01 00 1B 1D 00 02 42 00 21 E3 01 00 00 00 2F FD")
+
 /** A status ready in manual mode, counters kept. */
 @TestOnly
 public val readyManualFrame: ByteArray =

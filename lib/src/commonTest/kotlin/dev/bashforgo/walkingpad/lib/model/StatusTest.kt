@@ -1,6 +1,11 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.lib.model
 
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
+import dev.bashforgo.walkingpad.lib.testing.statusOf
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -44,6 +49,20 @@ class StatusTest {
     @Test
     fun `is not idle during a pause`() {
         assertFalse(zero.copy(duration = 1.seconds).isIdle)
+    }
+
+    @Test
+    fun `belt moves while it runs and in a ramp-down's last step`() {
+        assertTrue(zero.copy(beltState = BeltState.RUNNING).isBeltMoving)
+        assertTrue(statusOf(rampDownStoppedFrame).isBeltMoving)
+        assertTrue(zero.copy(beltState = BeltState.PAUSED, speed = Speed(0.8)).isBeltMoving)
+    }
+
+    @Test
+    fun `belt is still when stopped or paused at 0, or ready`() {
+        assertFalse(zero.copy(beltState = BeltState.STOPPED).isBeltMoving)
+        assertFalse(zero.copy(beltState = BeltState.PAUSED).isBeltMoving)
+        assertFalse(zero.isBeltMoving)
     }
 
     @Test

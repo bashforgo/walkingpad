@@ -17,6 +17,7 @@ import dev.bashforgo.walkingpad.lib.testing.childLockStandbyFrame
 import dev.bashforgo.walkingpad.lib.testing.childLockWakeFrame
 import dev.bashforgo.walkingpad.lib.testing.cooldownFrame
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -93,6 +94,19 @@ class StatusFrameTest {
             ),
             parseStatus(cooldownFrame),
         )
+    }
+
+    @Test
+    fun `reads a ramp-down's last step as stopped with the belt still moving`() {
+        val status = parseStatus(rampDownStoppedFrame)
+
+        assertEquals(BeltState.STOPPED, status?.beltState)
+        assertEquals(Speed(0.8), status?.speed)
+    }
+
+    @Test
+    fun `reads belt state 02 as paused`() {
+        assertEquals(BeltState.PAUSED, statusWith(STATUS_BELT_STATE, 2).beltState)
     }
 
     @Test

@@ -119,10 +119,12 @@ sealed interface Phase {
     /**
      * Slowing down after a stop. The status doesn't say: the belt keeps running while it slows,
      * so this follows the stop key ([RemoteKey.STOP], from the remote or the toggle) until the
-     * belt no longer runs.
+     * belt no longer moves ([Status.isBeltMoving]), including a last stopped or paused status at
+     * 0.8 km/h.
      */
     data object RampingDown : Phase
 
+    /** Stopped with the belt still, as held after a stop in auto mode. */
     data object Stopped : Phase
 
     /**
@@ -149,14 +151,13 @@ sealed interface Phase {
          * cooldown wins over standby mode, so nothing offers to power on the treadmill during it.
          */
         fun at(status: Status, previous: Phase?, isCooldown: Boolean): Phase {
-            val isRunning = status.beltState == BeltState.RUNNING
             val isStopping = previous == RampingDown || status.remoteKey == RemoteKey.STOP
             return when {
                 isCooldown -> Cooldown
                 status.mode == Mode.STANDBY -> Standby
                 status.mode == Mode.CALIBRATION -> Calibrating
                 status.mode == Mode.CHILD_LOCK -> ChildLocked
-                isRunning && isStopping -> RampingDown
+                status.isBeltMoving && isStopping -> RampingDown
                 else -> of(status.beltState)
             }
         }

@@ -41,7 +41,9 @@ import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
  * the treadmill is associated. Each screen previews on its own. The top bar, showing
  * [linkState], stays behind the back stack, out of the screens' transitions and of the predictive
  * back animation: every screen starts below it but the statistics, which cover it. Each screen is
- * on a surface: a back gesture shows the one below it.
+ * on a surface: a back gesture shows the one below it. A close removes its own screen, not the
+ * top one: a screen leaving takes taps until its exit ends, and a second close then mustn't pop
+ * the screen below.
  */
 @Composable
 fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modifier = Modifier) {
@@ -62,7 +64,7 @@ fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modif
                     topBarDestination,
                     onOpenStatistics = { backStack.add(Destination.Statistics) },
                     onOpenSettings = { backStack.add(Destination.Settings) },
-                    onClose = { backStack.removeLastOrNull() },
+                    onClose = { topBarDestination?.let(backStack::remove) },
                     Modifier
                         .padding(start = 16.dp, top = 16.dp, end = 16.dp)
                         .then(topBarSemantics),
@@ -121,7 +123,7 @@ private fun DestinationsDisplay(
             }
             entry<Destination.Statistics> {
                 Surface {
-                    StatisticsScreen(onClose = { backStack.removeLastOrNull() })
+                    StatisticsScreen(onClose = { backStack.remove(Destination.Statistics) })
                 }
             }
         },

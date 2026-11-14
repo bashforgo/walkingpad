@@ -86,7 +86,10 @@ internal val previewAdvancedSettings = AdvancedSettingsUiState(
 /** The day [previewWorkouts] see as today. */
 internal val previewToday: LocalDate = LocalDate.parse("2026-11-13")
 
-/** Three walks over two days, newest first: a live one, a synced one, a short one. */
+/**
+ * Four walks over three days, newest first: a live one, a synced one, a short one, and one the
+ * week before.
+ */
 internal val previewWorkouts = listOf(
     previewWorkout(
         source = WorkoutSource.LIVE,
@@ -108,6 +111,13 @@ internal val previewWorkouts = listOf(
         duration = 13.minutes,
         distance = Distance(430u),
         numberOfSteps = 702u,
+    ),
+    previewWorkout(
+        source = WorkoutSource.LIVE,
+        startedAt = Instant.parse("2026-11-05T10:38:00Z"),
+        duration = 60.minutes,
+        distance = Distance(4120u),
+        numberOfSteps = 6480u,
     ),
 )
 

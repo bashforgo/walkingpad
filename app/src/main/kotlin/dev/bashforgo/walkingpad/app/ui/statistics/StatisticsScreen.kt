@@ -38,7 +38,8 @@ fun StatisticsScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
     StatisticsContent(onClose, modifier) { statisticsTab ->
         when (statisticsTab) {
             StatisticsTab.WORKOUTS -> WorkoutsTab()
-            StatisticsTab.SUMMARY, StatisticsTab.TRENDS -> Unit
+            StatisticsTab.SUMMARY -> SummaryTab()
+            StatisticsTab.TRENDS -> Unit
         }
     }
 }

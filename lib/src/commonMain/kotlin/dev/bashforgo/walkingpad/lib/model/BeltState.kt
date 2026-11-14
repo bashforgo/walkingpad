@@ -7,7 +7,14 @@ import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     READY(0u),
     RUNNING(1u),
+
+    /** Seen only as the last step of some ramp-downs after a stop, at 0.8 km/h, before [READY]. */
     PAUSED(2u),
+
+    /**
+     * Held after a stop in auto mode, at speed 0. Also the last step of some ramp-downs after a
+     * stop in manual mode, at 0.8 km/h, before [READY].
+     */
     STOPPED(3u),
 
     /**

@@ -22,6 +22,7 @@ slf4j = "2.0.20"
 navigation3 = "1.2.1"
 serialization = "1.13.0"
 startup = "1.2.0"
+core = "1.18.0"
 datastore = "1.3.0"
 sqldelight = "2.4.1"
 # Alpha: connect-testing, the only source of FakeHealthConnectClient, requires 1.2.0-alpha05 or later.
@@ -53,6 +54,7 @@ lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewm
 navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup" }
+core = { module = "androidx.core:core", version.ref = "core" }
 datastore = { module = "androidx.datastore:datastore", version.ref = "datastore" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 logback-android = { module = "com.github.tony19:logback-android", version.ref = "logback-android" }

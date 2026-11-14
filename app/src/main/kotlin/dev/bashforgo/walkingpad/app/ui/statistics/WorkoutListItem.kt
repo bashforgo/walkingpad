@@ -29,11 +29,19 @@ import dev.bashforgo.walkingpad.app.ui.speedText
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /**
- * One [workout]: its start time, its distance in its duration, its steps and average speed in
- * [unitSystem], with a placeholder where its speed profile will be.
+ * One [workout], under [overlineContent], by default its start time: its distance in its
+ * duration, its steps and average speed in [unitSystem], with a placeholder where its speed profile
+ * will be.
  */
 @Composable
-fun WorkoutListItem(workout: Workout, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
+fun WorkoutListItem(
+    workout: Workout,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+    overlineContent: @Composable () -> Unit = {
+        TimeOfDayText(localStartOf(workout).toLocalTime())
+    },
+) {
     val resources = LocalResources.current
     val headlineText = stringResource(
         R.string.statistics_distance_in_duration,
@@ -42,7 +50,7 @@ fun WorkoutListItem(workout: Workout, unitSystem: UnitSystem, modifier: Modifier
     )
     val numberOfSteps = workout.numberOfSteps.toInt()
     val stepsText = pluralStringResource(R.plurals.statistics_steps, numberOfSteps, numberOfSteps)
-    val averageSpeed = averageSpeedOf(workout)
+    val averageSpeed = averageSpeedOf(workout.distance, workout.duration)
     val supportingText = if (averageSpeed == null) {
         stepsText
     } else {
@@ -52,7 +60,7 @@ fun WorkoutListItem(workout: Workout, unitSystem: UnitSystem, modifier: Modifier
     ListItem(
         headlineContent = { Text(headlineText) },
         modifier = modifier,
-        overlineContent = { TimeOfDayText(localStartOf(workout).toLocalTime()) },
+        overlineContent = overlineContent,
         supportingContent = { Text(supportingText) },
         trailingContent = {
             Box(

@@ -102,7 +102,8 @@ stateDiagram-v2
     Countdown1 --> Countdown0
     Countdown0 --> Running
     Running --> RampingDown: stop key (remote or toggle)
-    RampingDown --> Ready: belt leaves RUNNING
+    RampingDown --> RampingDown: STOPPED or PAUSED, belt still moving
+    RampingDown --> Ready: belt stops moving
     Running --> Cooldown: 2 h workout ends (COUNTDOWN_1 not after COUNTDOWN_2)
     Countdown1 --> Cooldown: COUNTDOWN_1 held over 3 s
     Cooldown --> Ready: 30 min later, counters reset

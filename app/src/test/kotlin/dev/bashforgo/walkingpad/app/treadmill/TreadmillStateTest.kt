@@ -12,6 +12,8 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
+import dev.bashforgo.walkingpad.lib.testing.statusOf
 import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,6 +75,37 @@ class TreadmillStateTest {
         )
 
         assertEquals(listOf(Phase.RampingDown, Phase.Ready, Phase.Running), phases)
+    }
+
+    @Test
+    fun `keeps ramping down through a stopped status while the belt still moves`() {
+        val phases = phases(
+            walking.copy(remoteKey = RemoteKey.STOP),
+            statusOf(rampDownStoppedFrame),
+            walking.copy(beltState = BeltState.READY, speed = Speed(0.0)),
+        )
+
+        assertEquals(listOf(Phase.RampingDown, Phase.RampingDown, Phase.Ready), phases)
+    }
+
+    @Test
+    fun `keeps ramping down through a paused status while the belt still moves`() {
+        val phases = phases(
+            walking.copy(remoteKey = RemoteKey.STOP),
+            walking.copy(beltState = BeltState.PAUSED, speed = Speed(0.8)),
+        )
+
+        assertEquals(Phase.RampingDown, phases.last())
+    }
+
+    @Test
+    fun `takes a stopped status with the belt still as stopped`() {
+        val phases = phases(
+            walking.copy(remoteKey = RemoteKey.STOP),
+            walking.copy(beltState = BeltState.STOPPED, speed = Speed(0.0)),
+        )
+
+        assertEquals(Phase.Stopped, phases.last())
     }
 
     @Test

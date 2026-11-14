@@ -507,6 +507,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
 	public final fun getSpeed-z22dpgQ ()D
 	public fun hashCode ()I
+	public final fun isBeltMoving ()Z
 	public final fun isIdle ()Z
 	public fun toString ()Ljava/lang/String;
 }
@@ -576,6 +577,7 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getPausedFrame ()[B
 	public static final fun getPausedWalkRecordFrames ()Ljava/util/List;
 	public static final fun getRaisedMaxWalkingSpeedFrame ()[B
+	public static final fun getRampDownStoppedFrame ()[B
 	public static final fun getReadyAutoFrame ()[B
 	public static final fun getReadyIdleFrame ()[B
 	public static final fun getReadyManualFrame ()[B

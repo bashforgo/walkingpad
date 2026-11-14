@@ -104,6 +104,59 @@
     <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
     <string name="statistics_glyph_placeholder">🚶</string>
 
+    <string name="summary_day">Day</string>
+    <string name="summary_week">Week</string>
+    <string name="summary_month">Month</string>
+    <string name="summary_total">Total</string>
+    <string name="summary_last_7_days">Last 7 days</string>
+    <string name="summary_last_30_days">Last 30 days</string>
+    <string name="summary_all_time">All time</string>
+    <!-- %1$s: the first day, %2$s: the last day. -->
+    <string name="summary_date_range">%1$s – %2$s</string>
+    <string name="summary_previous">Previous period</string>
+    <string name="summary_next">Next period</string>
+    <string name="summary_no_workouts">No workouts in this period</string>
+    <string name="summary_best">Longest walk</string>
+    <string name="summary_best_of_all">Best of all time</string>
+    <string name="summary_workouts">Workouts</string>
+    <string name="summary_distance">Distance</string>
+    <string name="summary_duration">Duration</string>
+    <string name="summary_calories">Calories</string>
+    <string name="summary_steps">Steps</string>
+    <string name="summary_average_speed">Average speed</string>
+    <string name="summary_step_length">Step length</string>
+    <string name="summary_cadence">Cadence</string>
+    <string name="summary_paused_duration">Paused</string>
+    <!-- %1$,d: a count. -->
+    <string name="summary_count">%1$,d</string>
+    <!-- %1$,.0f: kilocalories. -->
+    <string name="summary_kcal">%1$,.0f kcal</string>
+    <!-- %1$.2f: meters. -->
+    <string name="summary_meters">%1$.2f m</string>
+    <!-- %1$.0f: inches. -->
+    <string name="summary_inches">%1$.0f in</string>
+    <!-- %1$.0f: steps per minute. -->
+    <string name="summary_steps_per_minute">%1$.0f steps/min</string>
+    <!-- %1$d: a whole percentage. -->
+    <string name="summary_percent">%1$d%%</string>
+    <!-- No value to show. -->
+    <string name="summary_no_value">–</string>
+    <!-- %1$s: how much it rose. -->
+    <string name="summary_change_up">▲ %1$s</string>
+    <!-- %1$s: how much it fell. -->
+    <string name="summary_change_down">▼ %1$s</string>
+    <!-- %1$s: how much it rose, read out. -->
+    <string name="summary_change_up_description">up %1$s</string>
+    <!-- %1$s: how much it fell, read out. -->
+    <string name="summary_change_down_description">down %1$s</string>
+    <string name="summary_change_none_description">no change</string>
+    <!-- %1$s: the metric, %2$s: its value. -->
+    <string name="summary_metric_description">%1$s, %2$s</string>
+    <!-- %1$s: the metric, %2$s: its value, %3$s: its change, read out. -->
+    <string name="summary_metric_change_description">%1$s, %2$s, %3$s</string>
+    <!-- %1$s: the day, days or month compared with. -->
+    <string name="summary_compared_with">Compared with %1$s</string>
+
     <string name="advanced_close">Close advanced settings</string>
     <string name="advanced_no_load_stop">Stop when nobody is on the belt</string>
     <string name="advanced_no_load_stop_off">Off</string>
