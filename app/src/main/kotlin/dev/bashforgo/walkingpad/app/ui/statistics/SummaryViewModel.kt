@@ -6,10 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import dev.bashforgo.walkingpad.app.console.Console
 import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.DurationHistogram
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
@@ -44,7 +44,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The Summary tab: the [period]'s workouts summed, against the ones on its compared days, in the
- * console's [unitSystem].
+ * panel's [unitSystem].
  */
 data class SummaryUiState(
     val period: Period,
@@ -57,7 +57,7 @@ data class SummaryUiState(
     val durationHistogram: DurationHistogram?,
     /**
      * What the time of day shows: the period's, or while they're loading, the last ones read
-     * (none at first). Null once read with no minute walked: no workouts, or only synced ones,
+     * (none at first). Null once read with no minute of running: no workouts, or only synced ones,
      * which have no snapshots.
      */
     val hourlyMinutes: Loadable<HourlyMinutes>?,
@@ -89,7 +89,7 @@ data class PeriodHourlyMinutes(val period: Period, val hourlyMinutes: HourlyMinu
 /**
  * Reads the workouts on [dispatcher] and sums them on [sumDispatcher], again as they change: the
  * open workout's row changes about once a second, so at most that often. Only the current period
- * and all time move. The minutes walked by hour read every snapshot of the period's ended
+ * and all time move. The minutes the belt ran by hour read every snapshot of the period's ended
  * workouts, so only again on a period change or when one ends; the open workout's, as they
  * change. Until a new period's are read, the last period's show.
  */
@@ -142,7 +142,7 @@ class SummaryViewModel(
             workouts,
             periods,
             localDates,
-            Console.unitSystems,
+            Panel.unitSystems,
             periodHourlyMinutes,
         ) { workouts, period, today, unitSystem, periodHourlyMinutes ->
             summaryUiState(workouts, period, today, unitSystem, periodHourlyMinutes)

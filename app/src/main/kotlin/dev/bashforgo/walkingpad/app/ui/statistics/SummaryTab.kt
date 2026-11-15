@@ -24,7 +24,7 @@ import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
 
-/** A day, week, month or all time of workouts, summed, against the period before. */
+/** A day, week, month or all time of workouts, summed, against its compared range. */
 @Composable
 fun SummaryTab(modifier: Modifier = Modifier, viewModel: SummaryViewModel = viewModel()) {
     val summaryUiState by viewModel.uiState.collectAsStateWithLifecycle()

@@ -88,7 +88,7 @@ internal val previewAdvancedSettings = AdvancedSettingsUiState(
 internal val previewToday: LocalDate = LocalDate.parse("2026-11-13")
 
 /**
- * Four walks over three days, newest first: a live one, a synced one, a short one, and one the
+ * Four workouts over three days, newest first: a live one, a synced one, a short one, and one the
  * week before.
  */
 internal val previewWorkouts = listOf(
@@ -122,7 +122,7 @@ internal val previewWorkouts = listOf(
     ),
 )
 
-/** The live [previewWorkouts]' minutes by the hour they were walked in. */
+/** The live [previewWorkouts]' minutes by the hour the belt ran them in. */
 internal val previewHourlyMinutes = HourlyMinutes.of(
     mapOf(10 to 22.minutes, 11 to 38.minutes, 12 to 33.minutes, 13 to 35.minutes, 17 to 13.minutes),
 )

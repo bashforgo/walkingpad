@@ -67,7 +67,7 @@ sealed interface ChangeKind {
     }
 }
 
-/** A metric's change from the compared period: its size as [text], unsigned, and which way. */
+/** A metric's change from the compared range: its size as [text], unsigned, and which way. */
 data class MetricChange(val direction: ChangeDirection, val text: String) {
     companion object {
         /**

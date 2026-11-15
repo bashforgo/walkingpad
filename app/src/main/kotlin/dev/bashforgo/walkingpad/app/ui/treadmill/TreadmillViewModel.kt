@@ -54,7 +54,7 @@ class TreadmillViewModel : ViewModel() {
     }
 
     /**
-     * Steps the speed by [numberOfSteps] taps of half the console's unit (km/h or mph), onto whole
+     * Steps the speed by [numberOfSteps] taps of half the panel's unit (km/h or mph), onto whole
      * and half units, and sends it. Returns whether it's at a limit.
      */
     fun stepSpeed(numberOfSteps: Int): Boolean {
@@ -64,7 +64,7 @@ class TreadmillViewModel : ViewModel() {
     }
 
     /**
-     * Steps the target speed on screen by [numberOfSteps] of 0.1 of the console's unit. Returns
+     * Steps the target speed on screen by [numberOfSteps] of 0.1 of the panel's unit. Returns
      * whether it's at a limit.
      */
     fun stepTargetSpeed(numberOfSteps: Int): Boolean {

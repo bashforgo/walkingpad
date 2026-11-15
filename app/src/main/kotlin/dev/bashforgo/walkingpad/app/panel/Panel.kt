@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.console
+package dev.bashforgo.walkingpad.app.panel
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -20,39 +20,37 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 
 /**
- * What the app remembers of the console's own state, process-wide like [Treadmill], so the
- * statistics show the console's units with no link since the process started. Started at process
- * start by [ConsoleInitializer].
+ * What the app remembers of the panel's own state, process-wide like [Treadmill], so the
+ * statistics show the panel's units with no link since the process started. Started at process
+ * start by [PanelInitializer].
  */
-object Console {
+object Panel {
     /** Set once by [start], at process start. */
-    private lateinit var dataStore: DataStore<ConsoleState>
+    private lateinit var dataStore: DataStore<PanelState>
 
     /**
-     * The units the console showed at the latest property poll ever, then each change; metric
+     * The units the panel showed at the latest property poll ever, then each change; metric
      * before the first poll.
      */
     val unitSystems: Flow<UnitSystem>
-        get() = dataStore.data.map { consoleState -> consoleState.unitSystem }
+        get() = dataStore.data.map { panelState -> panelState.unitSystem }
 
     /** Opens the stored state, then remembers each unit system [Treadmill]'s poll sees. */
     internal fun start(context: Context) {
         dataStore = DataStoreFactory.create(
-            ConsoleStateSerializer,
-            corruptionHandler = ReplaceFileCorruptionHandler {
-                ConsoleStateSerializer.defaultValue
-            },
+            PanelStateSerializer,
+            corruptionHandler = ReplaceFileCorruptionHandler { PanelStateSerializer.defaultValue },
             produceFile = { context.dataStoreFile(FILE_NAME) },
         )
         ProcessLifecycleOwner.get().lifecycleScope.launch {
             polledUnitSystems(Treadmill.state).collect { unitSystem ->
-                dataStore.updateData { consoleState -> consoleState.copy(unitSystem = unitSystem) }
+                dataStore.updateData { panelState -> panelState.copy(unitSystem = unitSystem) }
             }
         }
     }
 }
 
-private const val FILE_NAME = "console.json"
+private const val FILE_NAME = "panel.json"
 
 /**
  * Each unit system a property poll in [treadmillStates] reports, when it changes: never
@@ -63,9 +61,9 @@ internal fun polledUnitSystems(treadmillStates: Flow<TreadmillState>): Flow<Unit
         .mapNotNull { treadmillState -> treadmillState.propertyValues?.get(Property.UNIT_SYSTEM) }
         .distinctUntilChanged()
 
-/** Starts [Console] at process start, through `androidx.startup` (see the manifest). */
-class ConsoleInitializer : Initializer<Console> {
-    override fun create(context: Context): Console = Console.apply { start(context) }
+/** Starts [Panel] at process start, through `androidx.startup` (see the manifest). */
+class PanelInitializer : Initializer<Panel> {
+    override fun create(context: Context): Panel = Panel.apply { start(context) }
 
     override fun dependencies(): List<Class<out Initializer<*>>> =
         listOf(ProcessLifecycleInitializer::class.java)

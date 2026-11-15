@@ -36,7 +36,7 @@ data class PeriodSummary(
             distance.meters.toDouble() / numberOfSteps.toDouble()
         }
 
-    /** In steps per minute walked; null with no duration. */
+    /** In steps per minute of duration; null with no duration. */
     val cadence: Double?
         get() = if (duration == Duration.ZERO) {
             null

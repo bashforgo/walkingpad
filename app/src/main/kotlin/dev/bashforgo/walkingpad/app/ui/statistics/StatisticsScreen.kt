@@ -45,14 +45,14 @@ fun StatisticsScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * A top row with the title and close, then [StatisticsTab]'s tabs over the [page] of each enabled
- * one. Swiping a page moves through the enabled tabs.
+ * A top row with the title and close, then [StatisticsTab]'s tabs over the [tabContent] of each
+ * enabled one. Swiping moves through the enabled tabs.
  */
 @Composable
 fun StatisticsContent(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    page: @Composable (StatisticsTab) -> Unit,
+    tabContent: @Composable (StatisticsTab) -> Unit,
 ) {
     val enabledTabs = StatisticsTab.entries.filter(StatisticsTab::isEnabled)
     val pagerState = rememberPagerState { enabledTabs.size }
@@ -94,7 +94,7 @@ fun StatisticsContent(
             }
         }
         HorizontalPager(pagerState, Modifier.weight(1f)) { pageIndex ->
-            page(enabledTabs[pageIndex])
+            tabContent(enabledTabs[pageIndex])
         }
     }
 }

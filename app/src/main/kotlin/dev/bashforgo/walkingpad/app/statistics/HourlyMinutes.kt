@@ -7,7 +7,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
-/** The time walked in each hour of the local day, [durations] indexed by the hour, 0 to 23. */
+/** The time the belt ran in each hour of the local day, [durations] indexed by hour, 0 to 23. */
 data class HourlyMinutes(val durations: List<Duration>) {
     init {
         require(durations.size == NUMBER_OF_HOURS_PER_DAY) {
@@ -22,15 +22,15 @@ data class HourlyMinutes(val durations: List<Duration>) {
     val scaleMaximum: Duration get() = maxOf(1.hours, durations.max())
 
     /**
-     * Each hour's shade, from 0 for nothing walked to [NUMBER_OF_LEVELS] at [scaleMaximum]: the
-     * quarter of it the hour reaches, rounded up, so any walking shows.
+     * Each hour's shade, from 0 for no running to [NUMBER_OF_LEVELS] at [scaleMaximum]: the
+     * quarter of it the hour reaches, rounded up, so any running shows.
      */
     val levels: List<Int>
         get() = durations.map { duration ->
             ceil(duration / scaleMaximum * NUMBER_OF_LEVELS).toInt()
         }
 
-    /** The hour walked most, the earliest on a tie; null with nothing walked. */
+    /** The hour the belt ran most, the earliest on a tie; null with no running. */
     val busiestHour: Int?
         get() = durations.indices.maxByOrNull(durations::get)?.takeIf { hour ->
             durations[hour] > Duration.ZERO
@@ -42,17 +42,17 @@ data class HourlyMinutes(val durations: List<Duration>) {
     companion object {
         private val NUMBER_OF_HOURS_PER_DAY = 1.days.inWholeHours.toInt()
 
-        /** The shades of an hour walked in, on top of the one for nothing walked. */
+        /** The shades of an hour the belt ran in, on top of the one for no running. */
         const val NUMBER_OF_LEVELS = 4
 
         val NONE = of(emptyMap())
 
-        /** The [durationsByHour], an hour missing from them as nothing walked. */
+        /** The [durationsByHour], an hour missing from them as no running. */
         fun of(durationsByHour: Map<Int, Duration>) = HourlyMinutes(
             List(NUMBER_OF_HOURS_PER_DAY) { hour -> durationsByHour[hour] ?: Duration.ZERO },
         )
 
-        /** One duration per hour of [rows], an hour missing from them as nothing walked. */
+        /** One duration per hour of [rows], an hour missing from them as no running. */
         fun fromRows(rows: List<MinutesWalkedByHour>): HourlyMinutes =
             of(rows.associate { row -> row.hour.toInt() to row.numberOfMinutes.minutes })
     }

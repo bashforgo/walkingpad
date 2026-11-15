@@ -32,7 +32,7 @@ data class TreadmillState(
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
     val workoutClock: WorkoutClock? = null,
 ) {
-    /** The units the console shows, from the latest property poll; metric until known. */
+    /** The units the panel shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
         get() = propertyValues?.get(Property.UNIT_SYSTEM) ?: UnitSystem.METRIC
 

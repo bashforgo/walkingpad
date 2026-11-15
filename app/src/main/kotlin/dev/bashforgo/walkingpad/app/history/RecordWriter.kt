@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.history
 
 import app.cash.sqldelight.coroutines.asFlow
-import dev.bashforgo.walkingpad.app.history.ClockReading
+import dev.bashforgo.walkingpad.app.history.ClockPair
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
@@ -30,7 +30,7 @@ private val logger = KotlinLogging.logger {}
 /**
  * Syncs the treadmill's stored workouts into [queries] each time [canSyncRecords] turns true: on
  * every connection that comes up idle, and after every workout. The sync stops once it turns
- * false, so a walk started meanwhile is never stored as a record before its live workout has its
+ * false, so a workout started meanwhile is never stored as a record before its live workout has its
  * recordId. A failed or stopped sync waits for the next time; the treadmill keeps what wasn't
  * acknowledged.
  */
@@ -55,14 +55,14 @@ internal fun canSyncRecords(treadmillState: TreadmillState, openWorkout: Workout
 /** Each record is stored before it's acknowledged, at [startOf], in the phone's time zone then. */
 private suspend fun syncRecords(queries: HistoryQueries) {
     val idleRecordId = (Treadmill.readIdleRecordId() as? Reply.Received)?.value
-    val clockReading = idleRecordId?.let { since ->
-        queries.clockReading(since, MAX_START_SNAPSHOT_DURATION).executeAsOneOrNull()
+    val clockPair = idleRecordId?.let { since ->
+        queries.clockPair(since, MAX_START_SNAPSHOT_DURATION).executeAsOneOrNull()
     }
     Treadmill.workoutRecords()
         .catch { cause -> logger.warn(cause) { "Records sync failed" } }
         .collect { workoutRecord ->
             val syncedAt = Clock.System.now()
-            val startedAt = startOf(workoutRecord, idleRecordId, clockReading, syncedAt)
+            val startedAt = startOf(workoutRecord, idleRecordId, clockPair, syncedAt)
             val zoneOffset = ZoneId.systemDefault().rules.getOffset(startedAt.toJavaInstant())
             writeRecord(queries, workoutRecord, startedAt, zoneOffset)
         }
@@ -78,30 +78,31 @@ private val MAX_START_SNAPSHOT_DURATION = 5.seconds
 internal fun startOf(
     workoutRecord: WorkoutRecord,
     idleRecordId: Instant?,
-    clockReading: ClockReading?,
+    clockPair: ClockPair?,
     syncedAt: Instant,
 ): Instant = minOf(
-    withoutDrift(workoutRecord.startedAt, idleRecordId, clockReading),
+    withoutDrift(workoutRecord.startedAt, idleRecordId, clockPair),
     syncedAt - workoutRecord.duration,
 )
 
 /**
  * [treadmillTime], a time on the treadmill's clock, without the clock's drift: a rough guess at
- * the real time. The clock is set by the first device info request after power-on, then runs
- * fast at a constant rate, which [clockReading], a later start on both clocks, measures since
- * [idleRecordId], most likely the power-on. Without either, [treadmillTime] as it is. Every record
- * comes after that request: none is stored before it.
+ * the real time. The clock is set by the first device info request after a power cycle, then
+ * runs fast at a constant rate, which [clockPair], a later start on both clocks, measures since
+ * [idleRecordId], most likely the power cycle. Without either, [treadmillTime] as it is. Every
+ * record comes after that request: none is stored before it.
  *
- * shortcut: off by a change of the rate since the reading; measure it around each record if so.
+ * shortcut: off by a change of the rate since the clock pair; measure it around each record if
+ * so.
  */
 internal fun withoutDrift(
     treadmillTime: Instant,
     idleRecordId: Instant?,
-    clockReading: ClockReading?,
+    clockPair: ClockPair?,
 ): Instant {
-    if (idleRecordId == null || clockReading == null) return treadmillTime
-    val treadmillElapsed = clockReading.recordId - idleRecordId
-    val phoneElapsed = clockReading.startedAt - idleRecordId
+    if (idleRecordId == null || clockPair == null) return treadmillTime
+    val treadmillElapsed = clockPair.recordId - idleRecordId
+    val phoneElapsed = clockPair.startedAt - idleRecordId
     val isRateUnknown = treadmillElapsed <= Duration.ZERO || phoneElapsed <= Duration.ZERO
     return if (isRateUnknown) {
         treadmillTime
@@ -113,8 +114,8 @@ internal fun withoutDrift(
 /**
  * Stores [workoutRecord] as started at [startedAt] ([startOf]), in [zoneOffset], in one
  * transaction. Its start on the treadmill's clock is its recordId: a new one is a new workout; the
- * workout stored with it is extended to it when it is longer: a later snapshot of the same
- * walk ([extendRecordWorkout]), or the end of a live one whose link dropped before it
+ * workout stored with it is extended to it when it is longer: a later record of the same
+ * workout ([extendRecordWorkout]), or the end of a live one whose link dropped before it
  * ([extendLiveWorkout]).
  */
 internal fun writeRecord(
@@ -179,7 +180,7 @@ private fun extendLiveWorkout(
 }
 
 /**
- * Extends the stored [workout] to [workoutRecord], a later snapshot of the same walk: its totals,
+ * Extends the stored [workout] to [workoutRecord], a later record of the same workout: its totals,
  * and its start moved back to [startedAt], in [zoneOffset], if earlier, so it still ends by the
  * sync.
  */

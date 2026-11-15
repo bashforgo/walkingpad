@@ -19,7 +19,7 @@ import dev.bashforgo.walkingpad.app.ui.previewSettings
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 
 /**
- * The console's readouts, [panel], each a segmented button of its own, apart from the others, in
+ * The panel's readouts, [panel], each a segmented button of its own, apart from the others, in
  * rows of [NUMBER_OF_COLUMNS], the last row stretched; the last one in the panel is disabled, as
  * it can't be turned off.
  */

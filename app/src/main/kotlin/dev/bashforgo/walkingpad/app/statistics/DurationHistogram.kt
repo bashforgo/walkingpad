@@ -37,8 +37,8 @@ data class DurationHistogram(val rangeBins: List<Bin.Range>, val cooldownBin: Bi
 
     companion object {
         private val BIN_WIDTH = 15.minutes
-        private val COOLDOWN_WORKOUT_DURATION = 2.hours
-        private val NUMBER_OF_RANGE_BINS = (COOLDOWN_WORKOUT_DURATION / BIN_WIDTH).toInt()
+        private val COOLDOWN_BIN_START = 2.hours
+        private val NUMBER_OF_RANGE_BINS = (COOLDOWN_BIN_START / BIN_WIDTH).toInt()
 
         fun of(workouts: List<Workout>): DurationHistogram {
             val durations = workouts.map(Workout::duration)
@@ -48,11 +48,11 @@ data class DurationHistogram(val rangeBins: List<Bin.Range>, val cooldownBin: Bi
                 Bin.Range(start, end, durations.count { duration -> duration in start..<end })
             }
             val numberOfCooldownWorkouts = durations.count { duration ->
-                duration >= COOLDOWN_WORKOUT_DURATION
+                duration >= COOLDOWN_BIN_START
             }
             return DurationHistogram(
                 rangeBins,
-                Bin.Cooldown(COOLDOWN_WORKOUT_DURATION, numberOfCooldownWorkouts),
+                Bin.Cooldown(COOLDOWN_BIN_START, numberOfCooldownWorkouts),
             )
         }
     }

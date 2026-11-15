@@ -21,7 +21,7 @@ import dev.bashforgo.walkingpad.app.ui.errorCodeText
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
 /**
- * The error the treadmill reports, [errorCode], alone on the screen as a warning: its console
+ * The error the treadmill reports, [errorCode], alone on the screen as a warning: its panel
  * code, terse.
  */
 @Composable

@@ -72,7 +72,7 @@ class HourlyMinutesTest {
     }
 
     @Test
-    fun `leaves out a minute with only a paused snapshot`() {
+    fun `leaves out a minute with only a PAUSED snapshot`() {
         val workoutId = insertWorkout()
         insertSnapshot(workoutId, "09:00:00Z")
         insertSnapshot(workoutId, "09:01:00Z", BeltState.PAUSED)
@@ -125,14 +125,14 @@ class HourlyMinutesTest {
     }
 
     @Test
-    fun `gives any walking at least the first shade`() {
+    fun `gives any running at least the first shade`() {
         val hourlyMinutes = hourlyMinutesOf(9 to 1.minutes, 10 to 10.hours)
 
         assertEquals(1, hourlyMinutes.levels[9])
     }
 
     @Test
-    fun `finds the busiest hour, the earliest on a tie, and none with nothing walked`() {
+    fun `finds the busiest hour, the earliest on a tie, and none with no running`() {
         val tie = hourlyMinutesOf(8 to 1.minutes, 14 to 20.minutes, 19 to 20.minutes)
 
         assertEquals(14, tie.busiestHour)

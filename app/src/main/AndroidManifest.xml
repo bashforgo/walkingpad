@@ -69,7 +69,7 @@
                 android:name="dev.bashforgo.walkingpad.app.history.HistoryInitializer"
                 android:value="androidx.startup" />
             <meta-data
-                android:name="dev.bashforgo.walkingpad.app.console.ConsoleInitializer"
+                android:name="dev.bashforgo.walkingpad.app.panel.PanelInitializer"
                 android:value="androidx.startup" />
             <meta-data
                 android:name="dev.bashforgo.walkingpad.app.health.connect.HealthConnectInitializer"

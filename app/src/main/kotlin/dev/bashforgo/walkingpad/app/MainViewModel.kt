@@ -16,12 +16,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 sealed interface MainUiState {
-    /** No treadmill yet: the init screen. Its picker finds nothing while location is off. */
+    /** No treadmill yet: the association screen. Its picker finds nothing with location off. */
     data class NotAssociated(val isLocationEnabled: Boolean) : MainUiState
 
     /**
-     * Paired: the workout screen, with the [linkState] for its top bar. [canOpenSettings] unless
-     * the treadmill's error shows alone.
+     * Associated: the treadmill screen, with the [linkState] for its top bar. [canOpenSettings]
+     * unless the treadmill's error shows alone.
      */
     data class Associated(val linkState: LinkState, val canOpenSettings: Boolean) : MainUiState
 }
@@ -29,7 +29,7 @@ sealed interface MainUiState {
 class MainViewModel(private val application: Application) : AndroidViewModel(application) {
     private val macAddress = Association.macAddress
 
-    /** Starts from the current values, so an associated app doesn't flash the init screen. */
+    /** Starts from the current values, so an associated app skips the association screen. */
     val uiState: StateFlow<MainUiState> =
         combine(
             macAddress,

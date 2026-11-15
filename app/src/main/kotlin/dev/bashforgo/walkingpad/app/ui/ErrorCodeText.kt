@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
-/** The text for [errorCode] on the screen and in the notifications: its console code, terse. */
+/** The text for [errorCode] on the screen and in the notifications: its panel code, terse. */
 @StringRes
 internal fun errorCodeText(errorCode: ErrorCode): Int = when (errorCode) {
     ErrorCode.NONE -> R.string.error_code_none

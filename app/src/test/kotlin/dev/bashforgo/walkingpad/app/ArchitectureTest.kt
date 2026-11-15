@@ -13,7 +13,7 @@ class ArchitectureTest {
         .slice { file -> file.packagee?.name != ROOT_PACKAGE }
 
     /**
-     * The history, its export, its statistics and the remembered console follow the treadmill,
+     * The history, its export, its statistics and the remembered panel follow the treadmill,
      * never the other way. `PreviewData.kt` builds every screen's state for the previews, so it
      * is left out.
      */
@@ -29,7 +29,7 @@ class ArchitectureTest {
             val association = Layer("Association", "$ROOT_PACKAGE.association")
             val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
             val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
-            val console = Layer("Console", "$ROOT_PACKAGE.console")
+            val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
             val history = Layer("History", "$ROOT_PACKAGE.history")
             val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
             val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
@@ -37,13 +37,13 @@ class ArchitectureTest {
             navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
             treadmillScreen.dependsOn(ui, treadmill, extensions)
             settingsScreen.dependsOn(ui, association, treadmill)
-            statisticsScreen.dependsOn(ui, statistics, history, console, extensions)
+            statisticsScreen.dependsOn(ui, statistics, history, panel, extensions)
             ui.dependsOn(treadmill)
             association.dependsOn(ui, treadmill)
             healthConnect.dependsOn(ui, history, extensions)
             statistics.dependsOn(history)
             history.dependsOn(treadmill)
-            console.dependsOn(treadmill)
+            panel.dependsOn(treadmill)
             treadmill.dependsOnNothing()
             extensions.dependsOnNothing()
         }

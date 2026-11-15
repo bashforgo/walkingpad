@@ -22,7 +22,7 @@ import kotlin.math.sign
 
 /**
  * A small [label] over a big [valueText], over its smaller [change], if any, neutral whichever
- * way: whether more is better is the walker's call. A new text rolls in, up from below when its
+ * way: whether more is better is the user's call. A new text rolls in, up from below when its
  * [value] is higher, down from above when lower; the same text stays put. A new change fades in.
  * Read out as one sentence.
  */

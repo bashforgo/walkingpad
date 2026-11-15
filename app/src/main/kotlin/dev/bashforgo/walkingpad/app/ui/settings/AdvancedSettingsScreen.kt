@@ -39,7 +39,7 @@ import kotlin.time.Instant
 /**
  * The settings few need, from the settings screen: no-load stop, calibration, disassociating, and
  * everything the treadmill reports, polled while shown.
- * [onCalibrationStart] once a calibration starts, as the workout screen stops it.
+ * [onCalibrationStart] once a calibration starts, as the treadmill screen stops it.
  */
 @Composable
 fun AdvancedSettingsScreen(
@@ -126,7 +126,7 @@ private fun AdvancedSettingsContent(
 private val NO_LOAD_STOP_OPTIONS: Map<Boolean, Int> =
     mapOf(false to R.string.advanced_no_load_stop_off, true to R.string.advanced_no_load_stop_on)
 
-/** One value per line, raw: its name in the code and its decoded value, a dash if not reported. */
+/** One value per line: its name in the code and its decoded value, a dash if not reported. */
 @Composable
 private fun DumpGroup(label: String, lines: List<Pair<String, Any?>>) {
     Labeled(label) {

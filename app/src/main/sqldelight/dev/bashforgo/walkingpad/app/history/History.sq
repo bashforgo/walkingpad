@@ -1,6 +1,6 @@
 -- What the stats read: every workout, and the status at its changes and every 10 s. Times are
 -- UTC epoch milliseconds, durations seconds, speeds 0.1 km/h, distances meters. Enums are stored
--- by name: renaming an entry in :lib needs a migration, or reading old rows throws. Foreign keys
+-- by name: renaming an entry in :lib needs a migration, or loading old rows throws. Foreign keys
 -- are off by default on every connection: each driver turns them on.
 
 import dev.bashforgo.walkingpad.app.history.WorkoutSource;
@@ -27,7 +27,7 @@ CREATE TABLE workout (
     -- LIVE, or RECORD for a stored workout synced later (totals only, no snapshots, ended).
     source TEXT AS WorkoutSource NOT NULL,
     -- The phone's clock. For a RECORD, the record's timestamp on the treadmill's clock, without
-    -- the drift the newest clockReading shows, if any: a guess at the real time, moved back so it
+    -- the drift the newest clockPair shows, if any: a guess at the real time, moved back so it
     -- ends by its sync.
     startedAt INTEGER AS Instant NOT NULL,
     -- The phone's, at the start: local days and time of day.
@@ -69,7 +69,7 @@ CREATE TABLE snapshot (
     duration INTEGER AS Duration NOT NULL,
     distance INTEGER AS Distance NOT NULL,
     numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
-    -- The latest property poll's, raw; null when it left them out.
+    -- The latest property poll's, unscaled; null when it left them out.
     voltage INTEGER AS kotlin.UInt,
     electricCurrent INTEGER AS kotlin.UInt
 );
@@ -107,7 +107,8 @@ SET lastCountedAt = :lastCountedAt, duration = :duration, distance = :distance,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
 
--- A stored workout's later snapshot: its totals, and its start, which may move back.
+-- A record row extended to a later record of the same workout: its totals, and its start,
+-- which may move back.
 updateRecordWorkout:
 UPDATE workout
 SET startedAt = :startedAt, zoneOffset = :zoneOffset, lastCountedAt = :lastCountedAt,
@@ -129,7 +130,7 @@ UPDATE workout SET writtenClientRecordVersion = :clientRecordVersion WHERE id = 
 openWorkout:
 SELECT * FROM workout WHERE isEnded = 0;
 
--- Newest first by start, not by id: a synced record is stored after walks that came later.
+-- Newest first by start, not by id: a synced record is stored after workouts that came later.
 workoutsNewestFirst:
 SELECT * FROM workout ORDER BY startedAt DESC;
 
@@ -138,8 +139,8 @@ SELECT * FROM workout WHERE recordId = ?;
 
 -- The newest live workout started after :since and seen from its start (its first snapshot at
 -- most :maxStartDuration in), with its recordId: its start on both the phone's clock and the
--- treadmill's. One picked up mid-walk is left out, as its start is late by its pauses.
-clockReading:
+-- treadmill's. One adopted mid-workout is left out, as its start is late by its pauses.
+clockPair:
 SELECT startedAt, recordId FROM workout
 WHERE source = 'LIVE' AND recordId IS NOT NULL AND startedAt > :since
     AND (SELECT duration FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
@@ -163,10 +164,10 @@ SELECT * FROM snapshot ORDER BY id DESC LIMIT 1;
 snapshotsOf:
 SELECT * FROM snapshot WHERE workoutId = ? ORDER BY id;
 
--- The minutes walked in each hour of the local day, by the workouts :workoutIds: the distinct
+-- The minutes the belt ran in each hour of the local day, by the workouts :workoutIds: the distinct
 -- minutes, at each workout's zone offset, holding a snapshot with the belt running. One comes at
 -- least every 10 s while it runs, so a pause stays out and a link drop's minutes are lost.
--- shortcut: one bound variable per workout, and SQLite takes at most 32766; at about 26 walks a
+-- shortcut: one bound variable per workout, and SQLite takes at most 32766; at about 26 workouts a
 -- week, that's 20 years. Then: pass the period's local dates instead.
 minutesWalkedByHour:
 SELECT minute / 60 % 24 AS hour, COUNT(DISTINCT minute) AS numberOfMinutes
@@ -177,7 +178,7 @@ FROM (
 )
 GROUP BY hour;
 
--- On a split, the new walk's snapshots go to its own workout. :since is the new walk's
+-- On a split, the new workout's snapshots go to its own workout. :since is the new workout's
 -- startedAt, which a restarted fold recomputes from the next status.
 moveSnapshots:
 UPDATE snapshot SET workoutId = :toWorkoutId WHERE workoutId = :fromWorkoutId AND at >= :since;

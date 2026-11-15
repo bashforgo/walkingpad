@@ -136,25 +136,25 @@ class SummaryViewModelTest {
     }
 
     @Test
-    fun `has no hourly minutes with nothing walked`() {
+    fun `has no hourly minutes with no running`() {
         val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")))
 
         assertNull(summaryUiState.hourlyMinutes)
     }
 
     @Test
-    fun `keeps the hourly minutes walked`() {
-        val walked = HourlyMinutes.of(mapOf(9 to 30.minutes))
+    fun `keeps the hourly minutes read`() {
+        val hourlyMinutes = HourlyMinutes.of(mapOf(9 to 30.minutes))
 
-        val summaryUiState = summaryUiStateOf(emptyList(), hourlyMinutes = walked)
+        val summaryUiState = summaryUiStateOf(emptyList(), hourlyMinutes = hourlyMinutes)
 
-        assertEquals(Loadable.Loaded(walked), summaryUiState.hourlyMinutes)
+        assertEquals(Loadable.Loaded(hourlyMinutes), summaryUiState.hourlyMinutes)
     }
 
     @Test
     fun `shows the last period's hourly minutes until the period's are read`() {
-        val walked = HourlyMinutes.of(mapOf(9 to 30.minutes))
-        val lastPeriodHourlyMinutes = PeriodHourlyMinutes(periodOf(PeriodSize.DAY), walked)
+        val hourlyMinutes = HourlyMinutes.of(mapOf(9 to 30.minutes))
+        val lastPeriodHourlyMinutes = PeriodHourlyMinutes(periodOf(PeriodSize.DAY), hourlyMinutes)
 
         val summaryUiState = summaryUiState(
             emptyList(),
@@ -164,11 +164,11 @@ class SummaryViewModelTest {
             lastPeriodHourlyMinutes,
         )
 
-        assertEquals(Loadable.Loading(walked), summaryUiState.hourlyMinutes)
+        assertEquals(Loadable.Loading(hourlyMinutes), summaryUiState.hourlyMinutes)
     }
 
     @Test
-    fun `shows no minutes walked until the first hourly minutes are read`() {
+    fun `shows no hourly minutes until the first are read`() {
         val summaryUiState =
             summaryUiState(emptyList(), periodOf(PeriodSize.WEEK), today, UnitSystem.METRIC, null)
 

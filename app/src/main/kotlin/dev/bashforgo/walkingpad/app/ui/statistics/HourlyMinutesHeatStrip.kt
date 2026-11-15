@@ -107,7 +107,7 @@ private val CELL_INSET = 3.dp
 /** A read quicker than this shows no indicator, so the strip doesn't flicker. */
 private val LOADING_INDICATOR_DELAY = 200.milliseconds
 
-/** When [busiestHour] starts and ends, as [timeOfDayText] has it, and the time walked in it. */
+/** When [busiestHour] starts and ends, as [timeOfDayText] has it, and how long the belt ran. */
 private fun busiestHourText(
     context: Context,
     busiestHour: Int,

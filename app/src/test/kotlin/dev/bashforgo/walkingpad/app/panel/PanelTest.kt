@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.console
+package dev.bashforgo.walkingpad.app.panel
 
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.Property
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 
 @OptIn(TestOnly::class)
-class ConsoleTest {
+class PanelTest {
     @Test
     fun `remembers only polled unit systems, each change once`() = runTest {
         val imperial = polledState(UnitSystem.IMPERIAL)

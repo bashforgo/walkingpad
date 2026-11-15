@@ -165,14 +165,14 @@
     <string name="summary_workout_length_between">Walks most often last %1$s to %2$s.</string>
     <!-- %1$s: the length the cooldown follows. -->
     <string name="summary_workout_length_cooldown">Walks most often reach the %1$s cooldown.</string>
-    <!-- %1$d: how many walks, %2$s: the length the cooldown follows. -->
+    <!-- %1$d: how many workouts, %2$s: the length the cooldown follows. -->
     <plurals name="summary_cooldown_workouts">
         <item quantity="one">%1$d reached the %2$s cooldown.</item>
         <item quantity="other">%1$d reached the %2$s cooldown.</item>
     </plurals>
     <string name="summary_time_of_day">Time of day</string>
     <string name="summary_loading">Loading</string>
-    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: the time walked in it. -->
+    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: how long the belt ran in it. -->
     <string name="summary_busiest_hour">Walked most from %1$s to %2$s: %3$s.</string>
 
     <string name="advanced_close">Close advanced settings</string>
@@ -188,7 +188,7 @@
     <string name="advanced_properties">Properties (B1)</string>
     <string name="advanced_legacy_parameters">Legacy parameters (A6)</string>
 
-    <!-- The console's code, then what the treadmill's manual calls it. -->
+    <!-- The panel's code, then what the treadmill's manual calls it. -->
     <string name="error_code_none">No error</string>
     <string name="error_code_software_overcurrent">E01: Software overcurrent</string>
     <string name="error_code_hardware_overcurrent">E02: Hardware overcurrent</string>

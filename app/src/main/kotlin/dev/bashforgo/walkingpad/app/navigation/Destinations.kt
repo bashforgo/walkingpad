@@ -37,7 +37,7 @@ import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
 
 /**
- * The back stack of [Destination]s, from the workout screen, with predictive back; shown once
+ * The back stack of [Destination]s, from the treadmill screen, with predictive back; shown once
  * the treadmill is associated. Each screen previews on its own. The top bar, showing
  * [linkState], stays behind the back stack, out of the screens' transitions and of the predictive
  * back animation: every screen starts below it but the statistics, which cover it. Each screen is
@@ -53,7 +53,10 @@ fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modif
     val isTopBarCovered = backStack.lastOrNull() == Destination.Statistics
 
     /** Under the statistics, the bar shows the actions of the screen a back swipe uncovers. */
-    val topBarDestination = backStack.dropLast(if (isTopBarCovered) 1 else 0).lastOrNull()
+    val topBarDestination = backStack
+        .filterIsInstance<Destination>()
+        .dropLast(if (isTopBarCovered) 1 else 0)
+        .lastOrNull()
     val topBarSemantics = if (isTopBarCovered) Modifier.clearAndSetSemantics {} else Modifier
     Surface(modifier) {
         TopBarLayout(
@@ -146,13 +149,13 @@ private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
  * The [TopBar] for [linkState], with the actions of [destination]: statistics and, if
- * [canOpenSettings], settings on the workout screen; close on the others.
+ * [canOpenSettings], settings on the treadmill screen; close on the others.
  */
 @Composable
 private fun DestinationsTopBar(
     linkState: LinkState,
     canOpenSettings: Boolean,
-    destination: NavKey?,
+    destination: Destination?,
     onOpenStatistics: () -> Unit,
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,

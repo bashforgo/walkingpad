@@ -14,8 +14,8 @@ data class BestWorkout(val workout: Workout, val isBestOfAll: Boolean) {
 }
 
 /**
- * What makes a workout the best, the one place that says so: the farthest, since walks that reach
- * the 2 h cap tie on duration; on a tie, the most recent. Orders the worst first.
+ * What makes a workout the best, the one place that says so: the farthest, since workouts that
+ * reach the cooldown at 2 h tie on duration; on a tie, the most recent. Orders the worst first.
  */
 val bestWorkoutOrder: Comparator<Workout> =
     compareBy<Workout> { workout -> workout.distance.meters }.thenBy(Workout::startedAt)
