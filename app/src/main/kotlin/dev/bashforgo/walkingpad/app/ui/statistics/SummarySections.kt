@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
@@ -32,6 +33,7 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
             shownUiState.bestWorkout?.let { bestWorkout ->
                 BestWorkoutItem(
                     bestWorkout.workout,
+                    bestWorkout.measure,
                     shownUiState.today,
                     shownUiState.unitSystem,
                     isBestOfAllIndicatorShown = shownUiState.isBestOfAllIndicatorShown,
@@ -68,7 +70,7 @@ private fun SummarySectionsPreview() = Theme {
                 previewWorkouts,
                 period,
                 previewToday,
-                UnitSystem.METRIC,
+                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
                 PeriodHourlyMinutes(period, previewHourlyMinutes),
             ),
         )

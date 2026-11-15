@@ -10,9 +10,9 @@ import kotlin.time.Instant
 class WorkoutDayTest {
     @Test
     fun `groups workouts by local day in the order given`() {
-        val evening = workoutRow(Instant.parse("2026-11-12T19:56:00Z"), numberOfSteps = 2000u)
-        val afternoon = workoutRow(Instant.parse("2026-11-12T17:07:00Z"), numberOfSteps = 700u)
-        val lunch = workoutRow(Instant.parse("2026-11-13T12:27:00Z"), numberOfSteps = 6812u)
+        val evening = workoutRow(Instant.parse("2026-11-12T19:56:00Z"))
+        val afternoon = workoutRow(Instant.parse("2026-11-12T17:07:00Z"))
+        val lunch = workoutRow(Instant.parse("2026-11-13T12:27:00Z"))
 
         val workoutDays = workoutDays(listOf(lunch, evening, afternoon))
 
@@ -23,7 +23,19 @@ class WorkoutDayTest {
             ),
             workoutDays,
         )
-        assertEquals(listOf(6812u, 2700u), workoutDays.map(WorkoutDay::numberOfSteps))
+    }
+
+    @Test
+    fun `totals a day's workouts in a measure`() {
+        val workoutDay = WorkoutDay(
+            LocalDate.of(2026, 11, 12),
+            listOf(
+                workoutRow(Instant.parse("2026-11-12T19:56:00Z"), numberOfSteps = 2000u),
+                workoutRow(Instant.parse("2026-11-12T17:07:00Z"), numberOfSteps = 700u),
+            ),
+        )
+
+        assertEquals(2700, workoutDay.totalOf(Measure.Steps))
     }
 
     @Test

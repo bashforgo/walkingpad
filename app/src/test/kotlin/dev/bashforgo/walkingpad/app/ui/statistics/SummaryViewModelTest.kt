@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.app.ui.statistics
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.DurationHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
@@ -39,7 +40,7 @@ class SummaryViewModelTest {
             workouts,
             period,
             today,
-            UnitSystem.METRIC,
+            SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
             PeriodHourlyMinutes(period, hourlyMinutes),
         )
     }
@@ -59,6 +60,23 @@ class SummaryViewModelTest {
 
         assertEquals(1, summaryUiState.summary.numberOfWorkouts)
         assertEquals(1, summaryUiState.comparedSummary?.numberOfWorkouts)
+    }
+
+    @Test
+    fun `takes the best workout by the measure set`() {
+        val longest = workoutRow(Instant.parse("2026-11-12T12:00:00Z"), duration = 50.minutes)
+        val workouts = listOf(longest, workoutOn("2026-11-13", Distance(4990u)))
+
+        val summaryUiState = summaryUiState(
+            workouts,
+            periodOf(PeriodSize.WEEK),
+            today,
+            SummaryDisplay(UnitSystem.METRIC, Measure.Duration),
+            periodHourlyMinutes = null,
+        )
+
+        assertEquals(longest, summaryUiState.bestWorkout?.workout)
+        assertEquals(Measure.Duration, summaryUiState.bestWorkout?.measure)
     }
 
     @Test
@@ -160,7 +178,7 @@ class SummaryViewModelTest {
             emptyList(),
             periodOf(PeriodSize.WEEK),
             today,
-            UnitSystem.METRIC,
+            SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
             lastPeriodHourlyMinutes,
         )
 
@@ -170,7 +188,13 @@ class SummaryViewModelTest {
     @Test
     fun `shows no hourly minutes until the first are read`() {
         val summaryUiState =
-            summaryUiState(emptyList(), periodOf(PeriodSize.WEEK), today, UnitSystem.METRIC, null)
+            summaryUiState(
+                emptyList(),
+                periodOf(PeriodSize.WEEK),
+                today,
+                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+                periodHourlyMinutes = null,
+            )
 
         assertEquals(Loadable.Loading(HourlyMinutes.NONE), summaryUiState.hourlyMinutes)
     }

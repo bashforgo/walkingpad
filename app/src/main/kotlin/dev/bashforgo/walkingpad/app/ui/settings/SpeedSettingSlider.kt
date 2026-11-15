@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
  * placeholder until known), in [unitSystem]'s unit.
  * [onValueChange] gets the new speed only on release. Disabled while the speed or its limits are
  * unknown, or allow one speed. [value] shows the speed, the thumb's while it's dragged. The slider
- * has no steps, as they'd draw a dot per 0.1 km/h: the speed snaps by rounding. The limits row is
+ * has no steps, as they'd draw a dot per 0.1 km/h: the speed snaps by rounding. The limits strip is
  * shown before the limits are known too, so nothing shifts when they come.
  */
 @Composable

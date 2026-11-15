@@ -103,6 +103,13 @@
     <string name="statistics_steps_and_speed">%1$s · %2$s</string>
     <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
     <string name="statistics_glyph_placeholder">🚶</string>
+    <string name="statistics_settings">Statistics settings</string>
+    <string name="statistics_settings_close">Close statistics settings</string>
+    <string name="statistics_settings_day_headers">Day totals</string>
+    <string name="statistics_settings_best_workout">Best workout</string>
+    <string name="statistics_settings_distance">Distance</string>
+    <string name="statistics_settings_duration">Duration</string>
+    <string name="statistics_settings_steps">Steps</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>
@@ -116,7 +123,9 @@
     <string name="summary_previous">Previous period</string>
     <string name="summary_next">Next period</string>
     <string name="summary_no_workouts">No workouts in this period</string>
-    <string name="summary_best">Longest walk</string>
+    <string name="summary_best_distance">Best workout by distance</string>
+    <string name="summary_best_duration">Best workout by duration</string>
+    <string name="summary_best_steps">Best workout by steps</string>
     <string name="summary_best_of_all">Best of all time</string>
     <string name="summary_workouts">Workouts</string>
     <string name="summary_distance">Distance</string>
@@ -160,11 +169,11 @@
     <!-- %1$d: hours, %2$d: minutes, where a bin of workout lengths starts. -->
     <string name="summary_workout_length_bin">%1$d:%2$02d</string>
     <!-- %1$s: the length the shortest bin ends at. -->
-    <string name="summary_workout_length_under">Walks most often last under %1$s.</string>
+    <string name="summary_workout_length_under">Workouts most often last under %1$s.</string>
     <!-- %1$s: where the bin starts, %2$s: where it ends. -->
-    <string name="summary_workout_length_between">Walks most often last %1$s to %2$s.</string>
+    <string name="summary_workout_length_between">Workouts most often last %1$s to %2$s.</string>
     <!-- %1$s: the length the cooldown follows. -->
-    <string name="summary_workout_length_cooldown">Walks most often reach the %1$s cooldown.</string>
+    <string name="summary_workout_length_cooldown">Workouts most often reach the %1$s cooldown.</string>
     <!-- %1$d: how many workouts, %2$s: the length the cooldown follows. -->
     <plurals name="summary_cooldown_workouts">
         <item quantity="one">%1$d reached the %2$s cooldown.</item>
@@ -173,7 +182,7 @@
     <string name="summary_time_of_day">Time of day</string>
     <string name="summary_loading">Loading</string>
     <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: how long the belt ran in it. -->
-    <string name="summary_busiest_hour">Walked most from %1$s to %2$s: %3$s.</string>
+    <string name="summary_busiest_hour">Busiest from %1$s to %2$s: %3$s.</string>
 
     <string name="advanced_close">Close advanced settings</string>
     <string name="advanced_no_load_stop">Stop when nobody is on the belt</string>

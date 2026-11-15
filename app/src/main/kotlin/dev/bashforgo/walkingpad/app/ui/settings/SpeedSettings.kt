@@ -24,8 +24,8 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /**
- * The startup speed and both top speeds, closed to a row of their values; opened ([isOpen]), a
- * slider each. Each value moves between its place in the row and its slider as they open and
+ * The startup speed and both top speeds, closed to a strip of their values; opened ([isOpen]), a
+ * slider each. Each value moves between its place in the strip and its slider as they open and
  * close.
  */
 @Composable

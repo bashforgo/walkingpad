@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -30,47 +29,46 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
+import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsScreen
 import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsScreen
+import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
 
 /**
  * The back stack of [Destination]s, from the treadmill screen, with predictive back; shown once
- * the treadmill is associated. Each screen previews on its own. The top bar, showing
+ * the treadmill is associated. Each screen previews on its own. The top strip, showing
  * [linkState], stays behind the back stack, out of the screens' transitions and of the predictive
- * back animation: every screen starts below it but the statistics, which cover it. Each screen is
- * on a surface: a back gesture shows the one below it. A close removes its own screen, not the
- * top one: a screen leaving takes taps until its exit ends, and a second close then mustn't pop
- * the screen below.
+ * back animation: every screen starts below it but the statistics and their settings, which cover
+ * it. Each screen is on a surface: a back gesture shows the one below it. A close removes its own
+ * screen, not the top one: a screen leaving takes taps until its exit ends, and a second close
+ * then mustn't pop the screen below.
  */
 @Composable
 fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(Destination.Treadmill)
 
-    /** The statistics cover the top bar, which is then out of TalkBack's reach too. */
-    val isTopBarCovered = backStack.lastOrNull() == Destination.Statistics
+    /** A covered top strip is out of TalkBack's reach too. */
+    val isTopStripCovered = backStack.lastOrNull() in TOP_STRIP_COVERING_DESTINATIONS
 
-    /** Under the statistics, the bar shows the actions of the screen a back swipe uncovers. */
-    val topBarDestination = backStack
+    /** Under covering screens, the top strip shows the actions of the one a back swipe uncovers. */
+    val topStripDestination = backStack
         .filterIsInstance<Destination>()
-        .dropLast(if (isTopBarCovered) 1 else 0)
-        .lastOrNull()
-    val topBarSemantics = if (isTopBarCovered) Modifier.clearAndSetSemantics {} else Modifier
+        .lastOrNull { destination -> destination !in TOP_STRIP_COVERING_DESTINATIONS }
+    val topStripSemantics = if (isTopStripCovered) Modifier.clearAndSetSemantics {} else Modifier
     Surface(modifier) {
-        TopBarLayout(
-            topBar = {
-                DestinationsTopBar(
+        TopStripLayout(
+            topStrip = {
+                DestinationsTopStrip(
                     linkState,
                     canOpenSettings,
-                    topBarDestination,
+                    topStripDestination,
                     onOpenStatistics = { backStack.add(Destination.Statistics) },
                     onOpenSettings = { backStack.add(Destination.Settings) },
-                    onClose = { topBarDestination?.let(backStack::remove) },
-                    Modifier
-                        .padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                        .then(topBarSemantics),
+                    onClose = { topStripDestination?.let(backStack::remove) },
+                    topStripSemantics,
                 )
             },
         ) { contentPadding ->
@@ -79,9 +77,13 @@ fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modif
     }
 }
 
+/** The screens with their own action strip, which cover the top strip. */
+private val TOP_STRIP_COVERING_DESTINATIONS =
+    setOf(Destination.Statistics, Destination.StatisticsSettings)
+
 /**
- * The screens on [backStack]: each but the statistics takes [contentPadding], below the top
- * bar.
+ * The screens on [backStack]: each but the statistics and their settings takes [contentPadding],
+ * below the top strip.
  */
 @Composable
 private fun DestinationsDisplay(
@@ -89,7 +91,7 @@ private fun DestinationsDisplay(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val belowTopBar = Modifier.padding(contentPadding)
+    val belowTopStrip = Modifier.padding(contentPadding)
     NavDisplay(
         backStack,
         modifier,
@@ -101,19 +103,19 @@ private fun DestinationsDisplay(
         ),
         entryProvider = entryProvider {
             entry<Destination.Treadmill> {
-                Surface(belowTopBar) {
+                Surface(belowTopStrip) {
                     TreadmillScreen()
                 }
             }
             entry<Destination.Settings> {
-                Surface(belowTopBar) {
+                Surface(belowTopStrip) {
                     SettingsScreen(
                         onOpenAdvancedSettings = { backStack.add(Destination.AdvancedSettings) },
                     )
                 }
             }
             entry<Destination.AdvancedSettings> {
-                Surface(belowTopBar) {
+                Surface(belowTopStrip) {
                     AdvancedSettingsScreen(
                         // The calibration screen there has its stop.
                         onCalibrationStart = {
@@ -126,7 +128,17 @@ private fun DestinationsDisplay(
             }
             entry<Destination.Statistics> {
                 Surface {
-                    StatisticsScreen(onClose = { backStack.remove(Destination.Statistics) })
+                    StatisticsScreen(
+                        onOpenSettings = { backStack.add(Destination.StatisticsSettings) },
+                        onClose = { backStack.remove(Destination.Statistics) },
+                    )
+                }
+            }
+            entry<Destination.StatisticsSettings> {
+                Surface {
+                    StatisticsSettingsScreen(
+                        onClose = { backStack.remove(Destination.StatisticsSettings) },
+                    )
                 }
             }
         },
@@ -148,11 +160,11 @@ private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): 
 private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
- * The [TopBar] for [linkState], with the actions of [destination]: statistics and, if
- * [canOpenSettings], settings on the treadmill screen; close on the others.
+ * The [LinkIndicator] for [linkState] in an [ActionStrip], with the actions of [destination]:
+ * statistics and, if [canOpenSettings], settings on the treadmill screen; close on the others.
  */
 @Composable
-private fun DestinationsTopBar(
+private fun DestinationsTopStrip(
     linkState: LinkState,
     canOpenSettings: Boolean,
     destination: Destination?,
@@ -161,35 +173,40 @@ private fun DestinationsTopBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TopBar(linkState, modifier) {
-        when (destination) {
-            Destination.Treadmill -> {
-                IconButton(onClick = onOpenStatistics) {
-                    Icon(
-                        painterResource(R.drawable.ic_bar_chart),
-                        stringResource(R.string.treadmill_statistics),
-                    )
-                }
-                if (canOpenSettings) {
-                    IconButton(onClick = onOpenSettings) {
+    ActionStrip(
+        modifier,
+        actions = {
+            when (destination) {
+                Destination.Treadmill -> {
+                    IconButton(onClick = onOpenStatistics) {
                         Icon(
-                            painterResource(R.drawable.ic_settings),
-                            stringResource(R.string.treadmill_settings),
+                            painterResource(R.drawable.ic_bar_chart),
+                            stringResource(R.string.treadmill_statistics),
                         )
                     }
-                } else {
-                    // Keeps the statistics button in place while the error hides settings.
-                    Spacer(Modifier.size(LocalMinimumInteractiveComponentSize.current))
+                    if (canOpenSettings) {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(
+                                painterResource(R.drawable.ic_settings),
+                                stringResource(R.string.treadmill_settings),
+                            )
+                        }
+                    } else {
+                        // Keeps the statistics button in place while the error hides settings.
+                        Spacer(Modifier.size(LocalMinimumInteractiveComponentSize.current))
+                    }
                 }
+
+                Destination.Settings ->
+                    CloseButton(stringResource(R.string.settings_close), onClose)
+
+                Destination.AdvancedSettings ->
+                    CloseButton(stringResource(R.string.advanced_close), onClose)
+
+                else -> Unit
             }
-
-            Destination.Settings ->
-                CloseButton(stringResource(R.string.settings_close), onClose)
-
-            Destination.AdvancedSettings ->
-                CloseButton(stringResource(R.string.advanced_close), onClose)
-
-            else -> Unit
-        }
+        },
+    ) {
+        LinkIndicator(linkState)
     }
 }

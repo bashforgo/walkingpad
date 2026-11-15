@@ -1,13 +1,10 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
@@ -15,15 +12,16 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
+import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
@@ -32,10 +30,14 @@ import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlinx.coroutines.launch
 
-/** The statistics, a tab each, closed by [onClose]. */
+/** The statistics, a tab each, their settings opened by [onOpenSettings], closed by [onClose]. */
 @Composable
-fun StatisticsScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    StatisticsContent(onClose, modifier) { statisticsTab ->
+fun StatisticsScreen(
+    onOpenSettings: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    StatisticsContent(onOpenSettings, onClose, modifier) { statisticsTab ->
         when (statisticsTab) {
             StatisticsTab.WORKOUTS -> WorkoutsTab()
             StatisticsTab.SUMMARY -> SummaryTab()
@@ -45,11 +47,12 @@ fun StatisticsScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * A top row with the title and close, then [StatisticsTab]'s tabs over the [tabContent] of each
- * enabled one. Swiping moves through the enabled tabs.
+ * An action strip with settings and close, then [StatisticsTab]'s tabs over the [tabContent]
+ * of each enabled one. Swiping moves through the enabled tabs.
  */
 @Composable
 fun StatisticsContent(
+    onOpenSettings: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     tabContent: @Composable (StatisticsTab) -> Unit,
@@ -59,19 +62,22 @@ fun StatisticsContent(
     val selectedTab = enabledTabs[pagerState.currentPage]
     val scope = rememberCoroutineScope()
     Column(modifier) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                .heightIn(min = LocalMinimumInteractiveComponentSize.current),
-            verticalAlignment = Alignment.CenterVertically,
+        ActionStrip(
+            actions = {
+                IconButton(onClick = onOpenSettings) {
+                    Icon(
+                        painterResource(R.drawable.ic_settings),
+                        stringResource(R.string.statistics_settings),
+                    )
+                }
+                CloseButton(stringResource(R.string.statistics_close), onClose)
+            },
         ) {
             Text(
                 stringResource(R.string.statistics_title),
-                Modifier.weight(1f).semantics { heading() },
+                Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
             )
-            CloseButton(stringResource(R.string.statistics_close), onClose)
         }
         PrimaryTabRow(StatisticsTab.entries.indexOf(selectedTab)) {
             StatisticsTab.entries.forEach { statisticsTab ->
@@ -107,12 +113,13 @@ private const val DISABLED_CONTENT_ALPHA = 0.38f
 @Composable
 private fun StatisticsContentPreview() = Theme {
     Surface {
-        StatisticsContent(onClose = {}) {
+        StatisticsContent(onOpenSettings = {}, onClose = {}) {
             WorkoutsContent(
                 WorkoutsUiState(
                     workoutDays(previewWorkouts),
                     previewToday,
                     UnitSystem.METRIC,
+                    Measure.Distance,
                 ),
             )
         }

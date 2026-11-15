@@ -13,10 +13,12 @@ import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.DurationHistogram
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
+import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
@@ -83,6 +85,9 @@ data class SummaryUiState(
 /** The [periodSize] the Summary shows, around [anchor]. */
 data class SummarySelection(val periodSize: PeriodSize, val anchor: LocalDate)
 
+/** How the Summary shows its workouts: in [unitSystem], the best by [bestWorkoutMeasure]. */
+data class SummaryDisplay(val unitSystem: UnitSystem, val bestWorkoutMeasure: Measure)
+
 /** The [hourlyMinutes] read for [period]'s workouts. */
 data class PeriodHourlyMinutes(val period: Period, val hourlyMinutes: HourlyMinutes)
 
@@ -136,16 +141,24 @@ class SummaryViewModel(
             }.flowOn(sumDispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
 
+    private val summaryDisplays: Flow<SummaryDisplay> =
+        combine(
+            Panel.unitSystems,
+            StatisticsSettings.states,
+        ) { unitSystem, statisticsSettingsState ->
+            SummaryDisplay(unitSystem, statisticsSettingsState.bestWorkoutMeasure)
+        }.distinctUntilChanged()
+
     /** Null until read. */
     val uiState: StateFlow<SummaryUiState?> =
         combine(
             workouts,
             periods,
             localDates,
-            Panel.unitSystems,
+            summaryDisplays,
             periodHourlyMinutes,
-        ) { workouts, period, today, unitSystem, periodHourlyMinutes ->
-            summaryUiState(workouts, period, today, unitSystem, periodHourlyMinutes)
+        ) { workouts, period, today, summaryDisplay, periodHourlyMinutes ->
+            summaryUiState(workouts, period, today, summaryDisplay, periodHourlyMinutes)
         }.flowOn(sumDispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
 
@@ -197,14 +210,15 @@ private data class PeriodWorkoutIds(
 }
 
 /**
- * The Summary of [workouts] for [period] on [today], with the last [periodHourlyMinutes] read,
- * null before the first. Each workout counts on the local day it started.
+ * The Summary of [workouts] for [period] on [today], as [summaryDisplay] has it, with the last
+ * [periodHourlyMinutes] read, null before the first. Each workout counts on the local day it
+ * started.
  */
 internal fun summaryUiState(
     workouts: List<Workout>,
     period: Period,
     today: LocalDate,
-    unitSystem: UnitSystem,
+    summaryDisplay: SummaryDisplay,
     periodHourlyMinutes: PeriodHourlyMinutes?,
 ): SummaryUiState {
     val workoutsInPeriod = workoutsIn(period, workouts)
@@ -220,7 +234,7 @@ internal fun summaryUiState(
         bestWorkout = if (period.size == PeriodSize.DAY) {
             null
         } else {
-            BestWorkout.of(workoutsInPeriod, workouts)
+            BestWorkout.of(workoutsInPeriod, workouts, summaryDisplay.bestWorkoutMeasure)
         },
         durationHistogram = if (period.size == PeriodSize.DAY) {
             null
@@ -237,7 +251,7 @@ internal fun summaryUiState(
             is Period.Bounded -> firstDate < period.dateRange.start
         },
         today = today,
-        unitSystem = unitSystem,
+        unitSystem = summaryDisplay.unitSystem,
     )
 }
 

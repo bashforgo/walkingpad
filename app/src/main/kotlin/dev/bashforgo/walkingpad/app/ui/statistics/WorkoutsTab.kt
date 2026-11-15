@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.Theme
@@ -48,7 +49,14 @@ fun WorkoutsContent(workoutsUiState: WorkoutsUiState?, modifier: Modifier = Modi
         else -> LazyColumn(modifier.fillMaxSize()) {
             workoutsUiState.workoutDays.forEach { workoutDay ->
                 stickyHeader(workoutDay.date.toString(), contentType = WorkoutDay::class) {
-                    Surface { WorkoutDayHeader(workoutDay, workoutsUiState.today) }
+                    Surface {
+                        WorkoutDayHeader(
+                            workoutDay,
+                            workoutsUiState.today,
+                            workoutsUiState.dayHeaderMeasure,
+                            workoutsUiState.unitSystem,
+                        )
+                    }
                 }
                 items(
                     workoutDay.workouts,
@@ -71,6 +79,7 @@ private fun WorkoutsContentPreview() = Theme {
                 workoutDays(previewWorkouts),
                 previewToday,
                 UnitSystem.METRIC,
+                Measure.Distance,
             ),
         )
     }
@@ -80,6 +89,8 @@ private fun WorkoutsContentPreview() = Theme {
 @Composable
 private fun NoWorkoutsPreview() = Theme {
     Surface {
-        WorkoutsContent(WorkoutsUiState(emptyList(), previewToday, UnitSystem.METRIC))
+        WorkoutsContent(
+            WorkoutsUiState(emptyList(), previewToday, UnitSystem.METRIC, Measure.Distance),
+        )
     }
 }

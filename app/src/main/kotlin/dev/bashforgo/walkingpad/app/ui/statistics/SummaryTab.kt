@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
@@ -104,7 +105,7 @@ private fun NoWorkoutsPreview() = Theme {
                 emptyList(),
                 Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
-                UnitSystem.METRIC,
+                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
                 periodHourlyMinutes = null,
             ),
         )
@@ -117,7 +118,7 @@ private fun previewSummaryUiState(periodSize: PeriodSize): SummaryUiState {
         previewWorkouts,
         period,
         previewToday,
-        UnitSystem.METRIC,
+        SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
         PeriodHourlyMinutes(period, previewHourlyMinutes),
     )
 }

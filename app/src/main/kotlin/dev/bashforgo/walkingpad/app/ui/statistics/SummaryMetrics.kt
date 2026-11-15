@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
@@ -168,7 +169,7 @@ private fun SummaryMetricsPreview() = Theme {
                 previewWorkouts,
                 Period.of(PeriodSize.WEEK, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
-                UnitSystem.METRIC,
+                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
                 periodHourlyMinutes = null,
             ),
         )

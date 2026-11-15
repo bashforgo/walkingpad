@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
@@ -28,12 +29,14 @@ import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.LocalDate
 
 /**
- * [workout], a period's best, under a header with the best-of-all indicator where
- * [isBestOfAllIndicatorShown]; with the day, relative to [today], and the time it started.
+ * [workout], a period's best by [measure], under a header naming it, with the best-of-all
+ * indicator where [isBestOfAllIndicatorShown]; with the day, relative to [today], and the time it
+ * started.
  */
 @Composable
 fun BestWorkoutItem(
     workout: Workout,
+    measure: Measure,
     today: LocalDate,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
@@ -45,7 +48,7 @@ fun BestWorkoutItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(R.string.summary_best),
+                stringResource(bestWorkoutTitleOf(measure)),
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -67,12 +70,20 @@ fun BestWorkoutItem(
     }
 }
 
+/** The title of the best workout by [measure]. */
+private fun bestWorkoutTitleOf(measure: Measure): Int = when (measure) {
+    Measure.Distance -> R.string.summary_best_distance
+    Measure.Duration -> R.string.summary_best_duration
+    Measure.Steps -> R.string.summary_best_steps
+}
+
 @PreviewLightDark
 @Composable
 private fun BestWorkoutItemPreview() = Theme {
     Surface {
         BestWorkoutItem(
             previewWorkouts.first(),
+            Measure.Distance,
             previewToday,
             UnitSystem.METRIC,
             isBestOfAllIndicatorShown = true,

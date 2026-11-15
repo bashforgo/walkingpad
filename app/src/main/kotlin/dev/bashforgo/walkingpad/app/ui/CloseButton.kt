@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 
-/** The close icon of a screen on top of another: in the top bar, or in a screen's own top row. */
+/** The close icon of a screen on top of another: in the top strip, or in the screen's own. */
 @Composable
 fun CloseButton(contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier) {

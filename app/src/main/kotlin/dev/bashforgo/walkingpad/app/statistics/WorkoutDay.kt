@@ -7,7 +7,8 @@ import kotlin.time.toJavaInstant
 
 /** The [workouts] that started on [date], a local day, in the order given. */
 data class WorkoutDay(val date: LocalDate, val workouts: List<Workout>) {
-    val numberOfSteps: UInt get() = workouts.sumOf(Workout::numberOfSteps)
+    /** The day's total of [measure], in its unit. */
+    fun totalOf(measure: Measure): Long = workouts.sumOf(measure::of)
 }
 
 /** [workouts] by the local day each started on, in the order given. */

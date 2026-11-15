@@ -28,6 +28,8 @@ class ArchitectureTest {
             val ui = Layer("UI", "$ROOT_PACKAGE.ui")
             val association = Layer("Association", "$ROOT_PACKAGE.association")
             val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
+            val statisticsSettings =
+                Layer("Statistics settings", "$ROOT_PACKAGE.statistics.settings")
             val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
             val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
             val history = Layer("History", "$ROOT_PACKAGE.history")
@@ -37,10 +39,18 @@ class ArchitectureTest {
             navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
             treadmillScreen.dependsOn(ui, treadmill, extensions)
             settingsScreen.dependsOn(ui, association, treadmill)
-            statisticsScreen.dependsOn(ui, statistics, history, panel, extensions)
+            statisticsScreen.dependsOn(
+                ui,
+                statisticsSettings,
+                statistics,
+                history,
+                panel,
+                extensions,
+            )
             ui.dependsOn(treadmill)
             association.dependsOn(ui, treadmill)
             healthConnect.dependsOn(ui, history, extensions)
+            statisticsSettings.dependsOn(statistics)
             statistics.dependsOn(history)
             history.dependsOn(treadmill)
             panel.dependsOn(treadmill)
