@@ -1,7 +1,8 @@
 <configuration>
     <!--
         Every event to logcat, tagged with the logger's short name. logback-android has no %kvp;
-        it puts the key-values in front of the message itself.
+        it puts the key-values in front of the message itself. The debug build has its own,
+        src/debug/assets/logback.xml, which logs to a file too: keep the two in step.
     -->
     <appender name="LOGCAT" class="ch.qos.logback.classic.android.LogcatAppender">
         <tagEncoder>

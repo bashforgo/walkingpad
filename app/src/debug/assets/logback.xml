@@ -1,0 +1,43 @@
+<configuration>
+    <!--
+        The debug build's, in place of main's logback.xml: every event to logcat, as there, and
+        to a file a day, kept 7 days, to trace a problem after logcat has rolled over.
+    -->
+    <appender name="LOGCAT" class="ch.qos.logback.classic.android.LogcatAppender">
+        <tagEncoder>
+            <pattern>%logger{0}</pattern>
+        </tagEncoder>
+        <encoder>
+            <pattern>%message</pattern>
+        </encoder>
+    </appender>
+
+    <!--
+        Synchronous and flushed at every event, so the last ones before the process is killed
+        are kept. The files are in no_backup, which backups skip: a day's file alone can exceed
+        Auto Backup's quota and stop the app's backups. logback-android names only the files
+        directory, DATA_DIR, which is no_backup's sibling.
+    -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--
+            The current day's file. Its own name, so a process started on a later day rolls it
+            over by its last modification: under a date name, it would stay uncompressed, and
+            outlive maxHistory.
+        -->
+        <file>${DATA_DIR}/../no_backup/logs/current.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Each past day's, gzipped at the first event of a later day. -->
+            <fileNamePattern>${DATA_DIR}/../no_backup/logs/%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>7</maxHistory>
+            <cleanHistoryOnStart>true</cleanHistoryOnStart>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{0} [%thread] %message%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="TRACE">
+        <appender-ref ref="LOGCAT" />
+        <appender-ref ref="FILE" />
+    </root>
+</configuration>
