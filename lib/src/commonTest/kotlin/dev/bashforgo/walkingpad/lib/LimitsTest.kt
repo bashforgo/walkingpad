@@ -5,10 +5,10 @@ package dev.bashforgo.walkingpad.lib
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,65 +20,65 @@ import kotlin.test.assertTrue
 private const val DEVICE_INFO_MINIMUM_SPEED = 8
 
 class LimitsTest {
-    private val limits = Limits(Speed(0.5), Speed(6.0))
+    private val limits = Limits(speedOf(0.5), speedOf(6.0))
 
     @Test
     fun `contains speeds between the limits, both included`() {
-        assertTrue(Speed(0.5) in limits)
-        assertTrue(Speed(6.0) in limits)
+        assertTrue(speedOf(0.5) in limits)
+        assertTrue(speedOf(6.0) in limits)
     }
 
     @Test
     fun `does not contain speeds outside the limits`() {
-        assertFalse(Speed(0.4) in limits)
-        assertFalse(Speed(6.1) in limits)
+        assertFalse(speedOf(0.4) in limits)
+        assertFalse(speedOf(6.1) in limits)
     }
 
     @Test
     fun `coerce keeps a speed within the limits`() {
-        assertEquals(Speed(3.5), limits.coerce(Speed(3.5)))
+        assertEquals(speedOf(3.5), limits.coerce(speedOf(3.5)))
     }
 
     @Test
     fun `coerce raises a speed below the minimum`() {
-        assertEquals(Speed(0.5), limits.coerce(Speed(-0.1)))
+        assertEquals(speedOf(0.5), limits.coerce(speedOf(0.4)))
     }
 
     @Test
     fun `coerce lowers a speed above the maximum`() {
-        assertEquals(Speed(6.0), limits.coerce(Speed(6.4)))
+        assertEquals(speedOf(6.0), limits.coerce(speedOf(6.4)))
     }
 
     @Test
     fun `is at the edge at either limit`() {
-        assertTrue(limits.isAtEdge(Speed(0.5)))
-        assertTrue(limits.isAtEdge(Speed(6.0)))
+        assertTrue(limits.isAtEdge(speedOf(0.5)))
+        assertTrue(limits.isAtEdge(speedOf(6.0)))
     }
 
     @Test
     fun `is not at the edge between the limits`() {
-        assertFalse(limits.isAtEdge(Speed(0.6)))
-        assertFalse(limits.isAtEdge(Speed(5.9)))
+        assertFalse(limits.isAtEdge(speedOf(0.6)))
+        assertFalse(limits.isAtEdge(speedOf(5.9)))
     }
 
     @Test
     fun `minimum is the device info minimum`() {
-        assertEquals(Speed(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown)?.minimumSpeed)
+        assertEquals(speedOf(1.0), limitsOf(deviceInfoWithMinimum(10), handrailDown)?.minimumSpeed)
     }
 
     @Test
     fun `minimum is never below half a kmh`() {
-        assertEquals(Speed(0.5), limitsOf(deviceInfoWithMinimum(3), handrailDown)?.minimumSpeed)
+        assertEquals(speedOf(0.5), limitsOf(deviceInfoWithMinimum(3), handrailDown)?.minimumSpeed)
     }
 
     @Test
     fun `maximum is the top walking speed with the handrail down`() {
-        assertEquals(Speed(6.0), limitsOf(deviceInfo, handrailDown)?.maximumSpeed)
+        assertEquals(speedOf(6.0), limitsOf(deviceInfo, handrailDown)?.maximumSpeed)
     }
 
     @Test
     fun `maximum is the maximum speed with the handrail up`() {
-        assertEquals(Speed(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01"))?.maximumSpeed)
+        assertEquals(speedOf(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01"))?.maximumSpeed)
     }
 
     @Test

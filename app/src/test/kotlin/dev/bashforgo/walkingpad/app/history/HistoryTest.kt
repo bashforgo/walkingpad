@@ -10,15 +10,16 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.poll
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.rawValueOf
 import dev.bashforgo.walkingpad.lib.testing.readyIdleFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf
 import java.time.ZoneOffset
@@ -77,7 +78,7 @@ class HistoryTest {
 
     @Test
     fun `writes a snapshot on a speed change`() {
-        startedWalk().status(running(61.seconds).copy(speed = Speed(5.0)))
+        startedWalk().status(running(61.seconds).copy(speed = speedOf(5.0)))
 
         assertEquals(Speed(5.0), snapshotsOfOnlyWorkout().last().speed)
     }
@@ -181,7 +182,7 @@ class HistoryTest {
 
         val shouldWrite = shouldWriteSnapshot(
             snapshot,
-            running(snapshot.duration).copy(speed = snapshot.speed),
+            running(snapshot.duration).copy(speed = snapshot.speed.toTreadmillSpeed()),
             snapshot.workoutId,
             snapshot.at - 1.minutes,
         )
@@ -193,7 +194,7 @@ class HistoryTest {
     private fun startedWalk(): Replay = Replay()
         .status(idle)
         .countdown(idle)
-        .status(running(Duration.ZERO).copy(speed = Speed(0.0)))
+        .status(running(Duration.ZERO).copy(speed = speedOf(0.0)))
         .walk(to = 1.seconds)
         .poll(recordId)
         .walk(to = 60.seconds)
@@ -203,14 +204,14 @@ class HistoryTest {
 
     /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
     private fun running(duration: Duration): Status = walking.copy(
-        speed = Speed(3.6),
+        speed = speedOf(3.6),
         duration = duration,
-        distance = Distance(duration.inWholeSeconds.toUInt()),
+        distance = TreadmillDistance(duration.inWholeSeconds.toUInt()),
         numberOfSteps = (2 * duration.inWholeSeconds).toUInt(),
     )
 
     private fun stopped(duration: Duration): Status =
-        running(duration).copy(beltState = BeltState.READY, speed = Speed(0.0))
+        running(duration).copy(beltState = BeltState.READY, speed = speedOf(0.0))
 
     /** Every change through TreadmillState and into the history, as Treadmill does. */
     private inner class Replay(
@@ -225,7 +226,7 @@ class HistoryTest {
         }
 
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
-            replay.status(counters.copy(beltState = beltState, speed = Speed(0.0)))
+            replay.status(counters.copy(beltState = beltState, speed = speedOf(0.0)))
         }
 
         /** A status a second up to [to]. */

@@ -3,9 +3,9 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.model.Mode
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFailsWith
@@ -13,22 +13,12 @@ import kotlin.test.assertFailsWith
 class ControlFrameTest {
     @Test
     fun `speedRequest carries tenths of a kmh`() {
-        assertContentEquals(bytes("F7 A2 01 1E C1 FD"), speedRequest(Speed(3.0)).frame)
-    }
-
-    @Test
-    fun `speedRequest rounds to tenths`() {
-        assertContentEquals(speedRequest(Speed(3.0)).frame, speedRequest(Speed(2.96)).frame)
-    }
-
-    @Test
-    fun `speedRequest rejects a negative speed`() {
-        assertFailsWith<IllegalArgumentException> { speedRequest(Speed(-0.1)) }
+        assertContentEquals(bytes("F7 A2 01 1E C1 FD"), speedRequest(speedOf(3.0)).frame)
     }
 
     @Test
     fun `speedRequest rejects a speed over one byte`() {
-        assertFailsWith<IllegalArgumentException> { speedRequest(Speed(25.6)) }
+        assertFailsWith<IllegalArgumentException> { speedRequest(speedOf(25.6)) }
     }
 
     @Test

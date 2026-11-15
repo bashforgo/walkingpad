@@ -24,7 +24,7 @@ public data class Status(
     val hasWorkout: Boolean
         get() {
             val hasDuration = duration > Duration.ZERO
-            val hasDistance = distance.meters > 0u
+            val hasDistance = distance.tensOfMeters > 0u
             val hasSteps = numberOfSteps > 0u
             return hasDuration || hasDistance || hasSteps
         }
@@ -39,7 +39,7 @@ public data class Status(
     val isBeltMoving: Boolean
         get() = when (beltState) {
             BeltState.RUNNING -> true
-            BeltState.PAUSED, BeltState.STOPPED -> speed.tenths > 0
+            BeltState.PAUSED, BeltState.STOPPED -> speed.tenths > 0u
             else -> false
         }
 

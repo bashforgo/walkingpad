@@ -1,14 +1,17 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -18,10 +21,10 @@ import kotlin.time.Duration.Companion.minutes
 class MainServiceTest {
     private val idle = Status(
         beltState = BeltState.READY,
-        speed = Speed(0.0),
+        speed = speedOf(0.0),
         mode = Mode.MANUAL,
         duration = Duration.ZERO,
-        distance = Distance(0u),
+        distance = TreadmillDistance(0u),
         numberOfSteps = 0u,
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
@@ -29,7 +32,7 @@ class MainServiceTest {
     private val linkDown = LinkState.Down(IllegalStateException())
     private val paused = idle.copy(
         duration = 45.minutes,
-        distance = Distance(2320u),
+        distance = TreadmillDistance(232u),
         numberOfSteps = 3534u,
     )
 

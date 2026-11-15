@@ -9,7 +9,7 @@ import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters
 import dev.bashforgo.walkingpad.lib.legacy.legacyParameters
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Mode
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.properties
@@ -56,7 +56,7 @@ suspend fun <T> Treadmill.setSetting(property: WritableProperty<T>, value: T): R
     }
     if (reply == Reply.Received(value)) {
         mutableSettings.update { settings -> settings?.with(property, value) }
-        if (value is Speed) readSpeedSettingLimits()
+        if (value is TreadmillSpeed) readSpeedSettingLimits()
     } else {
         readSettings()
     }

@@ -21,10 +21,10 @@ import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -60,7 +60,7 @@ data class SettingsUiState(
     val maxSpeed: SpeedSetting = SpeedSetting(),
     val sensitivity: Sensitivity? = null,
     val isChildLockOn: Boolean? = null,
-    val unitSystem: UnitSystem? = null,
+    val unitSystem: TreadmillUnitSystem? = null,
     val isWriting: Boolean = false,
 ) {
     /** Whether the settings can be written: they wait for the device info. */
@@ -82,12 +82,12 @@ data class SettingsUiState(
     /** Whether the child lock can be written: not while the belt runs. */
     val canSetChildLock: Boolean get() = canWrite && status?.canSetChildLock ?: true
 
-    /** Whether the sync prompt shows: only while live, as a request needs the link. */
+    /** Whether the device info prompt shows: only while live, as a request needs the link. */
     val isDeviceInfoPromptShown: Boolean get() = isLive && isDeviceInfoNeeded
 }
 
 /** A speed setting and the speeds it can be set to, each null until read. */
-data class SpeedSetting(val speed: Speed? = null, val limits: Limits? = null)
+data class SpeedSetting(val speed: TreadmillSpeed? = null, val limits: Limits? = null)
 
 class SettingsViewModel : ViewModel() {
     private val isDeviceInfoNeeded = MutableStateFlow(false)

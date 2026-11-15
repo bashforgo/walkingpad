@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.powerOff
 import dev.bashforgo.walkingpad.lib.powerOn
@@ -36,7 +36,7 @@ suspend fun Treadmill.setMode(mode: Mode): Reply<Status> =
     requestStatus("Set mode to $mode") { connection -> connection.setMode(mode) }
 
 /** Sends [speed], kept within [limits], and keeps it as [TreadmillState.requestedSpeed]. */
-suspend fun Treadmill.setSpeed(speed: Speed, limits: Limits): Reply<Unit> {
+suspend fun Treadmill.setSpeed(speed: TreadmillSpeed, limits: Limits): Reply<Unit> {
     fold(TreadmillInput.SpeedRequested(speed))
     return request("Set speed to $speed") { connection -> connection.setSpeed(speed, limits) }
 }

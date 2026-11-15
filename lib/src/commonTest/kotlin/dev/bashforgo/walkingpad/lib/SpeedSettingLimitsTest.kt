@@ -4,11 +4,11 @@ package dev.bashforgo.walkingpad.lib
 
 import dev.bashforgo.walkingpad.lib.frames.parseDeviceInfo
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.value
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,9 +23,9 @@ class SpeedSettingLimitsTest {
     fun `follow the treadmill's speed settings`() {
         assertEquals(
             SpeedSettingLimits(
-                maxSpeed = Limits(Speed(6.0), Speed(12.0)),
-                maxWalkingSpeed = Limits(Speed(4.0), Speed(6.0)),
-                startupSpeed = Limits(Speed(0.5), Speed(6.0)),
+                maxSpeed = Limits(speedOf(6.0), speedOf(12.0)),
+                maxWalkingSpeed = Limits(speedOf(4.0), speedOf(6.0)),
+                startupSpeed = Limits(speedOf(0.5), speedOf(6.0)),
             ),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "3C")),
         )
@@ -35,9 +35,9 @@ class SpeedSettingLimitsTest {
     fun `link the max speeds`() {
         assertEquals(
             SpeedSettingLimits(
-                maxSpeed = Limits(Speed(4.5), Speed(12.0)),
-                maxWalkingSpeed = Limits(Speed(4.0), Speed(5.0)),
-                startupSpeed = Limits(Speed(0.5), Speed(4.5)),
+                maxSpeed = Limits(speedOf(4.5), speedOf(12.0)),
+                maxWalkingSpeed = Limits(speedOf(4.0), speedOf(5.0)),
+                startupSpeed = Limits(speedOf(0.5), speedOf(4.5)),
             ),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "32", maxWalking = "2D")),
         )
@@ -46,7 +46,7 @@ class SpeedSettingLimitsTest {
     @Test
     fun `the top walking speed starts at the treadmill's floor below it`() {
         assertEquals(
-            Limits(Speed(2.0), Speed(6.0)),
+            Limits(speedOf(2.0), speedOf(6.0)),
             speedSettingLimitsOf(
                 deviceInfo,
                 speedSettings(max = "78", maxWalking = "3C", startup = "0A"),
@@ -57,7 +57,7 @@ class SpeedSettingLimitsTest {
     @Test
     fun `max speed starts at the startup speed without a max walking speed`() {
         assertEquals(
-            Limits(Speed(4.0), Speed(12.0)),
+            Limits(speedOf(4.0), speedOf(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
                 ?.maxSpeed,
         )
@@ -66,7 +66,7 @@ class SpeedSettingLimitsTest {
     @Test
     fun `startup speed goes up to the max speed without a max walking speed`() {
         assertEquals(
-            Limits(Speed(0.5), Speed(12.0)),
+            Limits(speedOf(0.5), speedOf(12.0)),
             speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
                 ?.startupSpeed,
         )

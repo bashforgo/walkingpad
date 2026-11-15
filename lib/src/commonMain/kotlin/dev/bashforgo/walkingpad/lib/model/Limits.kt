@@ -8,12 +8,10 @@ package dev.bashforgo.walkingpad.lib.model
 @ConsistentCopyVisibility
 public data class Limits internal constructor(val minimumSpeed: Speed, val maximumSpeed: Speed) {
     /** Whether [speed] is within these limits, both included. */
-    public operator fun contains(speed: Speed): Boolean =
-        speed.kmh in minimumSpeed.kmh..maximumSpeed.kmh
+    public operator fun contains(speed: Speed): Boolean = speed in minimumSpeed..maximumSpeed
 
     /** [speed], raised or lowered to the nearest end if it's outside these limits. */
-    public fun coerce(speed: Speed): Speed =
-        Speed(speed.kmh.coerceIn(minimumSpeed.kmh, maximumSpeed.kmh))
+    public fun coerce(speed: Speed): Speed = speed.coerceIn(minimumSpeed, maximumSpeed)
 
     /** Whether [speed] is at one end of these limits. */
     public fun isAtEdge(speed: Speed): Boolean = speed == minimumSpeed || speed == maximumSpeed

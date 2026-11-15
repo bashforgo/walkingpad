@@ -5,6 +5,7 @@ package dev.bashforgo.walkingpad.lib.model
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusOf
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -15,7 +16,7 @@ import kotlin.time.Duration.Companion.seconds
 class StatusTest {
     private val zero = Status(
         beltState = BeltState.READY,
-        speed = Speed(0.0),
+        speed = speedOf(0.0),
         mode = Mode.MANUAL,
         duration = Duration.ZERO,
         distance = Distance(0u),
@@ -32,7 +33,7 @@ class StatusTest {
     @Test
     fun `any counter above 0 is a workout`() {
         assertTrue(zero.copy(duration = 1.seconds).hasWorkout)
-        assertTrue(zero.copy(distance = Distance(10u)).hasWorkout)
+        assertTrue(zero.copy(distance = Distance(1u)).hasWorkout)
         assertTrue(zero.copy(numberOfSteps = 1u).hasWorkout)
     }
 
@@ -55,7 +56,7 @@ class StatusTest {
     fun `belt moves while it runs and in a ramp-down's last step`() {
         assertTrue(zero.copy(beltState = BeltState.RUNNING).isBeltMoving)
         assertTrue(statusOf(rampDownStoppedFrame).isBeltMoving)
-        assertTrue(zero.copy(beltState = BeltState.PAUSED, speed = Speed(0.8)).isBeltMoving)
+        assertTrue(zero.copy(beltState = BeltState.PAUSED, speed = speedOf(0.8)).isBeltMoving)
     }
 
     @Test

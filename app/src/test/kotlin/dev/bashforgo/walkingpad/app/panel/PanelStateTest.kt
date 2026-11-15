@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.panel
 
 import androidx.datastore.core.CorruptionException
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlin.test.Test

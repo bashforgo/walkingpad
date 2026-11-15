@@ -7,8 +7,9 @@ import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.linkChanged
 import dev.bashforgo.walkingpad.app.treadmill.received
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.cumulativeRecordFrames
@@ -86,7 +87,7 @@ class RecordWriterTest {
 
         val workout = onlyWorkout()
         assertEquals(lastRecord.duration, workout.duration)
-        assertEquals(lastRecord.distance, workout.distance)
+        assertEquals(Distance.fromTreadmillDistance(lastRecord.distance), workout.distance)
         assertEquals(lastRecord.startedAt + lastRecord.duration, workout.lastCountedAt)
     }
 
@@ -294,11 +295,11 @@ class RecordWriterTest {
             workoutId = workoutId,
             at = startedAt + firstSnapshotDuration,
             beltState = running.beltState,
-            speed = running.speed,
+            speed = Speed.fromTreadmillSpeed(running.speed),
             mode = running.mode,
             errorCode = running.errorCode,
             duration = firstSnapshotDuration,
-            distance = running.distance,
+            distance = Distance.fromTreadmillDistance(running.distance),
             numberOfSteps = running.numberOfSteps,
             voltage = null,
             electricCurrent = null,

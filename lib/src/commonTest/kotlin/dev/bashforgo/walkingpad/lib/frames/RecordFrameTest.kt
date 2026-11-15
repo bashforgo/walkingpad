@@ -43,7 +43,7 @@ class RecordFrameTest {
                 WorkoutRecord(
                     startedAt = Instant.parse("2026-11-01T20:59:42Z"),
                     duration = 69.seconds,
-                    distance = Distance(60u),
+                    distance = Distance(6u),
                     numberOfSteps = 82u,
                     energy = Energy(3.81),
                 ),

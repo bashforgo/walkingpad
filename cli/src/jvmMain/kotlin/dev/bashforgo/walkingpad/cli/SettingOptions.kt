@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.split
 import com.github.ajalt.clikt.parameters.types.choice
 import com.github.ajalt.clikt.parameters.types.double
+import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -40,7 +41,7 @@ internal fun SuspendingCliktCommand.childLock() = onOff()
 internal fun SuspendingCliktCommand.noLoadStop() = onOff()
 
 private fun SuspendingCliktCommand.speed(help: String) =
-    option(help = help).double().convert { kmh -> Speed(kmh) }
+    option(help = help).double().restrictTo(min = 0.0).convert { kmh -> Speed.fromKmh(kmh) }
 
 private fun SuspendingCliktCommand.onOff() =
     option(help = "on or off").choice("on" to true, "off" to false, ignoreCase = true)

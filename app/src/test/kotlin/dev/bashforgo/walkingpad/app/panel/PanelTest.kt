@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.app.panel
 
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.rawValueOf

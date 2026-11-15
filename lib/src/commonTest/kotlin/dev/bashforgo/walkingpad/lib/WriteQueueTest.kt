@@ -12,6 +12,7 @@ import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +35,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 
-private val speedRequest = speedRequest(Speed(2.0))
+private val speedRequest = speedRequest(speedOf(2.0))
 private val modeRequest = modeRequest(Mode.MANUAL)
 private val unitSystemWriteRequest = propertyWriteRequest(Property.UNIT_SYSTEM, 0u)
 private val modeReadRequest = propertiesRequest(setOf(Property.MODE))
@@ -119,7 +120,7 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
-            repeat(3) { index -> connection.enqueue(speedRequest(Speed(2.0 + index))) }
+            repeat(3) { index -> connection.enqueue(speedRequest(speedOf(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 200L, 400L), writtenAt)
@@ -130,7 +131,7 @@ class WriteQueueTest {
         val walkingPad = WalkingPad(fakePeripheral(), 500.milliseconds)
 
         walkingPad.withConnection { connection ->
-            repeat(3) { index -> connection.enqueue(speedRequest(Speed(2.0 + index))) }
+            repeat(3) { index -> connection.enqueue(speedRequest(speedOf(2.0 + index))) }
         }
 
         assertEquals(listOf(0L, 500L, 1000L), writtenAt)
@@ -343,7 +344,7 @@ class WriteQueueTest {
     fun `sends each of many requests from many threads once`() = runTest {
         val peripheral = fakePeripheral()
         val walkingPad = WalkingPad(peripheral, 1.milliseconds)
-        val requests = (0 until 100).map { tenths -> speedRequest(Speed(tenths / 10.0)) }
+        val requests = (0 until 100).map { tenths -> speedRequest(Speed(tenths.toUInt())) }
 
         walkingPad.withConnection { connection ->
             withContext(Dispatchers.Default) {

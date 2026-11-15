@@ -1,13 +1,13 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -26,7 +26,7 @@ data class TreadmillState(
     val status: Status? = null,
     val propertyValues: PropertyValues? = null,
     val phase: Phase? = null,
-    val requestedSpeed: Speed? = null,
+    val requestedSpeed: TreadmillSpeed? = null,
     val countdown1Since: Instant? = null,
     val isStale: Boolean = true,
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
@@ -34,7 +34,9 @@ data class TreadmillState(
 ) {
     /** The units the panel shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
-        get() = propertyValues?.get(Property.UNIT_SYSTEM) ?: UnitSystem.METRIC
+        get() = propertyValues?.get(Property.UNIT_SYSTEM)
+            ?.let(UnitSystem::fromTreadmillUnitSystem)
+            ?: UnitSystem.METRIC
 
     /** The state next after [input]. */
     fun next(input: TreadmillInput): TreadmillState = when (input) {

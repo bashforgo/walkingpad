@@ -7,7 +7,6 @@ import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
@@ -18,6 +17,7 @@ import dev.bashforgo.walkingpad.lib.testing.childLockWakeFrame
 import dev.bashforgo.walkingpad.lib.testing.cooldownFrame
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -42,10 +42,10 @@ class StatusFrameTest {
         assertEquals(
             Status(
                 beltState = BeltState.RUNNING,
-                speed = Speed(4.0),
+                speed = speedOf(4.0),
                 mode = Mode.MANUAL,
                 duration = 1900.seconds,
-                distance = Distance(2100u),
+                distance = Distance(210u),
                 numberOfSteps = 2864u,
                 errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
@@ -84,10 +84,10 @@ class StatusFrameTest {
         assertEquals(
             Status(
                 beltState = BeltState.COUNTDOWN_1,
-                speed = Speed(0.0),
+                speed = speedOf(0.0),
                 mode = Mode.MANUAL,
                 duration = 7205.seconds,
-                distance = Distance(7370u),
+                distance = Distance(737u),
                 numberOfSteps = 10239u,
                 errorCode = ErrorCode.NONE,
                 remoteKey = RemoteKey.NONE,
@@ -101,7 +101,7 @@ class StatusFrameTest {
         val status = parseStatus(rampDownStoppedFrame)
 
         assertEquals(BeltState.STOPPED, status?.beltState)
-        assertEquals(Speed(0.8), status?.speed)
+        assertEquals(speedOf(0.8), status?.speed)
     }
 
     @Test

@@ -25,7 +25,7 @@ public fun Connection.workoutRecords(): Flow<WorkoutRecord> = flow {
         is Reply.Received -> reply.value
         else -> error("Records sync stopped: $reply")
     }
-    check(status.speed.kmh == 0.0) { "Records can't be read while the belt moves: $status" }
+    check(status.speed.tenths == 0u) { "Records can't be read while the belt moves: $status" }
     syncRecords(this@workoutRecords, firstRecordRequest, previous = null)
 }
 

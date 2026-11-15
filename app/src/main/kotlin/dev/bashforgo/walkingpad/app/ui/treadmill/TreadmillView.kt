@@ -2,11 +2,11 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutClock
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /** What the treadmill shows. */
 sealed interface TreadmillView {
@@ -33,7 +33,7 @@ sealed interface TreadmillView {
         val calories: Energy?,
         val startStopButtonState: StartStopButtonState,
         val canChangeSpeed: Boolean,
-        val selectedSpeed: Speed?,
+        val selectedSpeed: TreadmillSpeed?,
         val unitSystem: UnitSystem,
         val workoutClock: WorkoutClock?,
     ) : TreadmillView

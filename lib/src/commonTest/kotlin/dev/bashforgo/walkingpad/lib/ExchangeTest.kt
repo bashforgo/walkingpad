@@ -5,11 +5,11 @@ package dev.bashforgo.walkingpad.lib
 import dev.bashforgo.walkingpad.lib.frames.parseStatus
 import dev.bashforgo.walkingpad.lib.frames.speedRequest
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.legacyParametersFrame
 import dev.bashforgo.walkingpad.lib.testing.readyAutoFrame
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,8 +53,8 @@ class ExchangeTest {
         }
 
         val status = walkingPad.withConnection { connection ->
-            launch { connection.enqueue(speedRequest(Speed(2.0))) }
-            launch { connection.enqueue(speedRequest(Speed(3.0))) }
+            launch { connection.enqueue(speedRequest(speedOf(2.0))) }
+            launch { connection.enqueue(speedRequest(speedOf(3.0))) }
             connection.exchange(statusRequest, ::parseStatus, timeout = 100.milliseconds)
         }
 
@@ -76,7 +76,7 @@ class ExchangeTest {
         }
 
         val status = walkingPad.withConnection { connection ->
-            launch { connection.enqueue(speedRequest(Speed(2.0))) }
+            launch { connection.enqueue(speedRequest(speedOf(2.0))) }
             connection.exchange(statusRequest, ::parseStatus)
         }
 
@@ -99,7 +99,7 @@ class ExchangeTest {
 
         val status = walkingPad.withConnection { connection ->
             val speedReply = async(start = CoroutineStart.UNDISPATCHED) {
-                connection.exchange(speedRequest(Speed(2.0)), ::parseStatus, 100.milliseconds)
+                connection.exchange(speedRequest(speedOf(2.0)), ::parseStatus, 100.milliseconds)
             }
             launch(start = CoroutineStart.UNDISPATCHED) {
                 connection.exchange(statusRequest, ::parseStatus, 100.milliseconds)

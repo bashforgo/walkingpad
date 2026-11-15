@@ -43,8 +43,8 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -146,7 +146,7 @@ private fun binStartText(
     return when (measure) {
         Measure.Distance -> NumberFormat.getInstance(locale)
             .apply { maximumFractionDigits = 1 }
-            .format(Distance(start.toUInt()).valueIn(unitSystem))
+            .format(unitSystem.distanceValueOf(Distance(start.toUInt())))
 
         Measure.Duration -> start.seconds.toComponents { hours, minutes, _, _ ->
             resources.getString(R.string.summary_workout_length_bin, hours, minutes)

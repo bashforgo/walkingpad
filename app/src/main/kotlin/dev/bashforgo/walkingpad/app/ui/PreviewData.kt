@@ -13,9 +13,12 @@ import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
 import dev.bashforgo.walkingpad.app.ui.statistics.SummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Handrail
@@ -23,12 +26,12 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -42,14 +45,17 @@ import kotlin.uuid.Uuid
 
 internal val previewStatus = Status(
     beltState = BeltState.RUNNING,
-    speed = Speed(3.5),
+    speed = speedOf(3.5),
     mode = Mode.MANUAL,
     duration = 23.minutes,
-    distance = Distance(1340u),
+    distance = TreadmillDistance(134u),
     numberOfSteps = 2051u,
     errorCode = ErrorCode.NONE,
     remoteKey = RemoteKey.NONE,
 )
+
+/** [previewStatus]'s speed, as the app shows it. */
+internal val previewSpeed = Speed.fromTreadmillSpeed(previewStatus.speed)
 
 internal val previewNormal = TreadmillView.Normal(
     previewStatus,
@@ -68,12 +74,12 @@ internal val previewSettings = SettingsUiState(
     phase = Phase.Ready,
     handrail = Handrail.DOWN,
     panel = setOf(PanelReadout.DURATION, PanelReadout.DISTANCE, PanelReadout.SPEED),
-    startupSpeed = SpeedSetting(Speed(4.0), limitsOf(Speed(0.5), Speed(6.0))),
-    maxWalkingSpeed = SpeedSetting(Speed(6.0), limitsOf(Speed(4.0), Speed(6.0))),
-    maxSpeed = SpeedSetting(Speed(12.0), limitsOf(Speed(4.0), Speed(12.0))),
+    startupSpeed = SpeedSetting(speedOf(4.0), limitsOf(speedOf(0.5), speedOf(6.0))),
+    maxWalkingSpeed = SpeedSetting(speedOf(6.0), limitsOf(speedOf(4.0), speedOf(6.0))),
+    maxSpeed = SpeedSetting(speedOf(12.0), limitsOf(speedOf(4.0), speedOf(12.0))),
     sensitivity = Sensitivity.MEDIUM,
     isChildLockOn = false,
-    unitSystem = UnitSystem.METRIC,
+    unitSystem = TreadmillUnitSystem.METRIC,
 )
 
 internal val previewAdvancedSettings = AdvancedSettingsUiState(

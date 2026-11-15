@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Instant
 
@@ -19,5 +19,5 @@ sealed interface TreadmillInput {
     data object LinkChanged : TreadmillInput
 
     /** The app sent [speed]. */
-    data class SpeedRequested(val speed: Speed) : TreadmillInput
+    data class SpeedRequested(val speed: TreadmillSpeed) : TreadmillInput
 }

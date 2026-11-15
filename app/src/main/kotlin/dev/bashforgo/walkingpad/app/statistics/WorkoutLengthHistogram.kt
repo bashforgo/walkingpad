@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * Workouts by their amount of [measure]: in [rangeBins] of the measure's round width from 0, then

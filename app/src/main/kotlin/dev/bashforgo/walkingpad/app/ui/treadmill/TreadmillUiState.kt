@@ -5,7 +5,7 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.Limits
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /** What the treadmill is doing, as the main screen shows it, and whether that's current. */
 sealed interface TreadmillUiState {
@@ -27,7 +27,7 @@ sealed interface TreadmillUiState {
         fun fromTreadmillState(
             treadmillState: TreadmillState,
             limits: Limits?,
-            selectedSpeed: Speed?,
+            selectedSpeed: TreadmillSpeed?,
         ): TreadmillUiState {
             val status = treadmillState.status
             val phase = treadmillState.phase

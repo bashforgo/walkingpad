@@ -27,7 +27,7 @@ import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlinx.coroutines.launch
 
 /** The statistics, a tab each, their settings opened by [onOpenSettings], closed by [onClose]. */

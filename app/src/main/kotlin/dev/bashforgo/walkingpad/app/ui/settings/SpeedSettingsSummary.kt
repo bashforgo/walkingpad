@@ -16,7 +16,8 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /** Each of [entries]' short label over its [value], side by side. */
 @Composable
@@ -52,7 +53,8 @@ private fun SpeedSettingsSummaryPreview() = Theme {
             ) {},
         )
         SpeedSettingsSummary(entries) { entry ->
-            RollingSpeedText(entry.speedSetting.speed, UnitSystem.METRIC)
+            val speed = entry.speedSetting.speed?.let(Speed::fromTreadmillSpeed)
+            RollingSpeedText(speed, UnitSystem.METRIC)
         }
     }
 }

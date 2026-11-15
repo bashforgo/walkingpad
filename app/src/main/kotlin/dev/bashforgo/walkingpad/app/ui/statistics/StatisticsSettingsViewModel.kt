@@ -7,9 +7,10 @@ import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
-import kotlin.math.roundToInt
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.UnitSystem
+import dev.bashforgo.walkingpad.app.units.tenthsOf
+import dev.bashforgo.walkingpad.app.units.valueOfTenths
 import kotlin.math.roundToLong
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +43,7 @@ data class StatisticsSettingsUiState(
             numberOfFractionDigits = 0,
         )
 
-    private fun distanceIn(meters: UInt): Double = Distance(meters).valueIn(unitSystem)
+    private fun distanceIn(meters: UInt): Double = unitSystem.distanceValueOf(Distance(meters))
 }
 
 class StatisticsSettingsViewModel : ViewModel() {
@@ -66,8 +67,10 @@ class StatisticsSettingsViewModel : ViewModel() {
     /** Sets the hourly distance ceiling to [value] of the shown unit, to a tenth; else nothing. */
     fun setDistanceHourlyCeiling(value: Double) {
         val unitSystem = uiState.value?.unitSystem ?: return
-        val meters = Distance.ofTenths((value * TENTHS_PER_UNIT).roundToInt(), unitSystem).meters
-        viewModelScope.launch { StatisticsSettings.setDistanceHourlyCeiling(meters.toLong()) }
+        val distance = unitSystem.distanceOf(valueOfTenths(tenthsOf(value)))
+        viewModelScope.launch {
+            StatisticsSettings.setDistanceHourlyCeiling(distance.meters.toLong())
+        }
     }
 
     fun resetDistanceHourlyCeilingToDefault() {
@@ -83,8 +86,6 @@ class StatisticsSettingsViewModel : ViewModel() {
         viewModelScope.launch { StatisticsSettings.setStepsHourlyCeiling(null) }
     }
 }
-
-private const val TENTHS_PER_UNIT = 10
 
 /**
  * The most an hourly distance ceiling takes: 30 km, past any hour on foot, so the workout length

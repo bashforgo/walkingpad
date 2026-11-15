@@ -11,8 +11,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.startup.Initializer
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -59,6 +59,7 @@ private const val FILE_NAME = "panel.json"
 internal fun polledUnitSystems(treadmillStates: Flow<TreadmillState>): Flow<UnitSystem> =
     treadmillStates
         .mapNotNull { treadmillState -> treadmillState.propertyValues?.get(Property.UNIT_SYSTEM) }
+        .map(UnitSystem::fromTreadmillUnitSystem)
         .distinctUntilChanged()
 
 /** Starts [Panel] at process start, through `androidx.startup` (see the manifest). */

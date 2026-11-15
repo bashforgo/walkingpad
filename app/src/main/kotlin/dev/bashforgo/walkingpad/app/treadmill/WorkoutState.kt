@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Duration
@@ -163,7 +163,7 @@ data class Workout(
     /** This, counted on by [status] at [at]. */
     fun after(status: Status, at: Instant): Workout = copy(
         duration = status.duration,
-        distance = status.distance,
+        distance = Distance.fromTreadmillDistance(status.distance),
         numberOfSteps = status.numberOfSteps,
         lastCountedAt = if (status.duration > duration) at else lastCountedAt,
     )
@@ -202,7 +202,7 @@ data class Workout(
             startedAt = at - status.duration,
             recordId = null,
             duration = status.duration,
-            distance = status.distance,
+            distance = Distance.fromTreadmillDistance(status.distance),
             numberOfSteps = status.numberOfSteps,
             calories = null,
             lastCountedAt = at,

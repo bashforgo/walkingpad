@@ -26,7 +26,7 @@ import dev.bashforgo.walkingpad.app.ui.previewNormal
 import dev.bashforgo.walkingpad.app.ui.previewStatus
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /**
  * What the treadmill is doing: the workout and its controls, or the one action its state allows.
@@ -154,7 +154,7 @@ private fun WalkingPreview() = TreadmillContentPreview(
 @PreviewLightDark
 @Composable
 private fun ReadyPreview() {
-    val ready = previewStatus.copy(beltState = BeltState.READY, speed = Speed(0.0))
+    val ready = previewStatus.copy(beltState = BeltState.READY, speed = TreadmillSpeed(0u))
     TreadmillContentPreview(
         TreadmillUiState.Live(
             previewNormal.copy(

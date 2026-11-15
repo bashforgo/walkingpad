@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
@@ -5,12 +7,13 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,10 +25,10 @@ import kotlin.time.Instant
 class TreadmillUiStateTest {
     private val walking = Status(
         beltState = BeltState.RUNNING,
-        speed = Speed(3.5),
+        speed = speedOf(3.5),
         mode = Mode.MANUAL,
         duration = 12.minutes,
-        distance = Distance(700u),
+        distance = TreadmillDistance(70u),
         numberOfSteps = 1100u,
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
@@ -88,7 +91,7 @@ class TreadmillUiStateTest {
 
     @Test
     fun `counts down on the start-stop button`() {
-        val countdown = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = Speed(0.0))
+        val countdown = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = speedOf(0.0))
         val startStopButtonState = normal(countdown).startStopButtonState
 
         assertEquals(
@@ -111,16 +114,16 @@ class TreadmillUiStateTest {
         val treadmillUiState = TreadmillUiState.fromTreadmillState(
             TreadmillState(walking, phase = Phase.Running, isStale = false),
             limits = null,
-            selectedSpeed = Speed(4.2),
+            selectedSpeed = speedOf(4.2),
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(Speed(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
+        assertEquals(speedOf(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
     }
 
     @Test
     fun `takes no press during the cooldown`() {
-        val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = Speed(0.0))
+        val countdown1 = walking.copy(beltState = BeltState.COUNTDOWN_1, speed = speedOf(0.0))
         val startStopButtonState = normal(countdown1, Phase.Cooldown).startStopButtonState
 
         assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
@@ -129,7 +132,7 @@ class TreadmillUiStateTest {
 
     @Test
     fun `takes no press with the safety pin out`() {
-        val pinOut = walking.copy(beltState = BeltState.SAFETY_PIN_OUT, speed = Speed(0.0))
+        val pinOut = walking.copy(beltState = BeltState.SAFETY_PIN_OUT, speed = speedOf(0.0))
         val startStopButtonState = normal(pinOut).startStopButtonState
 
         assertEquals(StartStopButtonState.SafetyPinOut, startStopButtonState)

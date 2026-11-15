@@ -3,6 +3,8 @@ package dev.bashforgo.walkingpad.lib
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
 import com.lemonappdev.konsist.api.architecture.Layer
+import com.lemonappdev.konsist.api.ext.list.withName
+import com.lemonappdev.konsist.api.verify.assertFalse
 import kotlin.test.Test
 
 class ArchitectureTest {
@@ -35,5 +37,14 @@ class ArchitectureTest {
             extensions.dependsOnNothing()
             utilities.dependsOnNothing()
         }
+    }
+
+    /** They hold what the treadmill sends and takes: any other unit is the host's to convert to. */
+    @Test
+    fun `speeds and distances know no unit system`() {
+        Konsist.scopeFromProduction(moduleName = ":lib")
+            .files
+            .withName("Speed", "Distance")
+            .assertFalse { file -> "UnitSystem" in file.text }
     }
 }

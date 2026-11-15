@@ -4,12 +4,12 @@
 -- are off by default on every connection: each driver turns them on.
 
 import dev.bashforgo.walkingpad.app.history.WorkoutSource;
+import dev.bashforgo.walkingpad.app.units.Distance;
+import dev.bashforgo.walkingpad.app.units.Speed;
 import dev.bashforgo.walkingpad.lib.model.BeltState;
-import dev.bashforgo.walkingpad.lib.model.Distance;
 import dev.bashforgo.walkingpad.lib.model.Energy;
 import dev.bashforgo.walkingpad.lib.model.ErrorCode;
 import dev.bashforgo.walkingpad.lib.model.Mode;
-import dev.bashforgo.walkingpad.lib.model.Speed;
 import java.time.ZoneOffset;
 import kotlin.time.Duration;
 import kotlin.time.Instant;

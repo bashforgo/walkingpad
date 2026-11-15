@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /** Floats [content] centered above the layout it's emitted in, as [Popup] does. */
 @Composable
@@ -47,7 +47,7 @@ private fun PopupAbovePreview() = Theme {
             onLongPress = {},
         )
         PopupAbove(Modifier.padding(bottom = 8.dp)) {
-            RollingSpeedText(previewStatus.speed, UnitSystem.METRIC)
+            RollingSpeedText(previewSpeed, UnitSystem.METRIC)
         }
     }
 }

@@ -18,6 +18,7 @@ import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.raisedMaxWalkingSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.startupTypeFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.value
@@ -36,10 +37,10 @@ class SetPropertyTest {
         val peripheral = echoingPeripheral(maxSpeedFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_SPEED, Speed(12.0))
+            unchecked.setProperty(Property.MAX_SPEED, speedOf(12.0))
         }
 
-        assertEquals(Reply.Received(Speed(12.0)), readBack)
+        assertEquals(Reply.Received(speedOf(12.0)), readBack)
         assertEquals(listOf(value("F7 B3 02 18 78 45 FD")), peripheral.writtenFrames)
     }
 
@@ -48,10 +49,10 @@ class SetPropertyTest {
         val peripheral = echoingPeripheral(raisedMaxWalkingSpeedFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_WALKING_SPEED, Speed(1.6))
+            unchecked.setProperty(Property.MAX_WALKING_SPEED, speedOf(1.6))
         }
 
-        assertEquals(Reply.Received(Speed(2.0)), readBack)
+        assertEquals(Reply.Received(speedOf(2.0)), readBack)
     }
 
     @Test
@@ -108,10 +109,10 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_SPEED, Speed(12.0))
+            unchecked.setProperty(Property.MAX_SPEED, speedOf(12.0))
         }
 
-        assertEquals(Reply.Received(Speed(12.0)), readBack)
+        assertEquals(Reply.Received(speedOf(12.0)), readBack)
         assertEquals(
             listOf(value("F7 B3 02 18 78 45 FD"), value("F7 B1 01 18 CA FD")),
             peripheral.writtenFrames,
@@ -123,7 +124,7 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { unchecked.setProperty(Property.MAX_SPEED, Speed(25.6)) }
+            peripheral.withConnection { unchecked.setProperty(Property.MAX_SPEED, speedOf(25.6)) }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
@@ -133,10 +134,11 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
-            setProperty(Property.MAX_SPEED, Speed(12.0), speedSettingLimits(maxSpeed = Speed(12.0)))
+            val maxSpeed = speedOf(12.0)
+            setProperty(Property.MAX_SPEED, maxSpeed, speedSettingLimits(maxSpeed))
         }
 
-        assertEquals(Reply.Received(Speed(12.0)), readBack)
+        assertEquals(Reply.Received(speedOf(12.0)), readBack)
     }
 
     @Test
@@ -145,7 +147,7 @@ class SetPropertyTest {
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection {
-                setProperty(Property.MAX_SPEED, Speed(12.0), speedSettingLimits(Speed(10.0)))
+                setProperty(Property.MAX_SPEED, speedOf(12.0), speedSettingLimits(speedOf(10.0)))
             }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
@@ -156,7 +158,7 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { setProperty(Property.MAX_SPEED, Speed(12.0)) }
+            peripheral.withConnection { setProperty(Property.MAX_SPEED, speedOf(12.0)) }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
@@ -217,7 +219,7 @@ class SetPropertyTest {
             }
         }
 
-    private fun speedSettingLimits(maxSpeed: Speed) = Limits(Speed(0.5), maxSpeed).let { limits ->
+    private fun speedSettingLimits(maxSpeed: Speed) = Limits(speedOf(0.5), maxSpeed).let { limits ->
         SpeedSettingLimits(maxSpeed = limits, maxWalkingSpeed = limits, startupSpeed = limits)
     }
 

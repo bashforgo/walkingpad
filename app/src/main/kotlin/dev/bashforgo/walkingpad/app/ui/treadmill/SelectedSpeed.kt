@@ -10,10 +10,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewStatus
+import dev.bashforgo.walkingpad.app.ui.previewSpeed
 import dev.bashforgo.walkingpad.app.ui.speedText
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * The speed just tapped or a long press is moving, floated above its button, in [unitSystem]'s
@@ -38,5 +38,5 @@ fun SelectedSpeed(speed: Speed, unitSystem: UnitSystem, modifier: Modifier = Mod
 @PreviewLightDark
 @Composable
 private fun SelectedSpeedPreview() = Theme {
-    SelectedSpeed(previewStatus.speed, UnitSystem.METRIC)
+    SelectedSpeed(previewSpeed, UnitSystem.METRIC)
 }

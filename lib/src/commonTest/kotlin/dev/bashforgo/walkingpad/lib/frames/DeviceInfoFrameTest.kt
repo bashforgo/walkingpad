@@ -3,11 +3,11 @@
 package dev.bashforgo.walkingpad.lib.frames
 
 import dev.bashforgo.walkingpad.lib.model.DeviceInfo
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -28,8 +28,8 @@ class DeviceInfoFrameTest {
         assertEquals(
             DeviceInfo(
                 model = "RI",
-                sportSpeed = Speed(12.0),
-                minimumSpeed = Speed(0.5),
+                sportSpeed = speedOf(12.0),
+                minimumSpeed = speedOf(0.5),
                 firmwareVersion = 9u,
                 protocolVersion = 30u,
             ),

@@ -3,8 +3,8 @@ package dev.bashforgo.walkingpad.app.statistics
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration

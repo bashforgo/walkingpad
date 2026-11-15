@@ -13,7 +13,6 @@ import dev.bashforgo.walkingpad.lib.frames.startStopRequest
 import dev.bashforgo.walkingpad.lib.frames.statusRequest
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
 import dev.bashforgo.walkingpad.lib.testing.countdownFrame
@@ -21,6 +20,7 @@ import dev.bashforgo.walkingpad.lib.testing.handrailDownFrame
 import dev.bashforgo.walkingpad.lib.testing.handrailUpFrame
 import dev.bashforgo.walkingpad.lib.testing.readyAutoFrame
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.standbyFrame
 import dev.bashforgo.walkingpad.lib.testing.startupTypeFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
@@ -248,9 +248,9 @@ class ControlTest {
     fun `setSpeed sends a speed within the limits`() = runTest {
         val peripheral = fakePeripheral(statusFrame)
 
-        peripheral.withConnection { setSpeed(Speed(5.0), Limits(Speed(0.5), Speed(6.0))) }
+        peripheral.withConnection { setSpeed(speedOf(5.0), Limits(speedOf(0.5), speedOf(6.0))) }
 
-        assertEquals(frames(speedRequest(Speed(5.0))), peripheral.writtenFrames)
+        assertEquals(frames(speedRequest(speedOf(5.0))), peripheral.writtenFrames)
     }
 
     @Test
@@ -258,7 +258,7 @@ class ControlTest {
         val peripheral = fakePeripheral(statusFrame)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { setSpeed(Speed(0.4), Limits(Speed(0.5), Speed(6.0))) }
+            peripheral.withConnection { setSpeed(speedOf(0.4), Limits(speedOf(0.5), speedOf(6.0))) }
         }
         assertEquals(frames(), peripheral.writtenFrames)
     }

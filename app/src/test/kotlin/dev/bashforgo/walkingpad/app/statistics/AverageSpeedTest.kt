@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.statistics
 
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

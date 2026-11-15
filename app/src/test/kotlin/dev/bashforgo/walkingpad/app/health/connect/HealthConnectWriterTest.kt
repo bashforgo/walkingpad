@@ -13,9 +13,9 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.testing.FakeHealthConnectClient
 import androidx.health.connect.client.time.TimeRangeFilter
 import dev.bashforgo.walkingpad.app.history.inMemoryQueries
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.Energy
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf
@@ -230,7 +230,7 @@ class HealthConnectWriterTest {
             mode = walking.mode,
             errorCode = walking.errorCode,
             duration = walking.duration,
-            distance = walking.distance,
+            distance = Distance.fromTreadmillDistance(walking.distance),
             numberOfSteps = walking.numberOfSteps,
             voltage = null,
             electricCurrent = null,

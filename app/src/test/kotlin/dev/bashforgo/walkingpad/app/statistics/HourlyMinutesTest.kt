@@ -1,11 +1,11 @@
 package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.inMemoryQueries
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
-import dev.bashforgo.walkingpad.lib.model.Speed
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals

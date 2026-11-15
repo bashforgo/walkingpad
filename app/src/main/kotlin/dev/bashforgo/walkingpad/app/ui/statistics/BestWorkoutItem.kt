@@ -25,7 +25,7 @@ import dev.bashforgo.walkingpad.app.statistics.localStartOf
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate
 
 /**

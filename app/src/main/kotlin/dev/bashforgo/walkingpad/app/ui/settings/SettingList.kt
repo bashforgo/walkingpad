@@ -22,11 +22,12 @@ import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
+import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 
 /**
  * Every setting of [settingsUiState], each sent as soon as it changes, a speed on release. The
@@ -37,13 +38,13 @@ fun SettingList(
     settingsUiState: SettingsUiState,
     onModeChange: (Mode) -> Unit,
     onPowerOn: () -> Unit,
-    onStartupSpeedChange: (Speed) -> Unit,
-    onMaxWalkingSpeedChange: (Speed) -> Unit,
-    onMaxSpeedChange: (Speed) -> Unit,
+    onStartupSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaxSpeedChange: (TreadmillSpeed) -> Unit,
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
-    onUnitSystemChange: (UnitSystem) -> Unit,
+    onUnitSystemChange: (TreadmillUnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -74,7 +75,8 @@ fun SettingList(
             settingsUiState.maxWalkingSpeed,
             settingsUiState.maxSpeed,
             // The settings' own unit, so a change shows with its write.
-            settingsUiState.unitSystem ?: UnitSystem.METRIC,
+            settingsUiState.unitSystem?.let(UnitSystem::fromTreadmillUnitSystem)
+                ?: UnitSystem.METRIC,
             enabled = canWrite,
             isOpen = areSpeedsOpen,
             onStartupSpeedChange = onStartupSpeedChange,
@@ -112,9 +114,9 @@ private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
 private val CHILD_LOCK_OPTIONS: Map<Boolean, Int> =
     mapOf(false to R.string.settings_child_lock_off, true to R.string.settings_child_lock_on)
 
-private val UNIT_SYSTEM_OPTIONS: Map<UnitSystem, Int> = mapOf(
-    UnitSystem.METRIC to R.string.settings_unit_system_metric,
-    UnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
+private val UNIT_SYSTEM_OPTIONS: Map<TreadmillUnitSystem, Int> = mapOf(
+    TreadmillUnitSystem.METRIC to R.string.settings_unit_system_metric,
+    TreadmillUnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
 )
 
 @PreviewLightDark

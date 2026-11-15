@@ -11,13 +11,13 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.value
 import dev.bashforgo.walkingpad.lib.testing.walkingFrames
 import kotlin.test.Test
@@ -31,8 +31,8 @@ class PropertyTest {
     @Test
     fun `decodes the connect read`() {
         val values = decoded(connectReadFrame)
-        assertEquals(Speed(6.0), values[Property.MAX_WALKING_SPEED])
-        assertEquals(Speed(12.0), values[Property.MAX_SPEED])
+        assertEquals(speedOf(6.0), values[Property.MAX_WALKING_SPEED])
+        assertEquals(speedOf(12.0), values[Property.MAX_SPEED])
         assertEquals(Handrail.DOWN, values[Property.HANDRAIL])
         assertEquals(9u, values[Property.MCU_VERSION])
         assertEquals(true, values[Property.NO_LOAD_STOP])
@@ -44,11 +44,11 @@ class PropertyTest {
         val values = decoded(*walkingFrames.toTypedArray())
         assertEquals(Mode.MANUAL, values[Property.MODE])
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
-        assertEquals(Speed(4.0), values[Property.SPEED])
+        assertEquals(speedOf(4.0), values[Property.SPEED])
         assertEquals(35.seconds, values[Property.DURATION])
-        assertEquals(Distance(30u), values[Property.DISTANCE])
+        assertEquals(Distance(3u), values[Property.DISTANCE])
         assertEquals(Energy(2.02), values[Property.CALORIES])
-        assertEquals(Speed(4.0), values[Property.STARTUP_SPEED])
+        assertEquals(speedOf(4.0), values[Property.STARTUP_SPEED])
         assertEquals(RemoteKey.NONE, values[Property.REMOTE_KEY])
         assertEquals(Instant.fromEpochSeconds(1793368488), values[Property.RECORD_ID])
         assertEquals(
@@ -91,9 +91,9 @@ class PropertyTest {
     fun `with replaces one value`() {
         val values = decoded(
             bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
-        ).with(Property.STARTUP_SPEED, Speed(3.5))
-        assertEquals(Speed(3.5), values[Property.STARTUP_SPEED])
-        assertEquals(Speed(12.0), values[Property.MAX_SPEED])
+        ).with(Property.STARTUP_SPEED, speedOf(3.5))
+        assertEquals(speedOf(3.5), values[Property.STARTUP_SPEED])
+        assertEquals(speedOf(12.0), values[Property.MAX_SPEED])
     }
 
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =

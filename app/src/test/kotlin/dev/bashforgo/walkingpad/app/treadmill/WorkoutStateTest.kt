@@ -4,11 +4,10 @@ package dev.bashforgo.walkingpad.app.treadmill
 
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.afterWrongStepsFrame
@@ -25,6 +24,7 @@ import dev.bashforgo.walkingpad.lib.testing.pausedFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.rawValueOf
 import dev.bashforgo.walkingpad.lib.testing.readyIdleFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.standbyFrame
 import dev.bashforgo.walkingpad.lib.testing.standbyPropertiesFrames
 import dev.bashforgo.walkingpad.lib.testing.standbyWhileRunningFrame
@@ -57,7 +57,7 @@ class WorkoutStateTest {
     /** Captured: ready in manual mode with the counters at 0. */
     private val idle = statusOf(readyIdleFrame)
 
-    private val firstRun = running(Duration.ZERO).copy(speed = Speed(0.0))
+    private val firstRun = running(Duration.ZERO).copy(speed = speedOf(0.0))
 
     @Test
     fun `stays without a workout through the countdown`() {
@@ -471,16 +471,16 @@ class WorkoutStateTest {
 
     /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
     private fun running(duration: Duration): Status = walking.copy(
-        speed = Speed(3.6),
+        speed = speedOf(3.6),
         duration = duration,
-        distance = Distance(duration.inWholeSeconds.toUInt()),
+        distance = TreadmillDistance(duration.inWholeSeconds.toUInt()),
         numberOfSteps = (2 * duration.inWholeSeconds).toUInt(),
     )
 
     private fun recordIdIn(frame: ByteArray): Instant? = propertyValuesOf(frame)[Property.RECORD_ID]
 
     private fun stopped(duration: Duration): Status =
-        running(duration).copy(beltState = BeltState.READY, speed = Speed(0.0))
+        running(duration).copy(beltState = BeltState.READY, speed = speedOf(0.0))
 
     /** Every change through TreadmillState, as Treadmill does, a status a second. */
     private inner class Replay {
@@ -499,7 +499,7 @@ class WorkoutStateTest {
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
             val remoteKey = if (beltState == COUNTDOWN.first()) RemoteKey.STOP else RemoteKey.NONE
             replay.status(
-                counters.copy(beltState = beltState, speed = Speed(0.0), remoteKey = remoteKey),
+                counters.copy(beltState = beltState, speed = speedOf(0.0), remoteKey = remoteKey),
             )
         }
 

@@ -34,8 +34,8 @@ import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
+import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 
 /**
  * The treadmill's settings, read on opening; [onOpenAdvancedSettings] from the button at the
@@ -111,13 +111,13 @@ private fun SettingsContent(
     settingsUiState: SettingsUiState,
     onModeChange: (Mode) -> Unit,
     onPowerOn: () -> Unit,
-    onStartupSpeedChange: (Speed) -> Unit,
-    onMaxWalkingSpeedChange: (Speed) -> Unit,
-    onMaxSpeedChange: (Speed) -> Unit,
+    onStartupSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaxSpeedChange: (TreadmillSpeed) -> Unit,
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
-    onUnitSystemChange: (UnitSystem) -> Unit,
+    onUnitSystemChange: (TreadmillUnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     onRequestDeviceInfoNow: () -> Unit,
     modifier: Modifier = Modifier,

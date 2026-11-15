@@ -12,7 +12,8 @@ import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.ui.unitTextsOf
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * The hourly ceilings of [statisticsSettingsUiState] under their label, as every setting: distance,
@@ -31,7 +32,7 @@ fun HourlyCeilingSettings(
         HourlyCeilingField(
             stringResource(R.string.statistics_settings_distance),
             statisticsSettingsUiState.distanceHourlyCeiling,
-            stringResource(distanceUnitOf(statisticsSettingsUiState.unitSystem)),
+            stringResource(unitTextsOf(statisticsSettingsUiState.unitSystem).distanceUnit),
             onDistanceHourlyCeilingChange,
             onDistanceHourlyCeilingResetToDefault,
         )
@@ -48,13 +49,6 @@ fun HourlyCeilingSettings(
             style = MaterialTheme.typography.bodySmall,
         )
     }
-}
-
-/** The unit of a distance in [unitSystem], as the panel shows it. */
-private fun distanceUnitOf(unitSystem: UnitSystem): Int = if (unitSystem == UnitSystem.IMPERIAL) {
-    R.string.statistics_settings_mi
-} else {
-    R.string.statistics_settings_km
 }
 
 @PreviewLightDark

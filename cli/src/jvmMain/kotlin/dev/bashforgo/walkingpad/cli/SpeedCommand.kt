@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.arguments.convert
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.double
+import com.github.ajalt.clikt.parameters.types.restrictTo
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.limits
 import dev.bashforgo.walkingpad.lib.model.Speed
@@ -19,7 +20,8 @@ internal class SpeedCommand :
     ControlCommand("speed", "Set the belt speed. Unchecked unless --safe.") {
     private val speed by argument(name = "KMH", help = "Speed in km/h, e.g. 3.5")
         .double()
-        .convert { kmh -> Speed(kmh) }
+        .restrictTo(min = 0.0)
+        .convert { kmh -> Speed.fromKmh(kmh) }
     private val isSafe by option(
         "--safe",
         help = "Read the limits first (ends a stopped workout); refuse speeds outside",

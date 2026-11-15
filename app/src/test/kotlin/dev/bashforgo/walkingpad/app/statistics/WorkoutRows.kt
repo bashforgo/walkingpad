@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.app.units.Distance
 import java.time.ZoneOffset
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
@@ -6,12 +8,13 @@ import dev.bashforgo.walkingpad.app.treadmill.linkChanged
 import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,15 +28,15 @@ class NotifierTest {
     private val at = Instant.parse("2026-11-04T08:00:00Z")
     private val ready = Status(
         beltState = BeltState.READY,
-        speed = Speed(0.0),
+        speed = speedOf(0.0),
         mode = Mode.MANUAL,
         duration = Duration.ZERO,
-        distance = Distance(0u),
+        distance = TreadmillDistance(0u),
         numberOfSteps = 0u,
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
-    private val running = ready.copy(beltState = BeltState.RUNNING, speed = Speed(3.5))
+    private val running = ready.copy(beltState = BeltState.RUNNING, speed = speedOf(3.5))
 
     private fun seen(status: Status) = TreadmillState().received(status, at)
 

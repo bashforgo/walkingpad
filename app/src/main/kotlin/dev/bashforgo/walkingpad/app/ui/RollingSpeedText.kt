@@ -16,8 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.math.sign
 
 /**
@@ -52,5 +52,5 @@ fun RollingSpeedText(
 @PreviewLightDark
 @Composable
 private fun RollingSpeedTextPreview() = Theme {
-    Surface { RollingSpeedText(previewStatus.speed, UnitSystem.METRIC) }
+    Surface { RollingSpeedText(previewSpeed, UnitSystem.METRIC) }
 }

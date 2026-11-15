@@ -1,3 +1,5 @@
+@file:OptIn(TestOnly::class)
+
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.app.association.isLocationEnabled
@@ -6,12 +8,13 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.linkChanged
 import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.lib.model.BeltState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
@@ -20,10 +23,10 @@ import kotlin.time.Instant
 class MainViewModelTest {
     private val walking = Status(
         beltState = BeltState.RUNNING,
-        speed = Speed(3.5),
+        speed = speedOf(3.5),
         mode = Mode.MANUAL,
         duration = 12.minutes,
-        distance = Distance(700u),
+        distance = TreadmillDistance(70u),
         numberOfSteps = 1100u,
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,

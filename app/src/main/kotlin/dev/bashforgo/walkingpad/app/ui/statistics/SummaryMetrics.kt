@@ -23,9 +23,10 @@ import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.speedText
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.ui.unitTextsOf
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
@@ -150,15 +151,8 @@ private class SummaryMetricList(
 private const val PERCENT = 100
 
 /** A step of [meters], in inches in imperial, as a step is measured there. */
-private fun stepLengthText(resources: Resources, meters: Double, unitSystem: UnitSystem): String {
-    val inches = meters / METERS_PER_INCH
-    return when (unitSystem) {
-        UnitSystem.IMPERIAL -> resources.getString(R.string.summary_inches, inches)
-        else -> resources.getString(R.string.summary_meters, meters)
-    }
-}
-
-private const val METERS_PER_INCH = 0.0254
+private fun stepLengthText(resources: Resources, meters: Double, unitSystem: UnitSystem): String =
+    resources.getString(unitTextsOf(unitSystem).stepLength, unitSystem.stepLengthValueOf(meters))
 
 @PreviewLightDark
 @Composable

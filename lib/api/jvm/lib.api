@@ -14,7 +14,7 @@ public final class dev/bashforgo/walkingpad/lib/ConnectionControlExtensionKt {
 	public static final fun powerOff (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun powerOn (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/Connection;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/Connection;DLdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSpeed-nw47CyE (Ldev/bashforgo/walkingpad/lib/Connection;ILdev/bashforgo/walkingpad/lib/model/Limits;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun togglePower (Ldev/bashforgo/walkingpad/lib/Connection;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
@@ -229,20 +229,20 @@ public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion
 }
 
 public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameters {
-	public final fun component1-z22dpgQ ()D
-	public final fun component2-z22dpgQ ()D
+	public final fun component1-z22dpgQ ()I
+	public final fun component2-z22dpgQ ()I
 	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
 	public final fun component4 ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
 	public final fun component5 ()Ljava/util/Set;
 	public final fun component6 ()Z
 	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
-	public final fun component8-z22dpgQ ()D
+	public final fun component8-z22dpgQ ()I
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getMaxSpeed-z22dpgQ ()D
-	public final fun getMaxWalkingSpeed-z22dpgQ ()D
+	public final fun getMaxSpeed-z22dpgQ ()I
+	public final fun getMaxWalkingSpeed-z22dpgQ ()I
 	public final fun getPanel ()Ljava/util/Set;
 	public final fun getSensitivity ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
-	public final fun getStartupSpeed-z22dpgQ ()D
+	public final fun getStartupSpeed-z22dpgQ ()I
 	public final fun getStartupType ()Ldev/bashforgo/walkingpad/lib/model/StartupType;
 	public final fun getUnitSystem ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
 	public fun hashCode ()I
@@ -277,16 +277,16 @@ public final class dev/bashforgo/walkingpad/lib/model/BeltState : java/lang/Enum
 
 public final class dev/bashforgo/walkingpad/lib/model/DeviceInfo {
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2-z22dpgQ ()D
-	public final fun component3-z22dpgQ ()D
+	public final fun component2-z22dpgQ ()I
+	public final fun component3-z22dpgQ ()I
 	public final fun component4-pVg5ArA ()I
 	public final fun component5-pVg5ArA ()I
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFirmwareVersion-pVg5ArA ()I
-	public final fun getMinimumSpeed-z22dpgQ ()D
+	public final fun getMinimumSpeed-z22dpgQ ()I
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getProtocolVersion-pVg5ArA ()I
-	public final fun getSportSpeed-z22dpgQ ()D
+	public final fun getSportSpeed-z22dpgQ ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -298,18 +298,15 @@ public final class dev/bashforgo/walkingpad/lib/model/Distance {
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun equals-impl (ILjava/lang/Object;)Z
 	public static final fun equals-impl0 (II)Z
-	public final fun getMeters-pVg5ArA ()I
+	public final fun getTensOfMeters-pVg5ArA ()I
 	public fun hashCode ()I
 	public static fun hashCode-impl (I)I
 	public fun toString ()Ljava/lang/String;
 	public static fun toString-impl (I)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()I
-	public static final fun valueIn-impl (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Distance$Companion {
-	public final fun ofTenths-jE2G-J8 (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)I
-	public static synthetic fun ofTenths-jE2G-J8$default (Ldev/bashforgo/walkingpad/lib/model/Distance$Companion;ILdev/bashforgo/walkingpad/lib/model/UnitSystem;ILjava/lang/Object;)I
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Energy {
@@ -358,15 +355,15 @@ public final class dev/bashforgo/walkingpad/lib/model/Handrail : java/lang/Enum 
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Limits {
-	public final fun coerce-hg217rQ (D)D
-	public final fun component1-z22dpgQ ()D
-	public final fun component2-z22dpgQ ()D
-	public final fun contains-PranbDs (D)Z
+	public final fun coerce-hg217rQ (I)I
+	public final fun component1-z22dpgQ ()I
+	public final fun component2-z22dpgQ ()I
+	public final fun contains-PranbDs (I)Z
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getMaximumSpeed-z22dpgQ ()D
-	public final fun getMinimumSpeed-z22dpgQ ()D
+	public final fun getMaximumSpeed-z22dpgQ ()I
+	public final fun getMinimumSpeed-z22dpgQ ()I
 	public fun hashCode ()I
-	public final fun isAtEdge-PranbDs (D)Z
+	public final fun isAtEdge-PranbDs (I)Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -429,27 +426,25 @@ public final class dev/bashforgo/walkingpad/lib/model/Sensitivity$Companion {
 	public final fun getWRITABLE ()Ljava/util/Set;
 }
 
-public final class dev/bashforgo/walkingpad/lib/model/Speed {
+public final class dev/bashforgo/walkingpad/lib/model/Speed : java/lang/Comparable {
 	public static final field Companion Ldev/bashforgo/walkingpad/lib/model/Speed$Companion;
-	public static final synthetic fun box-impl (D)Ldev/bashforgo/walkingpad/lib/model/Speed;
-	public static fun constructor-impl (D)D
+	public static final synthetic fun box-impl (I)Ldev/bashforgo/walkingpad/lib/model/Speed;
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun compareTo-PranbDs (I)I
+	public static fun compareTo-PranbDs (II)I
+	public static fun constructor-impl (I)I
 	public fun equals (Ljava/lang/Object;)Z
-	public static fun equals-impl (DLjava/lang/Object;)Z
-	public static final fun equals-impl0 (DD)Z
-	public final fun getKmh ()D
-	public static final fun getTenths-impl (D)I
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public final fun getTenths-pVg5ArA ()I
 	public fun hashCode ()I
-	public static fun hashCode-impl (D)I
-	public static final fun tenthsIn-impl (DLdev/bashforgo/walkingpad/lib/model/UnitSystem;)I
+	public static fun hashCode-impl (I)I
 	public fun toString ()Ljava/lang/String;
-	public static fun toString-impl (D)Ljava/lang/String;
-	public final synthetic fun unbox-impl ()D
-	public static final fun valueIn-impl (DLdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Speed$Companion {
-	public final fun ofTenths-OCDDtdU (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
-	public static synthetic fun ofTenths-OCDDtdU$default (Ldev/bashforgo/walkingpad/lib/model/Speed$Companion;ILdev/bashforgo/walkingpad/lib/model/UnitSystem;ILjava/lang/Object;)D
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/SpeedSettingLimits {
@@ -479,18 +474,18 @@ public final class dev/bashforgo/walkingpad/lib/model/StartupType$Companion {
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Status {
-	public synthetic fun <init> (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ldev/bashforgo/walkingpad/lib/model/BeltState;ILdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun canSetMode (Ldev/bashforgo/walkingpad/lib/model/Mode;)Z
 	public final fun component1 ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
-	public final fun component2-z22dpgQ ()D
+	public final fun component2-z22dpgQ ()I
 	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public final fun component4-UwyO8pc ()J
 	public final fun component5-Dis94vw ()I
 	public final fun component6-pVg5ArA ()I
 	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/ErrorCode;
 	public final fun component8 ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
-	public final fun copy-oIlqFmc (Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;)Ldev/bashforgo/walkingpad/lib/model/Status;
-	public static synthetic fun copy-oIlqFmc$default (Ldev/bashforgo/walkingpad/lib/model/Status;Ldev/bashforgo/walkingpad/lib/model/BeltState;DLdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/Status;
+	public final fun copy-oIlqFmc (Ldev/bashforgo/walkingpad/lib/model/BeltState;ILdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;)Ldev/bashforgo/walkingpad/lib/model/Status;
+	public static synthetic fun copy-oIlqFmc$default (Ldev/bashforgo/walkingpad/lib/model/Status;Ldev/bashforgo/walkingpad/lib/model/BeltState;ILdev/bashforgo/walkingpad/lib/model/Mode;JIILdev/bashforgo/walkingpad/lib/model/ErrorCode;Ldev/bashforgo/walkingpad/lib/model/RemoteKey;ILjava/lang/Object;)Ldev/bashforgo/walkingpad/lib/model/Status;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBeltState ()Ldev/bashforgo/walkingpad/lib/model/BeltState;
 	public final fun getCanApplyMaxSpeedsNow ()Z
@@ -506,7 +501,7 @@ public final class dev/bashforgo/walkingpad/lib/model/Status {
 	public final fun getMode ()Ldev/bashforgo/walkingpad/lib/model/Mode;
 	public final fun getNumberOfSteps-pVg5ArA ()I
 	public final fun getRemoteKey ()Ldev/bashforgo/walkingpad/lib/model/RemoteKey;
-	public final fun getSpeed-z22dpgQ ()D
+	public final fun getSpeed-z22dpgQ ()I
 	public fun hashCode ()I
 	public final fun isBeltMoving ()Z
 	public final fun isIdle ()Z
@@ -602,13 +597,17 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/LimitsOfKt {
-	public static final fun limitsOf-v3TqOZU (DD)Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public static final fun limitsOf-v3TqOZU (II)Ldev/bashforgo/walkingpad/lib/model/Limits;
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/PropertyValuesOfKt {
 	public static final fun propertyValuesOf ([Lkotlin/Pair;)Ldev/bashforgo/walkingpad/lib/PropertyValues;
 	public static final fun propertyValuesOf ([[B)Ldev/bashforgo/walkingpad/lib/PropertyValues;
 	public static final fun rawValueOf-Qn1smSk (Ldev/bashforgo/walkingpad/lib/Property;I)Ljava/util/List;
+}
+
+public final class dev/bashforgo/walkingpad/lib/testing/SpeedOfKt {
+	public static final fun speedOf (D)I
 }
 
 public final class dev/bashforgo/walkingpad/lib/testing/SpeedSettingLimitsOfKt {
@@ -640,7 +639,7 @@ public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionCal
 
 public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionControlExtensionKt {
 	public static final fun setMode (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;Ldev/bashforgo/walkingpad/lib/model/Mode;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;DLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setSpeed-MtFiN2Q (Ldev/bashforgo/walkingpad/lib/unchecked/UncheckedConnection;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/bashforgo/walkingpad/lib/unchecked/UncheckedConnectionDeviceInfoExtensionKt {

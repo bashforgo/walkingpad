@@ -17,9 +17,10 @@ import dev.bashforgo.walkingpad.app.history.Workout as WorkoutRow
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
-import dev.bashforgo.walkingpad.lib.model.Distance
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.Energy
-import dev.bashforgo.walkingpad.lib.model.Speed
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.ZoneOffset
 import kotlin.time.Duration
@@ -126,9 +127,10 @@ private val instantAdapter =
 private val durationAdapter =
     columnAdapter<Duration, Long>({ seconds -> seconds.seconds }, Duration::inWholeSeconds)
 
+/** In the treadmill's 0.1 km/h, as it sent them. */
 private val speedAdapter = columnAdapter<Speed, Long>(
-    { tenths -> Speed.ofTenths(tenths.toInt()) },
-    { speed -> speed.tenths.toLong() },
+    { tenths -> Speed.fromTreadmillSpeed(TreadmillSpeed(tenths.toUInt())) },
+    { speed -> speed.toTreadmillSpeed().tenths.toLong() },
 )
 
 private val distanceAdapter = columnAdapter<Distance, Long>(

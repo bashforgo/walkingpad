@@ -7,7 +7,6 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Handrail
-import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
@@ -16,6 +15,7 @@ import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.speedSettingLimitsOf
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf
@@ -169,11 +169,11 @@ class SettingsViewModelTest {
 
     @Test
     fun `pairs each speed setting with its limits`() {
-        val maxSpeedLimits = limitsOf(Speed(3.0), Speed(12.0))
+        val maxSpeedLimits = limitsOf(speedOf(3.0), speedOf(12.0))
         val speedSettingLimits = speedSettingLimitsOf(
             maxSpeed = maxSpeedLimits,
-            maxWalkingSpeed = limitsOf(Speed(1.0), Speed(6.0)),
-            startupSpeed = limitsOf(Speed(1.0), Speed(3.0)),
+            maxWalkingSpeed = limitsOf(speedOf(1.0), speedOf(6.0)),
+            startupSpeed = limitsOf(speedOf(1.0), speedOf(3.0)),
         )
 
         val settingsUiState = settingsUiState(
@@ -183,7 +183,7 @@ class SettingsViewModelTest {
             isDeviceInfoNeeded = false,
         )
 
-        assertEquals(SpeedSetting(Speed(12.0), maxSpeedLimits), settingsUiState.maxSpeed)
+        assertEquals(SpeedSetting(speedOf(12.0), maxSpeedLimits), settingsUiState.maxSpeed)
     }
 
     /** The screen's state from [treadmillState] alone: nothing read, nothing needed. */

@@ -18,8 +18,9 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import kotlin.math.roundToInt
 
 /**
@@ -37,12 +38,16 @@ fun SpeedSettingSlider(
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    onValueChange: (Speed) -> Unit = {},
-    value: @Composable (speed: Speed?) -> Unit = { speed ->
-        RollingSpeedText(speed, unitSystem, style = MaterialTheme.typography.titleMedium)
+    onValueChange: (TreadmillSpeed) -> Unit = {},
+    value: @Composable (speed: TreadmillSpeed?) -> Unit = { speed ->
+        RollingSpeedText(
+            speed?.let(Speed::fromTreadmillSpeed),
+            unitSystem,
+            style = MaterialTheme.typography.titleMedium,
+        )
     },
 ) {
-    var thumbSpeed by remember { mutableStateOf<Speed?>(null) }
+    var thumbSpeed by remember { mutableStateOf<TreadmillSpeed?>(null) }
     val speed = speedSetting.speed
     val limits = speedSetting.limits
     Column(modifier) {
@@ -51,7 +56,7 @@ fun SpeedSettingSlider(
             value(thumbSpeed ?: speed)
         }
         /** A slider needs two ends. */
-        val hasTwoEnds = limits != null && limits.maximumSpeed.kmh > limits.minimumSpeed.kmh
+        val hasTwoEnds = limits != null && limits.maximumSpeed > limits.minimumSpeed
         if (speed == null || !hasTwoEnds) {
             Slider(value = 0f, onValueChange = {}, enabled = false)
         } else {
@@ -59,7 +64,9 @@ fun SpeedSettingSlider(
             val maximumTenths = limits.maximumSpeed.tenths
             Slider(
                 value = (thumbSpeed ?: limits.coerce(speed)).tenths.toFloat(),
-                onValueChange = { tenths -> thumbSpeed = Speed.ofTenths(tenths.roundToInt()) },
+                onValueChange = { tenths ->
+                    thumbSpeed = TreadmillSpeed(tenths.roundToInt().toUInt())
+                },
                 enabled = enabled,
                 valueRange = minimumTenths.toFloat()..maximumTenths.toFloat(),
                 onValueChangeFinished = {
@@ -76,8 +83,17 @@ fun SpeedSettingSlider(
 }
 
 @Composable
-private fun LimitText(limit: Speed?, unitSystem: UnitSystem, modifier: Modifier = Modifier) {
-    RollingSpeedText(limit, unitSystem, modifier, style = MaterialTheme.typography.bodySmall)
+private fun LimitText(
+    limit: TreadmillSpeed?,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+) {
+    RollingSpeedText(
+        limit?.let(Speed::fromTreadmillSpeed),
+        unitSystem,
+        modifier,
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @PreviewLightDark

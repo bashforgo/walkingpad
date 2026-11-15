@@ -9,8 +9,8 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
 import dev.bashforgo.walkingpad.app.ui.Loadable
-import dev.bashforgo.walkingpad.lib.model.Distance
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset

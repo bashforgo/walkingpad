@@ -2,15 +2,15 @@ package dev.bashforgo.walkingpad.app.panel
 
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * What the app remembers of the panel's own state. Enums are stored by name: renaming an entry
- * in :lib, or removing a field, drops what was remembered.
+ * What the app remembers of the panel's own state. Enums are stored by name: renaming an entry,
+ * or removing a field, drops what was remembered.
  */
 @Serializable
 data class PanelState(val unitSystem: UnitSystem = UnitSystem.METRIC)

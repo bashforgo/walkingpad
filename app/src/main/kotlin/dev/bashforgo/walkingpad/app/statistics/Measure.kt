@@ -1,8 +1,7 @@
 package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
-import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.SerialName
@@ -52,8 +51,8 @@ sealed interface Measure {
 
         /** 1 km, or half a mile in imperial. */
         override fun binWidthIn(unitSystem: UnitSystem): Long {
-            val tenths = if (unitSystem == UnitSystem.IMPERIAL) 5 else 10
-            return TreadmillDistance.ofTenths(tenths, unitSystem).meters.toLong()
+            val width = if (unitSystem == UnitSystem.IMPERIAL) 0.5 else 1.0
+            return unitSystem.distanceOf(width).meters.toLong()
         }
     }
 

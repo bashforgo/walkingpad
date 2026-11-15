@@ -20,8 +20,9 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
-import dev.bashforgo.walkingpad.lib.model.Speed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.app.units.UnitSystem
+import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /**
  * The startup speed and both top speeds, closed to a strip of their values; opened ([isOpen]), a
@@ -37,9 +38,9 @@ fun SpeedSettings(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isOpen: Boolean = false,
-    onStartupSpeedChange: (Speed) -> Unit = {},
-    onMaxWalkingSpeedChange: (Speed) -> Unit = {},
-    onMaxSpeedChange: (Speed) -> Unit = {},
+    onStartupSpeedChange: (TreadmillSpeed) -> Unit = {},
+    onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit = {},
+    onMaxSpeedChange: (TreadmillSpeed) -> Unit = {},
     onOpenChange: (Boolean) -> Unit = {},
 ) {
     val entries = listOf(
@@ -71,8 +72,8 @@ fun SpeedSettings(
         SharedTransitionLayout {
             AnimatedContent(isOpen) { isShowingSliders ->
                 @Composable
-                fun SpeedText(entry: SpeedSettingEntry, speed: Speed?) = RollingSpeedText(
-                    speed,
+                fun SpeedText(entry: SpeedSettingEntry, speed: TreadmillSpeed?) = RollingSpeedText(
+                    speed?.let(Speed::fromTreadmillSpeed),
                     unitSystem,
                     Modifier.sharedElement(
                         rememberSharedContentState(entry.label),
@@ -110,7 +111,7 @@ class SpeedSettingEntry(
     @StringRes val shortLabel: Int,
     @StringRes val label: Int,
     val speedSetting: SpeedSetting,
-    val onChange: (Speed) -> Unit,
+    val onChange: (TreadmillSpeed) -> Unit,
 )
 
 @PreviewLightDark

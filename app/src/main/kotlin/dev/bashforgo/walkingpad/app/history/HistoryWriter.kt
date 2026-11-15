@@ -7,6 +7,8 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.withRightSteps
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.model.Status
@@ -163,7 +165,7 @@ internal fun shouldWriteSnapshot(
 ): Boolean {
     if (lastSnapshot == null) return true
     val isOtherWorkout = workoutId != lastSnapshot.workoutId
-    val isOtherSpeed = status.speed != lastSnapshot.speed
+    val isOtherSpeed = Speed.fromTreadmillSpeed(status.speed) != lastSnapshot.speed
     val isOtherBeltState = status.beltState != lastSnapshot.beltState
     val isOtherMode = status.mode != lastSnapshot.mode
     val isOtherError = status.errorCode != lastSnapshot.errorCode
@@ -184,11 +186,11 @@ private fun insertSnapshot(
         workoutId = workoutId,
         at = at,
         beltState = status.beltState,
-        speed = status.speed,
+        speed = Speed.fromTreadmillSpeed(status.speed),
         mode = status.mode,
         errorCode = status.errorCode,
         duration = status.duration,
-        distance = status.distance,
+        distance = Distance.fromTreadmillDistance(status.distance),
         numberOfSteps = status.numberOfSteps,
         voltage = propertyValues?.get(Property.VOLTAGE),
         electricCurrent = propertyValues?.get(Property.ELECTRIC_CURRENT),
