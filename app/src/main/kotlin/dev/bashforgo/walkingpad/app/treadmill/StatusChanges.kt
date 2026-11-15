@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.treadmill.extensions.hasWorkout
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlinx.coroutines.flow.Flow

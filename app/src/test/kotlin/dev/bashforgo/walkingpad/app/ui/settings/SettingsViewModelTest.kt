@@ -4,9 +4,10 @@ package dev.bashforgo.walkingpad.app.ui.settings
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.units.UnitSystem
+import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
-import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
@@ -14,6 +15,7 @@ import dev.bashforgo.walkingpad.lib.testing.handrailUpFrame
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.rawValueOf
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.speedSettingLimitsOf
@@ -37,7 +39,6 @@ class SettingsViewModelTest {
     private val writable = SettingsUiState(
         isLive = true,
         isDeviceInfoNeeded = false,
-        status = statusOf(readyManualFrame),
         phase = Phase.Ready,
     )
 
@@ -71,22 +72,50 @@ class SettingsViewModelTest {
 
     @Test
     fun `sets no mode with the child lock on`() {
-        assertFalse(writable.copy(status = statusOf(childLockFrame)).canSetMode)
+        assertFalse(writable.copy(canTakeMode = false).canSetMode)
     }
 
     @Test
-    fun `sets no child lock while the belt runs`() {
-        assertFalse(writable.copy(status = statusOf(statusFrame)).canSetChildLock)
+    fun `asks the status whether it takes a mode`() {
+        val treadmillState = TreadmillState(statusOf(childLockFrame), isStale = false)
+
+        assertFalse(settingsUiStateOf(treadmillState).canTakeMode)
+    }
+
+    @Test
+    fun `sets no child lock the treadmill won't take`() {
+        assertFalse(writable.copy(canTakeChildLock = false).canSetChildLock)
+    }
+
+    @Test
+    fun `takes no child lock write while the belt runs`() {
+        val treadmillState = TreadmillState(statusOf(statusFrame), isStale = false)
+
+        assertFalse(settingsUiStateOf(treadmillState).canTakeChildLock)
+    }
+
+    @Test
+    fun `reads the panel's unit system`() {
+        val settingsUiState = settingsUiStateWithUnitSystemCode(1u)
+
+        assertEquals(UnitSystem.IMPERIAL, settingsUiState.unitSystem)
+    }
+
+    @Test
+    fun `leaves an unknown unit system unset, so either can be written`() {
+        assertNull(settingsUiStateWithUnitSystemCode(7u).unitSystem)
     }
 
     @Test
     fun `offers no auto mode with the handrail up`() {
-        assertFalse(writable.copy(handrail = Handrail.UP).canSetAuto)
+        val treadmillState = TreadmillState(propertyValues = propertyValuesOf(handrailUpFrame))
+
+        assertFalse(settingsUiStateOf(treadmillState).canSetAuto)
     }
 
     @Test
     fun `offers auto mode before the handrail is polled`() {
-        assertTrue(writable.canSetAuto)
+        assertTrue(settingsUiStateOf(TreadmillState()).canSetAuto)
     }
 
     @Test
@@ -161,10 +190,10 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `reads the handrail from the property poll`() {
-        val treadmillState = TreadmillState(propertyValues = propertyValuesOf(handrailUpFrame))
+    fun `applies max speeds only at the next start while the belt runs`() {
+        val treadmillState = TreadmillState(statusOf(statusFrame), isStale = false)
 
-        assertEquals(Handrail.UP, settingsUiStateOf(treadmillState).handrail)
+        assertFalse(settingsUiStateOf(treadmillState).canApplyMaxSpeedsNow)
     }
 
     @Test
@@ -194,6 +223,14 @@ class SettingsViewModelTest {
             speedSettingLimits = null,
             isDeviceInfoNeeded = false,
         )
+
+    /** The screen's state with the unit system setting read as [code]. */
+    private fun settingsUiStateWithUnitSystemCode(code: UInt): SettingsUiState = settingsUiState(
+        TreadmillState(),
+        propertyValuesOf(Property.UNIT_SYSTEM to rawValueOf(Property.UNIT_SYSTEM, code)),
+        speedSettingLimits = null,
+        isDeviceInfoNeeded = false,
+    )
 
     /** Each of [replies] in turn, as one settings read each. */
     private fun readSettingsFrom(

@@ -14,8 +14,8 @@ import androidx.health.connect.client.testing.FakeHealthConnectClient
 import androidx.health.connect.client.time.TimeRangeFilter
 import dev.bashforgo.walkingpad.app.history.inMemoryQueries
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.app.units.Speed
-import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf

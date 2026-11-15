@@ -27,7 +27,6 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
-import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 
 /**
  * Every setting of [settingsUiState], each sent as soon as it changes, a speed on release. The
@@ -44,7 +43,7 @@ fun SettingList(
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
-    onUnitSystemChange: (TreadmillUnitSystem) -> Unit,
+    onUnitSystemChange: (UnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,8 +74,7 @@ fun SettingList(
             settingsUiState.maxWalkingSpeed,
             settingsUiState.maxSpeed,
             // The settings' own unit, so a change shows with its write.
-            settingsUiState.unitSystem?.let(UnitSystem::fromTreadmillUnitSystem)
-                ?: UnitSystem.METRIC,
+            settingsUiState.unitSystem ?: UnitSystem.METRIC,
             enabled = canWrite,
             isOpen = areSpeedsOpen,
             onStartupSpeedChange = onStartupSpeedChange,
@@ -114,9 +112,9 @@ private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
 private val CHILD_LOCK_OPTIONS: Map<Boolean, Int> =
     mapOf(false to R.string.settings_child_lock_off, true to R.string.settings_child_lock_on)
 
-private val UNIT_SYSTEM_OPTIONS: Map<TreadmillUnitSystem, Int> = mapOf(
-    TreadmillUnitSystem.METRIC to R.string.settings_unit_system_metric,
-    TreadmillUnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
+private val UNIT_SYSTEM_OPTIONS: Map<UnitSystem, Int> = mapOf(
+    UnitSystem.METRIC to R.string.settings_unit_system_metric,
+    UnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
 )
 
 @PreviewLightDark

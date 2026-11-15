@@ -15,7 +15,6 @@ import dev.bashforgo.walkingpad.app.treadmill.settings
 import dev.bashforgo.walkingpad.app.treadmill.startCalibration
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.WritableProperty
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -69,12 +68,11 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
             AdvancedSettingsUiState(isLive = false),
         )
 
-    /** Sets [property] to [value], shown with [update] until the treadmill's echo. */
-    fun <T> setSetting(
-        property: WritableProperty<T>,
-        value: T,
-        update: AdvancedSettingsUiState.() -> AdvancedSettingsUiState,
-    ) = optimisticUpdate.write(update) { Treadmill.setSetting(property, value) }
+    /** Turns the no-load stop on or off, shown so until the treadmill's echo. */
+    fun setNoLoadStop(isNoLoadStopOn: Boolean) =
+        optimisticUpdate.write({ copy(isNoLoadStopOn = isNoLoadStopOn) }) {
+            Treadmill.setSetting(Property.NO_LOAD_STOP, isNoLoadStopOn)
+        }
 
     /** Starts a calibration: after a countdown, the belt runs until it is stopped. */
     fun startCalibration() {

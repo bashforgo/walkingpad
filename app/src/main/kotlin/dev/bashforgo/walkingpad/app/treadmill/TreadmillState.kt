@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
+import dev.bashforgo.walkingpad.app.treadmill.extensions.isBeltMoving
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
@@ -121,7 +123,7 @@ sealed interface Phase {
     /**
      * Slowing down after a stop. The status doesn't say: the belt keeps running while it slows,
      * so this follows the stop key ([RemoteKey.STOP], from the remote or the toggle) until the
-     * belt no longer moves ([Status.isBeltMoving]), including a last stopped or paused status at
+     * belt no longer moves ([isBeltMoving]), including a last stopped or `PAUSED` status at
      * 0.8 km/h.
      */
     data object RampingDown : Phase

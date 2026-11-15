@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canApplyMaxSpeedsNow
 import dev.bashforgo.walkingpad.app.treadmill.powerOn
 import dev.bashforgo.walkingpad.app.treadmill.readSettings
 import dev.bashforgo.walkingpad.app.treadmill.setChildLock
@@ -12,18 +13,17 @@ import dev.bashforgo.walkingpad.app.treadmill.setMode
 import dev.bashforgo.walkingpad.app.treadmill.setSetting
 import dev.bashforgo.walkingpad.app.treadmill.settings
 import dev.bashforgo.walkingpad.app.treadmill.speedSettingLimits
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.WritableProperty
-import dev.bashforgo.walkingpad.lib.model.Handrail
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
-import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -40,27 +40,33 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The settings screen: the [status] with its [mode] and the [phase], the [handrail]
- * from the property poll and the settings read on opening, each null until read. [isLive] while
- * the status is current; [isDeviceInfoNeeded] while the treadmill doesn't answer the read, or the
- * device info for the speed limits is missing.
- * [isWriting] from a change until the treadmill's echo (or the read without one), while the
- * changed value shows as an optimistic update.
+ * The settings screen: the [mode] and the [phase], what the latest status and handrail let be
+ * written, and the settings read on opening, each null until read. [isLive] while the status is
+ * current; [isDeviceInfoNeeded] while the treadmill doesn't answer the read, or the device info
+ * for the speed limits is missing. [isWriting] from a change until the treadmill's echo (or the
+ * read without one), while the changed value shows as an optimistic update.
  */
 data class SettingsUiState(
     val isLive: Boolean,
     val isDeviceInfoNeeded: Boolean,
     val mode: Mode? = null,
-    val status: Status? = null,
     val phase: Phase? = null,
-    val handrail: Handrail? = null,
+    /** Whether the treadmill acts on a mode write: not in child lock; true before a status. */
+    val canTakeMode: Boolean = true,
+    /** Whether the treadmill acts on a child lock write: not while the belt runs. */
+    val canTakeChildLock: Boolean = true,
+    /** Whether a max speed setting written now applies at once: not while the belt runs. */
+    val canApplyMaxSpeedsNow: Boolean = true,
+    /** Whether auto mode can be chosen: the treadmill refuses it with the handrail up. */
+    val canSetAuto: Boolean = true,
     val panel: Set<PanelReadout>? = null,
     val startupSpeed: SpeedSetting = SpeedSetting(),
     val maxWalkingSpeed: SpeedSetting = SpeedSetting(),
     val maxSpeed: SpeedSetting = SpeedSetting(),
     val sensitivity: Sensitivity? = null,
     val isChildLockOn: Boolean? = null,
-    val unitSystem: TreadmillUnitSystem? = null,
+    /** The unit system setting; null until read, and for an unknown one, so either is writable. */
+    val unitSystem: UnitSystem? = null,
     val isWriting: Boolean = false,
 ) {
     /** Whether the settings can be written: they wait for the device info. */
@@ -70,17 +76,10 @@ data class SettingsUiState(
      * Whether the mode takes a press, its Power on segment in standby too: not in child lock. It
      * doesn't wait for the device info, it's a control request.
      */
-    val canSetMode: Boolean
-        get() {
-            val canStatusTakeMode = status?.canSetMode(Mode.MANUAL) ?: true
-            return canWriteSettings(isLive, isWriting, phase) && canStatusTakeMode
-        }
-
-    /** Whether auto mode can be chosen: the treadmill refuses it with the handrail up. */
-    val canSetAuto: Boolean get() = handrail?.canSetMode(Mode.AUTO) ?: true
+    val canSetMode: Boolean get() = canWriteSettings(isLive, isWriting, phase) && canTakeMode
 
     /** Whether the child lock can be written: not while the belt runs. */
-    val canSetChildLock: Boolean get() = canWrite && status?.canSetChildLock ?: true
+    val canSetChildLock: Boolean get() = canWrite && canTakeChildLock
 
     /** Whether the device info prompt shows: only while live, as a request needs the link. */
     val isDeviceInfoPromptShown: Boolean get() = isLive && isDeviceInfoNeeded
@@ -121,12 +120,33 @@ class SettingsViewModel : ViewModel() {
     /** Powers the treadmill on from standby, into manual mode. */
     fun powerOn() = optimisticUpdate.write({ copy(mode = Mode.MANUAL) }) { Treadmill.powerOn() }
 
-    /** Sets [property] to [value], shown with [update] until the treadmill's echo. */
-    fun <T> setSetting(
-        property: WritableProperty<T>,
-        value: T,
-        update: SettingsUiState.() -> SettingsUiState,
-    ) = optimisticUpdate.write(update) { Treadmill.setSetting(property, value) }
+    fun setStartupSpeed(speed: TreadmillSpeed) =
+        writeSetting(optimisticUpdate, Property.STARTUP_SPEED, speed) {
+            copy(startupSpeed = startupSpeed.copy(speed = speed))
+        }
+
+    fun setMaximumWalkingSpeed(speed: TreadmillSpeed) =
+        writeSetting(optimisticUpdate, Property.MAX_WALKING_SPEED, speed) {
+            copy(maxWalkingSpeed = maxWalkingSpeed.copy(speed = speed))
+        }
+
+    fun setMaximumSpeed(speed: TreadmillSpeed) =
+        writeSetting(optimisticUpdate, Property.MAX_SPEED, speed) {
+            copy(maxSpeed = maxSpeed.copy(speed = speed))
+        }
+
+    fun setSensitivity(sensitivity: Sensitivity) =
+        writeSetting(optimisticUpdate, Property.SENSITIVITY, sensitivity) {
+            copy(sensitivity = sensitivity)
+        }
+
+    fun setPanel(panel: Set<PanelReadout>) =
+        writeSetting(optimisticUpdate, Property.PANEL, panel) { copy(panel = panel) }
+
+    fun setUnitSystem(unitSystem: UnitSystem) =
+        writeSetting(optimisticUpdate, Property.UNIT_SYSTEM, unitSystem.toTreadmillUnitSystem()) {
+            copy(unitSystem = unitSystem)
+        }
 
     fun setChildLock(isChildLockOn: Boolean) =
         optimisticUpdate.write({ copy(isChildLockOn = isChildLockOn) }) {
@@ -182,24 +202,49 @@ internal fun probeSettings(
 
 private val PROBE_INTERVAL = 2.seconds
 
-/** From [treadmillState]'s status and the [settings] with their [speedSettingLimits]. */
+/**
+ * From [treadmillState]'s status and handrail and the [settings] with their
+ * [speedSettingLimits]: what the status lets be written is asked of it here, true before one.
+ */
 internal fun settingsUiState(
     treadmillState: TreadmillState,
     settings: PropertyValues?,
     speedSettingLimits: SpeedSettingLimits?,
     isDeviceInfoNeeded: Boolean,
-): SettingsUiState = SettingsUiState(
-    isLive = !treadmillState.isStale,
-    isDeviceInfoNeeded,
-    treadmillState.status?.mode,
-    treadmillState.status,
-    treadmillState.phase,
-    treadmillState.propertyValues?.get(Property.HANDRAIL),
-    settings?.get(Property.PANEL),
-    SpeedSetting(settings?.get(Property.STARTUP_SPEED), speedSettingLimits?.startupSpeed),
-    SpeedSetting(settings?.get(Property.MAX_WALKING_SPEED), speedSettingLimits?.maxWalkingSpeed),
-    SpeedSetting(settings?.get(Property.MAX_SPEED), speedSettingLimits?.maxSpeed),
-    settings?.get(Property.SENSITIVITY),
-    treadmillState.status?.let { status -> status.mode == Mode.CHILD_LOCK },
-    settings?.get(Property.UNIT_SYSTEM),
-)
+): SettingsUiState {
+    val status = treadmillState.status
+    val handrail = treadmillState.propertyValues?.get(Property.HANDRAIL)
+    return SettingsUiState(
+        isLive = !treadmillState.isStale,
+        isDeviceInfoNeeded = isDeviceInfoNeeded,
+        mode = status?.mode,
+        phase = treadmillState.phase,
+        canTakeMode = status?.canSetMode(Mode.MANUAL) ?: true,
+        canTakeChildLock = status?.canSetChildLock ?: true,
+        canApplyMaxSpeedsNow = status?.canApplyMaxSpeedsNow ?: true,
+        canSetAuto = handrail?.canSetMode(Mode.AUTO) ?: true,
+        panel = settings?.get(Property.PANEL),
+        startupSpeed = SpeedSetting(
+            settings?.get(Property.STARTUP_SPEED),
+            speedSettingLimits?.startupSpeed,
+        ),
+        maxWalkingSpeed = SpeedSetting(
+            settings?.get(Property.MAX_WALKING_SPEED),
+            speedSettingLimits?.maxWalkingSpeed,
+        ),
+        maxSpeed = SpeedSetting(settings?.get(Property.MAX_SPEED), speedSettingLimits?.maxSpeed),
+        sensitivity = settings?.get(Property.SENSITIVITY),
+        isChildLockOn = status?.let { latest -> latest.mode == Mode.CHILD_LOCK },
+        unitSystem = settings?.get(Property.UNIT_SYSTEM)
+            ?.takeUnless { unitSystem -> unitSystem == TreadmillUnitSystem.UNKNOWN }
+            ?.let(UnitSystem::fromTreadmillUnitSystem),
+    )
+}
+
+/** Sets [property] to [value] through [optimisticUpdate], shown with [update] until its echo. */
+private fun <T> writeSetting(
+    optimisticUpdate: OptimisticUpdate<SettingsUiState>,
+    property: WritableProperty<T>,
+    value: T,
+    update: SettingsUiState.() -> SettingsUiState,
+) = optimisticUpdate.write(update) { Treadmill.setSetting(property, value) }

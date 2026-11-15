@@ -22,6 +22,16 @@ class UnitSystemTest {
     }
 
     @Test
+    fun `writes imperial as the panel's imperial`() {
+        assertEquals(TreadmillUnitSystem.IMPERIAL, UnitSystem.IMPERIAL.toTreadmillUnitSystem())
+    }
+
+    @Test
+    fun `writes metric as the panel's metric`() {
+        assertEquals(TreadmillUnitSystem.METRIC, UnitSystem.METRIC.toTreadmillUnitSystem())
+    }
+
+    @Test
     fun `shows a step in inches in imperial`() {
         assertEquals(25.0, UnitSystem.IMPERIAL.stepLengthValueOf(0.635), absoluteTolerance = 0.0001)
     }

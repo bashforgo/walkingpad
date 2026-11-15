@@ -10,6 +10,7 @@ import dev.bashforgo.walkingpad.app.association.locationEnabledChanges
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine

@@ -4,6 +4,7 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -165,7 +166,7 @@ class TreadmillViewModelTest {
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(speedOf(4.6), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
+        assertEquals(Speed(4.6), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
     }
 
     @Test

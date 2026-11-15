@@ -6,6 +6,10 @@ import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -13,6 +17,8 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 import dev.bashforgo.walkingpad.lib.model.RemoteKey
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
+import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.rawValueOf
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,6 +116,35 @@ class TreadmillUiStateTest {
     }
 
     @Test
+    fun `shows the status's readouts as the app's values`() {
+        val treadmillView = normal(walking, Phase.Running)
+
+        assertEquals(Speed(3.5), treadmillView.speed)
+        assertEquals(12.minutes, treadmillView.duration)
+        assertEquals(Distance(700u), treadmillView.distance)
+        assertEquals(1100u, treadmillView.numberOfSteps)
+    }
+
+    @Test
+    fun `shows the polled calories as the app's`() {
+        val calories = Property.CALORIES to rawValueOf(Property.CALORIES, 8450u)
+        val treadmillState = TreadmillState(
+            walking,
+            propertyValuesOf(calories),
+            phase = Phase.Running,
+            isStale = false,
+        )
+        val treadmillUiState = TreadmillUiState.fromTreadmillState(
+            treadmillState,
+            limits = null,
+            selectedSpeed = null,
+        )
+        val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
+
+        assertEquals(Energy(84.5), assertIs<TreadmillView.Normal>(treadmillView).calories)
+    }
+
+    @Test
     fun `carries the selected speed`() {
         val treadmillUiState = TreadmillUiState.fromTreadmillState(
             TreadmillState(walking, phase = Phase.Running, isStale = false),
@@ -118,7 +153,7 @@ class TreadmillUiStateTest {
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
-        assertEquals(speedOf(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
+        assertEquals(Speed(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
     }
 
     @Test

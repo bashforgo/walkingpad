@@ -18,8 +18,8 @@ import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.app.units.Speed
-import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.ZoneOffset

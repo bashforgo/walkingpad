@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
 import dev.bashforgo.walkingpad.app.treadmill.powerOff
 import dev.bashforgo.walkingpad.app.treadmill.powerOn
 import dev.bashforgo.walkingpad.app.treadmill.setSpeed

@@ -45,7 +45,7 @@ class RecordFrameTest {
                     duration = 69.seconds,
                     distance = Distance(6u),
                     numberOfSteps = 82u,
-                    energy = Energy(3.81),
+                    energy = Energy(381u),
                 ),
                 numberOfRecordsLeft = 0u,
             ),

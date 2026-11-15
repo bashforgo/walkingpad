@@ -4,7 +4,6 @@ import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
-import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /** The text for [speed] in [unitSystem]'s unit, as the panel shows it: mph in imperial. */
@@ -21,10 +20,3 @@ fun speedText(
 /** The text for [distance] in [unitSystem]'s unit, as the panel shows it: miles in imperial. */
 fun distanceText(resources: Resources, distance: Distance, unitSystem: UnitSystem): String =
     resources.getString(unitTextsOf(unitSystem).distance, unitSystem.distanceValueOf(distance))
-
-/** The text for [treadmillDistance], as [distanceText] words a distance. */
-fun distanceText(
-    resources: Resources,
-    treadmillDistance: TreadmillDistance,
-    unitSystem: UnitSystem,
-): String = distanceText(resources, Distance.fromTreadmillDistance(treadmillDistance), unitSystem)

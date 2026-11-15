@@ -2,7 +2,12 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
+import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
+import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
@@ -22,7 +27,8 @@ sealed interface TreadmillUiState {
         /**
          * From [treadmillState], [LastSeen] while it's stale. An error shows
          * over everything else. The speed changes only while
-         * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Normal].
+         * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Normal], which carries the
+         * status's readouts as the app's values.
          */
         fun fromTreadmillState(
             treadmillState: TreadmillState,
@@ -44,11 +50,15 @@ sealed interface TreadmillUiState {
                 phase == Phase.Calibrating -> TreadmillView.Calibrating
 
                 else -> TreadmillView.Normal(
-                    status,
-                    calories = propertyValues?.get(Property.CALORIES),
+                    Speed.fromTreadmillSpeed(status.speed),
+                    status.duration,
+                    Distance.fromTreadmillDistance(status.distance),
+                    status.numberOfSteps,
+                    calories = propertyValues?.get(Property.CALORIES)
+                        ?.let(Energy::fromTreadmillEnergy),
                     startStopButtonState = StartStopButtonState.fromPhaseAndStatus(phase, status),
                     canChangeSpeed = isSpeedChangeable,
-                    selectedSpeed = selectedSpeed,
+                    selectedSpeed = selectedSpeed?.let(Speed::fromTreadmillSpeed),
                     unitSystem = treadmillState.unitSystem,
                     workoutClock = treadmillState.workoutClock,
                 )

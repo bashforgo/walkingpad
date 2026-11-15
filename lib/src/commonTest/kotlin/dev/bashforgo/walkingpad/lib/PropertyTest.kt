@@ -47,7 +47,7 @@ class PropertyTest {
         assertEquals(speedOf(4.0), values[Property.SPEED])
         assertEquals(35.seconds, values[Property.DURATION])
         assertEquals(Distance(3u), values[Property.DISTANCE])
-        assertEquals(Energy(2.02), values[Property.CALORIES])
+        assertEquals(Energy(202u), values[Property.CALORIES])
         assertEquals(speedOf(4.0), values[Property.STARTUP_SPEED])
         assertEquals(RemoteKey.NONE, values[Property.REMOTE_KEY])
         assertEquals(Instant.fromEpochSeconds(1793368488), values[Property.RECORD_ID])

@@ -12,6 +12,7 @@ import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import dev.bashforgo.walkingpad.app.treadmill.start
 import dev.bashforgo.walkingpad.app.treadmill.stop
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState

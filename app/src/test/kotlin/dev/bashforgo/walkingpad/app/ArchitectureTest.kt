@@ -5,6 +5,7 @@ import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArch
 import com.lemonappdev.konsist.api.architecture.Layer
 import com.lemonappdev.konsist.api.verify.assertFalse
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 class ArchitectureTest {
     /** The app below the root package (activity, gate, service), which composes the rest. */
@@ -34,12 +35,14 @@ class ArchitectureTest {
             val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
             val history = Layer("History", "$ROOT_PACKAGE.history")
             val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
+            val treadmillExtensions =
+                Layer("Treadmill extensions", "$ROOT_PACKAGE.treadmill.extensions")
             val units = Layer("Units", "$ROOT_PACKAGE.units")
             val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
 
             navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
-            treadmillScreen.dependsOn(ui, treadmill, units)
-            settingsScreen.dependsOn(ui, association, treadmill, units)
+            treadmillScreen.dependsOn(ui, treadmill, treadmillExtensions, units)
+            settingsScreen.dependsOn(ui, association, treadmill, treadmillExtensions, units)
             statisticsScreen.dependsOn(
                 ui,
                 statisticsSettings,
@@ -54,11 +57,33 @@ class ArchitectureTest {
             healthConnect.dependsOn(ui, history, extensions)
             statisticsSettings.dependsOn(statistics)
             statistics.dependsOn(history, units)
-            history.dependsOn(treadmill, units)
+            history.dependsOn(treadmill, treadmillExtensions, units)
             panel.dependsOn(treadmill, units)
-            treadmill.dependsOn(units)
+            treadmill.dependsOn(treadmillExtensions, units)
+            treadmillExtensions.dependsOnNothing()
             units.dependsOn(extensions)
             extensions.dependsOnNothing()
+        }
+    }
+
+    /** They work in the app's own types: the library's stay at the treadmill's edge. */
+    @Test
+    fun `the statistics and their export import nothing from the library`() {
+        val statisticsPackages = listOf("statistics", "ui.statistics", "health.connect")
+            .map { subpackage -> "$ROOT_PACKAGE.$subpackage" }
+        val statisticsFiles = belowRoot.files.filter { file ->
+            val packageName = file.packagee?.name.orEmpty()
+            statisticsPackages.any { statisticsPackage ->
+                packageName.startsWith(statisticsPackage)
+            }
+        }
+
+        /** An empty list would pass the check below whatever it holds. */
+        val hasStatisticsFiles = statisticsFiles.isNotEmpty()
+
+        assertTrue(hasStatisticsFiles)
+        statisticsFiles.assertFalse { file ->
+            file.imports.any { import -> import.name.startsWith(LIBRARY_PACKAGE) }
         }
     }
 
@@ -84,3 +109,4 @@ class ArchitectureTest {
 }
 
 private const val ROOT_PACKAGE = "dev.bashforgo.walkingpad.app"
+private const val LIBRARY_PACKAGE = "dev.bashforgo.walkingpad.lib"

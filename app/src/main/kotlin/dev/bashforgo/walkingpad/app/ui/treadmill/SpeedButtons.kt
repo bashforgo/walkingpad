@@ -29,7 +29,6 @@ import dev.bashforgo.walkingpad.app.ui.LongPressButton
 import dev.bashforgo.walkingpad.app.ui.PopupAbove
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewNormal
-import dev.bashforgo.walkingpad.app.units.Speed
 import kotlin.math.pow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -112,7 +111,7 @@ fun SpeedButtons(
             val selectedSpeed = treadmillView.selectedSpeed
             if (popupOwner == direction && selectedSpeed != null) {
                 PopupAbove(Modifier.padding(bottom = 8.dp)) {
-                    SelectedSpeed(Speed.fromTreadmillSpeed(selectedSpeed), treadmillView.unitSystem)
+                    SelectedSpeed(selectedSpeed, treadmillView.unitSystem)
                 }
             }
         }

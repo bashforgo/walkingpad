@@ -1,9 +1,11 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.treadmill.extensions.hasWorkout
+import dev.bashforgo.walkingpad.app.treadmill.extensions.isIdle
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
-import dev.bashforgo.walkingpad.lib.model.Energy
 import dev.bashforgo.walkingpad.lib.model.Status
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -27,7 +29,7 @@ sealed interface WorkoutState {
 
     /**
      * No workout on the counters. [idleRecordId] is the record ID meanwhile, most likely the
-     * power-on time, so it's never taken for a workout's; null until polled.
+     * time of the last power cycle, so it's never taken for a workout's; null until polled.
      */
     data class None(val idleRecordId: Instant?) : WorkoutState {
         override val workout: Workout? get() = null
@@ -183,7 +185,9 @@ data class Workout(
             else -> polledRecordId
         }
         val isThisWorkouts = (polledRecordId ?: recordId) == recordId
-        val polledCalories = propertyValues[Property.CALORIES].takeIf { isThisWorkouts }
+        val polledCalories = propertyValues[Property.CALORIES]
+            ?.let(Energy::fromTreadmillEnergy)
+            ?.takeIf { isThisWorkouts }
         return copy(recordId = recordId, calories = polledCalories ?: calories)
     }
 

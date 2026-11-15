@@ -15,8 +15,6 @@ import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
-import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
-import dev.bashforgo.walkingpad.lib.unchecked.unchecked
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -46,7 +44,7 @@ class WalkingPadTest {
         walkingPad.withConnection { connection ->
             assertEquals(
                 Reply.Received(assertNotNull(parseDeviceInfo(deviceInfoFrame))),
-                connection.unchecked.deviceInfo(),
+                connection.deviceInfo(),
             )
             val connectReadValues = assertNotNull(parseProperties(connectReadFrame))
             assertEquals(
@@ -100,7 +98,10 @@ class WalkingPadTest {
         assertFailsWith<IllegalArgumentException> { WalkingPad(fakePeripheral(), Duration.ZERO) }
     }
 
-    /** Replies like the treadmill did in the captures, the info reply split over notifications. */
+    /**
+     * Answers like the treadmill did in the captures, the device info frame split over
+     * notifications.
+     */
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {

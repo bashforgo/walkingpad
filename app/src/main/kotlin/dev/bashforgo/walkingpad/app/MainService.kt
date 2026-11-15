@@ -10,7 +10,7 @@ import dev.bashforgo.walkingpad.app.health.connect.HealthConnectWriter
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
-import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.app.treadmill.extensions.isIdle
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -86,7 +86,7 @@ internal val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
 
 /**
  * When [MainService] stops: null while it keeps running, else after the returned delay. It runs
- * while the app is visible or [treadmillState]'s last status isn't [Status.isIdle] (a pause
+ * while the app is visible or [treadmillState]'s last status isn't [isIdle] (a pause
  * counts as busy). With the app hidden and [linkState] not up, it stops after
  * [HIDDEN_RECONNECT_TIMEOUT], as the treadmill may have lost power.
  */

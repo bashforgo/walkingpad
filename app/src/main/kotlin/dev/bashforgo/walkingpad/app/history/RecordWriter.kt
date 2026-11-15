@@ -6,9 +6,11 @@ import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.extensions.isIdle
 import dev.bashforgo.walkingpad.app.treadmill.readIdleRecordId
 import dev.bashforgo.walkingpad.app.treadmill.workoutRecords
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -153,7 +155,7 @@ private fun insertRecord(
         duration = workoutRecord.duration,
         distance = Distance.fromTreadmillDistance(workoutRecord.distance),
         numberOfSteps = workoutRecord.numberOfSteps,
-        calories = workoutRecord.energy,
+        calories = Energy.fromTreadmillEnergy(workoutRecord.energy),
         recordId = workoutRecord.startedAt,
     )
     logger.info { "Record stored, started at $startedAt without drift: $workoutRecord" }
@@ -173,7 +175,7 @@ private fun extendLiveWorkout(
         duration = workoutRecord.duration,
         distance = Distance.fromTreadmillDistance(workoutRecord.distance),
         numberOfSteps = workoutRecord.numberOfSteps,
-        calories = workoutRecord.energy,
+        calories = Energy.fromTreadmillEnergy(workoutRecord.energy),
         recordId = workout.recordId,
         id = workout.id,
     )
@@ -201,7 +203,7 @@ private fun extendRecordWorkout(
         duration = workoutRecord.duration,
         distance = Distance.fromTreadmillDistance(workoutRecord.distance),
         numberOfSteps = workoutRecord.numberOfSteps,
-        calories = workoutRecord.energy,
+        calories = Energy.fromTreadmillEnergy(workoutRecord.energy),
         id = workout.id,
     )
     logger.info {

@@ -21,7 +21,6 @@ import dev.bashforgo.walkingpad.app.ui.speedText
 /** The workout of an awake treadmill: speed, duration, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
-    val status = treadmillView.status
     val noValue = stringResource(R.string.treadmill_no_value)
     val resources = LocalResources.current
     val unitSystem = treadmillView.unitSystem
@@ -30,17 +29,17 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            speedText(resources, status.speed, unitSystem),
+            speedText(resources, treadmillView.speed, unitSystem),
             style = MaterialTheme.typography.displayLarge,
         )
         WorkoutDurationText(
-            status.duration,
+            treadmillView.duration,
             treadmillView.workoutClock,
             style = MaterialTheme.typography.headlineSmall,
         )
         listOf(
-            distanceText(resources, status.distance, unitSystem),
-            stringResource(R.string.treadmill_steps, status.numberOfSteps),
+            distanceText(resources, treadmillView.distance, unitSystem),
+            stringResource(R.string.treadmill_steps, treadmillView.numberOfSteps),
             treadmillView.calories?.let { calories ->
                 stringResource(R.string.treadmill_calories, calories.kcal)
             } ?: noValue,

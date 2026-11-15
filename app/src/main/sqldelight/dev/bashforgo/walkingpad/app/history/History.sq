@@ -5,9 +5,9 @@
 
 import dev.bashforgo.walkingpad.app.history.WorkoutSource;
 import dev.bashforgo.walkingpad.app.units.Distance;
+import dev.bashforgo.walkingpad.app.units.Energy;
 import dev.bashforgo.walkingpad.app.units.Speed;
 import dev.bashforgo.walkingpad.lib.model.BeltState;
-import dev.bashforgo.walkingpad.lib.model.Energy;
 import dev.bashforgo.walkingpad.lib.model.ErrorCode;
 import dev.bashforgo.walkingpad.lib.model.Mode;
 import java.time.ZoneOffset;

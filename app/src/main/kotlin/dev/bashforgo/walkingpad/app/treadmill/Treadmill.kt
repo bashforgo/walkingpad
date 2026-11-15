@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canAskDeviceInfo
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
@@ -14,8 +15,7 @@ import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.properties
 import dev.bashforgo.walkingpad.lib.status
-import dev.bashforgo.walkingpad.lib.unchecked.deviceInfo
-import dev.bashforgo.walkingpad.lib.unchecked.unchecked
+import dev.bashforgo.walkingpad.lib.then
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -188,7 +188,7 @@ private val mutableConnection = MutableStateFlow<Connection?>(null)
  * through here.
  *
  * shortcut: a status the library reads for its own checks (before a checked start, stop, mode
- * write or device info request, and before a records sync) never comes here, so a remote key in
+ * or child lock write, and before a records sync) never comes here, so a remote key in
  * it is missed: a STOP shows no ramp-down, a speed key keeps the requested speed. It takes a press
  * in the half second of such a read; fold every status frame from the listener if it ever matters.
  */
@@ -297,13 +297,12 @@ private suspend fun runConnection(connection: Connection): Unit = coroutineScope
  * Once per connection, at the first status it can't end the workout at, or when asked now, so the
  * info is current after a power cycle, which also needs one device info request before the
  * treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
- * connection asks again. Asks again only when what decides it changes: deviceInfo() polls the
- * status itself.
+ * connection asks again. Asks again only when what decides it changes, on a fresh status.
  */
 private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
-        deviceInfoDecidingStatuses(statuses).map { connection.deviceInfo() },
-        immediateDeviceInfoRequests.map { connection.unchecked.deviceInfo() },
+        deviceInfoDecidingStatuses(statuses).map { deviceInfoKeepingWorkout(connection) },
+        immediateDeviceInfoRequests.map { connection.deviceInfo() },
     ).first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
         mutableDeviceInfo.value = reply.value
@@ -312,6 +311,19 @@ private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status
         logger.warn { "No device info: $reply" }
     }
 }
+
+/**
+ * The device info, asked only if a fresh status shows asking keeps the workout
+ * ([canAskDeviceInfo]); else [Reply.NotSent], with nothing more sent.
+ */
+private suspend fun deviceInfoKeepingWorkout(connection: Connection): Reply<DeviceInfo> =
+    connection.status().then { status ->
+        if (status.canAskDeviceInfo) {
+            connection.deviceInfo()
+        } else {
+            Reply.NotSent("Not sent; it would end the workout: $status")
+        }
+    }
 
 /**
  * The treadmill takes its speed cap when the belt starts: a top speed written or the handrail

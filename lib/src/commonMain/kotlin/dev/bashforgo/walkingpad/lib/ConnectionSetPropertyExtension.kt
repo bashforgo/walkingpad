@@ -15,8 +15,8 @@ private val logger = KotlinLogging.logger {}
  * [UncheckedConnection.setProperty], but a speed setting ([Property.MAX_SPEED],
  * [Property.MAX_WALKING_SPEED], [Property.STARTUP_SPEED]) needs [limits]: it fails without
  * sending anything if they're missing or [value] is outside them. Read them again after setting
- * one (see [speedSettingLimits]). The treadmill takes a top speed written while the belt runs
- * only at the next start (see [Status.canApplyMaxSpeedsNow]). [Property.CHILD_LOCK] sends only if
+ * one (see [speedSettingLimits]). The treadmill takes a max speed setting written while the belt
+ * runs only at the next start. [Property.CHILD_LOCK] sends only if
  * the status, polled first, allows it (see [Status.canSetChildLock]); otherwise it sends nothing
  * and returns [Reply.NotSent].
  */

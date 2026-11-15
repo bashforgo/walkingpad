@@ -50,11 +50,7 @@ fun AdvancedSettingsScreen(
     val advancedSettingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
     AdvancedSettingsContent(
         advancedSettingsUiState,
-        onNoLoadStopChange = { isNoLoadStopOn ->
-            viewModel.setSetting(Property.NO_LOAD_STOP, isNoLoadStopOn) {
-                copy(isNoLoadStopOn = isNoLoadStopOn)
-            }
-        },
+        onNoLoadStopChange = viewModel::setNoLoadStop,
         onCalibrate = {
             viewModel.startCalibration()
             onCalibrationStart()

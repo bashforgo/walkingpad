@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.treadmill.extensions.isIdle
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.Reply

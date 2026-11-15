@@ -50,6 +50,12 @@ enum class UnitSystem {
     /** A step's length of [meters] in this unit system's unit for it: meters or inches. */
     abstract fun stepLengthValueOf(meters: Double): Double
 
+    /** This unit system as the panel's setting. */
+    fun toTreadmillUnitSystem(): TreadmillUnitSystem = when (this) {
+        METRIC -> TreadmillUnitSystem.METRIC
+        IMPERIAL -> TreadmillUnitSystem.IMPERIAL
+    }
+
     companion object {
         /** The panel's [treadmillUnitSystem]; metric for an unknown one. */
         fun fromTreadmillUnitSystem(treadmillUnitSystem: TreadmillUnitSystem): UnitSystem =

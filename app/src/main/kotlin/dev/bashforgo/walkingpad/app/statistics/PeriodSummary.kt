@@ -2,8 +2,8 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.app.units.Speed
-import dev.bashforgo.walkingpad.lib.model.Energy
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
