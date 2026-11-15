@@ -27,6 +27,7 @@ import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
 /** The statistics' settings, each stored as soon as it changes, closed by [onClose]. */
 @Composable
@@ -35,25 +36,35 @@ fun StatisticsSettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: StatisticsSettingsViewModel = viewModel(),
 ) {
-    val statisticsSettingsState by viewModel.uiState.collectAsStateWithLifecycle()
+    val statisticsSettingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
     StatisticsSettingsContent(
-        statisticsSettingsState,
+        statisticsSettingsUiState,
         viewModel::setDayHeaderMeasure,
         viewModel::setBestWorkoutMeasure,
+        viewModel::setWorkoutLengthMeasure,
+        viewModel::setDistanceHourlyCeiling,
+        viewModel::resetDistanceHourlyCeilingToDefault,
+        viewModel::setStepsHourlyCeiling,
+        viewModel::resetStepsHourlyCeilingToDefault,
         onClose,
         modifier,
     )
 }
 
 /**
- * An action strip with close, then the measure of each chart that takes one, disabled
- * until [statisticsSettingsState] is read.
+ * An action strip with close, then, once [statisticsSettingsUiState] is read, the measure of each
+ * chart that takes one and the hourly ceilings of distance, in the panel's unit, and steps.
  */
 @Composable
 fun StatisticsSettingsContent(
-    statisticsSettingsState: StatisticsSettingsState?,
+    statisticsSettingsUiState: StatisticsSettingsUiState?,
     onDayHeaderMeasureChange: (Measure) -> Unit,
     onBestWorkoutMeasureChange: (Measure) -> Unit,
+    onWorkoutLengthMeasureChange: (Measure) -> Unit,
+    onDistanceHourlyCeilingChange: (Double) -> Unit,
+    onDistanceHourlyCeilingResetToDefault: () -> Unit,
+    onStepsHourlyCeilingChange: (Double) -> Unit,
+    onStepsHourlyCeilingResetToDefault: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -69,6 +80,8 @@ fun StatisticsSettingsContent(
                 style = MaterialTheme.typography.titleLarge,
             )
         }
+        statisticsSettingsUiState ?: return@Column
+        val statisticsSettingsState = statisticsSettingsUiState.statisticsSettingsState
         Column(
             Modifier
                 .fillMaxSize()
@@ -79,14 +92,27 @@ fun StatisticsSettingsContent(
             LabeledSegmentedButton(
                 stringResource(R.string.statistics_settings_day_headers),
                 MEASURE_OPTIONS,
-                statisticsSettingsState?.dayHeaderMeasure,
+                statisticsSettingsState.dayHeaderMeasure,
                 onSelect = onDayHeaderMeasureChange,
             )
             LabeledSegmentedButton(
                 stringResource(R.string.statistics_settings_best_workout),
                 MEASURE_OPTIONS,
-                statisticsSettingsState?.bestWorkoutMeasure,
+                statisticsSettingsState.bestWorkoutMeasure,
                 onSelect = onBestWorkoutMeasureChange,
+            )
+            LabeledSegmentedButton(
+                stringResource(R.string.statistics_settings_workout_length),
+                MEASURE_OPTIONS,
+                statisticsSettingsState.workoutLengthMeasure,
+                onSelect = onWorkoutLengthMeasureChange,
+            )
+            HourlyCeilingSettings(
+                statisticsSettingsUiState,
+                onDistanceHourlyCeilingChange,
+                onDistanceHourlyCeilingResetToDefault,
+                onStepsHourlyCeilingChange,
+                onStepsHourlyCeilingResetToDefault,
             )
         }
     }
@@ -104,9 +130,17 @@ private val MEASURE_OPTIONS: Map<Measure, Int> = mapOf(
 private fun StatisticsSettingsContentPreview() = Theme {
     Surface {
         StatisticsSettingsContent(
-            StatisticsSettingsState(bestWorkoutMeasure = Measure.Duration),
+            StatisticsSettingsUiState(
+                StatisticsSettingsState(bestWorkoutMeasure = Measure.Duration),
+                UnitSystem.METRIC,
+            ),
             onDayHeaderMeasureChange = {},
             onBestWorkoutMeasureChange = {},
+            onWorkoutLengthMeasureChange = {},
+            onDistanceHourlyCeilingChange = {},
+            onDistanceHourlyCeilingResetToDefault = {},
+            onStepsHourlyCeilingChange = {},
+            onStepsHourlyCeilingResetToDefault = {},
             onClose = {},
         )
     }

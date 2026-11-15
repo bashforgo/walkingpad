@@ -28,4 +28,17 @@ class MeasureTest {
     fun `takes a workout's steps`() {
         assertEquals(4100, Measure.Steps.of(workout))
     }
+
+    @Test
+    fun `takes a non-default hourly ceiling, else the default`() {
+        assertEquals(4000, Measure.Distance.hourlyCeilingOf(HourlyCeilings()))
+        assertEquals(5000, Measure.Distance.hourlyCeilingOf(HourlyCeilings(meters = 5000)))
+        assertEquals(6000, Measure.Steps.hourlyCeilingOf(HourlyCeilings()))
+        assertEquals(7000, Measure.Steps.hourlyCeilingOf(HourlyCeilings(numberOfSteps = 7000)))
+    }
+
+    @Test
+    fun `keeps duration's hourly ceiling at an hour`() {
+        assertEquals(3600, Measure.Duration.hourlyCeilingOf(HourlyCeilings(5000, 7000)))
+    }
 }

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app.statistics.settings
 
 import androidx.datastore.core.CorruptionException
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -12,7 +13,12 @@ import kotlinx.coroutines.test.runTest
 class StatisticsSettingsStateTest {
     @Test
     fun `reads back what it wrote`() = runTest {
-        val written = StatisticsSettingsState(Measure.Steps, Measure.Duration)
+        val written = StatisticsSettingsState(
+            Measure.Steps,
+            Measure.Duration,
+            Measure.Distance,
+            HourlyCeilings(meters = 5000),
+        )
         val output = ByteArrayOutputStream()
         StatisticsSettingsStateSerializer.writeTo(written, output)
 

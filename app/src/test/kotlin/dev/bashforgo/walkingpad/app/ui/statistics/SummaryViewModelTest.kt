@@ -1,11 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
-import dev.bashforgo.walkingpad.app.statistics.DurationHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
+import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
 import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.lib.model.Distance
@@ -25,6 +26,9 @@ class SummaryViewModelTest {
     /** A Saturday: the last 7 days are from 2026-11-08, the 7 before from 2026-11-01. */
     private val today = LocalDate.parse("2026-11-14")
 
+    private val summaryDisplay =
+        SummaryDisplay(UnitSystem.METRIC, StatisticsSettingsState(), DayOfWeek.MONDAY)
+
     private fun periodOf(periodSize: PeriodSize, anchor: LocalDate = today) =
         Period.of(periodSize, anchor, today, DayOfWeek.MONDAY)
 
@@ -40,7 +44,7 @@ class SummaryViewModelTest {
             workouts,
             period,
             today,
-            SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+            summaryDisplay,
             PeriodHourlyMinutes(period, hourlyMinutes),
         )
     }
@@ -71,7 +75,11 @@ class SummaryViewModelTest {
             workouts,
             periodOf(PeriodSize.WEEK),
             today,
-            SummaryDisplay(UnitSystem.METRIC, Measure.Duration),
+            summaryDisplay.copy(
+                statisticsSettingsState = StatisticsSettingsState(
+                    bestWorkoutMeasure = Measure.Duration,
+                ),
+            ),
             periodHourlyMinutes = null,
         )
 
@@ -137,20 +145,30 @@ class SummaryViewModelTest {
     }
 
     @Test
-    fun `has no duration histogram in a day`() {
+    fun `has no workout length histogram in a day`() {
         val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")), PeriodSize.DAY)
 
-        assertNull(summaryUiState.durationHistogram)
+        assertNull(summaryUiState.workoutLengthHistogram)
     }
 
     @Test
-    fun `bins the period's workouts in the duration histogram`() {
+    fun `bins the period's workouts in the workout length histogram`() {
         val workouts = listOf(workoutOn("2026-11-14"), workoutOn("2026-11-01"))
 
         assertEquals(
             1,
-            summaryUiStateOf(workouts).durationHistogram?.bins?.sumOf(Bin::numberOfWorkouts),
+            summaryUiStateOf(workouts).workoutLengthHistogram?.bins?.sumOf(Bin::numberOfWorkouts),
         )
+    }
+
+    @Test
+    fun `takes the tallest bin of any period of the same size`() {
+        val weekBefore = List(3) { workoutOn("2026-10-28") }
+        val workouts = listOf(workoutOn("2026-11-14")) + weekBefore
+
+        val histogram = summaryUiStateOf(workouts).workoutLengthHistogram
+
+        assertEquals(3, histogram?.tallestBinOfAnyPeriod?.numberOfWorkouts)
     }
 
     @Test
@@ -178,7 +196,7 @@ class SummaryViewModelTest {
             emptyList(),
             periodOf(PeriodSize.WEEK),
             today,
-            SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+            summaryDisplay,
             lastPeriodHourlyMinutes,
         )
 
@@ -192,7 +210,7 @@ class SummaryViewModelTest {
                 emptyList(),
                 periodOf(PeriodSize.WEEK),
                 today,
-                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+                summaryDisplay,
                 periodHourlyMinutes = null,
             )
 

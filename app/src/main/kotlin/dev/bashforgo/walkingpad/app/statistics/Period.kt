@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.Workout
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -75,6 +76,10 @@ sealed interface Period {
 
                 PeriodSize.TOTAL -> AllTime
             }
+
+        /** The [size] period [workout] counts in, by the local day it started on, as [of]. */
+        fun of(size: PeriodSize, workout: Workout, today: LocalDate, firstDayOfWeek: DayOfWeek) =
+            of(size, localStartOf(workout).toLocalDate(), today, firstDayOfWeek)
 
         private fun periodOf(
             size: PeriodSize,

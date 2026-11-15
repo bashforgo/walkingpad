@@ -15,14 +15,13 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
+import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
 
 /** A day, week, month or all time of workouts, summed, against its compared range. */
@@ -105,7 +104,7 @@ private fun NoWorkoutsPreview() = Theme {
                 emptyList(),
                 Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
-                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+                previewSummaryDisplay,
                 periodHourlyMinutes = null,
             ),
         )
@@ -118,7 +117,7 @@ private fun previewSummaryUiState(periodSize: PeriodSize): SummaryUiState {
         previewWorkouts,
         period,
         previewToday,
-        SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+        previewSummaryDisplay,
         PeriodHourlyMinutes(period, previewHourlyMinutes),
     )
 }

@@ -2,10 +2,12 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class PeriodTest {
     /** A Saturday. */
@@ -16,6 +18,19 @@ class PeriodTest {
 
     private fun dateRangeOf(first: String, last: String) =
         LocalDate.parse(first)..LocalDate.parse(last)
+
+    @Test
+    fun `takes a workout's period by the local day it started on`() {
+        val lateNight = workoutRow(
+            Instant.parse("2026-11-01T23:30:00Z"),
+            zoneOffset = ZoneOffset.ofHours(1),
+        )
+
+        assertEquals(
+            Period.Calendar(PeriodSize.WEEK, dateRangeOf("2026-11-02", "2026-11-08")),
+            Period.of(PeriodSize.WEEK, lateNight, today, DayOfWeek.MONDAY),
+        )
+    }
 
     @Test
     fun `takes the week holding today as the last 7 days, compared with the 7 before`() {

@@ -13,4 +13,14 @@ class DistanceTest {
     fun `is in km in metric`() {
         assertEquals(1.34, Distance(1340u).valueIn(UnitSystem.METRIC))
     }
+
+    @Test
+    fun `takes tenths of km by default`() {
+        assertEquals(Distance(4300u), Distance.ofTenths(43))
+    }
+
+    @Test
+    fun `takes tenths of miles in imperial, rounded to whole meters`() {
+        assertEquals(Distance(805u), Distance.ofTenths(5, UnitSystem.IMPERIAL))
+    }
 }

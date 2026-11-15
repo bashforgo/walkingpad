@@ -8,15 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
+import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
 
 /**
@@ -40,8 +39,12 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
                 )
             }
         }
-        AnimatedPresence(summaryUiState.durationHistogram) { durationHistogram ->
-            DurationHistogramChart(durationHistogram, Modifier.padding(16.dp))
+        AnimatedPresence(summaryUiState.workoutLengthHistogram) { workoutLengthHistogram ->
+            WorkoutLengthHistogramChart(
+                workoutLengthHistogram,
+                summaryUiState.unitSystem,
+                Modifier.padding(16.dp),
+            )
         }
         AnimatedPresence(summaryUiState.hourlyMinutes) { hourlyMinutes ->
             HourlyMinutesHeatStrip(
@@ -70,7 +73,7 @@ private fun SummarySectionsPreview() = Theme {
                 previewWorkouts,
                 period,
                 previewToday,
-                SummaryDisplay(UnitSystem.METRIC, Measure.Distance),
+                previewSummaryDisplay,
                 PeriodHourlyMinutes(period, previewHourlyMinutes),
             ),
         )

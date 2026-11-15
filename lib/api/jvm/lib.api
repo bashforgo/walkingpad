@@ -292,6 +292,7 @@ public final class dev/bashforgo/walkingpad/lib/model/DeviceInfo {
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Distance {
+	public static final field Companion Ldev/bashforgo/walkingpad/lib/model/Distance$Companion;
 	public static final synthetic fun box-impl (I)Ldev/bashforgo/walkingpad/lib/model/Distance;
 	public static fun constructor-impl (I)I
 	public fun equals (Ljava/lang/Object;)Z
@@ -304,6 +305,11 @@ public final class dev/bashforgo/walkingpad/lib/model/Distance {
 	public static fun toString-impl (I)Ljava/lang/String;
 	public final synthetic fun unbox-impl ()I
 	public static final fun valueIn-impl (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)D
+}
+
+public final class dev/bashforgo/walkingpad/lib/model/Distance$Companion {
+	public final fun ofTenths-jE2G-J8 (ILdev/bashforgo/walkingpad/lib/model/UnitSystem;)I
+	public static synthetic fun ofTenths-jE2G-J8$default (Ldev/bashforgo/walkingpad/lib/model/Distance$Companion;ILdev/bashforgo/walkingpad/lib/model/UnitSystem;ILjava/lang/Object;)I
 }
 
 public final class dev/bashforgo/walkingpad/lib/model/Energy {

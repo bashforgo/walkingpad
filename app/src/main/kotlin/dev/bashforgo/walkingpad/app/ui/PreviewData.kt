@@ -5,11 +5,13 @@ package dev.bashforgo.walkingpad.app.ui
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
+import dev.bashforgo.walkingpad.app.ui.statistics.SummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
@@ -28,6 +30,7 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.time.Duration
@@ -86,6 +89,10 @@ internal val previewAdvancedSettings = AdvancedSettingsUiState(
 
 /** The day [previewWorkouts] see as today. */
 internal val previewToday: LocalDate = LocalDate.parse("2026-11-13")
+
+/** The Summary in metric, with the default statistics settings, weeks from Monday. */
+internal val previewSummaryDisplay =
+    SummaryDisplay(UnitSystem.METRIC, StatisticsSettingsState(), DayOfWeek.MONDAY)
 
 /**
  * Four workouts over three days, newest first: a live one, a synced one, a short one, and one the

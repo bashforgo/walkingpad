@@ -11,14 +11,14 @@ import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
-import dev.bashforgo.walkingpad.app.statistics.DurationHistogram
 import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
-import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
+import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
+import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import java.time.DayOfWeek
@@ -56,7 +56,7 @@ data class SummaryUiState(
     /** Null in a day, or with no workouts. */
     val bestWorkout: BestWorkout?,
     /** Null in a day. */
-    val durationHistogram: DurationHistogram?,
+    val workoutLengthHistogram: WorkoutLengthHistogram?,
     /**
      * What the time of day shows: the period's, or while they're loading, the last ones read
      * (none at first). Null once read with no minute of running: no workouts, or only synced ones,
@@ -85,8 +85,15 @@ data class SummaryUiState(
 /** The [periodSize] the Summary shows, around [anchor]. */
 data class SummarySelection(val periodSize: PeriodSize, val anchor: LocalDate)
 
-/** How the Summary shows its workouts: in [unitSystem], the best by [bestWorkoutMeasure]. */
-data class SummaryDisplay(val unitSystem: UnitSystem, val bestWorkoutMeasure: Measure)
+/**
+ * How the Summary shows its workouts: in [unitSystem], as [statisticsSettingsState] has it, weeks
+ * from [firstDayOfWeek].
+ */
+data class SummaryDisplay(
+    val unitSystem: UnitSystem,
+    val statisticsSettingsState: StatisticsSettingsState,
+    val firstDayOfWeek: DayOfWeek,
+)
 
 /** The [hourlyMinutes] read for [period]'s workouts. */
 data class PeriodHourlyMinutes(val period: Period, val hourlyMinutes: HourlyMinutes)
@@ -146,7 +153,7 @@ class SummaryViewModel(
             Panel.unitSystems,
             StatisticsSettings.states,
         ) { unitSystem, statisticsSettingsState ->
-            SummaryDisplay(unitSystem, statisticsSettingsState.bestWorkoutMeasure)
+            SummaryDisplay(unitSystem, statisticsSettingsState, firstDayOfWeek())
         }.distinctUntilChanged()
 
     /** Null until read. */
@@ -227,6 +234,7 @@ internal fun summaryUiState(
         workouts.filter { workout -> localDateOf(workout) in comparedDateRange }
     }.orEmpty()
     val firstDate = workouts.minOfOrNull(::localDateOf) ?: LocalDate.MAX
+    val statisticsSettingsState = summaryDisplay.statisticsSettingsState
     return SummaryUiState(
         period = period,
         summary = PeriodSummary.fromWorkouts(workoutsInPeriod),
@@ -234,12 +242,12 @@ internal fun summaryUiState(
         bestWorkout = if (period.size == PeriodSize.DAY) {
             null
         } else {
-            BestWorkout.of(workoutsInPeriod, workouts, summaryDisplay.bestWorkoutMeasure)
+            BestWorkout.of(workoutsInPeriod, workouts, statisticsSettingsState.bestWorkoutMeasure)
         },
-        durationHistogram = if (period.size == PeriodSize.DAY) {
+        workoutLengthHistogram = if (period.size == PeriodSize.DAY) {
             null
         } else {
-            DurationHistogram.of(workoutsInPeriod)
+            workoutLengthHistogramOf(workoutsInPeriod, workouts, period, today, summaryDisplay)
         },
         hourlyMinutes = when {
             periodHourlyMinutes?.period != period -> Loadable.Loading(readHourlyMinutes)
@@ -252,6 +260,30 @@ internal fun summaryUiState(
         },
         today = today,
         unitSystem = summaryDisplay.unitSystem,
+    )
+}
+
+/**
+ * [workoutsInPeriod] by their length, against each period of [workouts] the size of [period] on
+ * [today], as [summaryDisplay] has it.
+ */
+private fun workoutLengthHistogramOf(
+    workoutsInPeriod: List<Workout>,
+    workouts: List<Workout>,
+    period: Period,
+    today: LocalDate,
+    summaryDisplay: SummaryDisplay,
+): WorkoutLengthHistogram {
+    val workoutsByPeriod = workouts.groupBy { workout ->
+        Period.of(period.size, workout, today, summaryDisplay.firstDayOfWeek)
+    }
+    val statisticsSettingsState = summaryDisplay.statisticsSettingsState
+    return WorkoutLengthHistogram.of(
+        workoutsInPeriod,
+        workoutsByPeriod,
+        statisticsSettingsState.workoutLengthMeasure,
+        statisticsSettingsState.hourlyCeilings,
+        summaryDisplay.unitSystem,
     )
 }
 

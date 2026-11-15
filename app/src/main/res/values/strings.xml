@@ -110,6 +110,13 @@
     <string name="statistics_settings_distance">Distance</string>
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
+    <string name="statistics_settings_workout_length">Workout length</string>
+    <string name="statistics_settings_hourly_ceilings">In a full hour</string>
+    <string name="statistics_settings_km">km</string>
+    <string name="statistics_settings_mi">mi</string>
+    <string name="statistics_settings_steps_unit">steps</string>
+    <string name="statistics_settings_reset_to_default">Reset to default</string>
+    <string name="statistics_settings_hourly_ceilings_hint">What the charts count as a full hour: workout length tops out at two.</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>
@@ -168,16 +175,38 @@
     <string name="summary_workout_length">Workout length</string>
     <!-- %1$d: hours, %2$d: minutes, where a bin of workout lengths starts. -->
     <string name="summary_workout_length_bin">%1$d:%2$02d</string>
-    <!-- %1$s: the length the shortest bin ends at. -->
-    <string name="summary_workout_length_under">Workouts most often last under %1$s.</string>
+    <!-- %1$s: the duration the first bin ends at. -->
+    <string name="summary_workout_length_duration_under">Workouts most often last under %1$s.</string>
     <!-- %1$s: where the bin starts, %2$s: where it ends. -->
-    <string name="summary_workout_length_between">Workouts most often last %1$s to %2$s.</string>
-    <!-- %1$s: the length the cooldown follows. -->
-    <string name="summary_workout_length_cooldown">Workouts most often reach the %1$s cooldown.</string>
-    <!-- %1$d: how many workouts, %2$s: the length the cooldown follows. -->
-    <plurals name="summary_cooldown_workouts">
+    <string name="summary_workout_length_duration_between">Workouts most often last %1$s to %2$s.</string>
+    <!-- %1$s: the duration the cooldown follows. -->
+    <string name="summary_workout_length_duration_top">Workouts most often reach the %1$s cooldown.</string>
+    <!-- %1$d: how many workouts, %2$s: the duration the cooldown follows. -->
+    <plurals name="summary_workout_length_duration_top_workouts">
         <item quantity="one">%1$d reached the %2$s cooldown.</item>
         <item quantity="other">%1$d reached the %2$s cooldown.</item>
+    </plurals>
+    <!-- %1$s: the distance the first bin ends at. -->
+    <string name="summary_workout_length_distance_under">Workouts most often cover under %1$s.</string>
+    <!-- %1$s: where the bin starts, %2$s: where it ends. -->
+    <string name="summary_workout_length_distance_between">Workouts most often cover %1$s to %2$s.</string>
+    <!-- %1$s: where the top bin starts. -->
+    <string name="summary_workout_length_distance_top">Workouts most often cover %1$s or more.</string>
+    <!-- %1$d: how many workouts, %2$s: where the top bin starts. -->
+    <plurals name="summary_workout_length_distance_top_workouts">
+        <item quantity="one">%1$d covered %2$s or more.</item>
+        <item quantity="other">%1$d covered %2$s or more.</item>
+    </plurals>
+    <!-- %1$s: the steps the first bin ends at. -->
+    <string name="summary_workout_length_steps_under">Workouts most often take under %1$s.</string>
+    <!-- %1$s: where the bin starts, %2$s: where it ends. -->
+    <string name="summary_workout_length_steps_between">Workouts most often take %1$s to %2$s.</string>
+    <!-- %1$s: where the top bin starts. -->
+    <string name="summary_workout_length_steps_top">Workouts most often take %1$s or more.</string>
+    <!-- %1$d: how many workouts, %2$s: where the top bin starts. -->
+    <plurals name="summary_workout_length_steps_top_workouts">
+        <item quantity="one">%1$d took %2$s or more.</item>
+        <item quantity="other">%1$d took %2$s or more.</item>
     </plurals>
     <string name="summary_time_of_day">Time of day</string>
     <string name="summary_loading">Loading</string>

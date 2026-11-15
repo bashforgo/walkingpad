@@ -1,6 +1,10 @@
 package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
+import dev.bashforgo.walkingpad.lib.model.UnitSystem
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -17,19 +21,48 @@ sealed interface Measure {
     /** What makes a workout the best by this measure: the most of it, then a tiebreak. */
     val bestWorkoutOrder: Comparator<Workout>
 
+    /**
+     * The most of this measure an hour counts for in a chart, the same in every period: the
+     * non-default one in [hourlyCeilings], else the default.
+     */
+    fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long
+
+    /** A workout length bin's width in [unitSystem], in this measure's unit: a round number. */
+    fun binWidthIn(unitSystem: UnitSystem): Long
+
     @Serializable
     @SerialName("DISTANCE")
     data object Distance : Measure {
+        /**
+         * About an hour at the moderate-intensity threshold: walking at about 2.7 mph, ~4.3 km/h,
+         * where the cadence reaches 100 steps/min (Tudor-Locke et al., "Walking cadence
+         * (steps/min) and intensity in 21–40 year olds: CADENCE-adults", 2019), rounded down to
+         * 4 km, a round number for the workout length chart's bins in km.
+         */
+        private const val DEFAULT_HOURLY_CEILING_METERS = 4000L
+
         override fun of(workout: Workout): Long = workout.distance.meters.toLong()
 
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =
             compareBy(::of).thenBy(Workout::startedAt)
+
+        override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
+            hourlyCeilings.meters ?: DEFAULT_HOURLY_CEILING_METERS
+
+        /** 1 km, or half a mile in imperial. */
+        override fun binWidthIn(unitSystem: UnitSystem): Long {
+            val tenths = if (unitSystem == UnitSystem.IMPERIAL) 5 else 10
+            return TreadmillDistance.ofTenths(tenths, unitSystem).meters.toLong()
+        }
     }
 
     @Serializable
     @SerialName("DURATION")
     data object Duration : Measure {
+        private val HOURLY_CEILING = 1.hours
+        private val BIN_WIDTH = 15.minutes
+
         override fun of(workout: Workout): Long = workout.duration.inWholeSeconds
 
         /**
@@ -38,15 +71,34 @@ sealed interface Measure {
          */
         override val bestWorkoutOrder: Comparator<Workout> =
             compareBy(::of).thenBy(Distance::of).thenBy(Workout::startedAt)
+
+        /** An hour holds no more: never a non-default one. */
+        override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
+            HOURLY_CEILING.inWholeSeconds
+
+        override fun binWidthIn(unitSystem: UnitSystem): Long = BIN_WIDTH.inWholeSeconds
     }
 
     @Serializable
     @SerialName("STEPS")
     data object Steps : Measure {
+        /**
+         * An hour at the moderate-intensity threshold of about 100 steps/min (Tudor-Locke et al.,
+         * "How fast is fast enough? Walking cadence (steps/min) as a practical estimate of
+         * intensity in adults: a narrative review", 2018, of 38 studies).
+         */
+        private const val DEFAULT_HOURLY_CEILING_NUMBER_OF_STEPS = 6000L
+        private const val NUMBER_OF_STEPS_PER_BIN = 1000L
+
         override fun of(workout: Workout): Long = workout.numberOfSteps.toLong()
 
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =
             compareBy(::of).thenBy(Workout::startedAt)
+
+        override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
+            hourlyCeilings.numberOfSteps ?: DEFAULT_HOURLY_CEILING_NUMBER_OF_STEPS
+
+        override fun binWidthIn(unitSystem: UnitSystem): Long = NUMBER_OF_STEPS_PER_BIN
     }
 }

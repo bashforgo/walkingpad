@@ -32,6 +32,35 @@ object StatisticsSettings {
         }
     }
 
+    suspend fun setWorkoutLengthMeasure(measure: Measure) {
+        dataStore.updateData { statisticsSettingsState ->
+            statisticsSettingsState.copy(workoutLengthMeasure = measure)
+        }
+    }
+
+    /**
+     * Sets the hourly distance ceiling, in [meters]; null, or the default itself, for the
+     * default.
+     */
+    suspend fun setDistanceHourlyCeiling(meters: Long?) {
+        dataStore.updateData { statisticsSettingsState ->
+            val hourlyCeilings = statisticsSettingsState.hourlyCeilings.withMeters(meters)
+            statisticsSettingsState.copy(hourlyCeilings = hourlyCeilings)
+        }
+    }
+
+    /**
+     * Sets the hourly steps ceiling, [numberOfSteps]; null, or the default itself, for the
+     * default.
+     */
+    suspend fun setStepsHourlyCeiling(numberOfSteps: Long?) {
+        dataStore.updateData { statisticsSettingsState ->
+            val hourlyCeilings =
+                statisticsSettingsState.hourlyCeilings.withNumberOfSteps(numberOfSteps)
+            statisticsSettingsState.copy(hourlyCeilings = hourlyCeilings)
+        }
+    }
+
     /** Opens the stored settings. */
     fun start(context: Context) {
         dataStore = DataStoreFactory.create(
