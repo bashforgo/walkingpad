@@ -17,6 +17,7 @@ class StatisticsSettingsStateTest {
             Measure.Steps,
             Measure.Duration,
             Measure.Distance,
+            Measure.Steps,
             HourlyCeilings(meters = 5000),
         )
         val output = ByteArrayOutputStream()

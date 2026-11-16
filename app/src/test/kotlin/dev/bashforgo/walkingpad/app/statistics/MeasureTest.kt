@@ -1,6 +1,11 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.units.Speed
+import dev.bashforgo.walkingpad.lib.model.BeltState
+import dev.bashforgo.walkingpad.lib.model.ErrorCode
+import dev.bashforgo.walkingpad.lib.model.Mode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
@@ -27,6 +32,28 @@ class MeasureTest {
     @Test
     fun `takes a workout's steps`() {
         assertEquals(4100, Measure.Steps.of(workout))
+    }
+
+    @Test
+    fun `takes a snapshot's counters in each measure's unit`() {
+        val snapshot = Snapshot(
+            id = 0,
+            workoutId = 0,
+            at = Instant.parse("2026-11-13T12:47:00Z"),
+            beltState = BeltState.RUNNING,
+            speed = Speed(4.0),
+            mode = Mode.MANUAL,
+            errorCode = ErrorCode.NONE,
+            duration = 20.minutes,
+            distance = Distance(1330u),
+            numberOfSteps = 1820u,
+            voltage = null,
+            electricCurrent = null,
+        )
+
+        assertEquals(1330, Measure.Distance.of(snapshot))
+        assertEquals(1200, Measure.Duration.of(snapshot))
+        assertEquals(1820, Measure.Steps.of(snapshot))
     }
 
     @Test

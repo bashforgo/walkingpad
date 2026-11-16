@@ -4,7 +4,12 @@ package dev.bashforgo.walkingpad.app.ui
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
-import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.HourBoundary
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
+import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
+import dev.bashforgo.walkingpad.app.statistics.Measure
+import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
+import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
@@ -118,10 +123,20 @@ internal val previewWorkouts = listOf(
     ),
 )
 
-/** The live [previewWorkouts]' minutes by the hour the belt ran them in. */
-internal val previewHourlyMinutes = HourlyMinutes.of(
-    mapOf(10 to 22.minutes, 11 to 38.minutes, 12 to 33.minutes, 13 to 35.minutes, 17 to 13.minutes),
-)
+/**
+ * The live [previewWorkouts] with their hour boundaries, none with a snapshot before it: a workout
+ * across one counts in its last hour.
+ */
+internal val previewWorkoutHourBoundaries = previewWorkouts
+    .filter { workout -> workout.source == WorkoutSource.LIVE }
+    .map { workout ->
+        val hourBoundaries = hourBoundariesOf(workout).map { at -> HourBoundary(at, null) }
+        WorkoutHourBoundaries(workout, hourBoundaries)
+    }
+
+/** [previewWorkoutHourBoundaries]' distances by local hour. */
+internal val previewHourlyTotals =
+    HourlyTotals.of(previewWorkoutHourBoundaries, Measure.Distance, HourlyCeilings.DEFAULT)
 
 private fun previewWorkout(
     source: WorkoutSource,

@@ -1,0 +1,3 @@
+-- A workout's snapshots by the phone's clock, for the last snapshot before a time.
+DROP INDEX snapshotWorkout;
+CREATE INDEX snapshotWorkout ON snapshot(workoutId, at);

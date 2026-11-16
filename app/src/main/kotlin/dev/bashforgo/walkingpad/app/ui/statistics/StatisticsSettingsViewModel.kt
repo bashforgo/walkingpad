@@ -64,6 +64,10 @@ class StatisticsSettingsViewModel : ViewModel() {
         viewModelScope.launch { StatisticsSettings.setWorkoutLengthMeasure(measure) }
     }
 
+    fun setShadedChartMeasure(measure: Measure) {
+        viewModelScope.launch { StatisticsSettings.setShadedChartMeasure(measure) }
+    }
+
     /** Sets the hourly distance ceiling to [value] of the shown unit, to a tenth; else nothing. */
     fun setDistanceHourlyCeiling(value: Double) {
         val unitSystem = uiState.value?.unitSystem ?: return

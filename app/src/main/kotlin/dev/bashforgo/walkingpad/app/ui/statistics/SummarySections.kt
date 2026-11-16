@@ -12,9 +12,9 @@ import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
 import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.ui.previewWorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import java.time.DayOfWeek
 
@@ -46,9 +46,10 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
                 Modifier.padding(16.dp),
             )
         }
-        AnimatedPresence(summaryUiState.hourlyMinutes) { hourlyMinutes ->
-            HourlyMinutesHeatStrip(
-                hourlyMinutes,
+        AnimatedPresence(summaryUiState.hourlyTotals) { hourlyTotals ->
+            HourlyTotalsChart(
+                hourlyTotals,
+                summaryUiState.unitSystem,
                 Modifier.padding(16.dp),
             )
         }
@@ -74,7 +75,7 @@ private fun SummarySectionsPreview() = Theme {
                 period,
                 previewToday,
                 previewSummaryDisplay,
-                PeriodHourlyMinutes(period, previewHourlyMinutes),
+                PeriodHourBoundaries(period, previewWorkoutHourBoundaries),
             ),
         )
     }

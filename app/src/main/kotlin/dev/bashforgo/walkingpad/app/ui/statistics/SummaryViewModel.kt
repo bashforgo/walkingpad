@@ -9,40 +9,46 @@ import app.cash.sqldelight.coroutines.mapToList
 import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
-import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.HourBoundary
+import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
+import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
+import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.app.units.UnitSystem
+import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
 import java.util.Locale
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
+
+private val logger = KotlinLogging.logger {}
 
 /**
  * The Summary tab: the [period]'s workouts summed, against the ones on its compared days, in the
@@ -58,11 +64,10 @@ data class SummaryUiState(
     /** Null in a day. */
     val workoutLengthHistogram: WorkoutLengthHistogram?,
     /**
-     * What the time of day shows: the period's, or while they're loading, the last ones read
-     * (none at first). Null once read with no minute of running: no workouts, or only synced ones,
-     * which have no snapshots.
+     * The period's hourly totals, or while they're read, the last period's (none at first). Null
+     * once read with no workout day: no workouts, or only synced ones, which have no snapshots.
      */
-    val hourlyMinutes: Loadable<HourlyMinutes>?,
+    val hourlyTotals: Loadable<HourlyTotals>?,
     /** Whether there are workouts before the period. */
     val canShowPrevious: Boolean,
     val today: LocalDate,
@@ -95,17 +100,19 @@ data class SummaryDisplay(
     val firstDayOfWeek: DayOfWeek,
 )
 
-/** The [hourlyMinutes] read for [period]'s workouts. */
-data class PeriodHourlyMinutes(val period: Period, val hourlyMinutes: HourlyMinutes)
+/** The [workoutHourBoundaries] read for [period]'s live workouts. */
+data class PeriodHourBoundaries(
+    val period: Period,
+    val workoutHourBoundaries: List<WorkoutHourBoundaries>,
+)
 
 /**
  * Reads the workouts on [dispatcher] and sums them on [sumDispatcher], again as they change: the
  * open workout's row changes about once a second, so at most that often. Only the current period
- * and all time move. The minutes the belt ran by hour read every snapshot of the period's ended
- * workouts, so only again on a period change or when one ends; the open workout's, as they
- * change. Until a new period's are read, the last period's show.
+ * and all time move. The hourly totals read one snapshot per hour boundary inside the period's
+ * workouts, again only for a workout whose row changed since: on a period change all, while one
+ * is open, its own. Until a new period's are read, the last period's show.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 class SummaryViewModel(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val sumDispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -129,23 +136,19 @@ class SummaryViewModel(
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
     /**
-     * The period's ended workouts' minutes, read once for each [PeriodWorkoutIds], plus the open
-     * one's as they change; null until the first read, kept while nobody collects. One flow, so
-     * a workout's end swaps its minutes from the one to the other in one value.
+     * The hour boundaries of the period's live workouts (synced records have no snapshots), each
+     * workout's read again only when its row changed since the last read; null until the first
+     * read, kept while nobody collects. One read at a time, the latest waiting. The scan's seed
+     * is dropped, so a collector coming back keeps the last read until the next.
      */
-    private val periodHourlyMinutes: StateFlow<PeriodHourlyMinutes?> =
+    private val periodHourBoundaries: StateFlow<PeriodHourBoundaries?> =
         combine(workouts, periods) { workouts, period ->
-            PeriodWorkoutIds.of(period, workoutsIn(period, workouts))
+            PeriodWorkouts(period, workoutsIn(period, workouts).filter(::isLive))
         }.distinctUntilChanged()
-            .flatMapLatest<PeriodWorkoutIds, PeriodHourlyMinutes?> { periodWorkoutIds ->
-                val endedHourlyMinutes = hourlyMinutesOf(periodWorkoutIds.endedWorkoutIds)
-                openHourlyMinutesOf(periodWorkoutIds.openWorkoutId).map { openHourlyMinutes ->
-                    PeriodHourlyMinutes(
-                        periodWorkoutIds.period,
-                        endedHourlyMinutes + openHourlyMinutes,
-                    )
-                }
-            }.flowOn(sumDispatcher)
+            .conflate()
+            .scan<PeriodWorkouts, PeriodHourBoundaries?>(null, ::readHourBoundaries)
+            .drop(1)
+            .flowOn(dispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
 
     private val summaryDisplays: Flow<SummaryDisplay> =
@@ -163,9 +166,9 @@ class SummaryViewModel(
             periods,
             localDates,
             summaryDisplays,
-            periodHourlyMinutes,
-        ) { workouts, period, today, summaryDisplay, periodHourlyMinutes ->
-            summaryUiState(workouts, period, today, summaryDisplay, periodHourlyMinutes)
+            periodHourBoundaries,
+        ) { workouts, period, today, summaryDisplay, periodHourBoundaries ->
+            summaryUiState(workouts, period, today, summaryDisplay, periodHourBoundaries)
         }.flowOn(sumDispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
 
@@ -180,45 +183,53 @@ class SummaryViewModel(
     fun showNext() = summarySelection.update { selection ->
         selection.copy(anchor = selection.periodSize.anchorAfter(selection.anchor, LocalDate.now()))
     }
-
-    /** Reads the minutes of [workoutIds] on [dispatcher]. */
-    private suspend fun hourlyMinutesOf(workoutIds: List<Long>): HourlyMinutes =
-        withContext(dispatcher) {
-            HourlyMinutes.fromRows(History.queries.minutesWalkedByHour(workoutIds).executeAsList())
-        }
-
-    /** The minutes of the open workout [workoutId] as its snapshots come; none without one. */
-    private fun openHourlyMinutesOf(workoutId: Long?): Flow<HourlyMinutes> =
-        if (workoutId == null) {
-            flowOf(HourlyMinutes.NONE)
-        } else {
-            History.queries.minutesWalkedByHour(listOf(workoutId))
-                .asFlow()
-                .throttle(1.seconds)
-                .mapToList(dispatcher)
-                .map(HourlyMinutes::fromRows)
-        }
 }
 
-/** The IDs of [period]'s ended workouts and of its open one, if any. */
-private data class PeriodWorkoutIds(
-    val period: Period,
-    val endedWorkoutIds: List<Long>,
-    val openWorkoutId: Long?,
-) {
-    companion object {
-        fun of(period: Period, workoutsInPeriod: List<Workout>): PeriodWorkoutIds =
-            PeriodWorkoutIds(
-                period,
-                workoutsInPeriod.filter(Workout::isEnded).map(Workout::id),
-                workoutsInPeriod.filterNot(Workout::isEnded).firstOrNull()?.id,
-            )
+/** [period]'s [workouts]. */
+private data class PeriodWorkouts(val period: Period, val workouts: List<Workout>)
+
+/**
+ * Reads the hour boundaries of [periodWorkouts], in one transaction, taking a workout's from
+ * [lastPeriodHourBoundaries] where its row is the same.
+ */
+private fun readHourBoundaries(
+    lastPeriodHourBoundaries: PeriodHourBoundaries?,
+    periodWorkouts: PeriodWorkouts,
+): PeriodHourBoundaries {
+    val lastWorkoutHourBoundaries = lastPeriodHourBoundaries?.workoutHourBoundaries.orEmpty()
+        .associateBy(WorkoutHourBoundaries::workout)
+    val (workoutHourBoundaries, readDuration) = measureTimedValue {
+        History.queries.transactionWithResult {
+            periodWorkouts.workouts.map { workout ->
+                lastWorkoutHourBoundaries[workout] ?: readWorkoutHourBoundaries(workout)
+            }
+        }
     }
+    logger.debug {
+        val numberOfWorkoutsRead =
+            periodWorkouts.workouts.count { workout -> workout !in lastWorkoutHourBoundaries }
+        "Hour boundaries of ${periodWorkouts.workouts.size} workouts, $numberOfWorkoutsRead " +
+            "read, in $readDuration"
+    }
+    return PeriodHourBoundaries(periodWorkouts.period, workoutHourBoundaries)
 }
 
 /**
+ * Reads [workout]'s last snapshot before each of its hour boundaries: one query each, an index
+ * seek, so a period reads one per hour a workout crossed, never its other snapshots.
+ */
+private fun readWorkoutHourBoundaries(workout: Workout) = WorkoutHourBoundaries(
+    workout,
+    hourBoundariesOf(workout).map { at ->
+        HourBoundary(at, History.queries.lastSnapshotBefore(workout.id, at).executeAsOneOrNull())
+    },
+)
+
+private fun isLive(workout: Workout): Boolean = workout.source == WorkoutSource.LIVE
+
+/**
  * The Summary of [workouts] for [period] on [today], as [summaryDisplay] has it, with the last
- * [periodHourlyMinutes] read, null before the first. Each workout counts on the local day it
+ * [periodHourBoundaries] read, null before the first. Each workout counts on the local day it
  * started.
  */
 internal fun summaryUiState(
@@ -226,10 +237,9 @@ internal fun summaryUiState(
     period: Period,
     today: LocalDate,
     summaryDisplay: SummaryDisplay,
-    periodHourlyMinutes: PeriodHourlyMinutes?,
+    periodHourBoundaries: PeriodHourBoundaries?,
 ): SummaryUiState {
     val workoutsInPeriod = workoutsIn(period, workouts)
-    val readHourlyMinutes = periodHourlyMinutes?.hourlyMinutes ?: HourlyMinutes.NONE
     val comparedWorkouts = period.comparedDateRange?.let { comparedDateRange ->
         workouts.filter { workout -> localDateOf(workout) in comparedDateRange }
     }.orEmpty()
@@ -249,11 +259,7 @@ internal fun summaryUiState(
         } else {
             workoutLengthHistogramOf(workoutsInPeriod, workouts, period, today, summaryDisplay)
         },
-        hourlyMinutes = when {
-            periodHourlyMinutes?.period != period -> Loadable.Loading(readHourlyMinutes)
-            readHourlyMinutes.busiestHour == null -> null
-            else -> Loadable.Loaded(readHourlyMinutes)
-        },
+        hourlyTotals = hourlyTotalsOf(period, statisticsSettingsState, periodHourBoundaries),
         canShowPrevious = when (period) {
             Period.AllTime -> false
             is Period.Bounded -> firstDate < period.dateRange.start
@@ -285,6 +291,28 @@ private fun workoutLengthHistogramOf(
         statisticsSettingsState.hourlyCeilings,
         summaryDisplay.unitSystem,
     )
+}
+
+/**
+ * The hourly totals in the shaded chart measure of [statisticsSettingsState], from
+ * [periodHourBoundaries]: loaded if read for [period], else loading (none before the first read);
+ * null once read with no workout day.
+ */
+private fun hourlyTotalsOf(
+    period: Period,
+    statisticsSettingsState: StatisticsSettingsState,
+    periodHourBoundaries: PeriodHourBoundaries?,
+): Loadable<HourlyTotals>? {
+    val hourlyTotals = HourlyTotals.of(
+        periodHourBoundaries?.workoutHourBoundaries.orEmpty(),
+        statisticsSettingsState.shadedChartMeasure,
+        statisticsSettingsState.hourlyCeilings,
+    )
+    return when {
+        periodHourBoundaries?.period != period -> Loadable.Loading(hourlyTotals)
+        hourlyTotals.numberOfWorkoutDays == 0 -> null
+        else -> Loadable.Loaded(hourlyTotals)
+    }
 }
 
 /** The [workouts] that started in [period], on their local day. */

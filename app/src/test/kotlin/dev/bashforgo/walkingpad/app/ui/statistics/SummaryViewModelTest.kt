@@ -1,10 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import dev.bashforgo.walkingpad.app.history.Workout
-import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
+import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
@@ -32,12 +34,13 @@ class SummaryViewModelTest {
     private fun periodOf(periodSize: PeriodSize, anchor: LocalDate = today) =
         Period.of(periodSize, anchor, today, DayOfWeek.MONDAY)
 
-    /** With [hourlyMinutes] read for the period shown. */
+    /** With [workoutHourBoundaries] read for the period shown. */
     private fun summaryUiStateOf(
         workouts: List<Workout>,
         periodSize: PeriodSize = PeriodSize.WEEK,
         anchor: LocalDate = today,
-        hourlyMinutes: HourlyMinutes = HourlyMinutes.NONE,
+        workoutHourBoundaries: List<WorkoutHourBoundaries> = emptyList(),
+        summaryDisplay: SummaryDisplay = this.summaryDisplay,
     ): SummaryUiState {
         val period = periodOf(periodSize, anchor)
         return summaryUiState(
@@ -45,7 +48,7 @@ class SummaryViewModelTest {
             period,
             today,
             summaryDisplay,
-            PeriodHourlyMinutes(period, hourlyMinutes),
+            PeriodHourBoundaries(period, workoutHourBoundaries),
         )
     }
 
@@ -80,7 +83,7 @@ class SummaryViewModelTest {
                     bestWorkoutMeasure = Measure.Duration,
                 ),
             ),
-            periodHourlyMinutes = null,
+            periodHourBoundaries = null,
         )
 
         assertEquals(longest, summaryUiState.bestWorkout?.workout)
@@ -172,49 +175,63 @@ class SummaryViewModelTest {
     }
 
     @Test
-    fun `has no hourly minutes with no running`() {
+    fun `has no hourly totals with no workout day`() {
         val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")))
 
-        assertNull(summaryUiState.hourlyMinutes)
+        assertNull(summaryUiState.hourlyTotals)
     }
 
     @Test
-    fun `keeps the hourly minutes read`() {
-        val hourlyMinutes = HourlyMinutes.of(mapOf(9 to 30.minutes))
+    fun `takes the hourly totals in the shaded chart's measure`() {
+        val workout = workoutOn("2026-11-14")
+        val stepsDisplay = summaryDisplay.copy(
+            statisticsSettingsState = StatisticsSettingsState(shadedChartMeasure = Measure.Steps),
+        )
 
-        val summaryUiState = summaryUiStateOf(emptyList(), hourlyMinutes = hourlyMinutes)
+        val summaryUiState = summaryUiStateOf(
+            listOf(workout),
+            workoutHourBoundaries = listOf(WorkoutHourBoundaries(workout, emptyList())),
+            summaryDisplay = stepsDisplay,
+        )
 
-        assertEquals(Loadable.Loaded(hourlyMinutes), summaryUiState.hourlyMinutes)
+        val hourlyTotals = summaryUiState.hourlyTotals
+        assertTrue(hourlyTotals is Loadable.Loaded)
+        assertEquals(Measure.Steps, hourlyTotals.value.measure)
+        assertEquals(3000, hourlyTotals.value.amounts[12])
     }
 
     @Test
-    fun `shows the last period's hourly minutes until the period's are read`() {
-        val hourlyMinutes = HourlyMinutes.of(mapOf(9 to 30.minutes))
-        val lastPeriodHourlyMinutes = PeriodHourlyMinutes(periodOf(PeriodSize.DAY), hourlyMinutes)
+    fun `shows the last period's hourly totals until the period's are read`() {
+        val workout = workoutOn("2026-11-14")
+        val workoutHourBoundaries = listOf(WorkoutHourBoundaries(workout, emptyList()))
+        val lastPeriodHourBoundaries =
+            PeriodHourBoundaries(periodOf(PeriodSize.DAY), workoutHourBoundaries)
 
         val summaryUiState = summaryUiState(
-            emptyList(),
+            listOf(workout),
             periodOf(PeriodSize.WEEK),
             today,
             summaryDisplay,
-            lastPeriodHourlyMinutes,
+            lastPeriodHourBoundaries,
         )
 
-        assertEquals(Loadable.Loading(hourlyMinutes), summaryUiState.hourlyMinutes)
+        val expected = HourlyTotals.of(workoutHourBoundaries, Measure.Distance, HourlyCeilings())
+        assertEquals(Loadable.Loading(expected), summaryUiState.hourlyTotals)
     }
 
     @Test
-    fun `shows no hourly minutes until the first are read`() {
+    fun `shows no hourly totals until the first are read`() {
         val summaryUiState =
             summaryUiState(
                 emptyList(),
                 periodOf(PeriodSize.WEEK),
                 today,
                 summaryDisplay,
-                periodHourlyMinutes = null,
+                periodHourBoundaries = null,
             )
 
-        assertEquals(Loadable.Loading(HourlyMinutes.NONE), summaryUiState.hourlyMinutes)
+        val expected = HourlyTotals.of(emptyList(), Measure.Distance, HourlyCeilings())
+        assertEquals(Loadable.Loading(expected), summaryUiState.hourlyTotals)
     }
 
     @Test

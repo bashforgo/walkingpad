@@ -111,6 +111,7 @@
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
     <string name="statistics_settings_workout_length">Workout length</string>
+    <string name="statistics_settings_time_of_day">Time of day</string>
     <string name="statistics_settings_hourly_ceilings">In a full hour</string>
     <string name="statistics_settings_km">km</string>
     <string name="statistics_settings_mi">mi</string>
@@ -210,8 +211,10 @@
     </plurals>
     <string name="summary_time_of_day">Time of day</string>
     <string name="summary_loading">Loading</string>
-    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: how long the belt ran in it. -->
-    <string name="summary_busiest_hour">Busiest from %1$s to %2$s: %3$s.</string>
+    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: its amount of the measure on an average day. -->
+    <string name="summary_busiest_hour">Busiest from %1$s to %2$s: %3$s a day on average.</string>
+    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: its amount of the measure. -->
+    <string name="summary_busiest_hour_one_day">Busiest from %1$s to %2$s: %3$s.</string>
 
     <string name="advanced_close">Close advanced settings</string>
     <string name="advanced_no_load_stop">Stop when nobody is on the belt</string>

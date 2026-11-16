@@ -19,6 +19,8 @@ data class StatisticsSettingsState(
     val dayHeaderMeasure: Measure = Measure.Distance,
     val bestWorkoutMeasure: Measure = Measure.Distance,
     val workoutLengthMeasure: Measure = Measure.Duration,
+    /** The hourly totals', and the calendar heatmap's to come. */
+    val shadedChartMeasure: Measure = Measure.Distance,
     val hourlyCeilings: HourlyCeilings = HourlyCeilings.DEFAULT,
 )
 

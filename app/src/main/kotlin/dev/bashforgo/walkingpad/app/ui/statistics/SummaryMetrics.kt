@@ -164,7 +164,7 @@ private fun SummaryMetricsPreview() = Theme {
                 Period.of(PeriodSize.WEEK, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
                 previewSummaryDisplay,
-                periodHourlyMinutes = null,
+                periodHourBoundaries = null,
             ),
         )
     }

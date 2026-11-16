@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.hours
@@ -16,6 +17,9 @@ import kotlinx.serialization.Serializable
 sealed interface Measure {
     /** [workout]'s amount of this measure, in its unit. */
     fun of(workout: Workout): Long
+
+    /** [snapshot]'s amount of this measure, in its unit: where its workout stood then. */
+    fun of(snapshot: Snapshot): Long
 
     /** What makes a workout the best by this measure: the most of it, then a tiebreak. */
     val bestWorkoutOrder: Comparator<Workout>
@@ -42,9 +46,11 @@ sealed interface Measure {
 
         override fun of(workout: Workout): Long = workout.distance.meters.toLong()
 
+        override fun of(snapshot: Snapshot): Long = snapshot.distance.meters.toLong()
+
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =
-            compareBy(::of).thenBy(Workout::startedAt)
+            compareBy<Workout>(::of).thenBy(Workout::startedAt)
 
         override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
             hourlyCeilings.meters ?: DEFAULT_HOURLY_CEILING_METERS
@@ -64,12 +70,14 @@ sealed interface Measure {
 
         override fun of(workout: Workout): Long = workout.duration.inWholeSeconds
 
+        override fun of(snapshot: Snapshot): Long = snapshot.duration.inWholeSeconds
+
         /**
          * On a tie, the farthest, since workouts that reach the 2 h cooldown tie on duration; then
          * the most recent.
          */
         override val bestWorkoutOrder: Comparator<Workout> =
-            compareBy(::of).thenBy(Distance::of).thenBy(Workout::startedAt)
+            compareBy<Workout>(::of).thenBy(Distance::of).thenBy(Workout::startedAt)
 
         /** An hour holds no more: never a non-default one. */
         override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
@@ -91,9 +99,11 @@ sealed interface Measure {
 
         override fun of(workout: Workout): Long = workout.numberOfSteps.toLong()
 
+        override fun of(snapshot: Snapshot): Long = snapshot.numberOfSteps.toLong()
+
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =
-            compareBy(::of).thenBy(Workout::startedAt)
+            compareBy<Workout>(::of).thenBy(Workout::startedAt)
 
         override fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long =
             hourlyCeilings.numberOfSteps ?: DEFAULT_HOURLY_CEILING_NUMBER_OF_STEPS

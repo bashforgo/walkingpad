@@ -48,7 +48,8 @@ fun StatisticsScreen(
 
 /**
  * An action strip with settings and close, then [StatisticsTab]'s tabs over the [tabContent]
- * of each enabled one. Swiping moves through the enabled tabs.
+ * of each enabled one. Swiping moves through the enabled tabs; the one beside the selected tab
+ * stays composed off screen.
  */
 @Composable
 fun StatisticsContent(
@@ -99,11 +100,21 @@ fun StatisticsContent(
                 )
             }
         }
-        HorizontalPager(pagerState, Modifier.weight(1f)) { pageIndex ->
+        HorizontalPager(
+            pagerState,
+            Modifier.weight(1f),
+            beyondViewportPageCount = NUMBER_OF_TABS_KEPT_BESIDE,
+        ) { pageIndex ->
             tabContent(enabledTabs[pageIndex])
         }
     }
 }
+
+/**
+ * How many tabs on each side of the selected one stay composed, so a swipe finds them already
+ * read.
+ */
+private const val NUMBER_OF_TABS_KEPT_BESIDE = 1
 
 /** Material's alpha for disabled content. */
 private const val DISABLED_CONTENT_ALPHA = 0.38f

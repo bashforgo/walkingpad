@@ -31,27 +31,32 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.statistics.HourlyMinutes
+import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
+import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
+import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * "Time of day" over [hourlyMinutes] as a heat strip in the segmented buttons' outlined pill:
- * one [LevelCells] cell per hour of the local day, shaded by its level, empty for none, over
- * [HourLabels], then the busiest hour, dim. TalkBack reads that text, not the cells. While
- * loading for longer than [LOADING_INDICATOR_DELAY], they dim under a progress indicator,
- * and TalkBack hears it instead of the stale text.
+ * [hourlyTotals] under their title as a heat strip in the segmented buttons' outlined pill: one
+ * [LevelCells] cell per hour of the local day, shaded by its level and as tall as its height
+ * (its shade absolute, its height relative), empty for none, over
+ * [HourLabels], then the busiest hour, dim, its amount in [unitSystem]. TalkBack reads that text,
+ * not the cells. While loading for longer than [LOADING_INDICATOR_DELAY], they dim under a
+ * progress indicator, and TalkBack hears it instead of the last period's text.
  */
 @Composable
-fun HourlyMinutesHeatStrip(hourlyMinutes: Loadable<HourlyMinutes>, modifier: Modifier = Modifier) {
-    val shownHourlyMinutes = hourlyMinutes.value
-    val isLoading = hourlyMinutes is Loadable.Loading
+fun HourlyTotalsChart(
+    hourlyTotals: Loadable<HourlyTotals>,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+) {
+    val isLoading = hourlyTotals is Loadable.Loading
     val context = LocalContext.current
     var hasLoadingLastedLong by remember { mutableStateOf(false) }
     LaunchedEffect(isLoading) {
@@ -69,13 +74,14 @@ fun HourlyMinutesHeatStrip(hourlyMinutes: Loadable<HourlyMinutes>, modifier: Mod
     Labeled(stringResource(R.string.summary_time_of_day), modifier) {
         Box(contentAlignment = Alignment.Center) {
             LevelCells(
-                shownHourlyMinutes.levels,
+                hourlyTotals.value.levels,
                 contentModifier
                     .fillMaxWidth()
                     .height(ButtonDefaults.MinHeight)
                     .border(borderStroke, shape)
                     .padding(CELL_INSET)
                     .clip(shape),
+                hourlyTotals.value.heights,
             )
             if (isLoadingIndicatorShown) {
                 CircularProgressIndicator(
@@ -86,9 +92,9 @@ fun HourlyMinutesHeatStrip(hourlyMinutes: Loadable<HourlyMinutes>, modifier: Mod
             }
         }
         HourLabels(contentModifier.fillMaxWidth().clearAndSetSemantics {})
-        shownHourlyMinutes.busiestHour?.let { busiestHour ->
+        hourlyTotals.value.busiestHour?.let { busiestHour ->
             Text(
-                busiestHourText(context, busiestHour, shownHourlyMinutes),
+                busiestHourText(context, busiestHour, hourlyTotals.value, unitSystem),
                 if (isLoadingIndicatorShown) {
                     contentModifier.clearAndSetSemantics {}
                 } else {
@@ -107,29 +113,35 @@ private val CELL_INSET = 3.dp
 /** A read quicker than this shows no indicator, so the strip doesn't flicker. */
 private val LOADING_INDICATOR_DELAY = 200.milliseconds
 
-/** When [busiestHour] starts and ends, as [timeOfDayText] has it, and how long the belt ran. */
+/**
+ * When [busiestHour] starts and ends, as [timeOfDayText] has it, and its amount on an average
+ * workout day, in [unitSystem]; with one workout day, that day's, not called an average.
+ */
 private fun busiestHourText(
     context: Context,
     busiestHour: Int,
-    hourlyMinutes: HourlyMinutes,
+    hourlyTotals: HourlyTotals,
+    unitSystem: UnitSystem,
 ): String {
     val start = LocalTime.of(busiestHour, 0)
+    val dailyAverage = hourlyTotals.dailyAverageOf(busiestHour)
+    val isOneDay = hourlyTotals.numberOfWorkoutDays == 1
     return context.getString(
-        R.string.summary_busiest_hour,
+        if (isOneDay) R.string.summary_busiest_hour_one_day else R.string.summary_busiest_hour,
         timeOfDayText(context, start),
         timeOfDayText(context, start.plusHours(1)),
-        durationText(context.resources, hourlyMinutes.durations[busiestHour]),
+        amountText(context.resources, hourlyTotals.measure, dailyAverage, unitSystem),
     )
 }
 
 @PreviewLightDark
 @Composable
-private fun HourlyMinutesHeatStripPreview() = Theme {
-    Surface { HourlyMinutesHeatStrip(Loadable.Loaded(previewHourlyMinutes)) }
+private fun HourlyTotalsChartPreview() = Theme {
+    Surface { HourlyTotalsChart(Loadable.Loaded(previewHourlyTotals), UnitSystem.METRIC) }
 }
 
 @PreviewLightDark
 @Composable
 private fun LoadingPreview() = Theme {
-    Surface { HourlyMinutesHeatStrip(Loadable.Loading(previewHourlyMinutes)) }
+    Surface { HourlyTotalsChart(Loadable.Loading(previewHourlyTotals), UnitSystem.METRIC) }
 }

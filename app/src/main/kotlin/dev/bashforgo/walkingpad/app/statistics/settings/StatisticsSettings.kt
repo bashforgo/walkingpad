@@ -38,6 +38,12 @@ object StatisticsSettings {
         }
     }
 
+    suspend fun setShadedChartMeasure(measure: Measure) {
+        dataStore.updateData { statisticsSettingsState ->
+            statisticsSettingsState.copy(shadedChartMeasure = measure)
+        }
+    }
+
     /**
      * Sets the hourly distance ceiling, in [meters]; null, or the default itself, for the
      * default.

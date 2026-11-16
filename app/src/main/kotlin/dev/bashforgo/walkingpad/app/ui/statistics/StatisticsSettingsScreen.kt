@@ -42,6 +42,7 @@ fun StatisticsSettingsScreen(
         viewModel::setDayHeaderMeasure,
         viewModel::setBestWorkoutMeasure,
         viewModel::setWorkoutLengthMeasure,
+        viewModel::setShadedChartMeasure,
         viewModel::setDistanceHourlyCeiling,
         viewModel::resetDistanceHourlyCeilingToDefault,
         viewModel::setStepsHourlyCeiling,
@@ -61,6 +62,7 @@ fun StatisticsSettingsContent(
     onDayHeaderMeasureChange: (Measure) -> Unit,
     onBestWorkoutMeasureChange: (Measure) -> Unit,
     onWorkoutLengthMeasureChange: (Measure) -> Unit,
+    onShadedChartMeasureChange: (Measure) -> Unit,
     onDistanceHourlyCeilingChange: (Double) -> Unit,
     onDistanceHourlyCeilingResetToDefault: () -> Unit,
     onStepsHourlyCeilingChange: (Double) -> Unit,
@@ -107,6 +109,12 @@ fun StatisticsSettingsContent(
                 statisticsSettingsState.workoutLengthMeasure,
                 onSelect = onWorkoutLengthMeasureChange,
             )
+            LabeledSegmentedButton(
+                stringResource(R.string.statistics_settings_time_of_day),
+                MEASURE_OPTIONS,
+                statisticsSettingsState.shadedChartMeasure,
+                onSelect = onShadedChartMeasureChange,
+            )
             HourlyCeilingSettings(
                 statisticsSettingsUiState,
                 onDistanceHourlyCeilingChange,
@@ -137,6 +145,7 @@ private fun StatisticsSettingsContentPreview() = Theme {
             onDayHeaderMeasureChange = {},
             onBestWorkoutMeasureChange = {},
             onWorkoutLengthMeasureChange = {},
+            onShadedChartMeasureChange = {},
             onDistanceHourlyCeilingChange = {},
             onDistanceHourlyCeilingResetToDefault = {},
             onStepsHourlyCeilingChange = {},

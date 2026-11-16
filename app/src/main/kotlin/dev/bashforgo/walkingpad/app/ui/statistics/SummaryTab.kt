@@ -18,9 +18,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewHourlyMinutes
 import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.ui.previewWorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import java.time.DayOfWeek
 
@@ -105,7 +105,7 @@ private fun NoWorkoutsPreview() = Theme {
                 Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
                 previewSummaryDisplay,
-                periodHourlyMinutes = null,
+                periodHourBoundaries = null,
             ),
         )
     }
@@ -118,6 +118,6 @@ private fun previewSummaryUiState(periodSize: PeriodSize): SummaryUiState {
         period,
         previewToday,
         previewSummaryDisplay,
-        PeriodHourlyMinutes(period, previewHourlyMinutes),
+        PeriodHourBoundaries(period, previewWorkoutHourBoundaries),
     )
 }
