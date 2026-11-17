@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">WalkingPad</string>
 
+    <string name="disclosure_expand">Expand</string>
+    <string name="disclosure_collapse">Collapse</string>
+
     <string name="init_pair">Pair treadmill</string>
     <string name="init_location_off">Location is off. Turn it on to pair: Android finds no Bluetooth devices without it. Only pairing needs it.</string>
 
@@ -47,8 +50,6 @@
     <string name="settings_power_on">Power on</string>
     <string name="settings_mode_handrail_up">Fold the handrail down to switch modes</string>
     <string name="settings_speeds">Speeds</string>
-    <string name="settings_speeds_show">Show the speed settings</string>
-    <string name="settings_speeds_hide">Hide the speed settings</string>
     <string name="settings_speeds_startup">Startup</string>
     <string name="settings_speeds_max_walking">Handrail down</string>
     <string name="settings_speeds_max">Handrail up</string>
@@ -106,18 +107,30 @@
     <string name="statistics_settings">Statistics settings</string>
     <string name="statistics_settings_close">Close statistics settings</string>
     <string name="statistics_settings_day_headers">Day totals</string>
+    <string name="statistics_settings_day_headers_blurb">The total for each day in your workout list.</string>
     <string name="statistics_settings_best_workout">Best workout</string>
+    <string name="statistics_settings_best_workout_blurb">How your best workout is picked.</string>
     <string name="statistics_settings_distance">Distance</string>
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
     <string name="statistics_settings_workout_length">Workout length</string>
+    <string name="statistics_settings_workout_length_blurb">How long each workout was.</string>
     <string name="statistics_settings_time_of_day">Time of day</string>
-    <string name="statistics_settings_hourly_ceilings">In a full hour</string>
+    <string name="statistics_settings_time_of_day_blurb">When in the day you work out. Taller means busier than your other hours. Stronger color means closer to a full hour of working out.</string>
+    <string name="statistics_settings_hourly_ceilings">Full hour</string>
+    <string name="statistics_settings_hourly_ceilings_blurb">How far, or how many steps, fill an hour of working out. A full hour gets the strongest color. Workouts of two full hours or more share the last bar.</string>
     <string name="statistics_settings_km">km</string>
     <string name="statistics_settings_mi">mi</string>
-    <string name="statistics_settings_steps_unit">steps</string>
-    <string name="statistics_settings_reset_to_default">Reset to default</string>
-    <string name="statistics_settings_hourly_ceilings_hint">What the charts count as a full hour: workout length tops out at two.</string>
+    <!-- %1$s: the default amount. Resets the setting to it. -->
+    <string name="statistics_settings_default">Default: %1$s</string>
+    <!-- %1$s: the default amount. What TalkBack reads for the default's button. -->
+    <string name="statistics_settings_reset_to_default">Reset to the default, %1$s</string>
+    <!-- %1$s: the chart's name. -->
+    <string name="statistics_settings_used_in">Used in %1$s</string>
+    <!-- %1$s, %2$s: the charts' names. -->
+    <string name="statistics_settings_used_in_both">Used in %1$s and %2$s</string>
+    <!-- %1$s: the measure's name. -->
+    <string name="statistics_settings_unused">No chart is set to %1$s</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>

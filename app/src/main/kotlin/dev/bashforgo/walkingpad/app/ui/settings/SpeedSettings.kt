@@ -1,22 +1,19 @@
 package dev.bashforgo.walkingpad.app.ui.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.Disclosure
+import dev.bashforgo.walkingpad.app.ui.DisclosureScope
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
@@ -25,9 +22,9 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /**
- * The startup speed and both top speeds, closed to a strip of their values; opened ([isOpen]), a
- * slider each. Each value moves between its place in the strip and its slider as they open and
- * close.
+ * The startup speed and both top speeds, a [Disclosure] collapsed to a strip of their values;
+ * [expanded], a slider each. Each value moves between its place in the strip and its slider as
+ * they expand and collapse.
  */
 @Composable
 fun SpeedSettings(
@@ -37,11 +34,11 @@ fun SpeedSettings(
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    isOpen: Boolean = false,
+    expanded: Boolean = false,
     onStartupSpeedChange: (TreadmillSpeed) -> Unit = {},
     onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit = {},
     onMaxSpeedChange: (TreadmillSpeed) -> Unit = {},
-    onOpenChange: (Boolean) -> Unit = {},
+    onExpandedChange: (Boolean) -> Unit = {},
 ) {
     val entries = listOf(
         SpeedSettingEntry(
@@ -63,50 +60,42 @@ fun SpeedSettings(
             onMaxSpeedChange,
         ),
     )
-    val toggleLabel = stringResource(
-        if (isOpen) R.string.settings_speeds_hide else R.string.settings_speeds_show,
-    )
-    val toggle = Modifier.clickable(onClickLabel = toggleLabel) { onOpenChange(!isOpen) }
-    Column(modifier) {
-        SpeedSettingsHeader(isOpen, toggle)
-        SharedTransitionLayout {
-            AnimatedContent(isOpen) { isShowingSliders ->
-                @Composable
-                fun SpeedText(entry: SpeedSettingEntry, speed: TreadmillSpeed?) = RollingSpeedText(
-                    speed?.let(Speed::fromTreadmillSpeed),
+
+    @Composable
+    fun DisclosureScope.SpeedText(entry: SpeedSettingEntry, speed: TreadmillSpeed?) =
+        RollingSpeedText(
+            speed?.let(Speed::fromTreadmillSpeed),
+            unitSystem,
+            Modifier.sharedElement(entry.label),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    Disclosure(
+        stringResource(R.string.settings_speeds),
+        expanded,
+        onExpandedChange,
+        collapsedContent = {
+            SpeedSettingsSummary(entries) { entry -> SpeedText(entry, entry.speedSetting.speed) }
+        },
+        modifier,
+    ) {
+        Column(
+            Modifier.padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            entries.forEach { entry ->
+                SpeedSettingSlider(
+                    stringResource(entry.label),
+                    entry.speedSetting,
                     unitSystem,
-                    Modifier.sharedElement(
-                        rememberSharedContentState(entry.label),
-                        animatedVisibilityScope = this@AnimatedContent,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (isShowingSliders) {
-                    Column(
-                        Modifier.padding(top = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
-                        entries.forEach { entry ->
-                            SpeedSettingSlider(
-                                stringResource(entry.label),
-                                entry.speedSetting,
-                                unitSystem,
-                                enabled = enabled,
-                                onValueChange = entry.onChange,
-                            ) { speed -> SpeedText(entry, speed) }
-                        }
-                    }
-                } else {
-                    SpeedSettingsSummary(entries, toggle) { entry ->
-                        SpeedText(entry, entry.speedSetting.speed)
-                    }
-                }
+                    enabled = enabled,
+                    onValueChange = entry.onChange,
+                ) { speed -> SpeedText(entry, speed) }
             }
         }
     }
 }
 
-/** One speed setting in [SpeedSettings]: its labels, closed and open, its value and its writer. */
+/** One speed setting in [SpeedSettings]: its labels, collapsed and expanded, value and writer. */
 class SpeedSettingEntry(
     @StringRes val shortLabel: Int,
     @StringRes val label: Int,
@@ -116,7 +105,7 @@ class SpeedSettingEntry(
 
 @PreviewLightDark
 @Composable
-private fun ClosedPreview() = Theme {
+private fun CollapsedPreview() = Theme {
     Surface {
         SpeedSettings(
             previewSettings.startupSpeed,
@@ -129,14 +118,14 @@ private fun ClosedPreview() = Theme {
 
 @PreviewLightDark
 @Composable
-private fun OpenPreview() = Theme {
+private fun ExpandedPreview() = Theme {
     Surface {
         SpeedSettings(
             previewSettings.startupSpeed,
             previewSettings.maxWalkingSpeed,
             previewSettings.maxSpeed,
             UnitSystem.METRIC,
-            isOpen = true,
+            expanded = true,
         )
     }
 }

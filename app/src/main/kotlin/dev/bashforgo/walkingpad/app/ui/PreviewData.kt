@@ -8,15 +8,22 @@ import dev.bashforgo.walkingpad.app.statistics.HourBoundary
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Measure
+import dev.bashforgo.walkingpad.app.statistics.Period
+import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
+import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
+import dev.bashforgo.walkingpad.app.ui.statistics.PeriodHourBoundaries
+import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsSettingsExamples
+import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.SummaryDisplay
+import dev.bashforgo.walkingpad.app.ui.statistics.summaryUiState
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
@@ -137,6 +144,28 @@ internal val previewWorkoutHourBoundaries = previewWorkouts
 /** [previewWorkoutHourBoundaries]' distances by local hour. */
 internal val previewHourlyTotals =
     HourlyTotals.of(previewWorkoutHourBoundaries, Measure.Distance, HourlyCeilings.DEFAULT)
+
+/**
+ * The statistics settings at their defaults, but steps for workout length, in metric, with the
+ * examples of [previewWorkouts]' latest week.
+ */
+internal val previewStatisticsSettingsUiState: StatisticsSettingsUiState = run {
+    val statisticsSettingsState = StatisticsSettingsState(workoutLengthMeasure = Measure.Steps)
+    val period = Period.of(PeriodSize.WEEK, previewToday, previewToday, DayOfWeek.MONDAY)
+    val summaryUiState = summaryUiState(
+        previewWorkouts,
+        period,
+        previewToday,
+        previewSummaryDisplay.copy(statisticsSettingsState = statisticsSettingsState),
+        PeriodHourBoundaries(period, previewWorkoutHourBoundaries),
+    )
+    StatisticsSettingsUiState(
+        statisticsSettingsState,
+        UnitSystem.METRIC,
+        previewToday,
+        StatisticsSettingsExamples(workoutDays(previewWorkouts).first(), summaryUiState),
+    )
+}
 
 private fun previewWorkout(
     source: WorkoutSource,

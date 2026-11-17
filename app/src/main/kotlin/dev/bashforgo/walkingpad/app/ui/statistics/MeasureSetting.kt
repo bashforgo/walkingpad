@@ -1,0 +1,66 @@
+package dev.bashforgo.walkingpad.app.ui.statistics
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.Measure
+import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
+import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.units.UnitSystem
+
+/**
+ * One chart's measure: its [title] over a segment per measure, [selected] selected, another
+ * going to [onSelect]; under them a [blurb] of what it changes, as supporting text, then the
+ * chart's [example] as set, drawn by [content] as a [SettingExample], coming and going with it.
+ */
+@Composable
+fun <T : Any> MeasureSetting(
+    title: String,
+    blurb: String,
+    selected: Measure,
+    onSelect: (Measure) -> Unit,
+    example: T?,
+    modifier: Modifier = Modifier,
+    content: @Composable (T) -> Unit,
+) {
+    Column(modifier) {
+        LabeledSegmentedButton(title, MEASURE_LABELS, selected, onSelect = onSelect)
+        Text(
+            blurb,
+            Modifier.padding(top = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        AnimatedPresence(example, contentPadding = PaddingValues(top = 16.dp)) { shownExample ->
+            SettingExample { content(shownExample) }
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun MeasureSettingPreview() = Theme {
+    Surface {
+        val statisticsSettingsExamples =
+            previewStatisticsSettingsUiState.statisticsSettingsExamples
+        MeasureSetting(
+            stringResource(R.string.statistics_settings_best_workout),
+            stringResource(R.string.statistics_settings_best_workout_blurb),
+            Measure.Duration,
+            onSelect = {},
+            statisticsSettingsExamples?.summaryUiState?.bestWorkout,
+        ) { bestWorkout -> BestWorkoutExample(bestWorkout, previewToday, UnitSystem.METRIC) }
+    }
+}

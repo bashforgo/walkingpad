@@ -2,13 +2,21 @@ package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,6 +24,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
@@ -31,13 +40,15 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 /**
  * One [workout], under [overlineContent], by default its start time: its distance in its
  * duration, its steps and average speed in [unitSystem], with a placeholder where its speed profile
- * will be.
+ * will be; inset by [contentPadding], read by TalkBack as one. A three-line list item's look and
+ * text, built here as Material's `ListItem` takes no inset.
  */
 @Composable
 fun WorkoutListItem(
     workout: Workout,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = WorkoutListItemDefaults.ContentPadding,
     overlineContent: @Composable () -> Unit = {
         TimeOfDayText(localStartOf(workout).toLocalTime())
     },
@@ -57,27 +68,49 @@ fun WorkoutListItem(
         val averageSpeedText = speedText(resources, averageSpeed, unitSystem)
         stringResource(R.string.statistics_steps_and_speed, stepsText, averageSpeedText)
     }
-    ListItem(
-        headlineContent = { Text(headlineText) },
-        modifier = modifier,
-        overlineContent = overlineContent,
-        supportingContent = { Text(supportingText) },
-        trailingContent = {
-            Box(
-                Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .clearAndSetSemantics {},
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(R.string.statistics_glyph_placeholder),
-                    style = MaterialTheme.typography.titleLarge,
-                )
+    val colors = ListItemDefaults.colors()
+    Row(
+        modifier
+            .semantics(mergeDescendants = true) {}
+            .fillMaxWidth()
+            .padding(contentPadding),
+    ) {
+        Column(Modifier.weight(1f)) {
+            CompositionLocalProvider(LocalContentColor provides colors.overlineColor) {
+                ProvideTextStyle(MaterialTheme.typography.labelSmall, overlineContent)
             }
-        },
-    )
+            Text(
+                headlineText,
+                color = colors.headlineColor,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                supportingText,
+                color = colors.supportingTextColor,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Box(
+            Modifier
+                .padding(start = 16.dp)
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clearAndSetSemantics {},
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                stringResource(R.string.statistics_glyph_placeholder),
+                color = colors.headlineColor,
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+    }
+}
+
+object WorkoutListItemDefaults {
+    /** A three-line list item's: a list's edges, and its 88 dp height, room between items. */
+    val ContentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
 }
 
 @PreviewLightDark

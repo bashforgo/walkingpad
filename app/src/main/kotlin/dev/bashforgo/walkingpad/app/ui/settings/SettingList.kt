@@ -48,7 +48,7 @@ fun SettingList(
     modifier: Modifier = Modifier,
 ) {
     val canWrite = settingsUiState.canWrite
-    var areSpeedsOpen by rememberSaveable { mutableStateOf(false) }
+    var areSpeedsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column {
             ModeSegmentedButton(
@@ -76,11 +76,11 @@ fun SettingList(
             // The settings' own unit, so a change shows with its write.
             settingsUiState.unitSystem ?: UnitSystem.METRIC,
             enabled = canWrite,
-            isOpen = areSpeedsOpen,
+            expanded = areSpeedsExpanded,
             onStartupSpeedChange = onStartupSpeedChange,
             onMaxWalkingSpeedChange = onMaxWalkingSpeedChange,
             onMaxSpeedChange = onMaxSpeedChange,
-            onOpenChange = { isOpen -> areSpeedsOpen = isOpen },
+            onExpandedChange = { expanded -> areSpeedsExpanded = expanded },
         )
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),

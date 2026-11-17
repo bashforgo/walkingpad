@@ -1,0 +1,11 @@
+package dev.bashforgo.walkingpad.app.ui.statistics
+
+import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.Measure
+
+/** Each measure's name, in the order the statistics settings offer them. */
+val MEASURE_LABELS: Map<Measure, Int> = mapOf(
+    Measure.Distance to R.string.statistics_settings_distance,
+    Measure.Duration to R.string.statistics_settings_duration,
+    Measure.Steps to R.string.statistics_settings_steps,
+)

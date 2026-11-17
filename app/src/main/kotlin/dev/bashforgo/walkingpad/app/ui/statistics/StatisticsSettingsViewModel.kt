@@ -5,52 +5,126 @@ import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
+import dev.bashforgo.walkingpad.app.statistics.Period
+import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
-import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.units.UnitSystem
-import dev.bashforgo.walkingpad.app.units.tenthsOf
-import dev.bashforgo.walkingpad.app.units.valueOfTenths
-import kotlin.math.roundToLong
+import java.time.LocalDate
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The statistics settings screen: [statisticsSettingsState], distances in [unitSystem]. */
+/**
+ * The statistics settings screen: [statisticsSettingsState], distances in [unitSystem], days
+ * relative to [today], with [statisticsSettingsExamples] of what they change; null without
+ * workouts.
+ */
 data class StatisticsSettingsUiState(
     val statisticsSettingsState: StatisticsSettingsState,
     val unitSystem: UnitSystem,
+    val today: LocalDate,
+    val statisticsSettingsExamples: StatisticsSettingsExamples? = null,
 ) {
-    private val hourlyCeilings get() = statisticsSettingsState.hourlyCeilings
-
-    /** The hourly distance ceiling, in [unitSystem]'s unit, to a tenth. */
     val distanceHourlyCeiling: HourlyCeilingSetting
-        get() = HourlyCeilingSetting(
-            distanceIn(Measure.Distance.hourlyCeilingOf(hourlyCeilings).toUInt()),
-            distanceIn(Measure.Distance.hourlyCeilingOf(HourlyCeilings.DEFAULT).toUInt()),
-            distanceIn(MAXIMUM_HOURLY_CEILING_METERS),
-            numberOfFractionDigits = 1,
-        )
+        get() = hourlyCeilingSettingOf(Measure.Distance)
 
-    /** The hourly steps ceiling, in whole steps. */
-    val stepsHourlyCeiling: HourlyCeilingSetting
-        get() = HourlyCeilingSetting(
-            Measure.Steps.hourlyCeilingOf(hourlyCeilings).toDouble(),
-            Measure.Steps.hourlyCeilingOf(HourlyCeilings.DEFAULT).toDouble(),
-            MAXIMUM_HOURLY_CEILING_NUMBER_OF_STEPS.toDouble(),
-            numberOfFractionDigits = 0,
-        )
+    val stepsHourlyCeiling: HourlyCeilingSetting get() = hourlyCeilingSettingOf(Measure.Steps)
 
-    private fun distanceIn(meters: UInt): Double = unitSystem.distanceValueOf(Distance(meters))
+    /**
+     * [measure]'s hourly ceiling, settable from one workout length bin width to
+     * [MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS], stopping at every half bin: the top bin, at twice
+     * the ceiling, then starts on a whole bin. In imperial, half a bin is 402.5 m, taken as 402:
+     * the last range bin is then a few meters short.
+     */
+    private fun hourlyCeilingSettingOf(measure: Measure): HourlyCeilingSetting {
+        val binWidth = measure.binWidthIn(unitSystem)
+        return HourlyCeilingSetting(
+            measure,
+            measure.hourlyCeilingOf(statisticsSettingsState.hourlyCeilings),
+            measure.hourlyCeilingOf(HourlyCeilings.DEFAULT),
+            binWidth..binWidth * MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS step binWidth / 2,
+            statisticsSettingsState.shadedChartMeasure == measure,
+            statisticsSettingsState.workoutLengthMeasure == measure,
+        )
+    }
 }
 
-class StatisticsSettingsViewModel : ViewModel() {
+/** The most an hourly ceiling takes, in workout length bin widths: past any hour on foot. */
+private const val MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS = 10L
+
+/**
+ * What the statistics settings change, shown on the latest workouts: the [latestWorkoutDay], and
+ * the Summary of the week it's in ([summaryUiState]), as set.
+ */
+data class StatisticsSettingsExamples(
+    val latestWorkoutDay: WorkoutDay,
+    val summaryUiState: SummaryUiState,
+)
+
+/**
+ * Reads the workouts on [dispatcher] and sums the examples' on [sumDispatcher], as
+ * [summaryUiStateFlow] does: the latest workout's week, or the last 7 days if it's today's.
+ */
+class StatisticsSettingsViewModel(
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    sumDispatcher: CoroutineDispatcher = Dispatchers.Default,
+) : ViewModel() {
+    private val workouts = workoutsNewestFirst(dispatcher)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+
+    private val localDates = localDates()
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+
+    /** The week of the latest workout, as the Summary's weeks; none without workouts. */
+    private val examplePeriods: Flow<Period> =
+        combine(workouts, localDates) { workouts, today ->
+            workouts.firstOrNull()?.let { latestWorkout ->
+                Period.of(PeriodSize.WEEK, latestWorkout, today, firstDayOfWeek())
+            }
+        }.filterNotNull()
+            .distinctUntilChanged()
+            .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+
+    private val statisticsSettingsExamples: Flow<StatisticsSettingsExamples?> =
+        combine(
+            workouts,
+            viewModelScope.summaryUiStateFlow(
+                workouts,
+                examplePeriods,
+                localDates,
+                dispatcher,
+                sumDispatcher,
+            ),
+        ) { workouts, summaryUiState ->
+            val latestWorkoutDay = workoutDays(workouts).firstOrNull()
+            if (latestWorkoutDay == null || summaryUiState == null) {
+                null
+            } else {
+                StatisticsSettingsExamples(latestWorkoutDay, summaryUiState)
+            }
+        }.flowOn(sumDispatcher)
+
     /** Null until read. */
     val uiState: StateFlow<StatisticsSettingsUiState?> =
-        combine(StatisticsSettings.states, Panel.unitSystems, ::StatisticsSettingsUiState)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
+        combine(
+            StatisticsSettings.states,
+            Panel.unitSystems,
+            localDates,
+            statisticsSettingsExamples,
+            ::StatisticsSettingsUiState,
+        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(), initialValue = null)
 
     fun setDayHeaderMeasure(measure: Measure) {
         viewModelScope.launch { StatisticsSettings.setDayHeaderMeasure(measure) }
@@ -68,34 +142,19 @@ class StatisticsSettingsViewModel : ViewModel() {
         viewModelScope.launch { StatisticsSettings.setShadedChartMeasure(measure) }
     }
 
-    /** Sets the hourly distance ceiling to [value] of the shown unit, to a tenth; else nothing. */
-    fun setDistanceHourlyCeiling(value: Double) {
-        val unitSystem = uiState.value?.unitSystem ?: return
-        val distance = unitSystem.distanceOf(valueOfTenths(tenthsOf(value)))
-        viewModelScope.launch {
-            StatisticsSettings.setDistanceHourlyCeiling(distance.meters.toLong())
-        }
+    fun setDistanceHourlyCeiling(meters: Long) {
+        viewModelScope.launch { StatisticsSettings.setDistanceHourlyCeiling(meters) }
     }
 
     fun resetDistanceHourlyCeilingToDefault() {
         viewModelScope.launch { StatisticsSettings.setDistanceHourlyCeiling(null) }
     }
 
-    /** Sets the hourly steps ceiling to [value], rounded. */
-    fun setStepsHourlyCeiling(value: Double) {
-        viewModelScope.launch { StatisticsSettings.setStepsHourlyCeiling(value.roundToLong()) }
+    fun setStepsHourlyCeiling(numberOfSteps: Long) {
+        viewModelScope.launch { StatisticsSettings.setStepsHourlyCeiling(numberOfSteps) }
     }
 
     fun resetStepsHourlyCeilingToDefault() {
         viewModelScope.launch { StatisticsSettings.setStepsHourlyCeiling(null) }
     }
 }
-
-/**
- * The most an hourly distance ceiling takes: 30 km, past any hour on foot, so the workout length
- * chart stays under a hundred bins.
- */
-private const val MAXIMUM_HOURLY_CEILING_METERS = 30_000u
-
-/** The most an hourly steps ceiling takes: 20,000, past any hour on foot. */
-private const val MAXIMUM_HOURLY_CEILING_NUMBER_OF_STEPS = 20_000L

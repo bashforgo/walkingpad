@@ -2,9 +2,9 @@ package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,9 +42,9 @@ fun BestWorkoutItem(
     modifier: Modifier = Modifier,
     isBestOfAllIndicatorShown: Boolean = false,
 ) {
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -60,7 +60,7 @@ fun BestWorkoutItem(
                 )
             }
         }
-        WorkoutListItem(workout, unitSystem) {
+        WorkoutListItem(workout, unitSystem, contentPadding = PaddingValues()) {
             val start = localStartOf(workout)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayText(start.toLocalDate(), today)

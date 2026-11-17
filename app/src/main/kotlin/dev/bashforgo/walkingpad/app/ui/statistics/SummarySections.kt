@@ -35,6 +35,7 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
                     bestWorkout.measure,
                     shownUiState.today,
                     shownUiState.unitSystem,
+                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     isBestOfAllIndicatorShown = shownUiState.isBestOfAllIndicatorShown,
                 )
             }

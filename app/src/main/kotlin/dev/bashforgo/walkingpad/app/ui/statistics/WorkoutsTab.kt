@@ -1,9 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -13,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
@@ -50,12 +54,21 @@ fun WorkoutsContent(workoutsUiState: WorkoutsUiState?, modifier: Modifier = Modi
             workoutsUiState.workoutDays.forEach { workoutDay ->
                 stickyHeader(workoutDay.date.toString(), contentType = WorkoutDay::class) {
                     Surface {
-                        WorkoutDayHeader(
-                            workoutDay,
-                            workoutsUiState.today,
-                            workoutsUiState.dayHeaderMeasure,
-                            workoutsUiState.unitSystem,
-                        )
+                        Column {
+                            WorkoutDayHeader(
+                                workoutDay,
+                                workoutsUiState.today,
+                                workoutsUiState.dayHeaderMeasure,
+                                workoutsUiState.unitSystem,
+                                Modifier.padding(
+                                    start = 16.dp,
+                                    top = 16.dp,
+                                    end = 16.dp,
+                                    bottom = 8.dp,
+                                ),
+                            )
+                            HorizontalDivider()
+                        }
                     }
                 }
                 items(
