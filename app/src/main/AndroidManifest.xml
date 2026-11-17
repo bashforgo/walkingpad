@@ -26,9 +26,11 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.WalkingPad">
 
+        <!-- A notification tap reuses the instance on top instead of stacking another. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -39,7 +41,7 @@
             android:name=".health.connect.PrivacyPolicyActivity"
             android:exported="false" />
 
-        <!-- Health Connect asks for no permission without a page explaining their use. -->
+        <!-- Health Connect asks for no permission without a screen explaining their use. -->
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"
