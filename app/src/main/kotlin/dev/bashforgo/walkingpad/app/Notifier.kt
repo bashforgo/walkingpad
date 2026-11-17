@@ -224,18 +224,18 @@ class Notifier(
         linkState: LinkState,
         treadmillState: TreadmillState,
     ): String {
-        val status = treadmillState.liveStatus
-        val phase = treadmillState.phase
-        val isUnknown = linkState != LinkState.Up || status == null || phase == null
+        val phasedStatus = treadmillState.livePhasedStatus
+        val isUnknown = linkState != LinkState.Up || phasedStatus == null
         return when {
             isUnknown -> linkDescription(context.resources, linkState)
 
-            status.hasError -> context.getString(errorCodeText(status.errorCode))
+            phasedStatus.status.hasError ->
+                context.getString(errorCodeText(phasedStatus.status.errorCode))
 
             else -> context.getString(
                 R.string.link_up_status,
-                phaseDescription(context.resources, phase),
-                speedText(context.resources, status.speed, treadmillState.unitSystem),
+                phaseDescription(context.resources, phasedStatus.phase),
+                speedText(context.resources, phasedStatus.status.speed, treadmillState.unitSystem),
             )
         }
     }
@@ -278,15 +278,14 @@ internal fun startStopAction(
     linkState: LinkState,
     treadmillState: TreadmillState,
 ): StartStopButtonState? {
-    val status = treadmillState.liveStatus
-    val phase = treadmillState.phase
-    val isUnknown = linkState != LinkState.Up || status == null || phase == null
+    val phasedStatus = treadmillState.livePhasedStatus
+    val isUnknown = linkState != LinkState.Up || phasedStatus == null
     return when {
         isUnknown -> null
 
-        status.hasError -> null
+        phasedStatus.status.hasError -> null
 
-        else -> StartStopButtonState.fromPhaseAndStatus(phase, status)
+        else -> StartStopButtonState.fromPhasedStatus(phasedStatus)
             .takeIf { startStopButtonState -> startStopButtonState in START_STOP_ACTIONS }
     }
 }

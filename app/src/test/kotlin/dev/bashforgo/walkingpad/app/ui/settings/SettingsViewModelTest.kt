@@ -4,10 +4,12 @@ package dev.bashforgo.walkingpad.app.ui.settings
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
+import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.Reply
+import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
@@ -26,6 +28,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.currentTime
@@ -77,7 +80,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `asks the status whether it takes a mode`() {
-        val treadmillState = TreadmillState(statusOf(childLockFrame), isStale = false)
+        val treadmillState = liveStateOf(statusOf(childLockFrame))
 
         assertFalse(settingsUiStateOf(treadmillState).canTakeMode)
     }
@@ -89,7 +92,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `takes no child lock write while the belt runs`() {
-        val treadmillState = TreadmillState(statusOf(statusFrame), isStale = false)
+        val treadmillState = liveStateOf(statusOf(statusFrame))
 
         assertFalse(settingsUiStateOf(treadmillState).canTakeChildLock)
     }
@@ -172,14 +175,14 @@ class SettingsViewModelTest {
 
     @Test
     fun `reads the child lock from the mode`() {
-        val treadmillState = TreadmillState(statusOf(childLockFrame), isStale = false)
+        val treadmillState = liveStateOf(statusOf(childLockFrame))
 
         assertEquals(true, settingsUiStateOf(treadmillState).isChildLockOn)
     }
 
     @Test
     fun `reads the child lock as off in another mode`() {
-        val treadmillState = TreadmillState(statusOf(readyManualFrame), isStale = false)
+        val treadmillState = liveStateOf(statusOf(readyManualFrame))
 
         assertEquals(false, settingsUiStateOf(treadmillState).isChildLockOn)
     }
@@ -191,7 +194,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `applies max speed settings only at the next start while the belt runs`() {
-        val treadmillState = TreadmillState(statusOf(statusFrame), isStale = false)
+        val treadmillState = liveStateOf(statusOf(statusFrame))
 
         assertFalse(settingsUiStateOf(treadmillState).canApplyMaximumSpeedSettingsNow)
     }
@@ -239,4 +242,8 @@ class SettingsViewModelTest {
         val remainingReplies = replies.iterator()
         return { remainingReplies.next() }
     }
+
+    /** The live state after [status], with the phase it puts the belt in. */
+    private fun liveStateOf(status: Status): TreadmillState =
+        TreadmillState().received(status, Instant.parse("2026-11-03T08:00:00Z"))
 }

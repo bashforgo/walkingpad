@@ -3,6 +3,8 @@
 package dev.bashforgo.walkingpad.app
 
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
+import dev.bashforgo.walkingpad.app.treadmill.Phase
+import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import dev.bashforgo.walkingpad.lib.model.Distance as TreadmillDistance
@@ -38,27 +40,30 @@ class MainServiceTest {
 
     @Test
     fun `keeps running while the app is visible`() {
-        assertNull(stopAfter(true, linkDown, TreadmillState(idle)))
+        assertNull(stopAfter(true, linkDown, TreadmillState(PhasedStatus(Phase.Ready, idle))))
     }
 
     @Test
     fun `stops at once when hidden and idle`() {
         assertEquals(
             Duration.ZERO,
-            stopAfter(false, LinkState.Up, TreadmillState(idle)),
+            stopAfter(false, LinkState.Up, TreadmillState(PhasedStatus(Phase.Ready, idle))),
         )
     }
 
     @Test
     fun `keeps running when hidden during a pause`() {
-        assertNull(stopAfter(false, LinkState.Up, TreadmillState(paused)))
+        val treadmillState = TreadmillState(PhasedStatus(Phase.Ready, paused))
+
+        assertNull(stopAfter(false, LinkState.Up, treadmillState))
     }
 
     @Test
     fun `keeps running when hidden during the countdown`() {
         val countdown = idle.copy(beltState = BeltState.COUNTDOWN_2)
+        val treadmillState = TreadmillState(PhasedStatus(Phase.Countdown(2), countdown))
 
-        assertNull(stopAfter(false, LinkState.Up, TreadmillState(countdown)))
+        assertNull(stopAfter(false, LinkState.Up, treadmillState))
     }
 
     @Test
@@ -70,7 +75,7 @@ class MainServiceTest {
     fun `stops after the reconnect timeout when hidden with the link down`() {
         assertEquals(
             HIDDEN_RECONNECT_TIMEOUT,
-            stopAfter(false, linkDown, TreadmillState(paused)),
+            stopAfter(false, linkDown, TreadmillState(PhasedStatus(Phase.Ready, paused))),
         )
     }
 }

@@ -3,6 +3,7 @@
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
+import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
@@ -36,7 +37,7 @@ class TreadmillViewModelTest {
         remoteKey = RemoteKey.NONE,
     )
 
-    private val liveRunning = TreadmillState(running, phase = Phase.Running, isStale = false)
+    private val liveRunning = TreadmillState(PhasedStatus(Phase.Running, running), isStale = false)
 
     private val limits = limitsOf(speedOf(0.5), speedOf(6.0))
 
@@ -140,14 +141,15 @@ class TreadmillViewModelTest {
 
     @Test
     fun `drops the target speed once the belt stops`() {
-        val treadmillState = liveRunning.copy(statusOf(readyManualFrame), phase = Phase.Ready)
+        val treadmillState = liveRunning.copy(PhasedStatus(Phase.Ready, statusOf(readyManualFrame)))
 
         assertTrue(hasLostSpeedControl(treadmillState))
     }
 
     @Test
     fun `drops the target speed in auto mode`() {
-        val treadmillState = liveRunning.copy(running.copy(mode = Mode.AUTO))
+        val auto = running.copy(mode = Mode.AUTO)
+        val treadmillState = liveRunning.copy(PhasedStatus(Phase.Running, auto))
 
         assertTrue(hasLostSpeedControl(treadmillState))
     }
@@ -156,8 +158,7 @@ class TreadmillViewModelTest {
     fun `selects the target speed over the requested one`() {
         val treadmillUiState = treadmillUiState(
             TreadmillState(
-                running,
-                phase = Phase.Running,
+                PhasedStatus(Phase.Running, running),
                 requestedSpeed = speedOf(4.0),
                 isStale = false,
             ),
@@ -172,7 +173,7 @@ class TreadmillViewModelTest {
     @Test
     fun `shows the last seen while stale`() {
         val treadmillUiState = treadmillUiState(
-            TreadmillState(running, phase = Phase.Running),
+            TreadmillState(PhasedStatus(Phase.Running, running)),
             limits = null,
             targetSpeed = null,
         )

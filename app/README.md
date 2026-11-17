@@ -30,7 +30,7 @@ flowchart TD
         targetSpeed["TreadmillViewModel targetSpeed (long press)"]
     end
     inputs --> treadmill{"TreadmillUiState"}
-    treadmill -->|"no status or phase yet"| unknown["Unknown: nothing shown"]
+    treadmill -->|"no phased status yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
     treadmill -->|current| live["Live: controls work"]
     lastSeen --> treadmillView{"TreadmillView"}

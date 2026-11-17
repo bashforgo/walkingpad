@@ -3,6 +3,7 @@
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
+import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.received
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
@@ -129,9 +130,8 @@ class TreadmillUiStateTest {
     fun `shows the polled calories as the app's`() {
         val calories = Property.CALORIES to rawValueOf(Property.CALORIES, 8450u)
         val treadmillState = TreadmillState(
-            running,
+            PhasedStatus(Phase.Running, running),
             propertyValuesOf(calories),
-            phase = Phase.Running,
             isStale = false,
         )
         val treadmillUiState = TreadmillUiState.fromTreadmillState(
@@ -147,7 +147,7 @@ class TreadmillUiStateTest {
     @Test
     fun `carries the selected speed`() {
         val treadmillUiState = TreadmillUiState.fromTreadmillState(
-            TreadmillState(running, phase = Phase.Running, isStale = false),
+            TreadmillState(PhasedStatus(Phase.Running, running), isStale = false),
             limits = null,
             selectedSpeed = speedOf(4.2),
         )
@@ -201,23 +201,28 @@ class TreadmillUiStateTest {
         )
     }
 
-    private fun normal(status: Status, phase: Phase? = phaseAt(status)): TreadmillView.Normal {
-        val treadmillUiState = treadmillUiState(status, phase = phase)
+    private fun normal(
+        status: Status,
+        phase: Phase = phasedStatusOf(status).phase,
+    ): TreadmillView.Normal {
+        val treadmillUiState = uiStateOf(PhasedStatus(phase, status))
         return assertIs<TreadmillView.Normal>(
             assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView,
         )
     }
 
-    private fun treadmillUiState(
-        status: Status?,
-        isStale: Boolean = false,
-        phase: Phase? = status?.let(::phaseAt),
-    ): TreadmillUiState = TreadmillUiState.fromTreadmillState(
-        TreadmillState(status, phase = phase, isStale = isStale),
-        limits = null,
-        selectedSpeed = null,
-    )
+    private fun treadmillUiState(status: Status?, isStale: Boolean = false): TreadmillUiState =
+        uiStateOf(status?.let(::phasedStatusOf), isStale)
 
-    private fun phaseAt(status: Status): Phase? =
-        TreadmillState().received(status, Instant.parse("2026-11-03T08:00:00Z")).phase
+    private fun uiStateOf(phasedStatus: PhasedStatus?, isStale: Boolean = false) =
+        TreadmillUiState.fromTreadmillState(
+            TreadmillState(phasedStatus, isStale = isStale),
+            limits = null,
+            selectedSpeed = null,
+        )
+
+    /** [status] with the phase it puts the belt in as the first, as the fold has it. */
+    private fun phasedStatusOf(status: Status): PhasedStatus = checkNotNull(
+        TreadmillState().received(status, Instant.parse("2026-11-03T08:00:00Z")).phasedStatus,
+    )
 }

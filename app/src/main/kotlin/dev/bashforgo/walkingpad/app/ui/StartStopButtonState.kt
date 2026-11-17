@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.ui
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
-import dev.bashforgo.walkingpad.lib.model.Status
+import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 
 /**
  * What the start/stop button shows, and what a press on it does; also the notification's Start or
@@ -33,15 +33,18 @@ sealed interface StartStopButtonState {
     val canPress: Boolean get() = this in setOf(Start, Stop, Unavailable)
 
     companion object {
-        /** What the button shows at [phase]; [status] tells whether it can start. */
-        fun fromPhaseAndStatus(phase: Phase, status: Status): StartStopButtonState = when {
-            phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
-            phase == Phase.RampingDown -> RampingDown
-            phase == Phase.Cooldown -> CoolingDown
-            phase == Phase.SafetyPinOut -> SafetyPinOut
-            phase == Phase.Running -> Stop
-            status.canStart -> Start
-            else -> Unavailable
+        /** What the button shows at [phasedStatus]'s phase; its status tells if it can start. */
+        fun fromPhasedStatus(phasedStatus: PhasedStatus): StartStopButtonState {
+            val phase = phasedStatus.phase
+            return when {
+                phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
+                phase == Phase.RampingDown -> RampingDown
+                phase == Phase.Cooldown -> CoolingDown
+                phase == Phase.SafetyPinOut -> SafetyPinOut
+                phase == Phase.Running -> Stop
+                phasedStatus.status.canStart -> Start
+                else -> Unavailable
+            }
         }
     }
 }

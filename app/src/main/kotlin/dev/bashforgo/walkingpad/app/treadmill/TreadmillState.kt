@@ -16,9 +16,9 @@ import kotlin.time.Instant
 
 /**
  * What the treadmill is doing, folded from what it sends ([next]) and kept while the link is
- * down. [status] and [propertyValues] are the latest, each null until the first; a property the
- * treadmill left out of the latest property values is missing. [phase] is null until the first
- * status; [requestedSpeed] is the last speed the app sent, while the belt still follows it.
+ * down. [phasedStatus] and [propertyValues] are the latest, each null until the first; a property
+ * the treadmill left out of the latest property values is missing. [requestedSpeed] is the last
+ * speed the app sent, while the belt still follows it.
  * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
@@ -26,17 +26,25 @@ import kotlin.time.Instant
  * duration only while [Phase.Running] and live.
  */
 data class TreadmillState(
-    val status: Status? = null,
+    val phasedStatus: PhasedStatus? = null,
     val propertyValues: PropertyValues? = null,
-    val phase: Phase? = null,
     val requestedSpeed: TreadmillSpeed? = null,
     val countdown1Since: Instant? = null,
     val isStale: Boolean = true,
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
     val workoutClock: WorkoutClock? = null,
 ) {
+    /** The latest status, of [phasedStatus]. */
+    val status: Status? get() = phasedStatus?.status
+
+    /** The latest phase, of [phasedStatus]. */
+    val phase: Phase? get() = phasedStatus?.phase
+
+    /** [phasedStatus] while live; null while stale, when it's only last seen. */
+    val livePhasedStatus: PhasedStatus? get() = phasedStatus.takeUnless { isStale }
+
     /** [status] while live; null while stale, when it's only last seen. */
-    val liveStatus: Status? get() = status.takeUnless { isStale }
+    val liveStatus: Status? get() = livePhasedStatus?.status
 
     /** The units the panel shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
@@ -76,9 +84,8 @@ data class TreadmillState(
         val isCooldown = isCountdown1 && (isOutsideCountdown || isHeld)
         val phase = Phase.at(status, seen.phase, isCooldown)
         return TreadmillState(
-            status = status,
+            phasedStatus = PhasedStatus(phase, status),
             propertyValues = seen.propertyValues,
-            phase = phase,
             requestedSpeed = seen.requestedSpeed?.takeIf { keepsRequestedSpeed(status) },
             countdown1Since = countdown1Since,
             isStale = false,

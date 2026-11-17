@@ -35,9 +35,8 @@ sealed interface TreadmillUiState {
             limits: Limits?,
             selectedSpeed: TreadmillSpeed?,
         ): TreadmillUiState {
-            val status = treadmillState.status
-            val phase = treadmillState.phase
-            if (status == null || phase == null) return Unknown
+            val phasedStatus = treadmillState.phasedStatus ?: return Unknown
+            val (phase, status) = phasedStatus
             val propertyValues = treadmillState.propertyValues
             val isSpeedChangeable = phase == Phase.Running && limits != null && status.canTakeSpeed
             val treadmillView = when {
@@ -56,7 +55,7 @@ sealed interface TreadmillUiState {
                     status.numberOfSteps,
                     calories = propertyValues?.get(Property.CALORIES)
                         ?.let(Energy::fromTreadmillEnergy),
-                    startStopButtonState = StartStopButtonState.fromPhaseAndStatus(phase, status),
+                    startStopButtonState = StartStopButtonState.fromPhasedStatus(phasedStatus),
                     canChangeSpeed = isSpeedChangeable,
                     selectedSpeed = selectedSpeed?.let(Speed::fromTreadmillSpeed),
                     unitSystem = treadmillState.unitSystem,
