@@ -22,14 +22,14 @@ fun Treadmill.workoutRecords(): Flow<WorkoutRecord> =
     requestFlow("Sync records", Connection::workoutRecords)
 
 /**
- * The record ID while no workout is on the counters, checked against a fresh status read first,
+ * The recordId while no workout is on the counters, checked against a fresh status read first,
  * which goes into the state; [Reply.NotSent] with a workout on them. Most likely the time of the
- * last power-on, on the treadmill's clock (seen at two power-ons).
+ * last power cycle, on the treadmill's clock (seen at two power cycles).
  */
 suspend fun Treadmill.readIdleRecordId(): Reply<Instant> =
     requestStatus("Read status", Connection::status).then { status ->
         if (status.isIdle) {
-            request("Read idle record ID") { connection ->
+            request("Read idle recordId") { connection ->
                 connection.properties(setOf(Property.RECORD_ID)).mapNotNull { propertyValues ->
                     propertyValues[Property.RECORD_ID]
                 }

@@ -15,8 +15,8 @@ import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.childLockOnFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
-import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
-import dev.bashforgo.walkingpad.lib.testing.raisedMaxWalkingSpeedFrame
+import dev.bashforgo.walkingpad.lib.testing.maximumSpeedFrame
+import dev.bashforgo.walkingpad.lib.testing.raisedMaximumWalkingSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.startupTypeFrame
@@ -33,11 +33,11 @@ import kotlinx.coroutines.test.runTest
 
 class SetPropertyTest {
     @Test
-    fun `setProperty takes the treadmill's reply as the read-back`() = runTest {
-        val peripheral = echoingPeripheral(maxSpeedFrame)
+    fun `setProperty takes the write's echo as the read-back`() = runTest {
+        val peripheral = echoingPeripheral(maximumSpeedFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_SPEED, speedOf(12.0))
+            unchecked.setProperty(Property.MAXIMUM_SPEED, speedOf(12.0))
         }
 
         assertEquals(Reply.Received(speedOf(12.0)), readBack)
@@ -46,17 +46,17 @@ class SetPropertyTest {
 
     @Test
     fun `setProperty returns the value the treadmill raised it to`() = runTest {
-        val peripheral = echoingPeripheral(raisedMaxWalkingSpeedFrame)
+        val peripheral = echoingPeripheral(raisedMaximumWalkingSpeedFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_WALKING_SPEED, speedOf(1.6))
+            unchecked.setProperty(Property.MAXIMUM_WALKING_SPEED, speedOf(1.6))
         }
 
         assertEquals(Reply.Received(speedOf(2.0)), readBack)
     }
 
     @Test
-    fun `setProperty finds its reply among other values`() = runTest {
+    fun `setProperty finds its echo among other values`() = runTest {
         val peripheral = echoingPeripheral(childLockOnFrame)
 
         val readBack = peripheral.withConnection {
@@ -67,7 +67,7 @@ class SetPropertyTest {
     }
 
     @Test
-    fun `setProperty reads it back without a reply`() = runTest {
+    fun `setProperty reads it back without an echo`() = runTest {
         val peripheral = fakePeripheral(startupTypeFrame)
 
         val readBack = peripheral.withConnection {
@@ -109,7 +109,7 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
-            unchecked.setProperty(Property.MAX_SPEED, speedOf(12.0))
+            unchecked.setProperty(Property.MAXIMUM_SPEED, speedOf(12.0))
         }
 
         assertEquals(Reply.Received(speedOf(12.0)), readBack)
@@ -124,7 +124,9 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { unchecked.setProperty(Property.MAX_SPEED, speedOf(25.6)) }
+            peripheral.withConnection {
+                unchecked.setProperty(Property.MAXIMUM_SPEED, speedOf(25.6))
+            }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
@@ -134,8 +136,8 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         val readBack = peripheral.withConnection {
-            val maxSpeed = speedOf(12.0)
-            setProperty(Property.MAX_SPEED, maxSpeed, speedSettingLimits(maxSpeed))
+            val maximumSpeed = speedOf(12.0)
+            setProperty(Property.MAXIMUM_SPEED, maximumSpeed, speedSettingLimits(maximumSpeed))
         }
 
         assertEquals(Reply.Received(speedOf(12.0)), readBack)
@@ -147,7 +149,11 @@ class SetPropertyTest {
 
         assertFailsWith<IllegalArgumentException> {
             peripheral.withConnection {
-                setProperty(Property.MAX_SPEED, speedOf(12.0), speedSettingLimits(speedOf(10.0)))
+                setProperty(
+                    Property.MAXIMUM_SPEED,
+                    speedOf(12.0),
+                    speedSettingLimits(speedOf(10.0)),
+                )
             }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
@@ -158,7 +164,7 @@ class SetPropertyTest {
         val peripheral = fakePeripheral(connectReadFrame)
 
         assertFailsWith<IllegalArgumentException> {
-            peripheral.withConnection { setProperty(Property.MAX_SPEED, speedOf(12.0)) }
+            peripheral.withConnection { setProperty(Property.MAXIMUM_SPEED, speedOf(12.0)) }
         }
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
@@ -209,7 +215,7 @@ class SetPropertyTest {
         )
     }
 
-    /** Replies to every A2 poll with [statusFrame] and to every B3 write with the child lock on. */
+    /** Answers every A2 poll with [statusFrame] and every B3 write with the child lock on. */
     private fun TestScope.childLockPeripheral(statusFrame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             when (request.command) {
@@ -219,17 +225,22 @@ class SetPropertyTest {
             }
         }
 
-    private fun speedSettingLimits(maxSpeed: Speed) = Limits(speedOf(0.5), maxSpeed).let { limits ->
-        SpeedSettingLimits(maxSpeed = limits, maxWalkingSpeed = limits, startupSpeed = limits)
-    }
+    private fun speedSettingLimits(maximumSpeed: Speed) =
+        Limits(speedOf(0.5), maximumSpeed).let { limits ->
+            SpeedSettingLimits(
+                maximumSpeed = limits,
+                maximumWalkingSpeed = limits,
+                startupSpeed = limits,
+            )
+        }
 
-    /** Replies to every B3 frame with [frame], and nothing else. */
+    /** Answers every B3 frame with [frame], and nothing else. */
     private fun TestScope.echoingPeripheral(frame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request.command == WRITE_PROPERTY_COMMAND_BYTE) listOf(frame) else emptyList()
         }
 
-    /** Replies to every B1 frame with [frame], and nothing else. */
+    /** Answers every B1 frame with [frame], and nothing else. */
     private fun TestScope.fakePeripheral(frame: ByteArray) =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request.command == READ_PROPERTIES_COMMAND_BYTE) listOf(frame) else emptyList()

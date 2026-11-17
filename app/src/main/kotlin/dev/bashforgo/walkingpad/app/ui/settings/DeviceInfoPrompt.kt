@@ -27,11 +27,11 @@ fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modifier = Mo
                     contentColor = SnackbarDefaults.actionColor,
                 ),
             ) {
-                Text(stringResource(R.string.settings_sync))
+                Text(stringResource(R.string.settings_device_info_request))
             }
         },
     ) {
-        Text(stringResource(R.string.settings_sync_needed))
+        Text(stringResource(R.string.settings_device_info_needed))
     }
 }
 

@@ -12,8 +12,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 private val logger = KotlinLogging.logger {}
 
 /**
- * [UncheckedConnection.setProperty], but a speed setting ([Property.MAX_SPEED],
- * [Property.MAX_WALKING_SPEED], [Property.STARTUP_SPEED]) needs [limits]: it fails without
+ * [UncheckedConnection.setProperty], but a speed setting ([Property.MAXIMUM_SPEED],
+ * [Property.MAXIMUM_WALKING_SPEED], [Property.STARTUP_SPEED]) needs [limits]: it fails without
  * sending anything if they're missing or [value] is outside them. Read them again after setting
  * one (see [speedSettingLimits]). The treadmill takes a max speed setting written while the belt
  * runs only at the next start. [Property.CHILD_LOCK] sends only if
@@ -47,8 +47,8 @@ public suspend fun <T> Connection.setProperty(
 
 private fun limitsOf(property: Property<*>, limits: SpeedSettingLimits?): Limits? =
     when (property) {
-        Property.MAX_SPEED -> limits?.maxSpeed
-        Property.MAX_WALKING_SPEED -> limits?.maxWalkingSpeed
+        Property.MAXIMUM_SPEED -> limits?.maximumSpeed
+        Property.MAXIMUM_WALKING_SPEED -> limits?.maximumWalkingSpeed
         Property.STARTUP_SPEED -> limits?.startupSpeed
         else -> null
     }

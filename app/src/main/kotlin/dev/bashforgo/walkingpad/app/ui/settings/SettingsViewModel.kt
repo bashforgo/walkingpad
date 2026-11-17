@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
-import dev.bashforgo.walkingpad.app.treadmill.extensions.canApplyMaxSpeedsNow
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canApplyMaximumSpeedSettingsNow
 import dev.bashforgo.walkingpad.app.treadmill.powerOn
 import dev.bashforgo.walkingpad.app.treadmill.readSettings
 import dev.bashforgo.walkingpad.app.treadmill.setChildLock
@@ -56,13 +56,13 @@ data class SettingsUiState(
     /** Whether the treadmill acts on a child lock write: not while the belt runs. */
     val canTakeChildLock: Boolean = true,
     /** Whether a max speed setting written now applies at once: not while the belt runs. */
-    val canApplyMaxSpeedsNow: Boolean = true,
+    val canApplyMaximumSpeedSettingsNow: Boolean = true,
     /** Whether auto mode can be chosen: the treadmill refuses it with the handrail up. */
     val canSetAuto: Boolean = true,
     val panel: Set<PanelReadout>? = null,
     val startupSpeed: SpeedSetting = SpeedSetting(),
-    val maxWalkingSpeed: SpeedSetting = SpeedSetting(),
-    val maxSpeed: SpeedSetting = SpeedSetting(),
+    val maximumWalkingSpeed: SpeedSetting = SpeedSetting(),
+    val maximumSpeed: SpeedSetting = SpeedSetting(),
     val sensitivity: Sensitivity? = null,
     val isChildLockOn: Boolean? = null,
     /** The unit system setting; null until read, and for an unknown one, so either is writable. */
@@ -126,13 +126,13 @@ class SettingsViewModel : ViewModel() {
         }
 
     fun setMaximumWalkingSpeed(speed: TreadmillSpeed) =
-        writeSetting(optimisticUpdate, Property.MAX_WALKING_SPEED, speed) {
-            copy(maxWalkingSpeed = maxWalkingSpeed.copy(speed = speed))
+        writeSetting(optimisticUpdate, Property.MAXIMUM_WALKING_SPEED, speed) {
+            copy(maximumWalkingSpeed = maximumWalkingSpeed.copy(speed = speed))
         }
 
     fun setMaximumSpeed(speed: TreadmillSpeed) =
-        writeSetting(optimisticUpdate, Property.MAX_SPEED, speed) {
-            copy(maxSpeed = maxSpeed.copy(speed = speed))
+        writeSetting(optimisticUpdate, Property.MAXIMUM_SPEED, speed) {
+            copy(maximumSpeed = maximumSpeed.copy(speed = speed))
         }
 
     fun setSensitivity(sensitivity: Sensitivity) =
@@ -221,18 +221,21 @@ internal fun settingsUiState(
         phase = treadmillState.phase,
         canTakeMode = status?.canSetMode(Mode.MANUAL) ?: true,
         canTakeChildLock = status?.canSetChildLock ?: true,
-        canApplyMaxSpeedsNow = status?.canApplyMaxSpeedsNow ?: true,
+        canApplyMaximumSpeedSettingsNow = status?.canApplyMaximumSpeedSettingsNow ?: true,
         canSetAuto = handrail?.canSetMode(Mode.AUTO) ?: true,
         panel = settings?.get(Property.PANEL),
         startupSpeed = SpeedSetting(
             settings?.get(Property.STARTUP_SPEED),
             speedSettingLimits?.startupSpeed,
         ),
-        maxWalkingSpeed = SpeedSetting(
-            settings?.get(Property.MAX_WALKING_SPEED),
-            speedSettingLimits?.maxWalkingSpeed,
+        maximumWalkingSpeed = SpeedSetting(
+            settings?.get(Property.MAXIMUM_WALKING_SPEED),
+            speedSettingLimits?.maximumWalkingSpeed,
         ),
-        maxSpeed = SpeedSetting(settings?.get(Property.MAX_SPEED), speedSettingLimits?.maxSpeed),
+        maximumSpeed = SpeedSetting(
+            settings?.get(Property.MAXIMUM_SPEED),
+            speedSettingLimits?.maximumSpeed,
+        ),
         sensitivity = settings?.get(Property.SENSITIVITY),
         isChildLockOn = status?.let { latest -> latest.mode == Mode.CHILD_LOCK },
         unitSystem = settings?.get(Property.UNIT_SYSTEM)

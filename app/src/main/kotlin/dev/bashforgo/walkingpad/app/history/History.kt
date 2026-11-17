@@ -100,7 +100,7 @@ internal fun historyDatabase(driver: SqlDriver): HistoryDatabase = HistoryDataba
 
 /**
  * After a restart, the open workout as [WorkoutState.Unconfirmed]: the counters may since be an
- * unseen new walk's.
+ * unseen new workout's.
  */
 internal fun restoredWorkoutState(queries: HistoryQueries): WorkoutState {
     val openWorkout = queries.openWorkout().executeAsOneOrNull()

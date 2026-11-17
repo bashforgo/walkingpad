@@ -5,8 +5,8 @@
     <string name="disclosure_expand">Expand</string>
     <string name="disclosure_collapse">Collapse</string>
 
-    <string name="init_pair">Pair treadmill</string>
-    <string name="init_location_off">Location is off. Turn it on to pair: Android finds no Bluetooth devices without it. Only pairing needs it.</string>
+    <string name="association_pair">Pair treadmill</string>
+    <string name="association_location_off">Location is off. Turn it on to pair: Android finds no Bluetooth devices without it. Only pairing needs it.</string>
 
     <string name="treadmill_start">Start</string>
     <string name="treadmill_stop">Stop</string>
@@ -51,12 +51,12 @@
     <string name="settings_mode_handrail_up">Fold the handrail down to switch modes</string>
     <string name="settings_speeds">Speeds</string>
     <string name="settings_speeds_startup">Startup</string>
-    <string name="settings_speeds_max_walking">Handrail down</string>
-    <string name="settings_speeds_max">Handrail up</string>
+    <string name="settings_speeds_maximum_walking">Handrail down</string>
+    <string name="settings_speeds_maximum">Handrail up</string>
     <string name="settings_startup_speed">Startup speed</string>
-    <string name="settings_max_walking_speed">Top speed, handrail down</string>
-    <string name="settings_max_speed">Top speed, handrail up</string>
-    <string name="settings_max_speed_next_start">Top speeds take effect when the belt next starts</string>
+    <string name="settings_maximum_walking_speed">Top speed, handrail down</string>
+    <string name="settings_maximum_speed">Top speed, handrail up</string>
+    <string name="settings_maximum_speed_next_start">Top speeds take effect when the belt next starts</string>
     <string name="settings_sensitivity">Auto mode sensitivity</string>
     <string name="settings_sensitivity_low">Low</string>
     <string name="settings_sensitivity_medium">Medium</string>
@@ -73,8 +73,8 @@
     <string name="settings_unit_system">Console units</string>
     <string name="settings_unit_system_metric">Metric</string>
     <string name="settings_unit_system_imperial">Imperial</string>
-    <string name="settings_sync_needed">Settings need a sync with the treadmill. It may clear the current workout.</string>
-    <string name="settings_sync">Sync</string>
+    <string name="settings_device_info_needed">Settings need a sync with the treadmill. It may clear the current workout.</string>
+    <string name="settings_device_info_request">Sync</string>
     <string name="settings_advanced">Advanced settings</string>
 
     <string name="statistics_title">Statistics</string>
@@ -130,7 +130,7 @@
     <!-- %1$s, %2$s: the charts' names. -->
     <string name="statistics_settings_used_in_both">Used in %1$s and %2$s</string>
     <!-- %1$s: the measure's name. -->
-    <string name="statistics_settings_unused">No chart is set to %1$s</string>
+    <string name="statistics_settings_not_used">No chart is set to %1$s</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>
@@ -235,7 +235,7 @@
     <string name="advanced_no_load_stop_on">On</string>
     <string name="advanced_calibration">Calibration</string>
     <string name="advanced_calibrate">Calibrate</string>
-    <string name="advanced_pairing">Pairing</string>
+    <string name="advanced_association">Pairing</string>
     <string name="advanced_unpair">Unpair the treadmill</string>
     <string name="advanced_workout">Workout</string>
     <string name="advanced_device_info">Device info (A5)</string>
@@ -261,7 +261,7 @@
 
     <string name="link_channel">Treadmill link</string>
     <string name="error_channel">Treadmill errors</string>
-    <string name="link_stopped">Not connected</string>
+    <string name="link_not_running">Not connected</string>
     <string name="link_connecting">Connecting…</string>
     <!-- %1$s: the cause's message. -->
     <string name="link_down">Link down (%1$s), retrying</string>

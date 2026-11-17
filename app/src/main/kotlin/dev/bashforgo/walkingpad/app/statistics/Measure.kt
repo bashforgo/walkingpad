@@ -37,7 +37,7 @@ sealed interface Measure {
     @SerialName("DISTANCE")
     data object Distance : Measure {
         /**
-         * About an hour at the moderate-intensity threshold: walking at about 2.7 mph, ~4.3 km/h,
+         * About an hour at the moderate-intensity threshold: a pace of about 2.7 mph, ~4.3 km/h,
          * where the cadence reaches 100 steps/min (Tudor-Locke et al., "Walking cadence
          * (steps/min) and intensity in 21–40 year olds: CADENCE-adults", 2019), rounded down to
          * 4 km, a round number for the workout length chart's bins in km.

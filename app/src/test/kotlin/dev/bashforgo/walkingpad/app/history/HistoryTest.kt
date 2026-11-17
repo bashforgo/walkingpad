@@ -40,7 +40,7 @@ class HistoryTest {
     private val zoneOffset = ZoneOffset.ofHours(1)
 
     /** Captured: running at 4.0 km/h in manual mode. */
-    private val walking = statusOf(statusFrame)
+    private val capturedRunning = statusOf(statusFrame)
 
     /** Captured: ready in manual mode with the counters at 0. */
     private val idle = statusOf(readyIdleFrame)
@@ -48,8 +48,8 @@ class HistoryTest {
     private val queries = inMemoryQueries()
 
     @Test
-    fun `writes a walk as one ended workout`() {
-        startedWalk().status(idle)
+    fun `writes one ended workout`() {
+        startedWorkout().status(idle)
 
         val workout = queries.workoutsNewestFirst().executeAsList().single()
         assertEquals(60.seconds, workout.duration)
@@ -61,7 +61,7 @@ class HistoryTest {
 
     @Test
     fun `writes a snapshot when the workout starts`() {
-        val replay = startedWalk()
+        val replay = startedWorkout()
 
         val firstSnapshot = snapshotsOfOnlyWorkout().first()
         assertEquals(1.seconds, firstSnapshot.duration)
@@ -69,8 +69,8 @@ class HistoryTest {
     }
 
     @Test
-    fun `writes a snapshot every interval while walking`() {
-        startedWalk()
+    fun `writes a snapshot every interval while running`() {
+        startedWorkout()
 
         val durations = snapshotsOfOnlyWorkout().map(Snapshot::duration)
         assertEquals((1..51 step 10).map { seconds -> seconds.seconds }, durations)
@@ -78,14 +78,14 @@ class HistoryTest {
 
     @Test
     fun `writes a snapshot on a speed change`() {
-        startedWalk().status(running(61.seconds).copy(speed = speedOf(5.0)))
+        startedWorkout().status(running(61.seconds).copy(speed = speedOf(5.0)))
 
         assertEquals(Speed(5.0), snapshotsOfOnlyWorkout().last().speed)
     }
 
     @Test
     fun `writes snapshots while paused`() {
-        val replay = startedWalk()
+        val replay = startedWorkout()
         repeat(30) { replay.status(stopped(60.seconds)) }
 
         val pausedSnapshots = snapshotsOfOnlyWorkout().filter { snapshot ->
@@ -97,7 +97,7 @@ class HistoryTest {
 
     @Test
     fun `writes a snapshot only for a status received`() {
-        val replay = startedWalk()
+        val replay = startedWorkout()
         val numberOfSnapshots = snapshotsOfOnlyWorkout().size
 
         replay.poll(recordId, after = SNAPSHOT_INTERVAL)
@@ -126,7 +126,7 @@ class HistoryTest {
 
     @Test
     fun `keeps the held workout while unconfirmed`() {
-        startedWalk()
+        startedWorkout()
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
 
@@ -134,8 +134,8 @@ class HistoryTest {
     }
 
     @Test
-    fun `moves the new walk's snapshots on a split`() {
-        val replay = startedWalk()
+    fun `moves the new workout's snapshots on a split`() {
+        val replay = startedWorkout()
             .linkChange()
             .status(running(10.minutes), after = 30.minutes)
             .poll(laterRecordId)
@@ -151,7 +151,7 @@ class HistoryTest {
 
     @Test
     fun `restores the open workout as unconfirmed`() {
-        val replay = startedWalk()
+        val replay = startedWorkout()
 
         val workoutState = assertIs<WorkoutState.Unconfirmed>(restoredWorkoutState(queries))
         val restored = workoutState.workout
@@ -163,7 +163,7 @@ class HistoryTest {
 
     @Test
     fun `continues the open workout after a restart`() {
-        startedWalk()
+        startedWorkout()
         val restarted = TreadmillState(workoutState = restoredWorkoutState(queries))
 
         Replay(restarted, at = start + 2.minutes)
@@ -178,7 +178,7 @@ class HistoryTest {
 
     @Test
     fun `writes a snapshot when the phone's clock went back`() {
-        val snapshot = startedWalk().let { snapshotsOfOnlyWorkout().last() }
+        val snapshot = startedWorkout().let { snapshotsOfOnlyWorkout().last() }
 
         val shouldWrite = shouldWriteSnapshot(
             snapshot,
@@ -190,20 +190,20 @@ class HistoryTest {
         assertTrue(shouldWrite)
     }
 
-    /** From idle, through the countdown, 60 s walked, record ID polled once walking. */
-    private fun startedWalk(): Replay = Replay()
+    /** From idle, through the countdown, 60 s run, recordId polled once running. */
+    private fun startedWorkout(): Replay = Replay()
         .status(idle)
         .countdown(idle)
         .status(running(Duration.ZERO).copy(speed = speedOf(0.0)))
-        .walk(to = 1.seconds)
+        .run(to = 1.seconds)
         .poll(recordId)
-        .walk(to = 60.seconds)
+        .run(to = 60.seconds)
 
     private fun snapshotsOfOnlyWorkout(): List<Snapshot> =
         queries.snapshotsOf(queries.workoutsNewestFirst().executeAsOne().id).executeAsList()
 
-    /** Walking at about 3.6 km/h and a step every half second, [duration] in. */
-    private fun running(duration: Duration): Status = walking.copy(
+    /** Running at about 3.6 km/h and a step every half second, [duration] in. */
+    private fun running(duration: Duration): Status = capturedRunning.copy(
         speed = speedOf(3.6),
         duration = duration,
         distance = TreadmillDistance(duration.inWholeSeconds.toUInt()),
@@ -230,7 +230,7 @@ class HistoryTest {
         }
 
         /** A status a second up to [to]. */
-        fun walk(to: Duration): Replay {
+        fun run(to: Duration): Replay {
             val from = treadmillState.status?.duration ?: Duration.ZERO
             return generateSequence(from + 1.seconds) { duration -> duration + 1.seconds }
                 .takeWhile { duration -> duration <= to }

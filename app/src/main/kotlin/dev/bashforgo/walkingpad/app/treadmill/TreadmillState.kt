@@ -16,8 +16,8 @@ import kotlin.time.Instant
 /**
  * What the treadmill is doing, folded from what it sends ([next]) and kept while the link is
  * down. [status] and [propertyValues] are the latest, each null until the first; a property the
- * treadmill left out of the latest reply is missing. [phase] is null until the first status;
- * [requestedSpeed] is the last speed the app sent, while the belt still follows it.
+ * treadmill left out of the latest property values is missing. [phase] is null until the first
+ * status; [requestedSpeed] is the last speed the app sent, while the belt still follows it.
  * [countdown1Since] is when the belt state turned [BeltState.COUNTDOWN_1], to tell a cooldown that
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
@@ -110,7 +110,6 @@ private val REMOTE_SPEED_KEYS = setOf(RemoteKey.UP, RemoteKey.DOWN, RemoteKey.MO
 
 /** What the belt is doing: its [BeltState], told apart further where one status can't. */
 sealed interface Phase {
-    /** Soft powered off. */
     data object Standby : Phase
 
     data object Ready : Phase

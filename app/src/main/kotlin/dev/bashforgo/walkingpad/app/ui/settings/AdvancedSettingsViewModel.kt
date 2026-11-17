@@ -79,7 +79,7 @@ class AdvancedSettingsViewModel(application: Application) : AndroidViewModel(app
         viewModelScope.launch { Treadmill.startCalibration() }
     }
 
-    /** Disconnects and drops the association: back to pairing. */
+    /** Disconnects and drops the association: back to the association screen. */
     fun disassociate() = Association.disassociate(getApplication())
 }
 

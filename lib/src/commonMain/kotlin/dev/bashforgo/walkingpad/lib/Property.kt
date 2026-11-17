@@ -46,9 +46,8 @@ public open class Property<out T> internal constructor(
         )
 
         /**
-         * The readouts shown on the console. Can be set to at least one.
-         * None is refused: it's untried, and the treadmill keeps it after a
-         * power cycle.
+         * The readouts shown on the panel. Can be set to at least one. None is refused: it's
+         * untried, and the treadmill keeps it after a power cycle.
          */
         public val PANEL: WritableProperty<Set<PanelReadout>> = WritableProperty(
             "PANEL",
@@ -66,31 +65,31 @@ public open class Property<out T> internal constructor(
             decode = RemoteKey::fromBytes,
         )
 
-        /** Goal, raw. */
+        /** Goal, a plain number. */
         public val TARGET: Property<UInt> =
             Property("TARGET", 0x05, 4, decode = UInt::fromBytes)
 
-        /** Tutorial step, raw code (0 begin … 7 finish). */
+        /** Tutorial step, its code (0 begin … 7 finish). */
         public val TUTORIAL: Property<UInt> =
             Property("TUTORIAL", 0x06, 1, decode = UInt::fromBytes)
 
         /**
-         * Top walking speed (handrail down).
+         * The max walking speed setting (handrail down).
          * Inferred: it stays the same whichever way the handrail is. With the handrail down, the
          * treadmill caps belt speeds there, at the value it had when the belt started: written
          * while the belt runs, it caps it only from the next start. The treadmill raises a value
-         * below 2.0 km/h to 2.0 and replies with that. Unchecked: can be set from 0 to 25.5 km/h;
+         * below 2.0 km/h to 2.0 and echoes that. Unchecked: can be set from 0 to 25.5 km/h;
          * keep it within `Connection.speedSettingLimits`.
          */
-        public val MAX_WALKING_SPEED: WritableProperty<Speed> = WritableProperty(
-            "MAX_WALKING_SPEED",
+        public val MAXIMUM_WALKING_SPEED: WritableProperty<Speed> = WritableProperty(
+            "MAXIMUM_WALKING_SPEED",
             0x07,
             1,
             decode = Speed::fromBytes,
             encode = Speed::toCode,
         )
 
-        /** Meaning unknown, raw. Often left out of replies. */
+        /** Meaning unknown, a plain number. Often left out of the property values. */
         public val INITIAL: Property<UInt> =
             Property("INITIAL", 0x08, 1, decode = UInt::fromBytes)
 
@@ -130,8 +129,8 @@ public open class Property<out T> internal constructor(
          * While it is on, the treadmill ignores the remote and the start/stop toggle. Reads often
          * leave it out; the status shows it reliably, as [Mode.CHILD_LOCK]. Turns on only while
          * the belt is stopped: while it runs or ramps down, the treadmill beeps but ignores the
-         * write and doesn't reply. Its reply can come with the new mode in the same frame. Other
-         * settings written while it is on apply; the console shows them after it is off.
+         * write and doesn't echo it. Its echo can come with the new mode in the same frame. Other
+         * settings written while it is on apply; the panel shows them after it is off.
          */
         public val CHILD_LOCK: WritableProperty<Boolean> =
             WritableProperty(
@@ -194,7 +193,7 @@ public open class Property<out T> internal constructor(
         public val MCU_VERSION: Property<UInt> =
             Property("MCU_VERSION", 0x16, 2, decode = UInt::fromBytes)
 
-        /** The units the console shows. Can be set to [UnitSystem.WRITABLE] only. */
+        /** The unit system the panel shows. Can be set to [UnitSystem.WRITABLE] only. */
         public val UNIT_SYSTEM: WritableProperty<UnitSystem> = WritableProperty(
             "UNIT_SYSTEM",
             0x17,
@@ -204,13 +203,13 @@ public open class Property<out T> internal constructor(
         )
 
         /**
-         * Top speed. With the handrail up, the treadmill caps belt speeds there, at
+         * The max speed setting. With the handrail up, the treadmill caps belt speeds there, at
          * the value it had when the belt started: written while the belt runs, it caps it only
          * from the next start. Unchecked: can be set from 0 to 25.5 km/h; keep it within
          * `Connection.speedSettingLimits`.
          */
-        public val MAX_SPEED: WritableProperty<Speed> = WritableProperty(
-            "MAX_SPEED",
+        public val MAXIMUM_SPEED: WritableProperty<Speed> = WritableProperty(
+            "MAXIMUM_SPEED",
             0x18,
             1,
             decode = Speed::fromBytes,
@@ -220,7 +219,7 @@ public open class Property<out T> internal constructor(
         /**
          * On the clock the device info request sets (UTC), which can run fast. While a workout is
          * on the counters, its start time, which its stored record carries too, sent unasked
-         * right before the first running status; otherwise likely the power-on time.
+         * right before the first running status; otherwise likely the time of the last power cycle.
          */
         public val RECORD_ID: Property<Instant> = Property(
             "RECORD_ID",
@@ -232,15 +231,15 @@ public open class Property<out T> internal constructor(
         public val ASCENSION: Property<Boolean> =
             Property("ASCENSION", 0x1A, 1, decode = Boolean::fromBytes)
 
-        /** Raw; unit unknown. */
+        /** Unit unknown. */
         public val VOLTAGE: Property<UInt> =
             Property("VOLTAGE", 0x1B, 1, decode = UInt::fromBytes)
 
-        /** Motor current, raw; unit unknown. 0 while the belt stands still. */
+        /** Motor current, unit unknown. 0 while the belt stands still. */
         public val ELECTRIC_CURRENT: Property<UInt> =
             Property("ELECTRIC_CURRENT", 0x1C, 1, decode = UInt::fromBytes)
 
-        /** Reading only: writing it could brick the treadmill. */
+        /** Read-only: writing it could brick the treadmill. */
         public val BOOT_LOGO: Property<Boolean> =
             Property("BOOT_LOGO", 0x1D, 1, decode = Boolean::fromBytes)
 
@@ -260,10 +259,10 @@ public open class Property<out T> internal constructor(
          * brick the treadmill.
          */
         public val entries: List<Property<*>> = listOf(
-            MODE, DISTANCE, PANEL, REMOTE_KEY, TARGET, TUTORIAL, MAX_WALKING_SPEED, INITIAL,
+            MODE, DISTANCE, PANEL, REMOTE_KEY, TARGET, TUTORIAL, MAXIMUM_WALKING_SPEED, INITIAL,
             BELT_STATE, STEPS, CALORIES, SPEED, DURATION, CADENCE, HEART_RATE, CHILD_LOCK,
             STARTUP_SPEED, SENSITIVITY, STARTUP_TYPE, ERROR_CODE, HANDRAIL, MCU_VERSION,
-            UNIT_SYSTEM, MAX_SPEED, RECORD_ID, ASCENSION, VOLTAGE, ELECTRIC_CURRENT, BOOT_LOGO,
+            UNIT_SYSTEM, MAXIMUM_SPEED, RECORD_ID, ASCENSION, VOLTAGE, ELECTRIC_CURRENT, BOOT_LOGO,
             NO_LOAD_STOP,
         )
 

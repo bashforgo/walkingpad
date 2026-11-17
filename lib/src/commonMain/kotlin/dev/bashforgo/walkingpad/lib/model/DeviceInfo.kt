@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.lib.model
 
 /**
- * What the treadmill reports about itself in reply to the device info request. Only the library
+ * What the treadmill reports about itself after the device info request. Only the library
  * makes these (`Connection.deviceInfo`), so what they hold came from the treadmill.
  */
 @ConsistentCopyVisibility
@@ -9,10 +9,10 @@ public data class DeviceInfo internal constructor(
     /** Two-character model code. */
     val model: String,
     /**
-     * The highest top speed that can be set. It stays the same when the top speed
-     * changes.
+     * The motor's limit, the highest the max speed setting can be set to. It stays the same when
+     * the max speed setting changes.
      */
-    val sportSpeed: Speed,
+    val maximumSpeed: Speed,
     /** Lowest belt speed, as sent. */
     val minimumSpeed: Speed,
     val firmwareVersion: UInt,

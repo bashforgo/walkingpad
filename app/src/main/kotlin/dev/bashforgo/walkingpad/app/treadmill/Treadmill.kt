@@ -58,7 +58,7 @@ private val logger = KotlinLogging.logger {}
  * service that runs it, so what was last seen stays known.
  */
 object Treadmill {
-    /** What the link is doing, [LinkState.Stopped] while [run] isn't running. */
+    /** What the link is doing, [LinkState.NotRunning] while [run] isn't running. */
     val linkState: StateFlow<LinkState> = mutableLinkState.asStateFlow()
 
     /**
@@ -94,7 +94,7 @@ object Treadmill {
         } finally {
             walkingPad.close()
             fold(TreadmillInput.LinkChanged)
-            mutableLinkState.value = LinkState.Stopped
+            mutableLinkState.value = LinkState.NotRunning
             logging.cancel()
         }
     }
@@ -164,7 +164,7 @@ object Treadmill {
     }
 }
 
-private val mutableLinkState = MutableStateFlow<LinkState>(LinkState.Stopped)
+private val mutableLinkState = MutableStateFlow<LinkState>(LinkState.NotRunning)
 
 private val mutableState = MutableStateFlow(TreadmillState())
 
@@ -177,7 +177,7 @@ private val mutableDeviceInfo = MutableStateFlow<DeviceInfo?>(null)
 
 private val mutableLimits = MutableStateFlow<Limits?>(null)
 
-/** Buffered, so a request from the UI thread never waits; dropped while no sync waits. */
+/** Buffered, so a request from the UI thread never waits; dropped while no connection collects. */
 private val immediateDeviceInfoRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
 /** While the link is up; else null. Never leaves this file. */
@@ -266,14 +266,14 @@ private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
 
         recordId == previousRecordId -> Unit
 
-        previousRecordId == null -> logger.info { "Workout record ID: $recordId" }
+        previousRecordId == null -> logger.info { "Workout recordId: $recordId" }
 
-        else -> logger.warn { "Workout record ID replaced: $previousRecordId → $recordId" }
+        else -> logger.warn { "Workout recordId replaced: $previousRecordId → $recordId" }
     }
 }
 
 /**
- * Polls [connection] and syncs its device info and limits until its link ends, and holds it for
+ * Polls [connection] and reads its device info and limits until its link ends, and holds it for
  * requests meanwhile.
  */
 private suspend fun runConnection(connection: Connection): Unit = coroutineScope {
@@ -285,8 +285,8 @@ private suspend fun runConnection(connection: Connection): Unit = coroutineScope
         poll(STATUS_POLL_INTERVAL, connection::status)
             .onEach(::receive)
             .shareIn(this, SharingStarted.Eagerly)
-    launch { syncDeviceInfo(connection, statuses) }
-    launch { syncLimitsAtStarts(connection, statuses) }
+    launch { requestDeviceInfo(connection, statuses) }
+    launch { readLimitsAtStarts(connection, statuses) }
     poll(PROPERTY_POLL_INTERVAL) { connection.properties(POLLED_PROPERTIES) }
         .collect { propertyValues ->
             Treadmill.fold(TreadmillInput.PropertiesPolled(propertyValues))
@@ -295,18 +295,18 @@ private suspend fun runConnection(connection: Connection): Unit = coroutineScope
 
 /**
  * Once per connection, at the first status it can't end the workout at, or when asked now, so the
- * info is current after a power cycle, which also needs one device info request before the
+ * device info is current after a power cycle, which also needs one device info request before the
  * treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
  * connection asks again. Asks again only when what decides it changes, on a fresh status.
  */
-private suspend fun syncDeviceInfo(connection: Connection, statuses: Flow<Status>) {
+private suspend fun requestDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
         deviceInfoDecidingStatuses(statuses).map { deviceInfoKeepingWorkout(connection) },
         immediateDeviceInfoRequests.map { connection.deviceInfo() },
     ).first { reply -> reply !is Reply.NotSent }
     if (reply is Reply.Received) {
         mutableDeviceInfo.value = reply.value
-        syncLimits(connection, reply.value)
+        readLimits(connection, reply.value)
     } else {
         logger.warn { "No device info: $reply" }
     }
@@ -326,17 +326,17 @@ private suspend fun deviceInfoKeepingWorkout(connection: Connection): Reply<Devi
     }
 
 /**
- * The treadmill takes its speed cap when the belt starts: a top speed written or the handrail
- * moved while it runs caps it only from the next start. So the limits are read again at every
- * start.
+ * The treadmill takes its limits when the belt starts: a max speed setting written or the
+ * handrail moved while it runs changes them only from the next start. So the limits are read
+ * again at every start.
  */
-private suspend fun syncLimitsAtStarts(connection: Connection, statuses: Flow<Status>) {
+private suspend fun readLimitsAtStarts(connection: Connection, statuses: Flow<Status>) {
     beltStarts(statuses).collect {
-        mutableDeviceInfo.value?.let { deviceInfo -> syncLimits(connection, deviceInfo) }
+        mutableDeviceInfo.value?.let { deviceInfo -> readLimits(connection, deviceInfo) }
     }
 }
 
-private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
+private suspend fun readLimits(connection: Connection, deviceInfo: DeviceInfo) {
     val reply = connection.limits(deviceInfo)
     if (reply is Reply.Received) {
         mutableLimits.value = reply.value
@@ -346,7 +346,7 @@ private suspend fun syncLimits(connection: Connection, deviceInfo: DeviceInfo) {
 }
 
 /**
- * What's worth charting, and the record ID to file the workout under. Distance is there because
+ * What's worth charting, and the recordId to file the workout under. Distance is there because
  * the treadmill sends calories only when distance is asked for too. The handrail, as moving it
  * sends nothing and auto mode needs it down. The unit system, for every speed and distance shown.
  * The read's retries ask again for those left out; calories stay best effort.

@@ -6,7 +6,7 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
-import dev.bashforgo.walkingpad.app.treadmill.withRightSteps
+import dev.bashforgo.walkingpad.app.treadmill.ignoreWrongStepsQuirk
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
@@ -52,7 +52,7 @@ internal fun writeHistory(
     val workoutId = writeWorkout(queries, previous.workoutState, current.workoutState, zoneOffset)
     val input = transition.input as? TreadmillInput.StatusReceived ?: return@transaction
     val previousStatus = if (previous.isStale) null else previous.status
-    val countedStatus = withRightSteps(previousStatus, input.status)
+    val countedStatus = ignoreWrongStepsQuirk(previousStatus, input.status)
     val lastSnapshot = queries.lastSnapshot().executeAsOneOrNull()
     if (shouldWriteSnapshot(lastSnapshot, input.status, workoutId, input.at)) {
         insertSnapshot(queries, countedStatus, current.propertyValues, workoutId, input.at)
@@ -92,7 +92,7 @@ private fun endWorkout(queries: HistoryQueries, workoutId: Long, ended: Workout?
 }
 
 /**
- * Starts [workout], the new walk a split found, and moves the snapshots written to the held
+ * Starts [workout], the new workout a split found, and moves the snapshots written to the held
  * workout's row, [heldWorkoutId], since its start to its own row; returns that row's ID.
  */
 private fun splitWorkout(

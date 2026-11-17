@@ -3,7 +3,7 @@ package dev.bashforgo.walkingpad.lib.model
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
 /**
- * A distance walked, in [tensOfMeters]: what the treadmill sends, whichever unit system the panel
+ * A distance, in [tensOfMeters]: what the treadmill sends, whichever unit system the panel
  * shows.
  */
 @JvmInline

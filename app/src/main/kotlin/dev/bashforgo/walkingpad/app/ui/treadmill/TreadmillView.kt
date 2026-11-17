@@ -11,7 +11,7 @@ import kotlin.time.Duration
 
 /** What the treadmill shows. */
 sealed interface TreadmillView {
-    /** Soft powered off; powering it on is the only action. */
+    /** Powering it on is the only action. */
     data object Standby : TreadmillView
 
     /** The child lock is on; turning it off is the only action. */
@@ -24,9 +24,9 @@ sealed interface TreadmillView {
     data class Error(val errorCode: ErrorCode) : TreadmillView
 
     /**
-     * Awake: the workout's readouts and the belt controls, whatever the belt does. The belt's
-     * [speed] and the workout's counters come from the latest status; [calories] is null until
-     * the treadmill reports it; [selectedSpeed] is the speed a long press is moving, not sent
+     * Out of standby: the workout's readouts and the belt controls, whatever the belt does. The
+     * belt's [speed] and the workout's counters come from the latest status; [calories] is null
+     * until the treadmill reports it; [selectedSpeed] is the speed a long press is moving, not sent
      * yet, or else the last one sent while the belt still follows it. Speeds and distances show
      * in [unitSystem]'s units. The [duration] ticks by [workoutClock] while it runs.
      */

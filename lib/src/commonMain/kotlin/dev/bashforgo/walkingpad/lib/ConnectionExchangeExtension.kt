@@ -16,14 +16,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private val logger = KotlinLogging.logger {}
 
-/** Replies come within ~300 ms of the request. */
+/** The treadmill's frame for a request comes within ~300 ms of it. */
 private val EXCHANGE_TIMEOUT = 3.seconds
 
 /**
- * Sends [request] and returns the first reply [parse] accepts, or [Reply.NoReply] if none comes
- * within [timeout] of writing it. Listens from before sending, so a quick reply isn't missed, but
+ * Sends [request] and returns the first frame [parse] accepts, or [Reply.NoReply] if none comes
+ * within [timeout] of writing it. Listens from before sending, so a quick frame isn't missed, but
  * takes only frames received after the write: one that came while the request waited in the
- * queue replies to an earlier request.
+ * queue answers an earlier request.
  */
 internal suspend fun <T : Any> Connection.exchange(
     request: Request,
@@ -52,7 +52,7 @@ internal suspend fun <T : Any> Connection.exchange(
 }
 
 /**
- * Polls the status and, if [condition] holds for it, sends [request] and returns the first reply
+ * Polls the status and, if [condition] holds for it, sends [request] and returns the first frame
  * [parse] accepts; otherwise sends nothing and returns [Reply.NotSent] with the status.
  */
 internal suspend fun <T : Any> Connection.sendIf(

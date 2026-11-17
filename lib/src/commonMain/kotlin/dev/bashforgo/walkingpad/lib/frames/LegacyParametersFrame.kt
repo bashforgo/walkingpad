@@ -15,7 +15,7 @@ private const val CALIBRATION: Byte = 2
 private const val QUERY: Byte = 0
 
 /**
- * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the reply is an `A6` [LegacyParameters] frame.
+ * `F7 A6 00 00 00 00 00 A6 FD`: read-only; the treadmill sends an `A6` [LegacyParameters] frame.
  */
 internal val legacyParametersRequest: Request =
     request(LEGACY_PARAMETERS_COMMAND_BYTE, byteArrayOf(QUERY, 0, 0, 0, 0), Priority.READ)
@@ -39,14 +39,14 @@ internal fun <T> legacyParameterRequest(parameter: LegacyParameter<T>, value: T)
     )
 }
 
-private const val INDEX_OF_MAX_SPEED_BYTE = 7
+private const val INDEX_OF_MAXIMUM_SPEED_BYTE = 7
 private const val INDEX_OF_STARTUP_SPEED_BYTE = 8
 private const val INDEX_OF_STARTUP_TYPE_BYTE = 9
 private const val INDEX_OF_SENSITIVITY_BYTE = 10
 private const val INDEX_OF_PANEL_BYTE = 11
 private const val INDEX_OF_CHILD_LOCK_BYTE = 12
 private const val INDEX_OF_UNIT_SYSTEM_BYTE = 13
-private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
+private const val INDEX_OF_MAXIMUM_WALKING_SPEED_BYTE = 14
 
 /**
  * The [LegacyParameters] in an `A6` frame, or null for any other frame.
@@ -55,14 +55,14 @@ private const val INDEX_OF_MAX_WALKING_SPEED_BYTE = 14
 internal fun parseLegacyParameters(frame: ByteArray): LegacyParameters? =
     if (frame.command == LEGACY_PARAMETERS_COMMAND_BYTE) {
         LegacyParameters(
-            maxSpeed = Speed.fromByte(frame[INDEX_OF_MAX_SPEED_BYTE]),
+            maximumSpeed = Speed.fromByte(frame[INDEX_OF_MAXIMUM_SPEED_BYTE]),
             startupSpeed = Speed.fromByte(frame[INDEX_OF_STARTUP_SPEED_BYTE]),
             startupType = StartupType.fromByte(frame[INDEX_OF_STARTUP_TYPE_BYTE]),
             sensitivity = Sensitivity.fromByte(frame[INDEX_OF_SENSITIVITY_BYTE]),
             panel = PanelReadout.fromByte(frame[INDEX_OF_PANEL_BYTE]),
             isChildLockOn = Boolean.fromByte(frame[INDEX_OF_CHILD_LOCK_BYTE]),
             unitSystem = UnitSystem.fromByte(frame[INDEX_OF_UNIT_SYSTEM_BYTE]),
-            maxWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAX_WALKING_SPEED_BYTE]),
+            maximumWalkingSpeed = Speed.fromByte(frame[INDEX_OF_MAXIMUM_WALKING_SPEED_BYTE]),
         )
     } else {
         null

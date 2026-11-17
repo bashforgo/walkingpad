@@ -109,10 +109,10 @@ private suspend fun Treadmill.readSpeedSettingLimits() {
 /** Every setting the settings screens show, but the child lock: the status shows it. */
 private val SETTING_PROPERTIES: Set<Property<*>> = setOf(
     Property.PANEL,
-    Property.MAX_WALKING_SPEED,
+    Property.MAXIMUM_WALKING_SPEED,
     Property.STARTUP_SPEED,
     Property.SENSITIVITY,
     Property.UNIT_SYSTEM,
-    Property.MAX_SPEED,
+    Property.MAXIMUM_SPEED,
     Property.NO_LOAD_STOP,
 )

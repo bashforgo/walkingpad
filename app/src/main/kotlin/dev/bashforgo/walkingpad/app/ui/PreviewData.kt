@@ -36,8 +36,8 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.runningVoltage
 import dev.bashforgo.walkingpad.lib.testing.speedOf
-import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -70,8 +70,8 @@ internal val previewSettings = SettingsUiState(
     phase = Phase.Ready,
     panel = setOf(PanelReadout.DURATION, PanelReadout.DISTANCE, PanelReadout.SPEED),
     startupSpeed = SpeedSetting(speedOf(4.0), limitsOf(speedOf(0.5), speedOf(6.0))),
-    maxWalkingSpeed = SpeedSetting(speedOf(6.0), limitsOf(speedOf(4.0), speedOf(6.0))),
-    maxSpeed = SpeedSetting(speedOf(12.0), limitsOf(speedOf(4.0), speedOf(12.0))),
+    maximumWalkingSpeed = SpeedSetting(speedOf(6.0), limitsOf(speedOf(4.0), speedOf(6.0))),
+    maximumSpeed = SpeedSetting(speedOf(12.0), limitsOf(speedOf(4.0), speedOf(12.0))),
     sensitivity = Sensitivity.MEDIUM,
     isChildLockOn = false,
     unitSystem = UnitSystem.METRIC,
@@ -83,7 +83,7 @@ internal val previewAdvancedSettings = AdvancedSettingsUiState(
     isNoLoadStopOn = true,
     dump = TreadmillDump(
         deviceInfo = null,
-        propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage),
+        propertyValues = propertyValuesOf(Property.VOLTAGE to runningVoltage),
         legacyParameters = null,
     ),
 )

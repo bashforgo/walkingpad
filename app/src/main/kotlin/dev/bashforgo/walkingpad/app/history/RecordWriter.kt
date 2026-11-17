@@ -59,7 +59,7 @@ internal fun canSyncRecords(treadmillState: TreadmillState, openWorkout: Workout
 private suspend fun syncRecords(queries: HistoryQueries) {
     val idleRecordId = (Treadmill.readIdleRecordId() as? Reply.Received)?.value
     val clockPair = idleRecordId?.let { since ->
-        queries.clockPair(since, MAX_START_SNAPSHOT_DURATION).executeAsOneOrNull()
+        queries.clockPair(since, MAXIMUM_START_SNAPSHOT_DURATION).executeAsOneOrNull()
     }
     Treadmill.workoutRecords()
         .catch { cause -> logger.warn(cause) { "Records sync failed" } }
@@ -72,7 +72,7 @@ private suspend fun syncRecords(queries: HistoryQueries) {
 }
 
 /** A live workout whose first snapshot is at most this far in was seen from its start. */
-private val MAX_START_SNAPSHOT_DURATION = 5.seconds
+private val MAXIMUM_START_SNAPSHOT_DURATION = 5.seconds
 
 /**
  * When [workoutRecord] started: its start [withoutDrift], but never so late that it would end

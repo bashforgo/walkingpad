@@ -28,7 +28,7 @@ class DeviceInfoFrameTest {
         assertEquals(
             DeviceInfo(
                 model = "RI",
-                sportSpeed = speedOf(12.0),
+                maximumSpeed = speedOf(12.0),
                 minimumSpeed = speedOf(0.5),
                 firmwareVersion = 9u,
                 protocolVersion = 30u,

@@ -122,7 +122,7 @@ class ControlTest {
     }
 
     @Test
-    fun `powerOn wakes into manual mode`() = runTest {
+    fun `powerOn leaves standby for manual mode`() = runTest {
         val peripheral = fakePeripheral(standbyFrame)
 
         peripheral.withConnection { powerOn() }
@@ -173,7 +173,7 @@ class ControlTest {
     }
 
     @Test
-    fun `togglePower wakes a standby treadmill into manual mode`() = runTest {
+    fun `togglePower takes a standby treadmill out of standby into manual mode`() = runTest {
         val peripheral = fakePeripheral(standbyFrame)
 
         peripheral.withConnection { togglePower() }
@@ -219,7 +219,7 @@ class ControlTest {
     }
 
     @Test
-    fun `setMode sends manual with the handrail up without reading it`() = runTest {
+    fun `setMode sends manual with the handrail up without a handrail read`() = runTest {
         val peripheral = fakePeripheral(readyAutoFrame, handrailUpFrame)
 
         peripheral.withConnection { setMode(Mode.MANUAL) }
@@ -264,7 +264,7 @@ class ControlTest {
     }
 
     /**
-     * Replies to every A2 frame, poll or control, with this status, as the treadmill does, and to
+     * Answers every A2 frame, poll or control, with this status, as the treadmill does, and
      * every B1 read with [propertiesFrame].
      */
     private fun TestScope.fakePeripheral(

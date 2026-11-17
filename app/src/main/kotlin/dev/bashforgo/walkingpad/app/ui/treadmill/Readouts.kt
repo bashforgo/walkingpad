@@ -18,7 +18,7 @@ import dev.bashforgo.walkingpad.app.ui.distanceText
 import dev.bashforgo.walkingpad.app.ui.previewNormal
 import dev.bashforgo.walkingpad.app.ui.speedText
 
-/** The workout of an awake treadmill: speed, duration, distance, steps and calories. */
+/** The workout of a treadmill out of standby: speed, duration, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
     val noValue = stringResource(R.string.treadmill_no_value)

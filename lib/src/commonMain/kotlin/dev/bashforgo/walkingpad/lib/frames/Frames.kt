@@ -29,7 +29,7 @@ private class Reassembly(val pending: List<Byte> = emptyList(), val frame: ByteA
 
 private const val FRAME_START: Byte = 0xF8.toByte()
 private const val PROPERTY_VALUES_OVERHEAD = 5
-private const val MAX_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
+private const val MAXIMUM_LENGTH = 255 + PROPERTY_VALUES_OVERHEAD
 
 /**
  * Drops what can't start a frame: a start byte followed by no frame command (one cut off at
@@ -39,15 +39,15 @@ private tailrec fun resync(buffer: List<Byte>): List<Byte> {
     val start = buffer.dropWhile { byte -> byte != FRAME_START }
     val command = start.command
     val isFrameCommand = command == null || command in FRAME_COMMANDS
-    val fitsLength = start.size <= (getExpectedLength(start) ?: MAX_LENGTH)
+    val fitsLength = start.size <= (getExpectedLength(start) ?: MAXIMUM_LENGTH)
     return if (isFrameCommand && fitsLength) start else resync(start.drop(1))
 }
 
-private const val MIN_LENGTH = 4
+private const val MINIMUM_LENGTH = 4
 
 private fun isFrame(buffer: List<Byte>): Boolean {
-    val hasMinLength = buffer.size >= MIN_LENGTH
-    if (!hasMinLength) return false
+    val hasMinimumLength = buffer.size >= MINIMUM_LENGTH
+    if (!hasMinimumLength) return false
     val endsWithFrameEnd = buffer.last() == FRAME_END
     val hasExpectedLength = buffer.size == (getExpectedLength(buffer) ?: buffer.size)
     val hasValidChecksum = buffer[buffer.size - 2] == checksum(buffer.subList(1, buffer.size - 2))

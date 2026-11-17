@@ -26,7 +26,7 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     val color = when (linkState) {
         LinkState.Up -> MaterialTheme.colorScheme.primary
         LinkState.Connecting -> MaterialTheme.colorScheme.tertiary
-        is LinkState.Down, LinkState.Stopped -> MaterialTheme.colorScheme.error
+        is LinkState.Down, LinkState.NotRunning -> MaterialTheme.colorScheme.error
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(color))
@@ -45,7 +45,7 @@ private fun LinkIndicatorPreview(linkState: LinkState) = Theme {
 
 @PreviewLightDark
 @Composable
-private fun StoppedPreview() = LinkIndicatorPreview(LinkState.Stopped)
+private fun NotRunningPreview() = LinkIndicatorPreview(LinkState.NotRunning)
 
 @PreviewLightDark
 @Composable

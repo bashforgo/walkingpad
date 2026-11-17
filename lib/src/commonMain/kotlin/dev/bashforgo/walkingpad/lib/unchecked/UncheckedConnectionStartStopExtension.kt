@@ -10,7 +10,7 @@ import dev.bashforgo.walkingpad.lib.toggleStartStop
 
 /**
  * Sends the start/stop toggle unchecked, as the remote's start/stop key does. The treadmill
- * beeps and replies with a [Status] whose [Status.remoteKey] is [RemoteKey.STOP], whatever the
+ * beeps and sends a [Status] whose [Status.remoteKey] is [RemoteKey.STOP], whatever the
  * toggle did:
  * - ready in manual mode, it starts the belt (countdown, then up to the startup speed);
  * - running, in either mode, it stops the belt;

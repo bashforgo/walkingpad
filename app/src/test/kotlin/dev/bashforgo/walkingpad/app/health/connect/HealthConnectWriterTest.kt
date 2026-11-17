@@ -42,7 +42,7 @@ class HealthConnectWriterTest {
     private val zoneOffset = ZoneOffset.ofHours(1)
 
     /** Captured: running at 4.0 km/h in manual mode. */
-    private val walking = statusOf(statusFrame)
+    private val running = statusOf(statusFrame)
 
     private val queries = inMemoryQueries()
     private val client = FakeHealthConnectClient()
@@ -225,13 +225,13 @@ class HealthConnectWriterTest {
         queries.insertSnapshot(
             workoutId = workoutId,
             at = at,
-            beltState = walking.beltState,
+            beltState = running.beltState,
             speed = speed,
-            mode = walking.mode,
-            errorCode = walking.errorCode,
-            duration = walking.duration,
-            distance = Distance.fromTreadmillDistance(walking.distance),
-            numberOfSteps = walking.numberOfSteps,
+            mode = running.mode,
+            errorCode = running.errorCode,
+            duration = running.duration,
+            distance = Distance.fromTreadmillDistance(running.distance),
+            numberOfSteps = running.numberOfSteps,
             voltage = null,
             electricCurrent = null,
         )

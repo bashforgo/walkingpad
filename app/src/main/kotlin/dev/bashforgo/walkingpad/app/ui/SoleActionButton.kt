@@ -20,7 +20,7 @@ import dev.bashforgo.walkingpad.app.R
 private val SOLE_ACTION_BUTTON_SIZE = 240.dp
 
 /**
- * The look of the one big round button of a state that allows nothing else (pairing, standby,
+ * The look of the one big round button of a state that allows nothing else (association, standby,
  * child lock, calibration), centered: [button] draws it with the given modifier, shape and
  * content, which shows [label], and brings the behavior.
  */
@@ -45,7 +45,7 @@ fun SoleActionButton(
 @Composable
 private fun SoleActionButtonPreview() = Theme {
     Surface {
-        SoleActionButton(stringResource(R.string.init_pair)) { modifier, shape, content ->
+        SoleActionButton(stringResource(R.string.association_pair)) { modifier, shape, content ->
             FilledTonalButton(onClick = {}, modifier, shape = shape) { content() }
         }
     }

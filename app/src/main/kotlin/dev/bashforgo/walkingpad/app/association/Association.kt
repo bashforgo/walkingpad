@@ -45,7 +45,7 @@ object Association {
     }
 
     /**
-     * Asks the system to associate a WalkingPad: [onPending] gets the picker to launch;
+     * Asks the system to associate the treadmill: [onPending] gets the picker to launch;
      * [macAddress] changes once the user picks it.
      */
     fun associate(context: Context, onPending: (IntentSender) -> Unit) {

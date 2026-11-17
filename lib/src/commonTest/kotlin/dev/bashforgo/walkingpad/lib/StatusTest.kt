@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 
 class StatusTest {
     @Test
-    fun `returns the reply to one poll`() = runTest {
+    fun `returns the status of one poll`() = runTest {
         val peripheral = FakePeripheral(backgroundScope.coroutineContext) { listOf(statusFrame) }
 
         val status = WalkingPad(peripheral).withConnection { connection -> connection.status() }

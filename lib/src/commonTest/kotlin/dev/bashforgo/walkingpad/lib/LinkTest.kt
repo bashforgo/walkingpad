@@ -30,7 +30,7 @@ class LinkTest {
     private val links = mutableListOf<Link>()
 
     @Test
-    fun `connects and stays up while replies come`() = runTest {
+    fun `connects and stays up while statuses come`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral { listOf(statusFrame) })
 
         collectStatus(walkingPad.link())

@@ -65,7 +65,7 @@ CREATE TABLE snapshot (
     speed INTEGER AS Speed NOT NULL,
     mode TEXT AS Mode NOT NULL,
     errorCode TEXT AS ErrorCode NOT NULL,
-    -- The counters as the workout fold takes them: the first run frame's steps corrected.
+    -- The counters as the workout fold takes them: without the wrong steps quirk.
     duration INTEGER AS Duration NOT NULL,
     distance INTEGER AS Distance NOT NULL,
     numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
@@ -139,13 +139,13 @@ workoutWithRecordId:
 SELECT * FROM workout WHERE recordId = ?;
 
 -- The newest live workout started after :since and seen from its start (its first snapshot at
--- most :maxStartDuration in), with its recordId: its start on both the phone's clock and the
+-- most :maximumStartDuration in), with its recordId: its start on both the phone's clock and the
 -- treadmill's. One adopted mid-workout is left out, as its start is late by its pauses.
 clockPair:
 SELECT startedAt, recordId FROM workout
 WHERE source = 'LIVE' AND recordId IS NOT NULL AND startedAt > :since
     AND (SELECT duration FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
-        <= :maxStartDuration
+        <= :maximumStartDuration
 ORDER BY startedAt DESC
 LIMIT 1;
 

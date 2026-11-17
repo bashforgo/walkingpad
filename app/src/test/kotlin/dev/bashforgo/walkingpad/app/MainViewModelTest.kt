@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class MainViewModelTest {
-    private val walking = Status(
+    private val running = Status(
         beltState = BeltState.RUNNING,
         speed = speedOf(3.5),
         mode = Mode.MANUAL,
@@ -33,10 +33,10 @@ class MainViewModelTest {
     )
 
     @Test
-    fun `shows the init screen without an association`() {
+    fun `shows the association screen without an association`() {
         assertEquals(
             MainUiState.NotAssociated(isLocationEnabled = true),
-            mainUiState(null, isLocationEnabled = true, LinkState.Up, treadmillStateOf(walking)),
+            mainUiState(null, isLocationEnabled = true, LinkState.Up, treadmillStateOf(running)),
         )
     }
 
@@ -49,15 +49,15 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `opens settings while walking`() {
-        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(walking))
+    fun `opens settings while running`() {
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(running))
 
         assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = true), associated)
     }
 
     @Test
     fun `hides settings while the error shows alone`() {
-        val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
+        val error = running.copy(errorCode = ErrorCode.LOW_VOLTAGE)
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(error))
 
@@ -66,7 +66,7 @@ class MainViewModelTest {
 
     @Test
     fun `hides settings for the last-seen error`() {
-        val error = walking.copy(errorCode = ErrorCode.LOW_VOLTAGE)
+        val error = running.copy(errorCode = ErrorCode.LOW_VOLTAGE)
         val staleState = treadmillStateOf(error).linkChanged()
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, staleState)

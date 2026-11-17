@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
 /**
- * The units the console shows. Only the console converts: the treadmill reports and takes speeds
+ * The units the panel shows. Only the panel converts: the treadmill reports and takes speeds
  * and distances in metric either way.
  */
 public enum class UnitSystem(internal val codes: Set<UInt> = emptySet()) {

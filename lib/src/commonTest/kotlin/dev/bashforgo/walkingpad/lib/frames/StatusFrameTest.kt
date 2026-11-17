@@ -12,8 +12,8 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.calibrationStartFrame
 import dev.bashforgo.walkingpad.lib.testing.childLockFrame
+import dev.bashforgo.walkingpad.lib.testing.childLockPowerOnFrame
 import dev.bashforgo.walkingpad.lib.testing.childLockStandbyFrame
-import dev.bashforgo.walkingpad.lib.testing.childLockWakeFrame
 import dev.bashforgo.walkingpad.lib.testing.cooldownFrame
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
 import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
@@ -65,7 +65,7 @@ class StatusFrameTest {
     }
 
     @Test
-    fun `reads the error code as the console numbers it`() {
+    fun `reads the error code as the panel numbers it`() {
         assertEquals(ErrorCode.LOW_VOLTAGE, statusWith(STATUS_ERROR_CODE, 4).errorCode)
     }
 
@@ -105,7 +105,7 @@ class StatusFrameTest {
     }
 
     @Test
-    fun `reads belt state 02 as paused`() {
+    fun `reads belt state 02 as PAUSED`() {
         assertEquals(BeltState.PAUSED, statusWith(STATUS_BELT_STATE, 2).beltState)
     }
 
@@ -125,9 +125,9 @@ class StatusFrameTest {
     }
 
     @Test
-    fun `reads standby from child lock and the wake back into it`() {
+    fun `reads standby from child lock and leaving standby back into it`() {
         assertEquals(Mode.STANDBY, parseStatus(childLockStandbyFrame)?.mode)
-        assertEquals(Mode.CHILD_LOCK, parseStatus(childLockWakeFrame)?.mode)
+        assertEquals(Mode.CHILD_LOCK, parseStatus(childLockPowerOnFrame)?.mode)
     }
 
     @Test

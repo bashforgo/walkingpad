@@ -14,7 +14,7 @@ import kotlin.time.Duration
 internal const val STATUS_COMMAND_BYTE: Byte = 0xA2.toByte()
 
 /**
- * `F7 A2 00 00 A2 FD`: read-only; the reply is an `A2` [Status] frame.
+ * `F7 A2 00 00 A2 FD`: read-only; the treadmill sends an `A2` [Status] frame.
  */
 internal val statusRequest: Request = request(STATUS_COMMAND_BYTE, byteArrayOf(0, 0), Priority.READ)
 

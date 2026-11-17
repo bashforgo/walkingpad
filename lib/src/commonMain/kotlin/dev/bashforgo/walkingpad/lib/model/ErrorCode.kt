@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.lib.extensions.fromByte
 import dev.bashforgo.walkingpad.lib.extensions.fromBytes
 
 /**
- * An error the treadmill reports, likely the code its console shows as `E01`–`E15`, as its manual
+ * An error the treadmill reports, likely the code its panel shows as `E01`–`E15`, as its manual
  * names them.
  */
 public enum class ErrorCode(internal val codes: Set<UInt> = emptySet()) {

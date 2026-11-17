@@ -27,11 +27,11 @@ public class LegacyParameter<T> private constructor(
 
     public companion object {
         /**
-         * Top speed, 0 to 25.5 km/h; the same setting as [Property.MAX_SPEED]. With the handrail
-         * up, the treadmill caps belt speeds there.
+         * The max speed setting, 0 to 25.5 km/h; the same as [Property.MAXIMUM_SPEED]. With the
+         * handrail up, the treadmill caps belt speeds there.
          */
-        public val MAX_SPEED: LegacyParameter<Speed> =
-            LegacyParameter("MAX_SPEED", 0x03, Speed::toCode)
+        public val MAXIMUM_SPEED: LegacyParameter<Speed> =
+            LegacyParameter("MAXIMUM_SPEED", 0x03, Speed::toCode)
 
         /** The speed the belt ramps to when it starts, 0 to 25.5 km/h. */
         public val STARTUP_SPEED: LegacyParameter<Speed> =
@@ -46,13 +46,13 @@ public class LegacyParameter<T> private constructor(
             LegacyParameter("SENSITIVITY", 0x06, Sensitivity::writableCode)
 
         /**
-         * The readouts shown on the console, at least one. None
-         * is refused: it's untried, and the treadmill keeps it after a power cycle.
+         * The readouts shown on the panel, at least one. None is refused: it's untried, and the
+         * treadmill keeps it after a power cycle.
          */
         public val PANEL: LegacyParameter<Set<PanelReadout>> =
             LegacyParameter("PANEL", 0x07, PanelReadout::toWritableBitmask)
 
-        /** The units the console shows; [UnitSystem.WRITABLE] only. */
+        /** The unit system the panel shows; [UnitSystem.WRITABLE] only. */
         public val UNIT_SYSTEM: LegacyParameter<UnitSystem> =
             LegacyParameter("UNIT_SYSTEM", 0x08, UnitSystem::writableCode)
 

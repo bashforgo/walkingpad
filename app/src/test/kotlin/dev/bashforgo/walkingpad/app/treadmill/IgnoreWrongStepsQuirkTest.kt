@@ -13,10 +13,10 @@ import dev.bashforgo.walkingpad.lib.testing.wrongStepsFirstRunFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class FirstRunFrameTest {
+class IgnoreWrongStepsQuirkTest {
     @Test
     fun `takes the countdown's steps from counters at 0`() {
-        val status = withRightSteps(
+        val status = ignoreWrongStepsQuirk(
             statusOf(countdownFromIdleFrame),
             statusOf(wrongStepsFirstRunFrame),
         )
@@ -26,7 +26,7 @@ class FirstRunFrameTest {
 
     @Test
     fun `takes the countdown's steps when continuing`() {
-        val status = withRightSteps(
+        val status = ignoreWrongStepsQuirk(
             statusOf(continuingAt39StepsCountdownFrame),
             statusOf(continuingWrongStepsFirstRunFrame),
         )
@@ -38,7 +38,7 @@ class FirstRunFrameTest {
     fun `keeps the rest of the first run frame`() {
         val firstRun = statusOf(continuingWrongStepsFirstRunFrame)
 
-        val status = withRightSteps(statusOf(continuingAt39StepsCountdownFrame), firstRun)
+        val status = ignoreWrongStepsQuirk(statusOf(continuingAt39StepsCountdownFrame), firstRun)
 
         assertEquals(firstRun.copy(numberOfSteps = 39u), status)
     }
@@ -47,20 +47,20 @@ class FirstRunFrameTest {
     fun `keeps a running status after a running one`() {
         val running = statusOf(afterWrongStepsFrame)
 
-        assertEquals(running, withRightSteps(statusOf(wrongStepsFirstRunFrame), running))
+        assertEquals(running, ignoreWrongStepsQuirk(statusOf(wrongStepsFirstRunFrame), running))
     }
 
     @Test
     fun `keeps the countdown itself`() {
         val countdown = statusOf(countdownFromIdleFrame)
 
-        assertEquals(countdown, withRightSteps(statusOf(pausedFrame), countdown))
+        assertEquals(countdown, ignoreWrongStepsQuirk(statusOf(pausedFrame), countdown))
     }
 
     @Test
     fun `keeps the first status seen`() {
         val firstRun = statusOf(wrongStepsFirstRunFrame)
 
-        assertEquals(firstRun, withRightSteps(previousStatus = null, firstRun))
+        assertEquals(firstRun, ignoreWrongStepsQuirk(previousStatus = null, firstRun))
     }
 }

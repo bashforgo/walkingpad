@@ -13,8 +13,8 @@ public fun propertyValuesOf(vararg values: Pair<Property<*>, List<Byte>>): Prope
     PropertyValues.fromRawPropertyValues(values.toMap())
 
 /**
- * The [PropertyValues] in `B2` [frames], such as those in `KnownValues.kt`, merged as one reply's:
- * a later frame's value wins.
+ * The [PropertyValues] in `B2` [frames], such as those in `KnownValues.kt`, merged into one set
+ * of values: a later frame's value wins.
  */
 @TestOnly
 public fun propertyValuesOf(vararg frames: ByteArray): PropertyValues =

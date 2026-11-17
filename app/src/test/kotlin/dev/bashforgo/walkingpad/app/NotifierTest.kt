@@ -83,12 +83,12 @@ class NotifierTest {
 
     @Test
     fun `ticks the workout duration while running`() {
-        assertEquals(at - running.duration, chronometerBase(seen(running)))
+        assertEquals(at - running.duration, workoutClockZeroAt(seen(running)))
     }
 
     @Test
     fun `holds the workout duration while stale`() {
-        assertNull(chronometerBase(seen(running).linkChanged()))
+        assertNull(workoutClockZeroAt(seen(running).linkChanged()))
     }
 
     @Test
@@ -97,7 +97,7 @@ class NotifierTest {
     }
 
     @Test
-    fun `does not promote the notification during the cooldown`() {
+    fun `does not promote the notification during the countdown`() {
         val countdown1 = ready.copy(beltState = BeltState.COUNTDOWN_1)
         val treadmillState = seen(countdown1).received(countdown1, at + 5.seconds)
 

@@ -21,10 +21,10 @@ public fun WalkingPad.Companion.fromMacAddress(
     Peripheral(macAddress) {
         configurePeripheral()
         autoConnectIf { true }
-        onServicesDiscovered { requestMtu(MAX_MTU) }
+        onServicesDiscovered { requestMtu(MAXIMUM_MTU) }
     },
     throttleInterval,
 )
 
 /** The most Android asks for; the treadmill answers with its own maximum. */
-private const val MAX_MTU = 517
+private const val MAXIMUM_MTU = 517

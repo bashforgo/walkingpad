@@ -25,7 +25,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
 class TreadmillViewModelTest {
-    private val walking = Status(
+    private val running = Status(
         beltState = BeltState.RUNNING,
         speed = speedOf(3.5),
         mode = Mode.MANUAL,
@@ -36,13 +36,13 @@ class TreadmillViewModelTest {
         remoteKey = RemoteKey.NONE,
     )
 
-    private val liveWalking = TreadmillState(walking, phase = Phase.Running, isStale = false)
+    private val liveRunning = TreadmillState(running, phase = Phase.Running, isStale = false)
 
     private val limits = limitsOf(speedOf(0.5), speedOf(6.0))
 
     @Test
     fun `steps from the target speed over the requested one`() {
-        val treadmillState = liveWalking.copy(requestedSpeed = speedOf(4.0))
+        val treadmillState = liveRunning.copy(requestedSpeed = speedOf(4.0))
 
         assertEquals(
             SteppedSpeed(speedOf(4.7), limits),
@@ -58,7 +58,7 @@ class TreadmillViewModelTest {
 
     @Test
     fun `steps from the requested speed over the belt's`() {
-        val treadmillState = liveWalking.copy(requestedSpeed = speedOf(4.0))
+        val treadmillState = liveRunning.copy(requestedSpeed = speedOf(4.0))
 
         assertEquals(
             SteppedSpeed(speedOf(4.1), limits),
@@ -77,7 +77,7 @@ class TreadmillViewModelTest {
         assertEquals(
             SteppedSpeed(speedOf(3.6), limits),
             steppedSpeed(
-                liveWalking,
+                liveRunning,
                 limits,
                 targetSpeed = null,
                 numberOfSteps = 1,
@@ -91,7 +91,7 @@ class TreadmillViewModelTest {
         assertEquals(
             SteppedSpeed(speedOf(6.0), limits),
             steppedSpeed(
-                liveWalking,
+                liveRunning,
                 limits,
                 targetSpeed = speedOf(5.9),
                 numberOfSteps = 5,
@@ -102,7 +102,7 @@ class TreadmillViewModelTest {
 
     @Test
     fun `steps nothing while stale`() {
-        val treadmillState = liveWalking.copy(isStale = true)
+        val treadmillState = liveRunning.copy(isStale = true)
 
         assertNull(
             steppedSpeed(
@@ -119,7 +119,7 @@ class TreadmillViewModelTest {
     fun `steps nothing before the limits`() {
         assertNull(
             steppedSpeed(
-                liveWalking,
+                liveRunning,
                 limits = null,
                 targetSpeed = null,
                 numberOfSteps = 1,
@@ -129,25 +129,25 @@ class TreadmillViewModelTest {
     }
 
     @Test
-    fun `keeps the target speed while walking in manual mode`() {
-        assertFalse(hasLostSpeedControl(liveWalking))
+    fun `keeps the target speed while running in manual mode`() {
+        assertFalse(hasLostSpeedControl(liveRunning))
     }
 
     @Test
     fun `drops the target speed while stale`() {
-        assertTrue(hasLostSpeedControl(liveWalking.copy(isStale = true)))
+        assertTrue(hasLostSpeedControl(liveRunning.copy(isStale = true)))
     }
 
     @Test
     fun `drops the target speed once the belt stops`() {
-        val treadmillState = liveWalking.copy(statusOf(readyManualFrame), phase = Phase.Ready)
+        val treadmillState = liveRunning.copy(statusOf(readyManualFrame), phase = Phase.Ready)
 
         assertTrue(hasLostSpeedControl(treadmillState))
     }
 
     @Test
     fun `drops the target speed in auto mode`() {
-        val treadmillState = liveWalking.copy(walking.copy(mode = Mode.AUTO))
+        val treadmillState = liveRunning.copy(running.copy(mode = Mode.AUTO))
 
         assertTrue(hasLostSpeedControl(treadmillState))
     }
@@ -156,7 +156,7 @@ class TreadmillViewModelTest {
     fun `selects the target speed over the requested one`() {
         val treadmillUiState = treadmillUiState(
             TreadmillState(
-                walking,
+                running,
                 phase = Phase.Running,
                 requestedSpeed = speedOf(4.0),
                 isStale = false,
@@ -172,7 +172,7 @@ class TreadmillViewModelTest {
     @Test
     fun `shows the last seen while stale`() {
         val treadmillUiState = treadmillUiState(
-            TreadmillState(walking, phase = Phase.Running),
+            TreadmillState(running, phase = Phase.Running),
             limits = null,
             targetSpeed = null,
         )

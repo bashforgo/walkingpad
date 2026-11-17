@@ -24,31 +24,31 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
 
 private val REPLY_TIMEOUT = 1.seconds
-private val REPLY_DELAY = 200.milliseconds
+private val NOTIFICATION_DELAY = 200.milliseconds
 
 /** Virtual time can only be read through experimental test APIs. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PropertiesReadTest {
     private val handrail = Property.HANDRAIL to value(0x00)
-    private val maxSpeed = Property.MAX_SPEED to value(0x78)
+    private val maximumSpeed = Property.MAXIMUM_SPEED to value(0x78)
     private val initial = Property.INITIAL to value(0x04)
     private val mode = Property.MODE to value(0x01)
     private val wanted: Set<Property<*>> =
-        setOf(Property.HANDRAIL, Property.MAX_SPEED, Property.INITIAL)
+        setOf(Property.HANDRAIL, Property.MAXIMUM_SPEED, Property.INITIAL)
 
     private val frames = MutableSharedFlow<IndexedValue<ByteArray>>()
     private var numberOfFrames = 0
 
-    /** Values from a reply to some earlier request, received just before the first write. */
+    /** Property values for some earlier request, received just before the first write. */
     private var earlier: RawPropertyValues? = null
     private val requests = mutableListOf<Set<Property<*>>>()
 
     @Test
     fun `ends as soon as all are in`() = runTest {
         assertEquals(
-            REPLY_DELAY,
+            NOTIFICATION_DELAY,
             testTimeSource.measureTime {
-                val all = rawPropertyValuesOf(handrail, maxSpeed, initial)
+                val all = rawPropertyValuesOf(handrail, maximumSpeed, initial)
                 assertEquals(
                     Reply.Received(PropertyValues.fromRawPropertyValues(all)),
                     read(backgroundScope, wanted) { listOf(all) },
@@ -59,13 +59,13 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun `merges a reply split over frames and drops others`() = runTest {
+    fun `merges property values split over frames and drops others`() = runTest {
         assertEquals(
-            Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
+            Reply.Received(propertyValuesOf(handrail, maximumSpeed, initial)),
             read(backgroundScope, wanted) {
                 listOf(
                     rawPropertyValuesOf(handrail, mode),
-                    rawPropertyValuesOf(maxSpeed),
+                    rawPropertyValuesOf(maximumSpeed),
                     rawPropertyValuesOf(initial),
                 )
             },
@@ -75,14 +75,14 @@ class PropertiesReadTest {
     @Test
     fun `asks again for the missing ones`() = runTest {
         assertEquals(
-            Reply.Received(propertyValuesOf(handrail, maxSpeed, initial)),
+            Reply.Received(propertyValuesOf(handrail, maximumSpeed, initial)),
             read(backgroundScope, wanted) {
                 val isFirstRequest = requests.size == 1
                 listOf(
                     if (isFirstRequest) {
                         rawPropertyValuesOf(
                             handrail,
-                            maxSpeed,
+                            maximumSpeed,
                         )
                     } else {
                         rawPropertyValuesOf(initial)
@@ -99,9 +99,9 @@ class PropertiesReadTest {
             3 * REPLY_TIMEOUT,
             testTimeSource.measureTime {
                 assertEquals(
-                    Reply.Received(propertyValuesOf(handrail, maxSpeed)),
+                    Reply.Received(propertyValuesOf(handrail, maximumSpeed)),
                     read(backgroundScope, wanted, numberOfRetries = 2) {
-                        listOf(rawPropertyValuesOf(handrail, maxSpeed))
+                        listOf(rawPropertyValuesOf(handrail, maximumSpeed))
                     },
                 )
             },
@@ -126,7 +126,7 @@ class PropertiesReadTest {
 
     @Test
     fun `ignores a frame from before its request`() = runTest {
-        val all = rawPropertyValuesOf(handrail, maxSpeed, initial)
+        val all = rawPropertyValuesOf(handrail, maximumSpeed, initial)
         earlier = zeros(wanted)
 
         assertEquals(
@@ -152,8 +152,9 @@ class PropertiesReadTest {
     }
 
     /**
-     * A fake treadmill: replies to each request with a frame per [rawPropertyValuesFor] entry,
-     * REPLY_DELAY later. Each request is [written]; the first comes after the [earlier] values.
+     * A fake treadmill: sends a frame per [rawPropertyValuesFor] entry for each request,
+     * NOTIFICATION_DELAY later. Each request is [written]; the first comes after the [earlier]
+     * values.
      */
     private suspend fun read(
         scope: CoroutineScope,
@@ -169,7 +170,7 @@ class PropertiesReadTest {
             requests += asked
             val rawPropertyValues = rawPropertyValuesFor(asked)
             scope.launch {
-                delay(REPLY_DELAY)
+                delay(NOTIFICATION_DELAY)
                 rawPropertyValues.forEach { values -> emit(values) }
             }
             written.map { numberOfFrames }

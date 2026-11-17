@@ -94,7 +94,7 @@ private fun AdvancedSettingsContent(
                 Text(stringResource(R.string.advanced_calibrate))
             }
         }
-        Labeled(stringResource(R.string.advanced_pairing)) {
+        Labeled(stringResource(R.string.advanced_association)) {
             OutlinedButton(onClick = onDisassociate, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.advanced_unpair))
             }
@@ -173,7 +173,7 @@ private fun workoutLines(prefix: String, workout: Workout?): List<Pair<String, A
 
 private fun deviceInfoLines(deviceInfo: DeviceInfo?): List<Pair<String, Any?>> = listOf(
     "model" to deviceInfo?.model,
-    "sportSpeed" to deviceInfo?.sportSpeed,
+    "maximumSpeed" to deviceInfo?.maximumSpeed,
     "minimumSpeed" to deviceInfo?.minimumSpeed,
     "firmwareVersion" to deviceInfo?.firmwareVersion,
     "protocolVersion" to deviceInfo?.protocolVersion,
@@ -184,14 +184,14 @@ private fun propertyLines(propertyValues: PropertyValues?): List<Pair<String, An
 
 private fun legacyParameterLines(legacyParameters: LegacyParameters?): List<Pair<String, Any?>> =
     listOf(
-        "maxSpeed" to legacyParameters?.maxSpeed,
+        "maximumSpeed" to legacyParameters?.maximumSpeed,
         "startupSpeed" to legacyParameters?.startupSpeed,
         "startupType" to legacyParameters?.startupType,
         "sensitivity" to legacyParameters?.sensitivity,
         "panel" to legacyParameters?.panel,
         "childLock" to legacyParameters?.isChildLockOn,
         "unitSystem" to legacyParameters?.unitSystem,
-        "maxWalkingSpeed" to legacyParameters?.maxWalkingSpeed,
+        "maximumWalkingSpeed" to legacyParameters?.maximumWalkingSpeed,
     )
 
 @Composable

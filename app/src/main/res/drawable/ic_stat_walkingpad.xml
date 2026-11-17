@@ -1,7 +1,7 @@
 <!--
-    The app's mark as the notification's small icon (the status bar and the Live Update chip):
-    24dp, the launcher layer's 66dp safe zone scaled onto the 20dp live area. Only its alpha
-    counts; the system tints it.
+    The app's mark as the notification's small icon (the status bar and the promoted
+    notification's chip): 24dp, the launcher layer's 66dp safe zone scaled onto the 20dp live
+    area. Only its alpha counts; the system tints it.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"

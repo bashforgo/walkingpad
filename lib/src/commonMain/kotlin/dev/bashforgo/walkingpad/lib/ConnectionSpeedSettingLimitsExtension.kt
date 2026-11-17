@@ -6,7 +6,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.SpeedSettingLimits
 
 private val SPEED_SETTING_PROPERTIES: Set<Property<*>> =
-    setOf(Property.MAX_SPEED, Property.MAX_WALKING_SPEED, Property.STARTUP_SPEED)
+    setOf(Property.MAXIMUM_SPEED, Property.MAXIMUM_WALKING_SPEED, Property.STARTUP_SPEED)
 
 /**
  * Reads the connected treadmill's [SpeedSettingLimits]. Read-only. All start at the minimum
@@ -20,40 +20,44 @@ public suspend fun Connection.speedSettingLimits(
     speedSettingLimitsOf(deviceInfo, values)
 }
 
-/** The highest top walking speed that can be set. */
-private val MAX_WALKING_SPEED_CEILING = Speed(60u)
+/** The highest max walking speed setting that can be set. */
+private val HIGHEST_MAXIMUM_WALKING_SPEED = Speed(60u)
 
-/** The treadmill raises a lower top walking speed to this, whatever the startup speed. */
-private val MAX_WALKING_SPEED_FLOOR = Speed(20u)
+/** The treadmill raises a lower max walking speed setting to this, whatever the startup speed. */
+private val LOWEST_MAXIMUM_WALKING_SPEED = Speed(20u)
 
 /**
- * The speed settings' bounds: the top speed goes up to the
- * sport speed, the startup speed up to the lower top speed (the top speed if the top walking
- * speed is 0), and neither top speed below the startup speed.
- * The top speeds are linked too: the top walking speed never above the top speed, nor
- * below the treadmill's own floor for it. Null if the treadmill didn't report one of them.
+ * The speed settings' bounds: the max speed setting goes up to the device info's max speed, the
+ * startup speed up to the lower max speed setting (the max speed setting if the max walking
+ * speed setting is 0), and neither max speed setting below the startup speed.
+ * The max speed settings are linked too: the max walking speed setting never above the max
+ * speed setting, nor below the treadmill's own floor for it. Null if the treadmill didn't
+ * report one of them.
  */
 internal fun speedSettingLimitsOf(
     deviceInfo: DeviceInfo,
     values: PropertyValues,
 ): SpeedSettingLimits? {
     val minimum = deviceInfo.flooredMinimumSpeed
-    val maxSpeed = values[Property.MAX_SPEED]
-    val maxWalkingSpeed = values[Property.MAX_WALKING_SPEED]
+    val maximumSpeed = values[Property.MAXIMUM_SPEED]
+    val maximumWalkingSpeed = values[Property.MAXIMUM_WALKING_SPEED]
     val startupSpeed = values[Property.STARTUP_SPEED]
-    val isReported = maxSpeed != null && maxWalkingSpeed != null && startupSpeed != null
-    val hasSportSpeed = deviceInfo.sportSpeed.tenths > 0u
-    val isUsable = isReported && hasSportSpeed
+    val isReported = maximumSpeed != null && maximumWalkingSpeed != null && startupSpeed != null
+    val hasMaximumSpeed = deviceInfo.maximumSpeed.tenths > 0u
+    val isUsable = isReported && hasMaximumSpeed
     if (!isUsable) return null
     val floor = maxOf(minimum, startupSpeed)
-    val lowerMaxSpeed = minOf(maxSpeed, maxWalkingSpeed)
-    val hasMaxWalkingSpeed = maxWalkingSpeed.tenths > 0u
+    val lowerMaximumSpeed = minOf(maximumSpeed, maximumWalkingSpeed)
+    val hasMaximumWalkingSpeed = maximumWalkingSpeed.tenths > 0u
     return SpeedSettingLimits(
-        maxSpeed = Limits(maxOf(floor, maxWalkingSpeed), deviceInfo.sportSpeed),
-        maxWalkingSpeed = Limits(
-            maxOf(floor, MAX_WALKING_SPEED_FLOOR),
-            minOf(MAX_WALKING_SPEED_CEILING, maxSpeed),
+        maximumSpeed = Limits(maxOf(floor, maximumWalkingSpeed), deviceInfo.maximumSpeed),
+        maximumWalkingSpeed = Limits(
+            maxOf(floor, LOWEST_MAXIMUM_WALKING_SPEED),
+            minOf(HIGHEST_MAXIMUM_WALKING_SPEED, maximumSpeed),
         ),
-        startupSpeed = Limits(minimum, if (hasMaxWalkingSpeed) lowerMaxSpeed else maxSpeed),
+        startupSpeed = Limits(
+            minimum,
+            if (hasMaximumWalkingSpeed) lowerMaximumSpeed else maximumSpeed,
+        ),
     )
 }

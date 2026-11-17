@@ -11,7 +11,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.bashforgo.walkingpad.app.association.InitScreen
+import dev.bashforgo.walkingpad.app.association.AssociationScreen
 import dev.bashforgo.walkingpad.app.health.connect.HEALTH_CONNECT_PERMISSIONS
 import dev.bashforgo.walkingpad.app.health.connect.HealthConnectWriter
 import dev.bashforgo.walkingpad.app.navigation.Destinations
@@ -51,7 +51,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
     Scaffold(modifier) { padding ->
         when (mainUiState) {
             is MainUiState.NotAssociated ->
-                InitScreen(mainUiState.isLocationEnabled, Modifier.padding(padding))
+                AssociationScreen(mainUiState.isLocationEnabled, Modifier.padding(padding))
 
             is MainUiState.Associated -> Destinations(
                 mainUiState.linkState,

@@ -356,7 +356,7 @@ class WriteQueueTest {
         assertEquals(frames(*requests.toTypedArray()).toSet(), peripheral.writtenFrames.toSet())
     }
 
-    /** Sends no replies; notes the virtual time of each written frame. */
+    /** Sends no notifications; notes the virtual time of each written frame. */
     private fun TestScope.fakePeripheral(failure: (ByteArray) -> Throwable? = { null }) =
         FakePeripheral(backgroundScope.coroutineContext, failure = failure) {
             writtenAt += currentTime

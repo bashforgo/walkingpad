@@ -11,18 +11,19 @@ private val logger = KotlinLogging.logger {}
 
 /**
  * The most IDs one `B1` frame can carry: 15 make a 20-byte frame, the most one write holds at the
- * default BLE MTU. A 15-ID read gets a reply; a 30-ID (35-byte) one gets nothing.
+ * default BLE MTU. A 15-ID read gets property values; a 30-ID (35-byte) one gets nothing.
  */
-internal const val MAX_NUMBER_OF_PROPERTIES_PER_REQUEST = 15
+internal const val MAXIMUM_NUMBER_OF_PROPERTIES_PER_REQUEST = 15
 
 internal const val READ_PROPERTIES_COMMAND_BYTE: Byte = 0xB1.toByte()
 
 /**
- * `F7 B1 N ID1 … IDN CHK FD`: read-only; the replies are `B2` frames.
+ * `F7 B1 N ID1 … IDN CHK FD`: read-only; the treadmill sends the values in `B2` frames.
  */
 internal fun propertiesRequest(properties: Set<Property<*>>): Request {
-    require(properties.size in 1..MAX_NUMBER_OF_PROPERTIES_PER_REQUEST) {
-        "Can read 1 to $MAX_NUMBER_OF_PROPERTIES_PER_REQUEST properties per request: $properties"
+    require(properties.size in 1..MAXIMUM_NUMBER_OF_PROPERTIES_PER_REQUEST) {
+        "Can read 1 to $MAXIMUM_NUMBER_OF_PROPERTIES_PER_REQUEST properties per request: " +
+            "$properties"
     }
     return request(
         READ_PROPERTIES_COMMAND_BYTE,

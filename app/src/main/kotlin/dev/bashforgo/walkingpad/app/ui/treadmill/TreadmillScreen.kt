@@ -145,7 +145,7 @@ private fun TreadmillContentPreview(treadmillUiState: TreadmillUiState) = Theme 
 @PreviewLandscape
 @PreviewLightDark
 @Composable
-private fun WalkingPreview() = TreadmillContentPreview(
+private fun RunningPreview() = TreadmillContentPreview(
     TreadmillUiState.Live(previewNormal),
 )
 

@@ -81,7 +81,7 @@ class Notifier(
         )
         startForeground(
             LINK_NOTIFICATION_ID,
-            linkNotification(linkDescription(context.resources, LinkState.Stopped)),
+            linkNotification(linkDescription(context.resources, LinkState.NotRunning)),
         )
     }
 
@@ -103,7 +103,7 @@ class Notifier(
             LinkNotification(
                 linkNotificationText(linkState, treadmillState),
                 startStopAction(linkState, treadmillState),
-                chronometerBase(treadmillState),
+                workoutClockZeroAt(treadmillState),
                 isPromoted(treadmillState),
             )
         }
@@ -114,14 +114,14 @@ class Notifier(
                     linkNotification(
                         linkNotification.text,
                         linkNotification.startStopAction,
-                        linkNotification.chronometerBase,
+                        linkNotification.workoutClockZeroAt,
                         linkNotification.isPromoted,
                     ),
                 )
             }
     }
 
-    /** One press at a time: the next waits for the treadmill's answer to this one. */
+    /** One press at a time: the next waits for this one's reply. */
     private suspend fun sendStartStopPresses() {
         broadcasts(ACTION_START, ACTION_STOP).collect { action ->
             logger.info { "Notification press: $action" }
@@ -159,14 +159,14 @@ class Notifier(
     }
 
     /**
-     * A promoted ongoing notification (a Live Update), so it shows on the always-on display, its
-     * status bar chip ticking the duration from [chronometerBase] while it's given. Promotion
-     * needs a standard template: no custom views. Not promoted if [isPromoted] is false.
+     * A promoted ongoing notification, so it shows on the always-on display, its status bar chip
+     * ticking the duration from [workoutClockZeroAt] while it's given. Promotion needs a standard
+     * template: no custom views. Not promoted if [isPromoted] is false.
      */
     private fun linkNotification(
         text: String,
         startStopAction: StartStopButtonState? = null,
-        chronometerBase: Instant? = null,
+        workoutClockZeroAt: Instant? = null,
         isPromoted: Boolean = true,
     ): Notification = Notification.Builder(context, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_stat_walkingpad)
@@ -178,10 +178,10 @@ class Notifier(
         .setRequestPromotedOngoing(isPromoted)
         .setContentIntent(openApp())
         .apply {
-            if (chronometerBase == null) {
+            if (workoutClockZeroAt == null) {
                 setShowWhen(false)
             } else {
-                setWhen(chronometerBase.toEpochMilliseconds())
+                setWhen(workoutClockZeroAt.toEpochMilliseconds())
                 setUsesChronometer(true)
                 setShowWhen(true)
             }
@@ -251,20 +251,20 @@ class Notifier(
 internal data class LinkNotification(
     val text: String,
     val startStopAction: StartStopButtonState?,
-    val chronometerBase: Instant?,
+    val workoutClockZeroAt: Instant?,
     val isPromoted: Boolean,
 )
 
 /**
- * Where the link notification's chronometer counts the duration from: the
- * [TreadmillState.workoutClock]'s zero, while it ticks.
+ * The [TreadmillState.workoutClock]'s zero while it ticks, where the link notification's chip
+ * counts the duration from.
  */
-internal fun chronometerBase(treadmillState: TreadmillState): Instant? =
+internal fun workoutClockZeroAt(treadmillState: TreadmillState): Instant? =
     treadmillState.workoutClock?.zeroAt
 
 /**
- * Whether the link notification is promoted (a Live Update): only around a workout, while the belt
- * can be started or stopped.
+ * Whether the link notification is promoted: only around a workout, while the belt can be started
+ * or stopped.
  */
 internal fun isPromoted(treadmillState: TreadmillState): Boolean = when (treadmillState.phase) {
     Phase.Ready, is Phase.Countdown, Phase.Running, Phase.RampingDown, Phase.Stopped,
@@ -276,7 +276,7 @@ internal fun isPromoted(treadmillState: TreadmillState): Boolean = when (treadmi
 }
 
 /**
- * The link notification's start/stop action, as the main screen's start/stop button offers it:
+ * The link notification's start/stop action, as the treadmill screen's start/stop button offers it:
  * [StartStopButtonState.Start] or [StartStopButtonState.Stop], else null. Only while the link is
  * up, the state is current and no error shows, as the screen sends no requests otherwise.
  */

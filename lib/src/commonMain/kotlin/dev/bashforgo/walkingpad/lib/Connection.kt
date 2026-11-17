@@ -17,8 +17,8 @@ public class Connection internal constructor(
     internal val transmitter: Transmitter,
     internal val listener: Listener,
     /**
-     * Whether a request was written since the last reply. Set at the source, so no write or
-     * reply is missed, however late someone starts watching.
+     * Whether a request was written since the last frame came. Set at the source, so no write
+     * or frame is missed, however late someone starts watching.
      */
     internal val isRequestInFlight: StateFlow<Boolean>,
 )

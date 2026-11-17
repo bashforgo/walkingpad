@@ -42,8 +42,8 @@ internal abstract class ControlCommand(name: String, private val description: St
     }
 
     /**
-     * Says so when a checked command had nothing to do, and fails on no reply; a status reply is
-     * printed with the rest.
+     * Says so when a checked command had nothing to do, and fails on no reply; a received status
+     * is printed with the rest.
      */
     private fun report(reply: Reply<*>) {
         if (reply is Reply.NotSent) {

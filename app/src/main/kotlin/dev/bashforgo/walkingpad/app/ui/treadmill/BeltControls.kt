@@ -16,9 +16,10 @@ import dev.bashforgo.walkingpad.app.ui.previewNormal
 internal val BELT_BUTTON_HEIGHT = 120.dp
 
 /**
- * Speed +/- and start/stop for an awake treadmill. A press on +/- sends at once; long-pressed, it
- * moves the target speed and sends it on release. The speed callbacks return whether the new
- * speed is at a limit, for a stronger haptic. Holding start/stop puts the treadmill into standby.
+ * Speed +/- and start/stop for a treadmill out of standby. A press on +/- sends at once;
+ * long-pressed, it moves the target speed and sends it on release. The speed callbacks return
+ * whether the new speed is at a limit, for a stronger haptic. Holding start/stop puts the
+ * treadmill into standby.
  * None takes a press unless [enabled]; start/stop only where [StartStopButtonState.canPress].
  */
 @Composable

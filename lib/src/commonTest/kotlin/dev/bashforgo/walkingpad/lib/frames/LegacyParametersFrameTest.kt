@@ -11,7 +11,7 @@ import dev.bashforgo.walkingpad.lib.model.UnitSystem
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.legacyParametersFrame
-import dev.bashforgo.walkingpad.lib.testing.maxWalkingSpeedSetFrame
+import dev.bashforgo.walkingpad.lib.testing.maximumWalkingSpeedSetFrame
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.startupSpeedWriteFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
@@ -56,7 +56,7 @@ class LegacyParametersFrameTest {
     @Test
     fun `a speed over one byte can't be set`() {
         assertFailsWith<IllegalArgumentException> {
-            legacyParameterRequest(LegacyParameter.MAX_SPEED, speedOf(25.6))
+            legacyParameterRequest(LegacyParameter.MAXIMUM_SPEED, speedOf(25.6))
         }
     }
 
@@ -101,34 +101,34 @@ class LegacyParametersFrameTest {
     fun `parses the legacy parameters frame`() {
         assertEquals(
             LegacyParameters(
-                maxSpeed = speedOf(12.0),
+                maximumSpeed = speedOf(12.0),
                 startupSpeed = speedOf(4.0),
                 startupType = StartupType.REMOTE_CONTROL,
                 sensitivity = Sensitivity.MEDIUM,
                 panel = setOf(PanelReadout.DURATION, PanelReadout.SPEED, PanelReadout.DISTANCE),
                 isChildLockOn = false,
                 unitSystem = UnitSystem.METRIC,
-                maxWalkingSpeed = speedOf(6.0),
+                maximumWalkingSpeed = speedOf(6.0),
             ),
             parseLegacyParameters(legacyParametersFrame),
         )
     }
 
     @Test
-    fun `the reply to a write holds the new value`() {
+    fun `the legacy parameters after a write hold the new value`() {
         assertEquals(speedOf(3.5), parseLegacyParameters(startupSpeedWriteFrame)?.startupSpeed)
     }
 
     @Test
-    fun `the max walking speed follows its property`() {
+    fun `the max walking speed setting follows its property`() {
         assertEquals(
             speedOf(5.0),
-            parseLegacyParameters(maxWalkingSpeedSetFrame)?.maxWalkingSpeed,
+            parseLegacyParameters(maximumWalkingSpeedSetFrame)?.maximumWalkingSpeed,
         )
     }
 
     @Test
-    fun `ignores other frames for parameters`() {
+    fun `ignores other frames for legacy parameters`() {
         assertNull(parseLegacyParameters(statusFrame))
     }
 }

@@ -33,7 +33,7 @@ public enum class BeltState(internal val codes: Set<UInt> = emptySet()) {
     /**
      * Also the cooldown for 30 min after a 2 h workout: held at speed 0 with the counters frozen,
      * until it turns [READY] with the counters reset. Only its duration tells it from the
-     * countdown; the treadmill reports no remaining time.
+     * countdown; the treadmill doesn't report how long is left.
      */
     COUNTDOWN_1(7u),
     COUNTDOWN_2(8u),

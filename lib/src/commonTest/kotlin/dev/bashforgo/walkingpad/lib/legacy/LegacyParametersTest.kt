@@ -23,29 +23,29 @@ import kotlinx.coroutines.test.runTest
 
 class LegacyParametersTest {
     @Test
-    fun `legacyParameters queries and returns the reply`() = runTest {
+    fun `legacyParameters queries and returns the legacy parameters`() = runTest {
         val peripheral = fakePeripheral()
 
-        val parameters = peripheral.withConnection { unchecked.legacyParameters() }
+        val legacyParameters = peripheral.withConnection { unchecked.legacyParameters() }
 
         assertEquals(
             Reply.Received(assertNotNull(parseLegacyParameters(legacyParametersFrame))),
-            parameters,
+            legacyParameters,
         )
         assertEquals(frames(legacyParametersRequest), peripheral.writtenFrames)
     }
 
     @Test
-    fun `setLegacyParameter sends it and returns the reply`() = runTest {
+    fun `setLegacyParameter sends it and returns the legacy parameters`() = runTest {
         val peripheral = fakePeripheral()
 
-        val parameters = peripheral.withConnection {
+        val legacyParameters = peripheral.withConnection {
             unchecked.setLegacyParameter(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)
         }
 
         assertEquals(
             Reply.Received(assertNotNull(parseLegacyParameters(legacyParametersFrame))),
-            parameters,
+            legacyParameters,
         )
         assertEquals(
             frames(legacyParameterRequest(LegacyParameter.UNIT_SYSTEM, UnitSystem.METRIC)),
@@ -65,7 +65,7 @@ class LegacyParametersTest {
         assertEquals(emptyList(), peripheral.writtenFrames)
     }
 
-    /** Replies to every A6 frame with the parameters. */
+    /** Answers every A6 frame with the legacy parameters. */
     private fun TestScope.fakePeripheral() =
         FakePeripheral(backgroundScope.coroutineContext) { request ->
             if (request.command == LEGACY_PARAMETERS_COMMAND_BYTE) {

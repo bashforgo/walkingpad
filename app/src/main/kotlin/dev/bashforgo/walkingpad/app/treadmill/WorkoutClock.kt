@@ -28,7 +28,7 @@ data class WorkoutClock(val zeroAt: Instant) {
     private fun after(duration: Duration, at: Instant): WorkoutClock {
         val elapsed = at - zeroAt
         val isBehind = elapsed < duration
-        val isAhead = elapsed >= duration + 1.seconds + MAX_STATUS_AGE
+        val isAhead = elapsed >= duration + 1.seconds + MAXIMUM_STATUS_AGE
         return if (isBehind || isAhead) WorkoutClock(at - duration) else this
     }
 
@@ -47,4 +47,4 @@ data class WorkoutClock(val zeroAt: Instant) {
 }
 
 /** A status arrives 170–200 ms after its request is written. */
-private val MAX_STATUS_AGE = 250.milliseconds
+private val MAXIMUM_STATUS_AGE = 250.milliseconds

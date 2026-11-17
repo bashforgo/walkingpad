@@ -27,13 +27,13 @@ import dev.bashforgo.walkingpad.app.ui.Theme
  * [isLocationEnabled], as the picker finds nothing then.
  */
 @Composable
-fun InitScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier) {
+fun AssociationScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current.applicationContext
 
     /** The association comes through the CompanionDeviceManager callback, not this result. */
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
-    InitContent(
+    AssociationContent(
         isLocationEnabled,
         onPair = {
             Association.associate(context) { intentSender ->
@@ -44,23 +44,23 @@ fun InitScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier) {
     )
 }
 
-/** [InitScreen] without its picker, so it previews. */
+/** [AssociationScreen] without its picker, so it previews. */
 @Composable
-private fun InitContent(
+private fun AssociationContent(
     isLocationEnabled: Boolean,
     onPair: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().padding(16.dp)) {
         SoleTapButton(
-            stringResource(R.string.init_pair),
+            stringResource(R.string.association_pair),
             enabled = true,
             onPair,
             Modifier.align(Alignment.Center),
         )
         if (!isLocationEnabled) {
             Text(
-                stringResource(R.string.init_location_off),
+                stringResource(R.string.association_location_off),
                 modifier = Modifier.align(Alignment.BottomCenter),
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
@@ -72,12 +72,12 @@ private fun InitContent(
 @PreviewLandscape
 @PreviewLightDark
 @Composable
-private fun InitScreenPreview() = Theme {
-    Surface { InitContent(isLocationEnabled = true, onPair = {}) }
+private fun AssociationScreenPreview() = Theme {
+    Surface { AssociationContent(isLocationEnabled = true, onPair = {}) }
 }
 
 @PreviewLightDark
 @Composable
-private fun InitScreenLocationOffPreview() = Theme {
-    Surface { InitContent(isLocationEnabled = false, onPair = {}) }
+private fun AssociationScreenLocationOffPreview() = Theme {
+    Surface { AssociationContent(isLocationEnabled = false, onPair = {}) }
 }

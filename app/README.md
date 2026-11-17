@@ -14,7 +14,7 @@ or statistics screen, and the statistics settings over the statistics. The tread
 
 ```mermaid
 flowchart TD
-    main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["InitScreen: pair the treadmill"]
+    main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["AssociationScreen: pair the treadmill"]
     main -->|"Associated (starts MainService)"| treadmillScreen["TreadmillScreen"]
     main -->|"Associated(linkState, canOpenSettings)"| topStrip["Destinations' top strip, behind the back stack: LinkIndicator, statistics and settings, or close"]
     treadmillScreen -->|"settings button (not on Error); back"| settings["SettingsScreen"]
@@ -59,12 +59,12 @@ flowchart TD
     open["SettingsScreen opens, a link comes up, or the device info changes"] --> read["Treadmill.readSettings()"]
     read -->|"Received, device info known"| shown["Settings shown, writable"]
     read -->|"Received, no device info"| needed
-    read -->|NoReply| needed["isDeviceInfoNeeded: Sync prompt, settings disabled (mode stays)"]
+    read -->|NoReply| needed["isDeviceInfoNeeded: device info prompt, settings disabled (mode stays)"]
     needed -->|"every 2 s while NoReply"| read
-    needed -->|"Sync: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
+    needed -->|"prompt button: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
     shown -->|"speeds closed to their values; opened, a slider each"| shown
     shown -->|"a write: its value shown, every control off until the echo, kept as is"| shown
-    shown -->|"first top speed write while Running or RampingDown"| toast["Toast: takes effect at the next start"]
+    shown -->|"first max speed setting write while Running or RampingDown"| toast["Toast: takes effect at the next start"]
     shown -->|"handrail up (property poll)"| handrailUp["Mode disabled, hint to fold the handrail down"]
     shown -->|"no echo, or another value"| read
     shown -->|isStale| dimmed["Dimmed, every control off"]
@@ -113,13 +113,13 @@ stateDiagram-v2
 ## Staleness
 
 `isStale` marks what was last seen. The screen dims it and no requests go out. The first status
-after a link change starts the history afresh: the belt may have stopped and started again
+after a link change starts the state afresh: the belt may have stopped and started again
 unseen.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Stale
-    Stale --> Current: status (history starts afresh)
+    Stale --> Current: status (state starts afresh)
     Current --> Current: status
     Current --> Stale: link change (down, up again, service stopped)
 ```
@@ -128,20 +128,20 @@ stateDiagram-v2
 
 `WorkoutState` is a field of `TreadmillState`, stepped by each of its steps. A workout is on
 while the counters are above 0. It ends when the duration counter drops (to 0 or not) or on a split;
-its totals and end time are the last ones seen before. A record ID attaches only when later than
+its totals and end time are the last ones seen before. A recordId attaches only when later than
 both the attached one and the idle one.
 
 ```mermaid
 stateDiagram-v2
     [*] --> None
-    None --> None: status with counters 0; poll (its record ID kept as the idle one only while idle)
+    None --> None: status with counters 0; poll (its recordId kept as the idle one only while idle)
     None --> Confirmed: counters above 0 (started at now minus its duration)
     Confirmed --> Confirmed: status (counters as sent; a first run frame's steps from the countdown), property poll
     Confirmed --> None: duration drops, counters 0
     Confirmed --> Confirmed: duration drops, counters above 0 (ended, a new one started)
     Confirmed --> Unconfirmed: link change, restart
-    Unconfirmed --> Unconfirmed: status (the counters since held apart), poll before a status, earlier record ID
-    Unconfirmed --> Confirmed: same record ID, none held, or 5 property polls without either
-    Unconfirmed --> Confirmed: later record ID (split: ended as held, a new one started)
+    Unconfirmed --> Unconfirmed: status (the counters since held apart), poll before a status, earlier recordId
+    Unconfirmed --> Confirmed: same recordId, none held, or 5 property polls without either
+    Unconfirmed --> Confirmed: later recordId (split: ended as held, a new one started)
     Unconfirmed --> None: duration drops, counters 0
 ```

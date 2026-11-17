@@ -40,9 +40,9 @@ import kotlin.time.DurationUnit
 fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
     val metrics = SummaryMetricList(LocalResources.current, summaryUiState).metrics
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        metrics.chunked(2).forEach { rowMetrics ->
+        metrics.chunked(2).forEach { metricChunk ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                rowMetrics.forEach { metric ->
+                metricChunk.forEach { metric ->
                     SummaryMetric(
                         stringResource(metric.label),
                         metric.valueText ?: stringResource(R.string.summary_no_value),
@@ -51,7 +51,7 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
                         metric.change,
                     )
                 }
-                if (rowMetrics.size == 1) Spacer(Modifier.weight(1f))
+                if (metricChunk.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

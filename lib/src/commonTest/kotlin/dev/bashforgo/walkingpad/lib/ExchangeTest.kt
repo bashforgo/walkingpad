@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 
 class ExchangeTest {
     @Test
-    fun `returns the first reply parse accepts`() = runTest {
+    fun `returns the first frame parse accepts`() = runTest {
         val walkingPad = walkingPad { listOf(legacyParametersFrame, statusFrame) }
 
         val status = walkingPad.withConnection { connection ->
@@ -62,11 +62,11 @@ class ExchangeTest {
     }
 
     /**
-     * The status request is queued behind the speed request, so that one's reply comes while it
+     * The status request is queued behind the speed request, so that one's frames come while it
      * waits.
      */
     @Test
-    fun `never takes a reply to an earlier request`() = runTest {
+    fun `never takes a frame from before its request`() = runTest {
         val walkingPad = walkingPad(throttleInterval = 500.milliseconds) { request ->
             if (request.contentEquals(statusRequest.frame)) {
                 listOf(readyAutoFrame)

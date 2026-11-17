@@ -47,9 +47,9 @@ private fun SpeedSettingsSummaryPreview() = Theme {
                 previewSettings.startupSpeed,
             ) {},
             SpeedSettingEntry(
-                R.string.settings_speeds_max,
-                R.string.settings_max_speed,
-                previewSettings.maxSpeed,
+                R.string.settings_speeds_maximum,
+                R.string.settings_maximum_speed,
+                previewSettings.maximumSpeed,
             ) {},
         )
         SpeedSettingsSummary(entries) { entry ->

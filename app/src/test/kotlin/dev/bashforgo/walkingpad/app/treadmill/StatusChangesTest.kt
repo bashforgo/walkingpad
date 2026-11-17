@@ -5,9 +5,9 @@ package dev.bashforgo.walkingpad.app.treadmill
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.readyIdleFrame
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
+import dev.bashforgo.walkingpad.lib.testing.runningHourFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
 import dev.bashforgo.walkingpad.lib.testing.statusOf
-import dev.bashforgo.walkingpad.lib.testing.walkingHourFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.flowOf
@@ -22,7 +22,7 @@ class StatusChangesTest {
 
     private val running = statusOf(statusFrame)
 
-    private val walkingHour = statusOf(walkingHourFrame)
+    private val runningHour = statusOf(runningHourFrame)
 
     @Test
     fun `decides the device info again once a workout is on the counters`() = runTest {
@@ -36,7 +36,7 @@ class StatusChangesTest {
 
     @Test
     fun `decides the device info again when the belt state changes`() = runTest {
-        val statuses = flowOf(readyWithWorkout, running, walkingHour)
+        val statuses = flowOf(readyWithWorkout, running, runningHour)
 
         assertEquals(
             listOf(readyWithWorkout, running),
@@ -46,13 +46,13 @@ class StatusChangesTest {
 
     @Test
     fun `starts the belt at the first running status of each run`() = runTest {
-        val statuses = flowOf(readyIdle, running, walkingHour, readyWithWorkout, walkingHour)
+        val statuses = flowOf(readyIdle, running, runningHour, readyWithWorkout, runningHour)
 
-        assertEquals(listOf(running, walkingHour), beltStarts(statuses).toList())
+        assertEquals(listOf(running, runningHour), beltStarts(statuses).toList())
     }
 
     @Test
     fun `starts the belt at the first status if it runs`() = runTest {
-        assertEquals(listOf(walkingHour), beltStarts(flowOf(walkingHour, running)).toList())
+        assertEquals(listOf(runningHour), beltStarts(flowOf(runningHour, running)).toList())
     }
 }

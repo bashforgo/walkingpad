@@ -22,7 +22,7 @@ internal fun deviceInfoRequest(now: Instant): Request = request(
 )
 
 private val INDEXES_OF_MODEL_BYTES = 3..4
-private const val INDEX_OF_SPORT_SPEED_BYTE = 7
+private const val INDEX_OF_MAXIMUM_SPEED_BYTE = 7
 private const val INDEX_OF_MINIMUM_SPEED_BYTE = 8
 private const val INDEX_OF_FIRMWARE_VERSION_BYTE = 15
 private const val INDEX_OF_PROTOCOL_VERSION_BYTE = 16
@@ -34,7 +34,7 @@ internal fun parseDeviceInfo(frame: ByteArray): DeviceInfo? =
     if (frame.command == DEVICE_INFO_COMMAND_BYTE) {
         DeviceInfo(
             model = String.fromBytes(frame.slice(INDEXES_OF_MODEL_BYTES)),
-            sportSpeed = Speed.fromByte(frame[INDEX_OF_SPORT_SPEED_BYTE]),
+            maximumSpeed = Speed.fromByte(frame[INDEX_OF_MAXIMUM_SPEED_BYTE]),
             minimumSpeed = Speed.fromByte(frame[INDEX_OF_MINIMUM_SPEED_BYTE]),
             firmwareVersion = UInt.fromByte(frame[INDEX_OF_FIRMWARE_VERSION_BYTE]),
             protocolVersion = UInt.fromByte(frame[INDEX_OF_PROTOCOL_VERSION_BYTE]),

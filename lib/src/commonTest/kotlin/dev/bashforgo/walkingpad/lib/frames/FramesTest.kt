@@ -5,9 +5,9 @@ package dev.bashforgo.walkingpad.lib.frames
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.deviceInfoFrame
+import dev.bashforgo.walkingpad.lib.testing.durationFrame
 import dev.bashforgo.walkingpad.lib.testing.recordIdFrame
 import dev.bashforgo.walkingpad.lib.testing.splitFrames
-import dev.bashforgo.walkingpad.lib.testing.timeFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.flowOf
@@ -18,14 +18,14 @@ class FramesTest {
     @Test
     fun `splits frames sharing a notification`() = runTest {
         assertFrames(
-            listOf(deviceInfoFrame, recordIdFrame, timeFrame),
+            listOf(deviceInfoFrame, recordIdFrame, durationFrame),
             deviceInfoFrame + recordIdFrame,
-            timeFrame,
+            durationFrame,
         )
     }
 
     @Test
-    fun `splits a reply with an end byte inside a value`() = runTest {
+    fun `splits a frame with an end byte inside a value`() = runTest {
         assertFrames(splitFrames, splitFrames.reduce(ByteArray::plus))
     }
 
@@ -43,7 +43,7 @@ class FramesTest {
         val corrupt = deviceInfoFrame.copyOf().also { frame ->
             frame[18] = (frame[18] + 1).toByte()
         }
-        assertFrames(listOf(timeFrame), corrupt, timeFrame)
+        assertFrames(listOf(durationFrame), corrupt, durationFrame)
     }
 
     @Test
@@ -57,7 +57,7 @@ class FramesTest {
 
     @Test
     fun `skips bytes before a frame`() = runTest {
-        assertFrames(listOf(timeFrame), bytes("00 FD 12") + timeFrame)
+        assertFrames(listOf(durationFrame), bytes("00 FD 12") + durationFrame)
     }
 
     private suspend fun assertFrames(expected: List<ByteArray>, vararg notifications: ByteArray) {

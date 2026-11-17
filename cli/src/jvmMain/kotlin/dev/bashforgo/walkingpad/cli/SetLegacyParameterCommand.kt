@@ -13,7 +13,7 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
         "Connect to a WalkingPad, set the given parameters with the legacy A6 command one by " +
             "one and disconnect. Unchecked. Prints the parameters before and after each."
 
-    private val maxSpeed by maxSpeed()
+    private val maximumSpeed by maximumSpeed()
     private val startupSpeed by startupSpeed()
     private val startupType by startupType()
     private val sensitivity by sensitivity()
@@ -32,7 +32,7 @@ internal class SetLegacyParameterCommand : ConnectedCommand("set-legacy-paramete
                 throw CliktError(cause.message, cause)
             }
         }
-        set(LegacyParameter.MAX_SPEED, maxSpeed)
+        set(LegacyParameter.MAXIMUM_SPEED, maximumSpeed)
         set(LegacyParameter.STARTUP_SPEED, startupSpeed)
         set(LegacyParameter.STARTUP_TYPE, startupType)
         set(LegacyParameter.SENSITIVITY, sensitivity)

@@ -13,7 +13,7 @@ public data class Status(
     val mode: Mode,
     /**
      * The current workout's duration on the treadmill's clock. It, [distance] and [numberOfSteps]
-     * count only while someone walks: on a running belt with no one on it, they freeze.
+     * count only while someone is on the belt: on a running belt with no one on it, they freeze.
      */
     val duration: Duration,
     val distance: Distance,

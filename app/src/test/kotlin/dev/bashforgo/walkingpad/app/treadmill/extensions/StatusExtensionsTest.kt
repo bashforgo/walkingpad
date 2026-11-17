@@ -82,9 +82,9 @@ class StatusExtensionsTest {
     }
 
     @Test
-    fun `applies max speeds at once only while the belt is not running`() {
-        assertTrue(zero.canApplyMaxSpeedsNow)
-        assertFalse(running.canApplyMaxSpeedsNow)
+    fun `applies the max speed settings at once only while the belt is not running`() {
+        assertTrue(zero.canApplyMaximumSpeedSettingsNow)
+        assertFalse(running.canApplyMaximumSpeedSettingsNow)
     }
 
     @Test

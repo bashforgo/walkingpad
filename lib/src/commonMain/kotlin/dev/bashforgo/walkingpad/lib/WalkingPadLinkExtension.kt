@@ -26,7 +26,7 @@ public val WalkingPad.Companion.DEFAULT_SILENCE_TIMEOUT: Duration get() = 6.seco
 /**
  * Keeps this WalkingPad connected while collected, and emits the state of the link:
  * [Link.Connecting], then [Link.Up] with a new [Connection] each time it connects. When
- * connecting fails, the link drops, or requests get no reply for [silenceTimeout] (a link can
+ * connecting fails, the link drops, or requests get no frame back for [silenceTimeout] (a link can
  * die silently: writes go out, nothing comes back), it disconnects, emits [Link.Down] and
  * connects again a second later, for as long as it is collected. Silence shows only while
  * requests go out, e.g. while the collector polls [status].
@@ -103,7 +103,7 @@ private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): 
     },
 ).first()
 
-/** Emits once a request written since the last reply has had none for [timeout]. */
+/** Emits once a request written since the last frame came has had none for [timeout]. */
 @OptIn(FlowPreview::class)
 private fun silence(isRequestInFlight: Flow<Boolean>, timeout: Duration): Flow<Unit> =
     isRequestInFlight

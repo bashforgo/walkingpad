@@ -8,7 +8,7 @@ import dev.bashforgo.walkingpad.lib.frames.parseLegacyParameters
 import dev.bashforgo.walkingpad.lib.unchecked.UncheckedConnection
 
 /**
- * Asks the connected treadmill for its [LegacyParameters] with the legacy parameters query.
+ * Asks the connected treadmill for its [LegacyParameters] with the legacy parameters read.
  * Read-only.
  */
 public suspend fun UncheckedConnection.legacyParameters(): Reply<LegacyParameters> =
@@ -16,7 +16,7 @@ public suspend fun UncheckedConnection.legacyParameters(): Reply<LegacyParameter
 
 /**
  * Sets [parameter] to [value] with the legacy parameter command and returns the
- * [LegacyParameters] the treadmill replies with, which already hold the new value. The treadmill
+ * [LegacyParameters] the treadmill sends back, which already hold the new value. The treadmill
  * beeps. Fails without sending anything if [value] has no code or doesn't fit in a frame.
  */
 public suspend fun <T> UncheckedConnection.setLegacyParameter(

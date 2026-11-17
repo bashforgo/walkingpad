@@ -12,7 +12,7 @@ public enum class RemoteKey(internal val codes: Set<UInt> = emptySet()) {
     DOWN(0x04u),
     LONG_PRESS_MODE(0x81u),
 
-    /** Not a remote button: the treadmill's reply to starting the belt calibration. */
+    /** Not a remote button: the status shows it after starting the belt calibration. */
     CALIBRATION(0x11u),
 
     /** A code with no other entry. */

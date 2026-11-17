@@ -14,7 +14,7 @@ import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.cumulativeRecordFrames
 import dev.bashforgo.walkingpad.lib.testing.idleRecordIdFrame
-import dev.bashforgo.walkingpad.lib.testing.pausedWalkRecordFrames
+import dev.bashforgo.walkingpad.lib.testing.pausedWorkoutRecordFrames
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.readyIdleFrame
 import dev.bashforgo.walkingpad.lib.testing.statusFrame
@@ -151,10 +151,13 @@ class RecordWriterTest {
         assertEquals(syncedAt - secondWorkoutRecord.duration, startedAt)
     }
 
-    /** The captured records of one workout with a pause, synced an hour before their raw start. */
+    /**
+     * The captured records of one workout with a pause, synced an hour before their start on the
+     * treadmill's clock.
+     */
     @Test
     fun `moves a stored workout's start back so its later record ends by the sync`() {
-        val pausedWorkoutRecords = pausedWalkRecordFrames.map(::workoutRecordOf)
+        val pausedWorkoutRecords = pausedWorkoutRecordFrames.map(::workoutRecordOf)
         val syncedAt = pausedWorkoutRecords.first().startedAt - 1.hours
         pausedWorkoutRecords.forEach { workoutRecord ->
             val startedAt = startOf(workoutRecord, idleRecordId, null, syncedAt)
@@ -170,7 +173,7 @@ class RecordWriterTest {
     /** The captured records of one paused workout, the later one synced 3 h after the first. */
     @Test
     fun `keeps a stored workout's start when its later record fits after it`() {
-        val (firstRecord, laterRecord) = pausedWalkRecordFrames.map(::workoutRecordOf)
+        val (firstRecord, laterRecord) = pausedWorkoutRecordFrames.map(::workoutRecordOf)
         val firstSyncedAt = firstRecord.startedAt - 1.hours
         val firstStartedAt = startOf(firstRecord, idleRecordId, null, firstSyncedAt)
         writeRecord(queries, firstRecord, firstStartedAt, zoneOffset)

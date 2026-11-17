@@ -13,9 +13,10 @@ import dev.bashforgo.walkingpad.lib.model.Speed
 import dev.bashforgo.walkingpad.lib.model.StartupType
 import dev.bashforgo.walkingpad.lib.model.UnitSystem
 
-internal fun SuspendingCliktCommand.maxSpeed() = speed("Top speed in km/h, e.g. 12.0")
+internal fun SuspendingCliktCommand.maximumSpeed() = speed("Top speed in km/h, e.g. 12.0")
 
-internal fun SuspendingCliktCommand.maxWalkingSpeed() = speed("Top walking speed in km/h, e.g. 6.0")
+internal fun SuspendingCliktCommand.maximumWalkingSpeed() =
+    speed("Top walking speed in km/h, e.g. 6.0")
 
 internal fun SuspendingCliktCommand.startupSpeed() = speed("Startup speed in km/h, e.g. 4.0")
 

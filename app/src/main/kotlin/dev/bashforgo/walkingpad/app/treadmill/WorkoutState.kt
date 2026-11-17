@@ -13,7 +13,7 @@ import kotlin.time.Instant
 /**
  * The treadmill's current [workout], folded from what [TreadmillState] folds: every status,
  * property poll and link change. Correct for a workout seen from its start; best effort for one
- * picked up mid-walk, or after a link change or a restart.
+ * picked up mid-workout, or after a link change or a restart.
  */
 sealed interface WorkoutState {
     val workout: Workout?
@@ -24,19 +24,19 @@ sealed interface WorkoutState {
     /** This state after a property poll that returned [propertyValues]; [status] is the latest. */
     fun after(propertyValues: PropertyValues, status: Status?): WorkoutState
 
-    /** This state after the link changed: what comes next may be an unseen new walk. */
+    /** This state after the link changed: what comes next may be an unseen new workout. */
     fun afterLinkChange(): WorkoutState
 
     /**
-     * No workout on the counters. [idleRecordId] is the record ID meanwhile, most likely the
+     * No workout on the counters. [idleRecordId] is the recordId meanwhile, most likely the
      * time of the last power cycle, so it's never taken for a workout's; null until polled.
      */
     data class None(val idleRecordId: Instant?) : WorkoutState {
         override val workout: Workout? get() = null
 
-        /** [Confirmed] once the counters are above 0, also those of a walk picked up. */
+        /** [Confirmed] once the counters are above 0, also those of a workout picked up. */
         override fun after(previousStatus: Status?, status: Status, at: Instant): WorkoutState {
-            val counted = withRightSteps(previousStatus, status)
+            val counted = ignoreWrongStepsQuirk(previousStatus, status)
             return if (counted.hasWorkout) {
                 Confirmed(Workout.fromStatus(counted, at), idleRecordId)
             } else {
@@ -45,7 +45,7 @@ sealed interface WorkoutState {
         }
 
         /**
-         * The polled record ID becomes [idleRecordId], but only while [status] is idle: the new
+         * The polled recordId becomes [idleRecordId], but only while [status] is idle: the new
          * workout's can come once the belt starts, before the counters rise.
          */
         override fun after(propertyValues: PropertyValues, status: Status?): WorkoutState {
@@ -66,7 +66,7 @@ sealed interface WorkoutState {
          * start the next workout; else [workout] counted on.
          */
         override fun after(previousStatus: Status?, status: Status, at: Instant): WorkoutState {
-            val counted = withRightSteps(previousStatus, status)
+            val counted = ignoreWrongStepsQuirk(previousStatus, status)
             return if (workout.hasEndedAt(counted)) {
                 None(idleRecordId).after(previousStatus, status, at)
             } else {
@@ -74,7 +74,7 @@ sealed interface WorkoutState {
             }
         }
 
-        /** [workout] with the poll's calories and record ID ([Workout.after]). */
+        /** [workout] with the poll's calories and recordId ([Workout.after]). */
         override fun after(propertyValues: PropertyValues, status: Status?): WorkoutState =
             Confirmed(workout.after(propertyValues, idleRecordId), idleRecordId)
 
@@ -84,9 +84,9 @@ sealed interface WorkoutState {
     }
 
     /**
-     * After a link change or a restart: the counters may be an unseen new walk's, whose duration is
-     * higher. Holds [workout] as last confirmed and [latest], the workout the counters show since,
-     * until a record ID tells them apart.
+     * After a link change or a restart: the counters may be an unseen new workout's, whose duration
+     * is higher. Holds [workout] as last confirmed and [latest], the workout the counters show
+     * since, until a recordId tells them apart.
      */
     data class Unconfirmed(
         override val workout: Workout,
@@ -98,7 +98,7 @@ sealed interface WorkoutState {
          * held, where [status] may start the next workout; else [latest] counted on.
          */
         override fun after(previousStatus: Status?, status: Status, at: Instant): WorkoutState {
-            val counted = withRightSteps(previousStatus, status)
+            val counted = ignoreWrongStepsQuirk(previousStatus, status)
             return when {
                 (latest ?: workout).hasEndedAt(counted) ->
                     None(idleRecordId = null).after(previousStatus, status, at)
@@ -110,17 +110,17 @@ sealed interface WorkoutState {
         }
 
         /**
-         * [Confirmed] as [workout] counted on by [latest] when [workout] has no record ID, the
-         * poll has the same one, or none has come in [MAX_NUMBER_OF_POLLS_WITHOUT_RECORD_ID]
+         * [Confirmed] as [workout] counted on by [latest] when [workout] has no recordId, the
+         * poll has the same one, or none has come in [MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID]
          * polls. [Confirmed] as [latest], ending [workout] as held, when the poll has a later one:
-         * the treadmill never changes the record ID of a workout on the counters. Else waits, also
+         * the treadmill never changes the recordId of a workout on the counters. Else waits, also
          * while no status has come yet.
          */
         override fun after(propertyValues: PropertyValues, status: Status?): WorkoutState {
             val recordId = workout.recordId
             val polledRecordId = propertyValues[Property.RECORD_ID]
             val numberOfPropertyPolls = numberOfPropertyPolls + 1
-            val hasWaitedEnough = numberOfPropertyPolls >= MAX_NUMBER_OF_POLLS_WITHOUT_RECORD_ID
+            val hasWaitedEnough = numberOfPropertyPolls >= MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID
             return when {
                 latest == null -> copy(numberOfPropertyPolls = numberOfPropertyPolls)
 
@@ -171,9 +171,9 @@ data class Workout(
     )
 
     /**
-     * This, with [propertyValues]' record ID if later than both [recordId] and [idleRecordId]: the
+     * This, with [propertyValues]' recordId if later than both [recordId] and [idleRecordId]: the
      * idle one comes before any workout's and may be polled first, so the workout's replaces
-     * it, and it never comes back. And with its calories, unless it has another record ID: going to
+     * it, and it never comes back. And with its calories, unless it has another recordId: going to
      * standby, the poll has the idle one and calories 0 before the status zeroes.
      */
     fun after(propertyValues: PropertyValues, idleRecordId: Instant?): Workout {
@@ -191,7 +191,7 @@ data class Workout(
         return copy(recordId = recordId, calories = polledCalories ?: calories)
     }
 
-    /** This, counted on by [latest], the same walk seen later. */
+    /** This, counted on by [latest], the same workout seen later. */
     fun continuedBy(latest: Workout): Workout = copy(
         duration = latest.duration,
         distance = latest.distance,
@@ -215,6 +215,6 @@ data class Workout(
 }
 
 /**
- * Property polls [WorkoutState.Unconfirmed] waits for a record ID before taking the same walk.
+ * Property polls [WorkoutState.Unconfirmed] waits for a recordId before taking the same workout.
  */
-internal const val MAX_NUMBER_OF_POLLS_WITHOUT_RECORD_ID = 5
+internal const val MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID = 5

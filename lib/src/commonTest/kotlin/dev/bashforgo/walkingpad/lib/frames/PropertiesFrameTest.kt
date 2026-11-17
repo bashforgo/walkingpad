@@ -25,11 +25,11 @@ class PropertiesFrameTest {
             bytes("F7 B1 06 07 15 16 08 18 1E 27 FD"),
             propertiesRequest(
                 linkedSetOf(
-                    Property.MAX_WALKING_SPEED,
+                    Property.MAXIMUM_WALKING_SPEED,
                     Property.HANDRAIL,
                     Property.MCU_VERSION,
                     Property.INITIAL,
-                    Property.MAX_SPEED,
+                    Property.MAXIMUM_SPEED,
                     Property.NO_LOAD_STOP,
                 ),
             ).frame,
@@ -41,7 +41,7 @@ class PropertiesFrameTest {
         assertEquals(
             20,
             propertiesRequest(
-                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST).toSet(),
+                Property.entries.take(MAXIMUM_NUMBER_OF_PROPERTIES_PER_REQUEST).toSet(),
             ).frame.size,
         )
     }
@@ -50,7 +50,7 @@ class PropertiesFrameTest {
     fun `propertiesRequest refuses more than fits one write`() {
         assertFailsWith<IllegalArgumentException> {
             propertiesRequest(
-                Property.entries.take(MAX_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet(),
+                Property.entries.take(MAXIMUM_NUMBER_OF_PROPERTIES_PER_REQUEST + 1).toSet(),
             )
         }
     }
@@ -72,12 +72,12 @@ class PropertiesFrameTest {
     }
 
     @Test
-    fun `parses the reply to the connect read`() {
+    fun `parses the property values of the connect read`() {
         assertEquals(
             rawPropertyValuesOf(
                 Property.HANDRAIL to value("00"),
-                Property.MAX_WALKING_SPEED to value("3C"),
-                Property.MAX_SPEED to value("78"),
+                Property.MAXIMUM_WALKING_SPEED to value("3C"),
+                Property.MAXIMUM_SPEED to value("78"),
                 Property.MCU_VERSION to value("00 09"),
                 Property.NO_LOAD_STOP to value("01"),
             ),
@@ -136,7 +136,7 @@ class PropertiesFrameTest {
     @Test
     fun `propertyWriteRequest refuses a value over its length`() {
         assertFailsWith<IllegalArgumentException> {
-            propertyWriteRequest(Property.MAX_SPEED, 256u)
+            propertyWriteRequest(Property.MAXIMUM_SPEED, 256u)
         }
     }
 }

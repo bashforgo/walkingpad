@@ -16,13 +16,13 @@ private val ECHO_TIMEOUT = 1.seconds
 
 /**
  * Sets [property] to [value] and returns the value the treadmill then reports: the treadmill
- * replies to an applied write with the new value, beeps, and sends nothing for one it lost. Without
- * that reply, reads the value instead; [Reply.NoReply] if the treadmill doesn't report it. Fails
+ * echoes an applied write with the new value, beeps, and sends nothing for one it lost. Without
+ * that echo, reads the value instead; [Reply.NoReply] if the treadmill doesn't report it. Fails
  * without sending anything if [property] refuses [value] or it doesn't fit in a frame.
  *
- * **Until something has asked for [deviceInfo] since the treadmill was powered on,
+ * **Until something has asked for [deviceInfo] since the last power cycle,
  * [Reply.NoReply] doesn't mean the write was lost.** The treadmill then applies writes and beeps,
- * but sends neither the reply nor the read value (see [properties]).
+ * but sends neither the echo nor the read value (see [properties]).
  */
 public suspend fun <T> UncheckedConnection.setProperty(
     property: WritableProperty<T>,

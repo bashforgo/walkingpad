@@ -4,7 +4,7 @@ import dev.bashforgo.walkingpad.lib.Link
 
 /** What [Treadmill]'s link is doing. */
 sealed interface LinkState {
-    data object Stopped : LinkState
+    data object NotRunning : LinkState
 
     data object Connecting : LinkState
 

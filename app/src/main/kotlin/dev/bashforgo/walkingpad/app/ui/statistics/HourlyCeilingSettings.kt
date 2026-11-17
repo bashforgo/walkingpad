@@ -86,7 +86,7 @@ fun HourlyCeilingSettings(
             hourlyCeilingSetting.isWorkoutLengthMeasure ->
                 stringResource(R.string.statistics_settings_used_in, workoutLength)
 
-            else -> stringResource(R.string.statistics_settings_unused, label)
+            else -> stringResource(R.string.statistics_settings_not_used, label)
         }
         Column {
             HourlyCeilingSlider(

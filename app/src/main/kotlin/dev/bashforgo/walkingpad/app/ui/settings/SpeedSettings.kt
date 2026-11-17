@@ -22,22 +22,22 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /**
- * The startup speed and both top speeds, a [Disclosure] collapsed to a strip of their values;
- * [expanded], a slider each. Each value moves between its place in the strip and its slider as
- * they expand and collapse.
+ * The startup speed and both max speed settings, a [Disclosure] collapsed to a strip of their
+ * values; [expanded], a slider each. Each value moves between its place in the strip and its
+ * slider as they expand and collapse.
  */
 @Composable
 fun SpeedSettings(
     startupSpeed: SpeedSetting,
-    maxWalkingSpeed: SpeedSetting,
-    maxSpeed: SpeedSetting,
+    maximumWalkingSpeed: SpeedSetting,
+    maximumSpeed: SpeedSetting,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     expanded: Boolean = false,
     onStartupSpeedChange: (TreadmillSpeed) -> Unit = {},
-    onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit = {},
-    onMaxSpeedChange: (TreadmillSpeed) -> Unit = {},
+    onMaximumWalkingSpeedChange: (TreadmillSpeed) -> Unit = {},
+    onMaximumSpeedChange: (TreadmillSpeed) -> Unit = {},
     onExpandedChange: (Boolean) -> Unit = {},
 ) {
     val entries = listOf(
@@ -48,16 +48,16 @@ fun SpeedSettings(
             onStartupSpeedChange,
         ),
         SpeedSettingEntry(
-            R.string.settings_speeds_max_walking,
-            R.string.settings_max_walking_speed,
-            maxWalkingSpeed,
-            onMaxWalkingSpeedChange,
+            R.string.settings_speeds_maximum_walking,
+            R.string.settings_maximum_walking_speed,
+            maximumWalkingSpeed,
+            onMaximumWalkingSpeedChange,
         ),
         SpeedSettingEntry(
-            R.string.settings_speeds_max,
-            R.string.settings_max_speed,
-            maxSpeed,
-            onMaxSpeedChange,
+            R.string.settings_speeds_maximum,
+            R.string.settings_maximum_speed,
+            maximumSpeed,
+            onMaximumSpeedChange,
         ),
     )
 
@@ -109,8 +109,8 @@ private fun CollapsedPreview() = Theme {
     Surface {
         SpeedSettings(
             previewSettings.startupSpeed,
-            previewSettings.maxWalkingSpeed,
-            previewSettings.maxSpeed,
+            previewSettings.maximumWalkingSpeed,
+            previewSettings.maximumSpeed,
             UnitSystem.METRIC,
         )
     }
@@ -122,8 +122,8 @@ private fun ExpandedPreview() = Theme {
     Surface {
         SpeedSettings(
             previewSettings.startupSpeed,
-            previewSettings.maxWalkingSpeed,
-            previewSettings.maxSpeed,
+            previewSettings.maximumWalkingSpeed,
+            previewSettings.maximumSpeed,
             UnitSystem.METRIC,
             expanded = true,
         )

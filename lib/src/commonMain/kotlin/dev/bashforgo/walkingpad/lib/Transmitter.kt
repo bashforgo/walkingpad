@@ -23,7 +23,7 @@ private val logger = KotlinLogging.logger {}
 internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>) {
     /**
      * Queues [request] and suspends until it's written, then replies with the number of frames
-     * received before that: the ones that can't be its reply. A caller that gives up tells the
+     * received before that: the ones that can't answer it. A caller that gives up tells the
      * sender so; that does nothing once the request is written.
      */
     suspend fun enqueue(request: Request): Reply<Int> {
@@ -93,7 +93,7 @@ private fun drainPendingWrites(
 
 /**
  * Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
- * [isRequestInFlight] before writing, so a quick reply can't come before it. A failed write leaves
+ * [isRequestInFlight] before writing, so a quick frame can't come before it. A failed write leaves
  * it set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes
  * on. Writes without response, as FE02 only supports that. A write that fails because the link
  * dropped replies [Reply.Disconnected] instead, as the link can drop before Kable ends the

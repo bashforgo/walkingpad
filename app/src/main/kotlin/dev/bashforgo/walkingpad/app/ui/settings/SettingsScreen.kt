@@ -48,28 +48,33 @@ fun SettingsScreen(
 ) {
     val settingsUiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var wasMaxSpeedHintShown by rememberSaveable { mutableStateOf(false) }
+    var wasMaximumSpeedHintShown by rememberSaveable { mutableStateOf(false) }
 
     /**
-     * The treadmill takes its top speeds when the belt starts, so one written while it runs
-     * seems to do nothing; said once per visit.
+     * The treadmill takes its max speed settings when the belt starts, so one written while it
+     * runs seems to do nothing; said once per visit.
      */
-    fun hintMaxSpeed() {
-        if (wasMaxSpeedHintShown || settingsUiState.canApplyMaxSpeedsNow) return
-        Toast.makeText(context, R.string.settings_max_speed_next_start, Toast.LENGTH_LONG).show()
-        wasMaxSpeedHintShown = true
+    fun hintMaximumSpeed() {
+        val canApplyNow = settingsUiState.canApplyMaximumSpeedSettingsNow
+        if (wasMaximumSpeedHintShown || canApplyNow) return
+        Toast.makeText(
+            context,
+            R.string.settings_maximum_speed_next_start,
+            Toast.LENGTH_LONG,
+        ).show()
+        wasMaximumSpeedHintShown = true
     }
     SettingsContent(
         settingsUiState,
         onModeChange = viewModel::setMode,
         onPowerOn = viewModel::powerOn,
         onStartupSpeedChange = viewModel::setStartupSpeed,
-        onMaxWalkingSpeedChange = { speed ->
-            hintMaxSpeed()
+        onMaximumWalkingSpeedChange = { speed ->
+            hintMaximumSpeed()
             viewModel.setMaximumWalkingSpeed(speed)
         },
-        onMaxSpeedChange = { speed ->
-            hintMaxSpeed()
+        onMaximumSpeedChange = { speed ->
+            hintMaximumSpeed()
             viewModel.setMaximumSpeed(speed)
         },
         onSensitivityChange = viewModel::setSensitivity,
@@ -92,8 +97,8 @@ private fun SettingsContent(
     onModeChange: (Mode) -> Unit,
     onPowerOn: () -> Unit,
     onStartupSpeedChange: (TreadmillSpeed) -> Unit,
-    onMaxWalkingSpeedChange: (TreadmillSpeed) -> Unit,
-    onMaxSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaximumWalkingSpeedChange: (TreadmillSpeed) -> Unit,
+    onMaximumSpeedChange: (TreadmillSpeed) -> Unit,
     onSensitivityChange: (Sensitivity) -> Unit,
     onChildLockChange: (Boolean) -> Unit,
     onPanelChange: (Set<PanelReadout>) -> Unit,
@@ -111,8 +116,8 @@ private fun SettingsContent(
             onModeChange,
             onPowerOn,
             onStartupSpeedChange,
-            onMaxWalkingSpeedChange,
-            onMaxSpeedChange,
+            onMaximumWalkingSpeedChange,
+            onMaximumSpeedChange,
             onSensitivityChange,
             onChildLockChange,
             onPanelChange,
@@ -148,8 +153,8 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
             onModeChange = {},
             onPowerOn = {},
             onStartupSpeedChange = {},
-            onMaxWalkingSpeedChange = {},
-            onMaxSpeedChange = {},
+            onMaximumWalkingSpeedChange = {},
+            onMaximumSpeedChange = {},
             onSensitivityChange = {},
             onChildLockChange = {},
             onPanelChange = {},

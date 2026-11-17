@@ -39,9 +39,9 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * One [workout], under [overlineContent], by default its start time: its distance in its
- * duration, its steps and average speed in [unitSystem], with a placeholder where its speed profile
- * will be; inset by [contentPadding], read by TalkBack as one. A three-line list item's look and
- * text, built here as Material's `ListItem` takes no inset.
+ * duration, its steps and average speed in [unitSystem], with its glyph, still a placeholder;
+ * inset by [contentPadding], read by TalkBack as one. A three-line list item's look and text,
+ * built here as Material's `ListItem` takes no inset.
  */
 @Composable
 fun WorkoutListItem(

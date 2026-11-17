@@ -13,9 +13,9 @@ import dev.bashforgo.walkingpad.lib.model.Status
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.rampDownStoppedFrame
+import dev.bashforgo.walkingpad.lib.testing.runningVoltage
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.statusOf
-import dev.bashforgo.walkingpad.lib.testing.walkingVoltage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,7 +27,7 @@ import kotlin.time.Instant
 
 class TreadmillStateTest {
     private val start = Instant.parse("2026-11-03T08:00:00Z")
-    private val walking = Status(
+    private val running = Status(
         beltState = BeltState.RUNNING,
         speed = speedOf(3.5),
         mode = Mode.MANUAL,
@@ -37,17 +37,17 @@ class TreadmillStateTest {
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
-    private val countdown2 = walking.copy(beltState = BeltState.COUNTDOWN_2, speed = speedOf(0.0))
+    private val countdown2 = running.copy(beltState = BeltState.COUNTDOWN_2, speed = speedOf(0.0))
     private val countdown1 = countdown2.copy(beltState = BeltState.COUNTDOWN_1)
 
     @Test
     fun `runs`() {
-        assertEquals(Phase.Running, phases(walking).last())
+        assertEquals(Phase.Running, phases(running).last())
     }
 
     @Test
     fun `keeps the speed requested`() {
-        val treadmillState = TreadmillState().received(walking, start)
+        val treadmillState = TreadmillState().received(running, start)
 
         val afterInput = treadmillState.next(TreadmillInput.SpeedRequested(speedOf(4.0)))
 
@@ -56,13 +56,13 @@ class TreadmillStateTest {
 
     @Test
     fun `ramps down from the stop key`() {
-        assertEquals(Phase.RampingDown, phases(walking.copy(remoteKey = RemoteKey.STOP)).last())
+        assertEquals(Phase.RampingDown, phases(running.copy(remoteKey = RemoteKey.STOP)).last())
     }
 
     @Test
     fun `keeps ramping down while the belt runs`() {
-        val stop = walking.copy(remoteKey = RemoteKey.STOP)
-        val phases = phases(stop, walking.copy(speed = speedOf(1.7)))
+        val stop = running.copy(remoteKey = RemoteKey.STOP)
+        val phases = phases(stop, running.copy(speed = speedOf(1.7)))
 
         assertEquals(Phase.RampingDown, phases.last())
     }
@@ -70,9 +70,9 @@ class TreadmillStateTest {
     @Test
     fun `stops ramping down once the belt stops`() {
         val phases = phases(
-            walking.copy(remoteKey = RemoteKey.STOP),
-            walking.copy(beltState = BeltState.READY),
-            walking,
+            running.copy(remoteKey = RemoteKey.STOP),
+            running.copy(beltState = BeltState.READY),
+            running,
         )
 
         assertEquals(listOf(Phase.RampingDown, Phase.Ready, Phase.Running), phases)
@@ -81,9 +81,9 @@ class TreadmillStateTest {
     @Test
     fun `keeps ramping down through a stopped status while the belt still moves`() {
         val phases = phases(
-            walking.copy(remoteKey = RemoteKey.STOP),
+            running.copy(remoteKey = RemoteKey.STOP),
             statusOf(rampDownStoppedFrame),
-            walking.copy(beltState = BeltState.READY, speed = speedOf(0.0)),
+            running.copy(beltState = BeltState.READY, speed = speedOf(0.0)),
         )
 
         assertEquals(listOf(Phase.RampingDown, Phase.RampingDown, Phase.Ready), phases)
@@ -92,8 +92,8 @@ class TreadmillStateTest {
     @Test
     fun `keeps ramping down through a paused status while the belt still moves`() {
         val phases = phases(
-            walking.copy(remoteKey = RemoteKey.STOP),
-            walking.copy(beltState = BeltState.PAUSED, speed = speedOf(0.8)),
+            running.copy(remoteKey = RemoteKey.STOP),
+            running.copy(beltState = BeltState.PAUSED, speed = speedOf(0.8)),
         )
 
         assertEquals(Phase.RampingDown, phases.last())
@@ -102,8 +102,8 @@ class TreadmillStateTest {
     @Test
     fun `takes a stopped status with the belt still as stopped`() {
         val phases = phases(
-            walking.copy(remoteKey = RemoteKey.STOP),
-            walking.copy(beltState = BeltState.STOPPED, speed = speedOf(0.0)),
+            running.copy(remoteKey = RemoteKey.STOP),
+            running.copy(beltState = BeltState.STOPPED, speed = speedOf(0.0)),
         )
 
         assertEquals(Phase.Stopped, phases.last())
@@ -112,10 +112,10 @@ class TreadmillStateTest {
     @Test
     fun `counts down`() {
         val phases = phases(
-            walking.copy(beltState = BeltState.COUNTDOWN_3),
+            running.copy(beltState = BeltState.COUNTDOWN_3),
             countdown2,
             countdown1,
-            walking.copy(beltState = BeltState.COUNTDOWN_0),
+            running.copy(beltState = BeltState.COUNTDOWN_0),
         )
 
         assertEquals((3 downTo 0).map(Phase::Countdown), phases)
@@ -159,12 +159,12 @@ class TreadmillStateTest {
 
     @Test
     fun `calibrates in calibration mode`() {
-        assertEquals(Phase.Calibrating, phases(walking.copy(mode = Mode.CALIBRATION)).last())
+        assertEquals(Phase.Calibrating, phases(running.copy(mode = Mode.CALIBRATION)).last())
     }
 
     @Test
     fun `is child locked in child lock mode`() {
-        val locked = walking.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
+        val locked = running.copy(beltState = BeltState.READY, mode = Mode.CHILD_LOCK)
 
         assertEquals(Phase.ChildLocked, phases(locked).last())
     }
@@ -183,7 +183,7 @@ class TreadmillStateTest {
         val treadmillState = TreadmillState()
             .received(countdown2, start)
             .received(countdown1, start + 1.seconds)
-            .received(walking, start + 2.seconds)
+            .received(running, start + 2.seconds)
             .received(countdown2, start + 10.minutes)
             .received(countdown1, start + 10.minutes + 1.seconds)
 
@@ -203,9 +203,9 @@ class TreadmillStateTest {
     @Test
     fun `forgets the ramp-down on a link change`() {
         val treadmillState = TreadmillState()
-            .received(walking.copy(remoteKey = RemoteKey.STOP), start)
+            .received(running.copy(remoteKey = RemoteKey.STOP), start)
             .linkChanged()
-            .received(walking, start + 10.minutes)
+            .received(running, start + 10.minutes)
 
         assertEquals(Phase.Running, treadmillState.phase)
     }
@@ -214,27 +214,27 @@ class TreadmillStateTest {
     fun `forgets the requested speed on a link change`() {
         val treadmillState = TreadmillState(requestedSpeed = speedOf(4.0))
             .linkChanged()
-            .received(walking, start)
+            .received(running, start)
 
         assertNull(treadmillState.requestedSpeed)
     }
 
     @Test
     fun `keeps what was last seen until the first status on a link change`() {
-        val treadmillState = TreadmillState().received(walking, start).linkChanged()
+        val treadmillState = TreadmillState().received(running, start).linkChanged()
 
-        assertEquals(walking, treadmillState.status)
+        assertEquals(running, treadmillState.status)
         assertEquals(Phase.Running, treadmillState.phase)
     }
 
     @Test
     fun `keeps the property values on a link change`() {
-        val propertyValues = propertyValuesOf(Property.VOLTAGE to walkingVoltage)
+        val propertyValues = propertyValuesOf(Property.VOLTAGE to runningVoltage)
         val treadmillState = TreadmillState()
-            .received(walking, start)
+            .received(running, start)
             .polled(propertyValues)
             .linkChanged()
-            .received(walking, start)
+            .received(running, start)
 
         assertEquals(propertyValues, treadmillState.propertyValues)
     }
@@ -246,67 +246,67 @@ class TreadmillStateTest {
 
     @Test
     fun `is current once a status comes`() {
-        assertFalse(TreadmillState().received(walking, start).isStale)
+        assertFalse(TreadmillState().received(running, start).isStale)
     }
 
     @Test
     fun `is stale after a link change`() {
-        assertTrue(TreadmillState().received(walking, start).linkChanged().isStale)
+        assertTrue(TreadmillState().received(running, start).linkChanged().isStale)
     }
 
     @Test
     fun `takes standby from the mode`() {
-        val standby = walking.copy(beltState = BeltState.READY, mode = Mode.STANDBY)
+        val standby = running.copy(beltState = BeltState.READY, mode = Mode.STANDBY)
 
         assertEquals(Phase.Standby, phases(standby).last())
     }
 
     @Test
     fun `takes an unexpected belt state as unknown`() {
-        val sleeping = walking.copy(beltState = BeltState.SLEEP)
+        val sleeping = running.copy(beltState = BeltState.SLEEP)
 
         assertEquals(Phase.Unknown(BeltState.SLEEP), phases(sleeping).last())
     }
 
     @Test
-    fun `keeps the requested speed while walking in manual`() {
-        assertEquals(speedOf(4.0), requestedSpeedAfter(walking))
+    fun `keeps the requested speed while running in manual`() {
+        assertEquals(speedOf(4.0), requestedSpeedAfter(running))
     }
 
     @Test
     fun `drops the requested speed when the remote changes it`() {
-        assertNull(requestedSpeedAfter(walking.copy(remoteKey = RemoteKey.UP)))
+        assertNull(requestedSpeedAfter(running.copy(remoteKey = RemoteKey.UP)))
     }
 
     @Test
     fun `drops the requested speed once the belt stops`() {
-        assertNull(requestedSpeedAfter(walking.copy(beltState = BeltState.READY)))
+        assertNull(requestedSpeedAfter(running.copy(beltState = BeltState.READY)))
     }
 
     @Test
     fun `drops the requested speed in auto mode`() {
-        assertNull(requestedSpeedAfter(walking.copy(mode = Mode.AUTO)))
+        assertNull(requestedSpeedAfter(running.copy(mode = Mode.AUTO)))
     }
 
     @Test
     fun `ticks the workout duration while running`() {
-        val treadmillState = TreadmillState().received(walking, start)
+        val treadmillState = TreadmillState().received(running, start)
 
-        assertEquals(WorkoutClock(start - walking.duration), treadmillState.workoutClock)
+        assertEquals(WorkoutClock(start - running.duration), treadmillState.workoutClock)
     }
 
     @Test
     fun `holds the workout duration once the stop key ramps down`() {
         val treadmillState = TreadmillState()
-            .received(walking, start)
-            .received(walking.copy(remoteKey = RemoteKey.STOP), start + 1.seconds)
+            .received(running, start)
+            .received(running.copy(remoteKey = RemoteKey.STOP), start + 1.seconds)
 
         assertNull(treadmillState.workoutClock)
     }
 
     @Test
     fun `holds the workout duration after a link change`() {
-        assertNull(TreadmillState().received(walking, start).linkChanged().workoutClock)
+        assertNull(TreadmillState().received(running, start).linkChanged().workoutClock)
     }
 
     /** One status a second, as polled. */

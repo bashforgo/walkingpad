@@ -17,9 +17,9 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.bytes
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
+import dev.bashforgo.walkingpad.lib.testing.runningFrames
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import dev.bashforgo.walkingpad.lib.testing.value
-import dev.bashforgo.walkingpad.lib.testing.walkingFrames
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -31,8 +31,8 @@ class PropertyTest {
     @Test
     fun `decodes the connect read`() {
         val values = decoded(connectReadFrame)
-        assertEquals(speedOf(6.0), values[Property.MAX_WALKING_SPEED])
-        assertEquals(speedOf(12.0), values[Property.MAX_SPEED])
+        assertEquals(speedOf(6.0), values[Property.MAXIMUM_WALKING_SPEED])
+        assertEquals(speedOf(12.0), values[Property.MAXIMUM_SPEED])
         assertEquals(Handrail.DOWN, values[Property.HANDRAIL])
         assertEquals(9u, values[Property.MCU_VERSION])
         assertEquals(true, values[Property.NO_LOAD_STOP])
@@ -40,8 +40,8 @@ class PropertyTest {
     }
 
     @Test
-    fun `decodes walking frames`() {
-        val values = decoded(*walkingFrames.toTypedArray())
+    fun `decodes running frames`() {
+        val values = decoded(*runningFrames.toTypedArray())
         assertEquals(Mode.MANUAL, values[Property.MODE])
         assertEquals(BeltState.RUNNING, values[Property.BELT_STATE])
         assertEquals(speedOf(4.0), values[Property.SPEED])
@@ -63,7 +63,7 @@ class PropertyTest {
     }
 
     @Test
-    fun `decodes the largest record ID`() {
+    fun `decodes the largest recordId`() {
         assertEquals(
             Instant.fromEpochSeconds(4_294_967_295),
             decodedValue(Property.RECORD_ID, "FF FF FF FF"),
@@ -93,7 +93,7 @@ class PropertyTest {
             bytes("F8 B2 0F 15 00 18 78 11 28 12 02 13 00 16 00 09 17 00 FC FD"),
         ).with(Property.STARTUP_SPEED, speedOf(3.5))
         assertEquals(speedOf(3.5), values[Property.STARTUP_SPEED])
-        assertEquals(speedOf(12.0), values[Property.MAX_SPEED])
+        assertEquals(speedOf(12.0), values[Property.MAXIMUM_SPEED])
     }
 
     private fun <T> decodedValue(property: Property<T>, hex: String): T? =

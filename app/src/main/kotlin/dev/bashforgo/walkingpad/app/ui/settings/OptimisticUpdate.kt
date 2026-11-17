@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * A written value shown over what was read, from the change until the treadmill's reply.
+ * A written value shown over what was read, from the change until the write's reply.
  * [asWriting] gives a screen state as it looks during a write. Writes launch in [scope].
  */
 internal class OptimisticUpdate<T>(
@@ -24,8 +24,8 @@ internal class OptimisticUpdate<T>(
     }
 
     /**
-     * Shows [update] from the frame it was changed in, then [send]s it. Every outcome ends it: a
-     * reply, never an exception. A later write's update outlasts this one's reply.
+     * Shows [update] from the change on, then [send]s it. Every outcome ends it: a reply, never an
+     * exception. A later write's update outlasts this one's reply.
      */
     fun write(update: T.() -> T, send: suspend () -> Reply<*>) {
         pendingUpdate.value = update

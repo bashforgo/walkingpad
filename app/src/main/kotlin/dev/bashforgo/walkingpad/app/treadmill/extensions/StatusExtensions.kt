@@ -45,7 +45,7 @@ val Status.hasError: Boolean get() = errorCode != ErrorCode.NONE
  * takes it at the next start. True for a ramp-down's last stopped or `PAUSED` status
  * ([isBeltMoving]): not tried there.
  */
-val Status.canApplyMaxSpeedsNow: Boolean get() = beltState != BeltState.RUNNING
+val Status.canApplyMaximumSpeedSettingsNow: Boolean get() = beltState != BeltState.RUNNING
 
 /**
  * Whether the belt follows a speed set: only while it runs in manual mode. It also runs while it

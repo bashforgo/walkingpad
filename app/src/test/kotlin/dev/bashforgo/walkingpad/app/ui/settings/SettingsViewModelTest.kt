@@ -13,7 +13,7 @@ import dev.bashforgo.walkingpad.lib.testing.childLockFrame
 import dev.bashforgo.walkingpad.lib.testing.connectReadFrame
 import dev.bashforgo.walkingpad.lib.testing.handrailUpFrame
 import dev.bashforgo.walkingpad.lib.testing.limitsOf
-import dev.bashforgo.walkingpad.lib.testing.maxSpeedFrame
+import dev.bashforgo.walkingpad.lib.testing.maximumSpeedFrame
 import dev.bashforgo.walkingpad.lib.testing.propertyValuesOf
 import dev.bashforgo.walkingpad.lib.testing.rawValueOf
 import dev.bashforgo.walkingpad.lib.testing.readyManualFrame
@@ -190,29 +190,29 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `applies max speeds only at the next start while the belt runs`() {
+    fun `applies max speed settings only at the next start while the belt runs`() {
         val treadmillState = TreadmillState(statusOf(statusFrame), isStale = false)
 
-        assertFalse(settingsUiStateOf(treadmillState).canApplyMaxSpeedsNow)
+        assertFalse(settingsUiStateOf(treadmillState).canApplyMaximumSpeedSettingsNow)
     }
 
     @Test
     fun `pairs each speed setting with its limits`() {
-        val maxSpeedLimits = limitsOf(speedOf(3.0), speedOf(12.0))
+        val maximumSpeedLimits = limitsOf(speedOf(3.0), speedOf(12.0))
         val speedSettingLimits = speedSettingLimitsOf(
-            maxSpeed = maxSpeedLimits,
-            maxWalkingSpeed = limitsOf(speedOf(1.0), speedOf(6.0)),
+            maximumSpeed = maximumSpeedLimits,
+            maximumWalkingSpeed = limitsOf(speedOf(1.0), speedOf(6.0)),
             startupSpeed = limitsOf(speedOf(1.0), speedOf(3.0)),
         )
 
         val settingsUiState = settingsUiState(
             TreadmillState(),
-            propertyValuesOf(maxSpeedFrame),
+            propertyValuesOf(maximumSpeedFrame),
             speedSettingLimits,
             isDeviceInfoNeeded = false,
         )
 
-        assertEquals(SpeedSetting(speedOf(12.0), maxSpeedLimits), settingsUiState.maxSpeed)
+        assertEquals(SpeedSetting(speedOf(12.0), maximumSpeedLimits), settingsUiState.maximumSpeed)
     }
 
     /** The screen's state from [treadmillState] alone: nothing read, nothing needed. */

@@ -18,7 +18,7 @@ import dev.bashforgo.walkingpad.lib.model.Mode
 
 /**
  * The treadmill's [mode]: manual or auto. In standby, one Power on segment instead, as a mode
- * write powers on the treadmill. Without [canSetAuto] (the handrail up), disabled under a hint;
+ * write powers on the treadmill. Without [canSetAuto] (the handrail up), disabled under a blurb;
  * [enabled] is the caller's, which knows the rest (child lock, say).
  */
 @Composable
@@ -31,7 +31,7 @@ fun ModeSegmentedButton(
     onPowerOn: () -> Unit = {},
 ) {
     val isStandby = mode == Mode.STANDBY
-    val isHintShown = !isStandby && !canSetAuto
+    val isBlurbShown = !isStandby && !canSetAuto
     Column(modifier) {
         if (isStandby) {
             LabeledSegmentedButton(
@@ -50,7 +50,7 @@ fun ModeSegmentedButton(
                 onSelect = onModeChange,
             )
         }
-        AnimatedVisibility(isHintShown) {
+        AnimatedVisibility(isBlurbShown) {
             Text(
                 stringResource(R.string.settings_mode_handrail_up),
                 Modifier.padding(top = 8.dp),

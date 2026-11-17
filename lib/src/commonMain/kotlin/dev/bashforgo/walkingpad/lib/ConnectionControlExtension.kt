@@ -32,9 +32,9 @@ public suspend fun Connection.setSpeed(speed: Speed, limits: Limits): Reply<Unit
 public suspend fun Connection.setMode(mode: Mode): Reply<Status> = sendModeIf(mode) { true }
 
 /**
- * Wakes the treadmill from standby into manual mode and returns its reply. The child lock
- * outlasts standby: if it was on, the treadmill wakes into child lock instead. Otherwise sends
- * nothing and returns [Reply.NotSent].
+ * Takes the treadmill out of standby into manual mode and returns its reply. The child lock
+ * outlasts standby: if it was on, the treadmill leaves standby into child lock instead.
+ * Otherwise sends nothing and returns [Reply.NotSent].
  */
 public suspend fun Connection.powerOn(): Reply<Status> =
     sendModeIf(Mode.MANUAL) { status -> status.mode == Mode.STANDBY }

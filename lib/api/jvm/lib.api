@@ -106,8 +106,8 @@ public final class dev/bashforgo/walkingpad/lib/Property$Companion {
 	public final fun getHANDRAIL ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getHEART_RATE ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getINITIAL ()Ldev/bashforgo/walkingpad/lib/Property;
-	public final fun getMAX_SPEED ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
-	public final fun getMAX_WALKING_SPEED ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
+	public final fun getMAXIMUM_SPEED ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
+	public final fun getMAXIMUM_WALKING_SPEED ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
 	public final fun getMCU_VERSION ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getMODE ()Ldev/bashforgo/walkingpad/lib/Property;
 	public final fun getNO_LOAD_STOP ()Ldev/bashforgo/walkingpad/lib/WritableProperty;
@@ -220,7 +220,7 @@ public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter {
 
 public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameter$Companion {
 	public final fun getCHILD_LOCK ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
-	public final fun getMAX_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
+	public final fun getMAXIMUM_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getPANEL ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getSENSITIVITY ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
 	public final fun getSTARTUP_SPEED ()Ldev/bashforgo/walkingpad/lib/legacy/LegacyParameter;
@@ -238,8 +238,8 @@ public final class dev/bashforgo/walkingpad/lib/legacy/LegacyParameters {
 	public final fun component7 ()Ldev/bashforgo/walkingpad/lib/model/UnitSystem;
 	public final fun component8-z22dpgQ ()I
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getMaxSpeed-z22dpgQ ()I
-	public final fun getMaxWalkingSpeed-z22dpgQ ()I
+	public final fun getMaximumSpeed-z22dpgQ ()I
+	public final fun getMaximumWalkingSpeed-z22dpgQ ()I
 	public final fun getPanel ()Ljava/util/Set;
 	public final fun getSensitivity ()Ldev/bashforgo/walkingpad/lib/model/Sensitivity;
 	public final fun getStartupSpeed-z22dpgQ ()I
@@ -283,10 +283,10 @@ public final class dev/bashforgo/walkingpad/lib/model/DeviceInfo {
 	public final fun component5-pVg5ArA ()I
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFirmwareVersion-pVg5ArA ()I
+	public final fun getMaximumSpeed-z22dpgQ ()I
 	public final fun getMinimumSpeed-z22dpgQ ()I
 	public final fun getModel ()Ljava/lang/String;
 	public final fun getProtocolVersion-pVg5ArA ()I
-	public final fun getSportSpeed-z22dpgQ ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -452,8 +452,8 @@ public final class dev/bashforgo/walkingpad/lib/model/SpeedSettingLimits {
 	public final fun component2 ()Ldev/bashforgo/walkingpad/lib/model/Limits;
 	public final fun component3 ()Ldev/bashforgo/walkingpad/lib/model/Limits;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getMaxSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
-	public final fun getMaxWalkingSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun getMaximumSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
+	public final fun getMaximumWalkingSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
 	public final fun getStartupSpeed ()Ldev/bashforgo/walkingpad/lib/model/Limits;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -540,9 +540,9 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getCalibrationStartFrame ()[B
 	public static final fun getChildLockFrame ()[B
 	public static final fun getChildLockOnFrame ()[B
+	public static final fun getChildLockPowerOnFrame ()[B
 	public static final fun getChildLockStandbyFrame ()[B
 	public static final fun getChildLockStandbyPropertiesFrame ()[B
-	public static final fun getChildLockWakeFrame ()[B
 	public static final fun getConnectReadFrame ()[B
 	public static final fun getContinuingAfterWrongStepsFrame ()[B
 	public static final fun getContinuingAt39StepsCountdownFrame ()[B
@@ -554,6 +554,7 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getCountdownFromIdleFrame ()[B
 	public static final fun getCumulativeRecordFrames ()Ljava/util/List;
 	public static final fun getDeviceInfoFrame ()[B
+	public static final fun getDurationFrame ()[B
 	public static final fun getFirstRecordFrame ()[B
 	public static final fun getFirstRunFrame ()[B
 	public static final fun getHandrailDownFrame ()[B
@@ -561,18 +562,23 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getIdleRecordIdFrame ()[B
 	public static final fun getLastRecordFrame ()[B
 	public static final fun getLegacyParametersFrame ()[B
-	public static final fun getMaxSpeedFrame ()[B
-	public static final fun getMaxWalkingSpeedSetFrame ()[B
+	public static final fun getMaximumSpeedFrame ()[B
+	public static final fun getMaximumWalkingSpeedSetFrame ()[B
 	public static final fun getNoMoreRecordsFrame ()[B
 	public static final fun getPausedFrame ()[B
-	public static final fun getPausedWalkRecordFrames ()Ljava/util/List;
-	public static final fun getRaisedMaxWalkingSpeedFrame ()[B
+	public static final fun getPausedWorkoutRecordFrames ()Ljava/util/List;
+	public static final fun getRaisedMaximumWalkingSpeedFrame ()[B
 	public static final fun getRampDownStoppedFrame ()[B
 	public static final fun getReadyAutoFrame ()[B
 	public static final fun getReadyIdleFrame ()[B
 	public static final fun getReadyManualFrame ()[B
 	public static final fun getRecordFrame ()[B
 	public static final fun getRecordIdFrame ()[B
+	public static final fun getRunningFrames ()Ljava/util/List;
+	public static final fun getRunningHourFrame ()[B
+	public static final fun getRunningHourPropertiesFrame ()[B
+	public static final fun getRunningHourRecordIdFrame ()[B
+	public static final fun getRunningVoltage ()Ljava/util/List;
 	public static final fun getSplitFrames ()Ljava/util/List;
 	public static final fun getStandbyFrame ()[B
 	public static final fun getStandbyPropertiesFrames ()Ljava/util/List;
@@ -581,12 +587,6 @@ public final class dev/bashforgo/walkingpad/lib/testing/KnownValuesKt {
 	public static final fun getStartupSpeedWriteFrame ()[B
 	public static final fun getStartupTypeFrame ()[B
 	public static final fun getStatusFrame ()[B
-	public static final fun getTimeFrame ()[B
-	public static final fun getWalkingFrames ()Ljava/util/List;
-	public static final fun getWalkingHourFrame ()[B
-	public static final fun getWalkingHourPropertiesFrame ()[B
-	public static final fun getWalkingHourRecordIdFrame ()[B
-	public static final fun getWalkingVoltage ()Ljava/util/List;
 	public static final fun getWrongStepsFirstRunFrame ()[B
 }
 

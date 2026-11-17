@@ -72,13 +72,16 @@ class LimitsTest {
     }
 
     @Test
-    fun `maximum is the top walking speed with the handrail down`() {
+    fun `maximum is the max walking speed setting with the handrail down`() {
         assertEquals(speedOf(6.0), limitsOf(deviceInfo, handrailDown)?.maximumSpeed)
     }
 
     @Test
-    fun `maximum is the maximum speed with the handrail up`() {
-        assertEquals(speedOf(12.0), limitsOf(deviceInfo, maximumsWithHandrail("01"))?.maximumSpeed)
+    fun `maximum is the max speed setting with the handrail up`() {
+        assertEquals(
+            speedOf(12.0),
+            limitsOf(deviceInfo, maximumSpeedSettingsWithHandrail("01"))?.maximumSpeed,
+        )
     }
 
     @Test
@@ -87,8 +90,8 @@ class LimitsTest {
             limitsOf(
                 deviceInfo,
                 propertyValuesOf(
-                    Property.MAX_WALKING_SPEED to value("3C"),
-                    Property.MAX_SPEED to value("78"),
+                    Property.MAXIMUM_WALKING_SPEED to value("3C"),
+                    Property.MAXIMUM_SPEED to value("78"),
                 ),
             ),
         )
@@ -97,7 +100,7 @@ class LimitsTest {
     /** Captured: minimum speed 0.5 km/h. */
     private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
-    private val handrailDown = maximumsWithHandrail("00")
+    private val handrailDown = maximumSpeedSettingsWithHandrail("00")
 
     private fun deviceInfoWithMinimum(tenthsKmh: Int): DeviceInfo = assertNotNull(
         parseDeviceInfo(
@@ -107,9 +110,9 @@ class LimitsTest {
         ),
     )
 
-    private fun maximumsWithHandrail(handrail: String) = propertyValuesOf(
+    private fun maximumSpeedSettingsWithHandrail(handrail: String) = propertyValuesOf(
         Property.HANDRAIL to value(handrail),
-        Property.MAX_WALKING_SPEED to value("3C"),
-        Property.MAX_SPEED to value("78"),
+        Property.MAXIMUM_WALKING_SPEED to value("3C"),
+        Property.MAXIMUM_SPEED to value("78"),
     )
 }

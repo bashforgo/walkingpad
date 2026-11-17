@@ -16,58 +16,59 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class SpeedSettingLimitsTest {
-    /** Captured: minimum speed 0.5 km/h, sport speed 12.0 km/h. */
+    /** Captured: minimum speed 0.5 km/h, the device info's max speed 12.0 km/h. */
     private val deviceInfo = assertNotNull(parseDeviceInfo(deviceInfoFrame))
 
     @Test
     fun `follow the treadmill's speed settings`() {
         assertEquals(
             SpeedSettingLimits(
-                maxSpeed = Limits(speedOf(6.0), speedOf(12.0)),
-                maxWalkingSpeed = Limits(speedOf(4.0), speedOf(6.0)),
+                maximumSpeed = Limits(speedOf(6.0), speedOf(12.0)),
+                maximumWalkingSpeed = Limits(speedOf(4.0), speedOf(6.0)),
                 startupSpeed = Limits(speedOf(0.5), speedOf(6.0)),
             ),
-            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "3C")),
+            speedSettingLimitsFor(maximumSpeed = "78", maximumWalkingSpeed = "3C"),
         )
     }
 
     @Test
-    fun `link the max speeds`() {
+    fun `link the max speed settings`() {
         assertEquals(
             SpeedSettingLimits(
-                maxSpeed = Limits(speedOf(4.5), speedOf(12.0)),
-                maxWalkingSpeed = Limits(speedOf(4.0), speedOf(5.0)),
+                maximumSpeed = Limits(speedOf(4.5), speedOf(12.0)),
+                maximumWalkingSpeed = Limits(speedOf(4.0), speedOf(5.0)),
                 startupSpeed = Limits(speedOf(0.5), speedOf(4.5)),
             ),
-            speedSettingLimitsOf(deviceInfo, speedSettings(max = "32", maxWalking = "2D")),
+            speedSettingLimitsFor(maximumSpeed = "32", maximumWalkingSpeed = "2D"),
         )
     }
 
     @Test
-    fun `the top walking speed starts at the treadmill's floor below it`() {
+    fun `the max walking speed setting starts at the treadmill's floor below it`() {
         assertEquals(
             Limits(speedOf(2.0), speedOf(6.0)),
-            speedSettingLimitsOf(
-                deviceInfo,
-                speedSettings(max = "78", maxWalking = "3C", startup = "0A"),
-            )?.maxWalkingSpeed,
+            speedSettingLimitsFor(
+                maximumSpeed = "78",
+                maximumWalkingSpeed = "3C",
+                startup = "0A",
+            )?.maximumWalkingSpeed,
         )
     }
 
     @Test
-    fun `max speed starts at the startup speed without a max walking speed`() {
+    fun `max speed setting starts at the startup speed without a max walking speed setting`() {
         assertEquals(
             Limits(speedOf(4.0), speedOf(12.0)),
-            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
-                ?.maxSpeed,
+            speedSettingLimitsFor(maximumSpeed = "78", maximumWalkingSpeed = "00")
+                ?.maximumSpeed,
         )
     }
 
     @Test
-    fun `startup speed goes up to the max speed without a max walking speed`() {
+    fun `startup speed goes up to the max speed setting without a max walking speed setting`() {
         assertEquals(
             Limits(speedOf(0.5), speedOf(12.0)),
-            speedSettingLimitsOf(deviceInfo, speedSettings(max = "78", maxWalking = "00"))
+            speedSettingLimitsFor(maximumSpeed = "78", maximumWalkingSpeed = "00")
                 ?.startupSpeed,
         )
     }
@@ -78,17 +79,23 @@ class SpeedSettingLimitsTest {
             speedSettingLimitsOf(
                 deviceInfo,
                 propertyValuesOf(
-                    Property.MAX_SPEED to value("78"),
-                    Property.MAX_WALKING_SPEED to value("3C"),
+                    Property.MAXIMUM_SPEED to value("78"),
+                    Property.MAXIMUM_WALKING_SPEED to value("3C"),
                 ),
             ),
         )
     }
 
-    private fun speedSettings(max: String, maxWalking: String, startup: String = "28") =
+    private fun speedSettingLimitsFor(
+        maximumSpeed: String,
+        maximumWalkingSpeed: String,
+        startup: String = "28",
+    ) = speedSettingLimitsOf(
+        deviceInfo,
         propertyValuesOf(
-            Property.MAX_SPEED to value(max),
-            Property.MAX_WALKING_SPEED to value(maxWalking),
+            Property.MAXIMUM_SPEED to value(maximumSpeed),
+            Property.MAXIMUM_WALKING_SPEED to value(maximumWalkingSpeed),
             Property.STARTUP_SPEED to value(startup),
-        )
+        ),
+    )
 }

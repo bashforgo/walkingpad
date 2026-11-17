@@ -30,8 +30,8 @@ import kotlinx.coroutines.test.runTest
 class WalkingPadTest {
     private val connectRead: Set<Property<*>> = setOf(
         Property.HANDRAIL,
-        Property.MAX_WALKING_SPEED,
-        Property.MAX_SPEED,
+        Property.MAXIMUM_WALKING_SPEED,
+        Property.MAXIMUM_SPEED,
         Property.MCU_VERSION,
         Property.NO_LOAD_STOP,
     )

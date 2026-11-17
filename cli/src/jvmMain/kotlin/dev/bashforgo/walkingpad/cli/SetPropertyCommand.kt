@@ -14,8 +14,8 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
         "Connect to a WalkingPad, set the given properties one by one, read each back and " +
             "disconnect. Unchecked speeds: only the frame limits them (0 to 25.5 km/h)."
 
-    private val maxSpeed by maxSpeed()
-    private val maxWalkingSpeed by maxWalkingSpeed()
+    private val maximumSpeed by maximumSpeed()
+    private val maximumWalkingSpeed by maximumWalkingSpeed()
     private val startupSpeed by startupSpeed()
     private val startupType by startupType()
     private val sensitivity by sensitivity()
@@ -35,8 +35,8 @@ internal class SetPropertyCommand : ConnectedCommand("set-property") {
             val text = if (reported == Reply.NoReply) "not reported" else reported.orFail()
             echo("$property = $text")
         }
-        set(Property.MAX_SPEED, maxSpeed)
-        set(Property.MAX_WALKING_SPEED, maxWalkingSpeed)
+        set(Property.MAXIMUM_SPEED, maximumSpeed)
+        set(Property.MAXIMUM_WALKING_SPEED, maximumWalkingSpeed)
         set(Property.STARTUP_SPEED, startupSpeed)
         set(Property.STARTUP_TYPE, startupType)
         set(Property.SENSITIVITY, sensitivity)
