@@ -11,7 +11,7 @@
     <string name="treadmill_start">Start</string>
     <string name="treadmill_stop">Stop</string>
     <string name="treadmill_ramping_down">Stopping…</string>
-    <string name="treadmill_cooling_down">Cooling down</string>
+    <string name="treadmill_cooldown">Cooling down</string>
     <string name="treadmill_safety_pin_out">Safety pin out</string>
     <string name="treadmill_hold_to_unlock">Child lock on\nHold to unlock</string>
     <string name="treadmill_turn_off_child_lock">Turn off the child lock</string>

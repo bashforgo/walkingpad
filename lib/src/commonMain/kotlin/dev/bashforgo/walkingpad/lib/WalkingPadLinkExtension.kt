@@ -65,7 +65,7 @@ public fun WalkingPad.link(
 
 private val logger = KotlinLogging.logger {}
 
-/** Keeps a connect that fails at once from spinning. */
+/** Keeps a connect that fails immediately from spinning. */
 private val RECONNECT_DELAY = 1.seconds
 
 private tailrec suspend fun FlowCollector<Link>.keepUp(

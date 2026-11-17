@@ -41,7 +41,7 @@ fun WorkoutDurationText(
     Text(text, modifier = modifier, style = style)
 }
 
-/** [workoutClock]'s duration now, at once and then at every tick. */
+/** [workoutClock]'s duration now, immediately and then at every tick. */
 private fun ticks(workoutClock: WorkoutClock): Flow<Duration> = flow {
     while (true) {
         val now = Clock.System.now()

@@ -2,7 +2,7 @@
 
 The Android app. `Treadmill` owns all talk with the treadmill; `MainService` keeps it running in
 the foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function
-of the statuses (`TreadmillState.after`), with no FSM library.
+of the statuses (`TreadmillState.next`), with no FSM library.
 
 ## UI states
 
@@ -14,14 +14,14 @@ or statistics screen, and the statistics settings over the statistics. The tread
 
 ```mermaid
 flowchart TD
-    main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["AssociationScreen: pair the treadmill"]
+    main{"MainUiState from Association.macAddress"} -->|NotAssociated| init["AssociationScreen: associate the treadmill"]
     main -->|"Associated (starts MainService)"| treadmillScreen["TreadmillScreen"]
     main -->|"Associated(linkState, canOpenSettings)"| topStrip["Destinations' top strip, behind the back stack: LinkIndicator, statistics and settings, or close"]
     treadmillScreen -->|"settings button (not on Error); back"| settings["SettingsScreen"]
     treadmillScreen -->|"statistics button; back or close"| statistics["StatisticsScreen: covers the top strip; Workouts tab from WorkoutsViewModel"]
     statistics -->|"settings button; back or close"| statisticsSettings["StatisticsSettingsScreen: covers the top strip; a measure per chart, from StatisticsSettings"]
     settings -->|"Advanced settings button; back"| advanced["AdvancedSettingsScreen: dump polled while shown"]
-    advanced -->|"Unpair the treadmill: Association.disassociate"| init
+    advanced -->|"Disassociate the treadmill: Association.disassociate"| init
     advanced -->|"Calibrate (Ready or Standby): startCalibration()"| treadmillScreen
     treadmillScreen --- inputs
     subgraph inputs ["treadmillUiState(...)"]
@@ -32,18 +32,18 @@ flowchart TD
     inputs --> treadmill{"TreadmillUiState"}
     treadmill -->|"no phased status yet"| unknown["Unknown: nothing shown"]
     treadmill -->|isStale| lastSeen["LastSeen: dimmed, controls off"]
-    treadmill -->|current| live["Live: controls work"]
+    treadmill -->|live| live["Live: controls work"]
     lastSeen --> treadmillView{"TreadmillView"}
     live --> treadmillView
     treadmillView -->|"errorCode ≠ NONE, over all below"| error["Error: ErrorCodeNotice, nothing else"]
     treadmillView -->|"Phase.Standby"| standby["Standby: SoleLongPressButton, hold to power on"]
-    treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleLongPressButton, hold to unlock"]
+    treadmillView -->|"Phase.ChildLocked"| childLocked["ChildLocked: SoleLongPressButton, hold to turn the child lock off"]
     treadmillView -->|"Phase.Calibrating"| calibrating["Calibrating: SoleTapButton, tap to stop"]
     treadmillView -->|"any other phase"| normal["Normal: Readouts, SpeedButtons, StartStopButton"]
     normal --> startStopButtonState{"StartStopButtonState, from Phase and Status"}
     startStopButtonState -->|"Countdown(n)"| countdown["Countdown(n)"]
     startStopButtonState -->|RampingDown| rampingDown["RampingDown"]
-    startStopButtonState -->|Cooldown| coolingDown["CoolingDown: no press"]
+    startStopButtonState -->|Cooldown| cooldown["Cooldown: no press"]
     startStopButtonState -->|SafetyPinOut| safetyPinOut["SafetyPinOut: no press"]
     startStopButtonState -->|Running| stop["Stop"]
     startStopButtonState -->|"ready in manual"| start["Start"]
@@ -61,11 +61,11 @@ flowchart TD
     read -->|"Received, no device info"| needed
     read -->|NoReply| needed["isDeviceInfoNeeded: device info prompt, settings disabled (mode stays)"]
     needed -->|"every 2 s while NoReply"| read
-    needed -->|"prompt button: requestDeviceInfoNow(), A5 now (ends a stopped workout); the device info changes"| read
+    needed -->|"prompt button: requestDeviceInfoImmediately(), A5 sent immediately (ends a stopped workout); the device info changes"| read
     shown -->|"speeds closed to their values; opened, a slider each"| shown
     shown -->|"a write: its value shown, every control off until the echo, kept as is"| shown
     shown -->|"first max speed setting write while Running or RampingDown"| toast["Toast: takes effect at the next start"]
-    shown -->|"handrail up (property poll)"| handrailUp["Mode disabled, hint to fold the handrail down"]
+    shown -->|"handrail up (property poll)"| handrailUp["Mode disabled, hint to put the handrail down"]
     shown -->|"no echo, or another value"| read
     shown -->|isStale| dimmed["Dimmed, every control off"]
     shown -->|"Running or RampingDown"| running["Child lock disabled"]
@@ -119,9 +119,9 @@ unseen.
 ```mermaid
 stateDiagram-v2
     [*] --> Stale
-    Stale --> Current: status (state starts afresh)
-    Current --> Current: status
-    Current --> Stale: link change (down, up again, service stopped)
+    Stale --> Live: status (state starts afresh)
+    Live --> Live: status
+    Live --> Stale: link change (down, up again, service stopped)
 ```
 
 ## Workouts

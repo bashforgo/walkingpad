@@ -17,12 +17,12 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 
 /** Floats over the settings while the treadmill needs a device info request to read them. */
 @Composable
-fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modifier = Modifier) {
+fun DeviceInfoPrompt(onRequestDeviceInfoImmediately: () -> Unit, modifier: Modifier = Modifier) {
     Snackbar(
         modifier,
         action = {
             TextButton(
-                onClick = onRequestDeviceInfoNow,
+                onClick = onRequestDeviceInfoImmediately,
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = SnackbarDefaults.actionColor,
                 ),
@@ -38,5 +38,5 @@ fun DeviceInfoPrompt(onRequestDeviceInfoNow: () -> Unit, modifier: Modifier = Mo
 @PreviewLightDark
 @Composable
 private fun DeviceInfoPromptPreview() = Theme {
-    Surface { DeviceInfoPrompt(onRequestDeviceInfoNow = {}) }
+    Surface { DeviceInfoPrompt(onRequestDeviceInfoImmediately = {}) }
 }

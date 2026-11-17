@@ -18,9 +18,9 @@ import dev.bashforgo.walkingpad.app.navigation.Destinations
 
 /**
  * Connects each time the app comes to the foreground, once Bluetooth is granted, then asks for
- * Health Connect; granted permissions return at once. Without notifications the service still
- * runs; only its notification is hidden. Without Health Connect, nothing is written there; with
- * it, what waits is written at once.
+ * Health Connect; granted permissions return immediately. Without notifications the service
+ * still runs; only its notification is hidden. Without Health Connect, nothing is written there;
+ * with it, what waits is written immediately.
  */
 @Composable
 fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewModel()) {

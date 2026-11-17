@@ -18,7 +18,7 @@ sealed interface StartStopButtonState {
     data object RampingDown : StartStopButtonState
 
     /** The cooldown after a long workout: neither start nor standby until it ends. */
-    data object CoolingDown : StartStopButtonState
+    data object Cooldown : StartStopButtonState
 
     /** The safety pin is out: no press until it's back in. */
     data object SafetyPinOut : StartStopButtonState
@@ -39,7 +39,7 @@ sealed interface StartStopButtonState {
             return when {
                 phase is Phase.Countdown -> Countdown(phase.numberOfSecondsToStart)
                 phase == Phase.RampingDown -> RampingDown
-                phase == Phase.Cooldown -> CoolingDown
+                phase == Phase.Cooldown -> Cooldown
                 phase == Phase.SafetyPinOut -> SafetyPinOut
                 phase == Phase.Running -> Stop
                 phasedStatus.status.canStart -> Start

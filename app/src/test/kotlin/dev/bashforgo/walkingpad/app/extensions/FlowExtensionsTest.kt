@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.runTest
 @OptIn(ExperimentalCoroutinesApi::class)
 class FlowExtensionsTest {
     @Test
-    fun `emits the first value at once, then the latest once per interval`() = runTest {
+    fun `emits the first value immediately, then the latest once per interval`() = runTest {
         val values = flow {
             (1..5).forEach { value ->
                 emit(value)

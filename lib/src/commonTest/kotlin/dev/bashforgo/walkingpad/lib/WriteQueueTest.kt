@@ -138,7 +138,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun `sends at once after being idle`() = runTest {
+    fun `sends immediately after being idle`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         walkingPad.withConnection { connection ->
@@ -292,7 +292,7 @@ class WriteQueueTest {
     }
 
     @Test
-    fun `replies Disconnected at once on an ended connection`() = runTest {
+    fun `replies Disconnected immediately on an ended connection`() = runTest {
         val walkingPad = WalkingPad(fakePeripheral())
 
         val ended = walkingPad.withConnection { connection ->
@@ -358,7 +358,7 @@ class WriteQueueTest {
             emptyList()
         }
 
-    /** Queues all of [requests] at once and waits until they're written. */
+    /** Queues all of [requests] together and waits until they're written. */
     private suspend fun enqueueAll(connection: Connection, vararg requests: Request) =
         coroutineScope { requests.forEach { request -> launch { connection.enqueue(request) } } }
 }

@@ -41,15 +41,15 @@ val Status.isBeltMoving: Boolean
 val Status.hasError: Boolean get() = errorCode != ErrorCode.NONE
 
 /**
- * Whether a max speed setting written now applies at once. While the belt runs, the treadmill
- * takes it at the next start. True for a ramp-down's last stopped or `PAUSED` status
+ * Whether a max speed setting written now applies immediately. While the belt runs, the
+ * treadmill takes it at the next start. True for a ramp-down's last stopped or `PAUSED` status
  * ([isBeltMoving]): not tried there.
  */
-val Status.canApplyMaximumSpeedSettingsNow: Boolean get() = beltState != BeltState.RUNNING
+val Status.canApplyMaximumSpeedSettings: Boolean get() = beltState != BeltState.RUNNING
 
 /**
- * Whether the belt follows a speed set: only while it runs in manual mode. It also runs while it
- * slows down after a stop, which the status doesn't tell apart until its last step.
+ * Whether the belt follows a speed set: only while it runs in manual mode. It also runs during a
+ * ramp-down, which the status doesn't tell apart until its last step.
  */
 val Status.canTakeSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
 

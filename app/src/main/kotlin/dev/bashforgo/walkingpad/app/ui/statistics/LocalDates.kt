@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * Today's date by [now], the phone's clock: at once, then at each midnight in its time zone,
+ * Today's date by [now], the phone's clock: immediately, then at each midnight in its time zone,
  * across a daylight saving change too. A new time zone shows from the next midnight.
  */
 fun localDates(now: () -> ZonedDateTime = ZonedDateTime::now): Flow<LocalDate> = flow {

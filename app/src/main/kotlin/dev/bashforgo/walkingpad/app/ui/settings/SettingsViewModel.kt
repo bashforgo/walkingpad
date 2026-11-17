@@ -6,7 +6,7 @@ import dev.bashforgo.walkingpad.app.generic.OptimisticUpdate
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
-import dev.bashforgo.walkingpad.app.treadmill.extensions.canApplyMaximumSpeedSettingsNow
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canApplyMaximumSpeedSettings
 import dev.bashforgo.walkingpad.app.treadmill.powerOn
 import dev.bashforgo.walkingpad.app.treadmill.readSettings
 import dev.bashforgo.walkingpad.app.treadmill.setChildLock
@@ -42,8 +42,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The settings screen: the [mode] and the [phase], what the latest status and handrail let be
- * written, and the settings read on opening, each null until read. [isLive] while the status is
- * current; [isDeviceInfoNeeded] while the treadmill doesn't answer the read, or the device info
+ * written, and the settings read on opening, each null until read. [isLive] while the state isn't
+ * stale; [isDeviceInfoNeeded] while the read gets no reply, or the device info
  * for the speed limits is missing. [isWriting] from a change until the treadmill's echo (or the
  * read without one), while the changed value shows as an optimistic update.
  */
@@ -56,8 +56,8 @@ data class SettingsUiState(
     val canTakeMode: Boolean = true,
     /** Whether the treadmill acts on a child lock write: not while the belt runs. */
     val canTakeChildLock: Boolean = true,
-    /** Whether a max speed setting written now applies at once: not while the belt runs. */
-    val canApplyMaximumSpeedSettingsNow: Boolean = true,
+    /** Whether a max speed setting written now applies immediately: not while the belt runs. */
+    val canApplyMaximumSpeedSettings: Boolean = true,
     /** Whether auto mode can be chosen: the treadmill refuses it with the handrail up. */
     val canSetAuto: Boolean = true,
     val panel: Set<PanelReadout>? = null,
@@ -154,8 +154,8 @@ class SettingsViewModel : ViewModel() {
             Treadmill.setChildLock(isChildLockOn)
         }
 
-    /** Sends the device info request now; this ends a stopped workout. */
-    fun requestDeviceInfoNow() = Treadmill.requestDeviceInfoNow()
+    /** Sends the device info request immediately; this ends a stopped workout. */
+    fun requestDeviceInfoImmediately() = Treadmill.requestDeviceInfoImmediately()
 
     /**
      * On opening, on every link (the first status), and once the device info comes. Without a
@@ -178,8 +178,8 @@ class SettingsViewModel : ViewModel() {
 private data class SettingsProbe(val isLive: Boolean, val isDeviceInfoKnown: Boolean)
 
 /**
- * Whether the device info is needed, after each [readSettings]: a read the treadmill doesn't
- * answer needs it, and is tried again. A read answered, or not sent, needs it only while
+ * Whether the device info is needed, after each [readSettings]: a read that gets no reply needs
+ * it, and is tried again. A read that gets a reply, or isn't sent, needs it only while
  * [isDeviceInfoKnown] is false, and ends the probe; so does the link dropping, with nothing.
  */
 internal fun probeSettings(
@@ -222,7 +222,7 @@ internal fun settingsUiState(
         phase = treadmillState.phase,
         canTakeMode = status?.canSetMode(Mode.MANUAL) ?: true,
         canTakeChildLock = status?.canSetChildLock ?: true,
-        canApplyMaximumSpeedSettingsNow = status?.canApplyMaximumSpeedSettingsNow ?: true,
+        canApplyMaximumSpeedSettings = status?.canApplyMaximumSpeedSettings ?: true,
         canSetAuto = handrail?.canSetMode(Mode.AUTO) ?: true,
         panel = settings?.get(Property.PANEL),
         startupSpeed = SpeedSetting(

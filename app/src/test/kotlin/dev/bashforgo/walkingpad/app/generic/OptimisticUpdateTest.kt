@@ -30,7 +30,7 @@ class OptimisticUpdateTest {
     }
 
     @Test
-    fun `shows what was read after a send that returns at once`() = runTest {
+    fun `shows what was read after a send that returns immediately`() = runTest {
         val read = MutableStateFlow(Shown(1))
         val optimisticUpdate = OptimisticUpdate<Shown>(backgroundScope) { copy(isWriting = true) }
         val shown = optimisticUpdate.over(read).stateIn(backgroundScope)

@@ -53,7 +53,7 @@ fun StartStopButton(
 
                 StartStopButtonState.RampingDown -> stringResource(R.string.treadmill_ramping_down)
 
-                StartStopButtonState.CoolingDown -> stringResource(R.string.treadmill_cooling_down)
+                StartStopButtonState.Cooldown -> stringResource(R.string.treadmill_cooldown)
 
                 StartStopButtonState.SafetyPinOut ->
                     stringResource(R.string.treadmill_safety_pin_out)
@@ -97,7 +97,7 @@ private fun RampingDownPreview() = StartStopButtonPreview(StartStopButtonState.R
 
 @PreviewLightDark
 @Composable
-private fun CoolingDownPreview() = StartStopButtonPreview(StartStopButtonState.CoolingDown)
+private fun CooldownPreview() = StartStopButtonPreview(StartStopButtonState.Cooldown)
 
 @PreviewLightDark
 @Composable

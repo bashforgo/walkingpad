@@ -71,7 +71,7 @@ class MainService : LifecycleService() {
      * write; the end changes nothing Health Connect gets, so it waits for the next write.
      */
     private suspend fun stop() {
-        HealthConnectWriter.writeNow()
+        HealthConnectWriter.writeImmediately()
         stopSelf()
     }
 

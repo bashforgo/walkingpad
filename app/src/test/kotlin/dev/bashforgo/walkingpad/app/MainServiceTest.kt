@@ -44,7 +44,7 @@ class MainServiceTest {
     }
 
     @Test
-    fun `stops at once when hidden and idle`() {
+    fun `stops immediately when hidden and idle`() {
         assertEquals(
             Duration.ZERO,
             stopAfter(false, LinkState.Up, TreadmillState(PhasedStatus(Phase.Ready, idle))),

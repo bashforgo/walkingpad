@@ -161,7 +161,7 @@ class TreadmillUiStateTest {
         val countdown1 = running.copy(beltState = BeltState.COUNTDOWN_1, speed = speedOf(0.0))
         val startStopButtonState = normal(countdown1, Phase.Cooldown).startStopButtonState
 
-        assertEquals(StartStopButtonState.CoolingDown, startStopButtonState)
+        assertEquals(StartStopButtonState.Cooldown, startStopButtonState)
         assertFalse(startStopButtonState.canPress)
     }
 

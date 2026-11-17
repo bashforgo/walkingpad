@@ -134,7 +134,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `probes every 2 seconds until the treadmill answers`() = runTest {
+    fun `probes every 2 seconds until a read gets a reply`() = runTest {
         val replies = listOf(Reply.NoReply, Reply.NoReply, Reply.Received(settings))
 
         val probe = probeSettings(isDeviceInfoKnown = true, readSettingsFrom(replies))
@@ -144,7 +144,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `needs the device info after an answer while it's unknown`() = runTest {
+    fun `needs the device info after a reply while it's unknown`() = runTest {
         val replies = listOf(Reply.Received(settings))
 
         assertEquals(
@@ -196,11 +196,11 @@ class SettingsViewModelTest {
     fun `applies max speed settings only at the next start while the belt runs`() {
         val treadmillState = liveStateOf(statusOf(statusFrame))
 
-        assertFalse(settingsUiStateOf(treadmillState).canApplyMaximumSpeedSettingsNow)
+        assertFalse(settingsUiStateOf(treadmillState).canApplyMaximumSpeedSettings)
     }
 
     @Test
-    fun `pairs each speed setting with its limits`() {
+    fun `gives each speed setting its limits`() {
         val maximumSpeedLimits = limitsOf(speedOf(3.0), speedOf(12.0))
         val speedSettingLimits = speedSettingLimitsOf(
             maximumSpeed = maximumSpeedLimits,

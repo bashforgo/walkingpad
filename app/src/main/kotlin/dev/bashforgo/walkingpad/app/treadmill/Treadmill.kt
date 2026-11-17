@@ -101,12 +101,12 @@ object Treadmill {
     }
 
     /**
-     * Sends the device info request now, whatever the status, instead of waiting for one it can't
-     * end a workout at: this **ends a stopped workout**. Only while the link is up and the
+     * Sends the device info request immediately, whatever the status, instead of waiting for one it
+     * can't end a workout at: this **ends a stopped workout**. Only while the link is up and the
      * connection has no device info yet.
      */
-    fun requestDeviceInfoNow() {
-        logger.info { "Device info requested now" }
+    fun requestDeviceInfoImmediately() {
+        logger.info { "Device info requested immediately" }
         immediateDeviceInfoRequests.tryEmit(Unit)
     }
 
@@ -117,8 +117,8 @@ object Treadmill {
     internal val transitions: Flow<TreadmillTransition> = transitionQueue.receiveAsFlow()
 
     /**
-     * Starts [state] from [workoutState], the workout a restart continues. Once, at process start,
-     * before the first fold.
+     * Starts [state] from [workoutState], the workout held across a restart. Once, at process
+     * start, before the first fold.
      */
     internal fun restore(workoutState: WorkoutState) {
         synchronized(stateLock) {
@@ -189,7 +189,7 @@ private val mutableConnection = MutableStateFlow<Connection?>(null)
  * through here.
  *
  * shortcut: a status the library reads for its own checks (before a checked start, stop, mode
- * or child lock write, and before a records sync) never comes here, so a remote key in
+ * or child lock write, and before a record sync) never comes here, so a remote key in
  * it is missed: a STOP shows no ramp-down, a speed key keeps the requested speed. It takes a press
  * in the half second of such a read; fold every status frame from the listener if it ever matters.
  */
@@ -297,10 +297,11 @@ private suspend fun runConnection(connection: Connection): Unit = coroutineScope
 }
 
 /**
- * Once per connection, at the first status it can't end the workout at, or when asked now, so the
- * device info is current after a power cycle, which also needs one device info request before the
- * treadmill answers property reads. A failure (no reply, link ended) keeps the link; the next
- * connection asks again. Asks again only when what decides it changes, on a fresh status.
+ * Once per connection, at the first status it can't end the workout at, or immediately when
+ * asked, so the device info is up to date after a power cycle, which also needs one device info
+ * request before a property read gets a reply. A failure (no reply, link ended) keeps the link;
+ * the next connection asks again. Asks again only when what decides it changes, on a fresh
+ * status.
  */
 private suspend fun requestDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(

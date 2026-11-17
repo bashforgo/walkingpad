@@ -55,8 +55,7 @@ fun SettingsScreen(
      * runs seems to do nothing; said once per visit.
      */
     fun hintMaximumSpeed() {
-        val canApplyNow = settingsUiState.canApplyMaximumSpeedSettingsNow
-        if (wasMaximumSpeedHintShown || canApplyNow) return
+        if (wasMaximumSpeedHintShown || settingsUiState.canApplyMaximumSpeedSettings) return
         Toast.makeText(
             context,
             R.string.settings_maximum_speed_next_start,
@@ -82,14 +81,14 @@ fun SettingsScreen(
         onPanelChange = viewModel::setPanel,
         onUnitSystemChange = viewModel::setUnitSystem,
         onOpenAdvancedSettings = onOpenAdvancedSettings,
-        onRequestDeviceInfoNow = viewModel::requestDeviceInfoNow,
+        onRequestDeviceInfoImmediately = viewModel::requestDeviceInfoImmediately,
         modifier = modifier,
     )
 }
 
 /**
- * [SettingsScreen] without its `ViewModel`, so it previews. Each setting is sent as soon as it
- * changes, a speed on release.
+ * [SettingsScreen] without its `ViewModel`, so it previews. Each setting is sent immediately
+ * when it changes, a speed on release.
  */
 @Composable
 private fun SettingsContent(
@@ -104,7 +103,7 @@ private fun SettingsContent(
     onPanelChange: (Set<PanelReadout>) -> Unit,
     onUnitSystemChange: (UnitSystem) -> Unit,
     onOpenAdvancedSettings: () -> Unit,
-    onRequestDeviceInfoNow: () -> Unit,
+    onRequestDeviceInfoImmediately: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isLive = settingsUiState.isLive
@@ -136,7 +135,7 @@ private fun SettingsContent(
         )
         if (isDeviceInfoPromptShown) {
             DeviceInfoPrompt(
-                onRequestDeviceInfoNow,
+                onRequestDeviceInfoImmediately,
                 Modifier
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { size -> deviceInfoPromptHeight = size.height },
@@ -160,7 +159,7 @@ private fun SettingsContentPreview(settingsUiState: SettingsUiState) = Theme {
             onPanelChange = {},
             onUnitSystemChange = {},
             onOpenAdvancedSettings = {},
-            onRequestDeviceInfoNow = {},
+            onRequestDeviceInfoImmediately = {},
         )
     }
 }

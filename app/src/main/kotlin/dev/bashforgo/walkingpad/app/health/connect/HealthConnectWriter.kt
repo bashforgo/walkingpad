@@ -38,7 +38,7 @@ private val logger = KotlinLogging.logger {}
 /**
  * Exports [History] to Health Connect for as long as the process lives, started at process start
  * by [HealthConnectInitializer], while all [HEALTH_CONNECT_PERMISSIONS] are granted: what's left
- * from earlier at once, then every workout change.
+ * from earlier immediately, then every workout change.
  */
 object HealthConnectWriter {
     /** Set once by [start], at process start. */
@@ -57,10 +57,11 @@ object HealthConnectWriter {
     }
 
     /**
-     * Writes what's left on [dispatcher] now, while all permissions are granted: before the process
-     * may get frozen. Alongside a write under way, it writes the same versions again; harmless.
+     * Writes what's left on [dispatcher] immediately, while all permissions are granted: before the
+     * process may get frozen. Alongside a write under way, it writes the same versions again;
+     * harmless.
      */
-    suspend fun writeNow(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    suspend fun writeImmediately(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
         if (arePermissionsGranted.value) {
             withContext(dispatcher) { writeWorkouts(client, History.queries) }
         }
@@ -78,8 +79,8 @@ object HealthConnectWriter {
 }
 
 /**
- * While [arePermissionsGranted], writes the workouts to write at once, then at their changes, at
- * most every [HEALTH_CONNECT_WRITE_INTERVAL]: the latest change waits out the interval.
+ * While [arePermissionsGranted], writes the workouts to write immediately, then at their changes,
+ * at most every [HEALTH_CONNECT_WRITE_INTERVAL]: the latest change waits out the interval.
  */
 internal suspend fun writeChanges(
     client: HealthConnectClient,
@@ -154,8 +155,8 @@ private suspend fun writeWorkout(
     if (records.isNotEmpty()) client.insertRecords(records)
     queries.markWritten(workout.clientRecordVersion, workout.id)
     logger.info {
-        "Workout ${workout.id} written to Health Connect: ${records.size} records, " +
-            "version ${workout.clientRecordVersion}"
+        "Workout ${workout.id} written to Health Connect: " +
+            "${records.size} Health Connect records, version ${workout.clientRecordVersion}"
     }
 }
 

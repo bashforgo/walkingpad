@@ -149,7 +149,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `takes the steps of a right first run frame`() {
+    fun `takes the steps of a first run frame without the quirk`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -160,7 +160,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `takes the steps of a right first run frame when continuing`() {
+    fun `takes the steps of a first run frame without the quirk when continuing`() {
         val paused = statusOf(pausedFrame)
         val replay = Replay().status(paused)
         val startedAt = replay.workout().startedAt
@@ -289,7 +289,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `picks up a workout on the counters`() {
+    fun `adopts a workout on the counters`() {
         val runningHour = statusOf(runningHourFrame)
         val replay = Replay().status(runningHour)
 
@@ -297,7 +297,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `picks up the recordId of a workout without an idle one`() {
+    fun `takes the recordId of an adopted workout without an idle one`() {
         val replay = Replay()
             .status(statusOf(runningHourFrame))
             .poll(runningHourRecordIdFrame)
@@ -306,7 +306,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `replaces the idle recordId of a picked-up workout`() {
+    fun `replaces the idle recordId of an adopted workout`() {
         val replay = Replay()
             .status(capturedRunning)
             .poll(idleRecordId)
@@ -382,7 +382,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `continues when the same recordId comes again`() {
+    fun `confirms when the same recordId comes again`() {
         val replay = startedWorkout()
         val startedAt = replay.workout().startedAt
         replay
@@ -410,7 +410,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `continues without a recordId to compare`() {
+    fun `confirms without a recordId to compare`() {
         val replay = Replay()
             .status(idle)
             .countdown(idle)
@@ -425,7 +425,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `continues when no recordId comes`() {
+    fun `confirms when no recordId comes`() {
         val replay = startedWorkout()
             .linkChange()
             .status(running(70.seconds), after = 10.seconds)
@@ -448,7 +448,7 @@ class WorkoutStateTest {
     }
 
     @Test
-    fun `ends at once when the duration drops while unconfirmed`() {
+    fun `ends immediately when the duration drops while unconfirmed`() {
         val replay = startedWorkout()
             .linkChange()
             .status(idle)
@@ -496,7 +496,10 @@ class WorkoutStateTest {
             treadmillState.received(status, at)
         }
 
-        /** The steps 3, 2, 1, 0 with [counters]' counters; the first answers the toggle. */
+        /**
+         * The steps 3, 2, 1, 0 with [counters]' counters; the first carries the toggle's stop
+         * remote key.
+         */
         fun countdown(counters: Status): Replay = COUNTDOWN.fold(this) { replay, beltState ->
             val remoteKey = if (beltState == COUNTDOWN.first()) RemoteKey.STOP else RemoteKey.NONE
             replay.status(
@@ -538,7 +541,7 @@ class WorkoutStateTest {
 
         fun endedOrNull(): Workout? = endedWorkout
 
-        /** Every step count a workout took, each once, in order. */
+        /** Every number of steps a workout took, each once, in order. */
         fun numbersOfSteps(): List<UInt> =
             workouts.map { workout -> workout.numberOfSteps }.distinct()
 

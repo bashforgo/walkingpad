@@ -44,7 +44,7 @@ class PropertiesReadTest {
     private val requests = mutableListOf<Set<Property<*>>>()
 
     @Test
-    fun `ends as soon as all are in`() = runTest {
+    fun `ends immediately when all are in`() = runTest {
         assertEquals(
             NOTIFICATION_DELAY,
             testTimeSource.measureTime {
@@ -141,7 +141,7 @@ class PropertiesReadTest {
     }
 
     @Test
-    fun `stops at once when the connection ends`() = runTest {
+    fun `stops immediately when the connection ends`() = runTest {
         val all = Property.entries.toSet()
 
         assertEquals(
