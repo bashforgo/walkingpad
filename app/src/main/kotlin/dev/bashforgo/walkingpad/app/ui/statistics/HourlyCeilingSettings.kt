@@ -57,8 +57,7 @@ fun HourlyCeilingSettings(
                 style = MaterialTheme.typography.bodySmall,
             )
             MeasureText(
-                hourlyCeilingSetting.measure,
-                hourlyCeilingSetting.value,
+                hourlyCeilingSetting.amount,
                 unitSystem,
                 color = LocalContentColor.current.copy(alpha = alpha),
                 style = MaterialTheme.typography.titleMedium,

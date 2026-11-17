@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.bashforgo.walkingpad.app.generic.OptimisticUpdate
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState

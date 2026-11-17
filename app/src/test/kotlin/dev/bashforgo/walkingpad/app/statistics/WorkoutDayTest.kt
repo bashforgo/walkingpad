@@ -35,7 +35,7 @@ class WorkoutDayTest {
             ),
         )
 
-        assertEquals(2700, workoutDay.totalOf(Measure.Steps))
+        assertEquals(Amount(Measure.Steps, 2700), workoutDay.totalOf(Measure.Steps))
     }
 
     @Test

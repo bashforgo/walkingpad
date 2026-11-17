@@ -81,7 +81,9 @@ class Notifier(
         )
         startForeground(
             LINK_NOTIFICATION_ID,
-            linkNotification(linkDescription(context.resources, LinkState.NotRunning)),
+            linkNotification(
+                LinkNotification(linkDescription(context.resources, LinkState.NotRunning)),
+            ),
         )
     }
 
@@ -109,15 +111,7 @@ class Notifier(
         }
             .distinctUntilChanged()
             .collect { linkNotification ->
-                notificationManager.notify(
-                    LINK_NOTIFICATION_ID,
-                    linkNotification(
-                        linkNotification.text,
-                        linkNotification.startStopAction,
-                        linkNotification.workoutClockZeroAt,
-                        linkNotification.isPromoted,
-                    ),
-                )
+                notificationManager.notify(LINK_NOTIFICATION_ID, linkNotification(linkNotification))
             }
     }
 
@@ -159,39 +153,39 @@ class Notifier(
     }
 
     /**
-     * A promoted ongoing notification, so it shows on the always-on display, its status bar chip
-     * ticking the duration from [workoutClockZeroAt] while it's given. Promotion needs a standard
-     * template: no custom views. Not promoted if [isPromoted] is false.
+     * [linkNotification] as an ongoing notification, promoted so it shows on the always-on
+     * display, its status bar chip ticking the duration from its workout clock's zero while it's
+     * given. Promotion needs a standard template: no custom views.
      */
-    private fun linkNotification(
-        text: String,
-        startStopAction: StartStopButtonState? = null,
-        workoutClockZeroAt: Instant? = null,
-        isPromoted: Boolean = true,
-    ): Notification = Notification.Builder(context, CHANNEL_ID)
-        .setSmallIcon(R.drawable.ic_stat_walkingpad)
-        .setContentTitle(context.getString(R.string.app_name))
-        .setContentText(text)
-        .setVisibility(Notification.VISIBILITY_PUBLIC)
-        .setOnlyAlertOnce(true)
-        .setOngoing(true)
-        .setRequestPromotedOngoing(isPromoted)
-        .setContentIntent(openApp())
-        .apply {
-            if (workoutClockZeroAt == null) {
-                setShowWhen(false)
-            } else {
-                setWhen(workoutClockZeroAt.toEpochMilliseconds())
-                setUsesChronometer(true)
-                setShowWhen(true)
+    private fun linkNotification(linkNotification: LinkNotification): Notification =
+        Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_walkingpad)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(linkNotification.text)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setRequestPromotedOngoing(linkNotification.isPromoted)
+            .setContentIntent(openApp())
+            .apply {
+                val workoutClockZeroAt = linkNotification.workoutClockZeroAt
+                if (workoutClockZeroAt == null) {
+                    setShowWhen(false)
+                } else {
+                    setWhen(workoutClockZeroAt.toEpochMilliseconds())
+                    setUsesChronometer(true)
+                    setShowWhen(true)
+                }
+                when (linkNotification.startStopAction) {
+                    StartStopButtonState.Start ->
+                        addAction(action(R.string.link_start, ACTION_START))
+
+                    StartStopButtonState.Stop -> addAction(action(R.string.link_stop, ACTION_STOP))
+
+                    else -> Unit
+                }
             }
-            when (startStopAction) {
-                StartStopButtonState.Start -> addAction(action(R.string.link_start, ACTION_START))
-                StartStopButtonState.Stop -> addAction(action(R.string.link_stop, ACTION_STOP))
-                else -> Unit
-            }
-        }
-        .build()
+            .build()
 
     private fun action(title: Int, intentAction: String): Notification.Action =
         Notification.Action.Builder(
@@ -230,7 +224,7 @@ class Notifier(
         linkState: LinkState,
         treadmillState: TreadmillState,
     ): String {
-        val status = treadmillState.status.takeUnless { treadmillState.isStale }
+        val status = treadmillState.liveStatus
         val phase = treadmillState.phase
         val isUnknown = linkState != LinkState.Up || status == null || phase == null
         return when {
@@ -250,9 +244,9 @@ class Notifier(
 /** What the link notification shows. */
 internal data class LinkNotification(
     val text: String,
-    val startStopAction: StartStopButtonState?,
-    val workoutClockZeroAt: Instant?,
-    val isPromoted: Boolean,
+    val startStopAction: StartStopButtonState? = null,
+    val workoutClockZeroAt: Instant? = null,
+    val isPromoted: Boolean = true,
 )
 
 /**
@@ -278,16 +272,15 @@ internal fun isPromoted(treadmillState: TreadmillState): Boolean = when (treadmi
 /**
  * The link notification's start/stop action, as the treadmill screen's start/stop button offers it:
  * [StartStopButtonState.Start] or [StartStopButtonState.Stop], else null. Only while the link is
- * up, the state is current and no error shows, as the screen sends no requests otherwise.
+ * up, the status is live and no error shows, as the screen sends no requests otherwise.
  */
 internal fun startStopAction(
     linkState: LinkState,
     treadmillState: TreadmillState,
 ): StartStopButtonState? {
-    val status = treadmillState.status
+    val status = treadmillState.liveStatus
     val phase = treadmillState.phase
-    val isUnknown =
-        linkState != LinkState.Up || treadmillState.isStale || status == null || phase == null
+    val isUnknown = linkState != LinkState.Up || status == null || phase == null
     return when {
         isUnknown -> null
 

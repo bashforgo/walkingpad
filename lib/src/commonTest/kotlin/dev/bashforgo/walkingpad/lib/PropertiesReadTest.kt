@@ -36,7 +36,7 @@ class PropertiesReadTest {
     private val wanted: Set<Property<*>> =
         setOf(Property.HANDRAIL, Property.MAXIMUM_SPEED, Property.INITIAL)
 
-    private val frames = MutableSharedFlow<IndexedValue<ByteArray>>()
+    private val frames = MutableSharedFlow<NumberedFrame>()
     private var numberOfFrames = 0
 
     /** Property values for some earlier request, received just before the first write. */

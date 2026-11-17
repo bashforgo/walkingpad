@@ -7,15 +7,18 @@ import kotlin.time.toJavaInstant
 
 /** The [workouts] that started on [date], a local day, in the order given. */
 data class WorkoutDay(val date: LocalDate, val workouts: List<Workout>) {
-    /** The day's total of [measure], in its unit. */
-    fun totalOf(measure: Measure): Long = workouts.sumOf(measure::of)
+    /** The day's total of [measure]. */
+    fun totalOf(measure: Measure): Amount = Amount(measure, workouts.sumOf(measure::of))
 }
 
 /** [workouts] by the local day each started on, in the order given. */
 fun workoutDays(workouts: List<Workout>): List<WorkoutDay> = workouts
-    .groupBy { workout -> localStartOf(workout).toLocalDate() }
+    .groupBy(::localDateOf)
     .map { (date, workoutsOnDate) -> WorkoutDay(date, workoutsOnDate) }
 
 /** When [workout] started, at the zone offset it started in. */
 fun localStartOf(workout: Workout): LocalDateTime =
     LocalDateTime.ofInstant(workout.startedAt.toJavaInstant(), workout.zoneOffset)
+
+/** The local day [workout] started on, at the zone offset it started in. */
+fun localDateOf(workout: Workout): LocalDate = localStartOf(workout).toLocalDate()

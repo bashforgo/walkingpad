@@ -79,7 +79,7 @@ sealed interface Period {
 
         /** The [size] period [workout] counts in, by the local day it started on, as [of]. */
         fun of(size: PeriodSize, workout: Workout, today: LocalDate, firstDayOfWeek: DayOfWeek) =
-            of(size, localStartOf(workout).toLocalDate(), today, firstDayOfWeek)
+            of(size, localDateOf(workout), today, firstDayOfWeek)
 
         private fun periodOf(
             size: PeriodSize,

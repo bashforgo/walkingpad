@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
+import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
@@ -13,10 +15,9 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
-import dev.bashforgo.walkingpad.app.statistics.localStartOf
+import dev.bashforgo.walkingpad.app.statistics.localDateOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
-import dev.bashforgo.walkingpad.app.ui.Loadable
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.LocalDate
 import kotlin.time.measureTimedValue
@@ -145,13 +146,13 @@ internal fun summaryUiState(
     val workoutsInPeriod = workoutsIn(period, workouts)
     val comparedWorkouts = period.comparedDateRange?.let { comparedDateRange ->
         workouts.filter { workout -> localDateOf(workout) in comparedDateRange }
-    }.orEmpty()
+    }
     val firstDate = workouts.minOfOrNull(::localDateOf) ?: LocalDate.MAX
     val statisticsSettingsState = summaryDisplay.statisticsSettingsState
     return SummaryUiState(
         period = period,
-        summary = PeriodSummary.fromWorkouts(workoutsInPeriod),
-        comparedSummary = comparedWorkouts.ifEmpty { null }?.let(PeriodSummary::fromWorkouts),
+        summaries = Consecutive(comparedWorkouts?.ifEmpty { null }, workoutsInPeriod)
+            .map(PeriodSummary::fromWorkouts),
         bestWorkout = if (period.size == PeriodSize.DAY) {
             null
         } else {
@@ -221,5 +222,3 @@ private fun hourlyTotalsOf(
 /** The [workouts] that started in [period], on their local day. */
 private fun workoutsIn(period: Period, workouts: List<Workout>): List<Workout> =
     workouts.filter { workout -> localDateOf(workout) in period }
-
-private fun localDateOf(workout: Workout): LocalDate = localStartOf(workout).toLocalDate()

@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
+import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
@@ -10,7 +11,6 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
-import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
@@ -65,8 +65,8 @@ class SummaryViewModelTest {
             ),
         )
 
-        assertEquals(1, summaryUiState.summary.numberOfWorkouts)
-        assertEquals(1, summaryUiState.comparedSummary?.numberOfWorkouts)
+        assertEquals(1, summaryUiState.summaries.current.numberOfWorkouts)
+        assertEquals(1, summaryUiState.summaries.previous?.numberOfWorkouts)
     }
 
     @Test
@@ -94,7 +94,7 @@ class SummaryViewModelTest {
     fun `compares with nothing when the compared days have no workouts`() {
         val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-13")))
 
-        assertNull(summaryUiState.comparedSummary)
+        assertNull(summaryUiState.summaries.previous)
         assertNull(summaryUiState.comparedDateRange)
     }
 
@@ -105,7 +105,7 @@ class SummaryViewModelTest {
             PeriodSize.DAY,
         )
 
-        assertEquals(1, summaryUiState.comparedSummary?.numberOfWorkouts)
+        assertEquals(1, summaryUiState.summaries.previous?.numberOfWorkouts)
         assertEquals(today.minusDays(1)..today.minusDays(1), summaryUiState.comparedDateRange)
     }
 
@@ -197,7 +197,7 @@ class SummaryViewModelTest {
         val hourlyTotals = summaryUiState.hourlyTotals
         assertTrue(hourlyTotals is Loadable.Loaded)
         assertEquals(Measure.Steps, hourlyTotals.value.measure)
-        assertEquals(3000, hourlyTotals.value.amounts[12])
+        assertEquals(3000, hourlyTotals.value.values[12])
     }
 
     @Test

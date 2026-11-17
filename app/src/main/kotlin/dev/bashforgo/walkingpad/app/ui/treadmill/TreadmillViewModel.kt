@@ -115,8 +115,8 @@ private const val TENTHS_PER_TAP = 5
  * speed. A long press cut short by the belt stopping is never sent.
  */
 internal fun hasLostSpeedControl(treadmillState: TreadmillState): Boolean {
-    val canTakeSpeed = treadmillState.status?.canTakeSpeed ?: false
-    return treadmillState.isStale || !canTakeSpeed
+    val canTakeSpeed = treadmillState.liveStatus?.canTakeSpeed ?: false
+    return !canTakeSpeed
 }
 
 /** A speed stepped to, with the [limits] it's kept within. */
@@ -134,8 +134,8 @@ internal fun steppedSpeed(
     numberOfSteps: Int,
     tenthsPerStep: Int,
 ): SteppedSpeed? {
-    val status = treadmillState.status
-    if (treadmillState.isStale || status == null || limits == null) return null
+    val status = treadmillState.liveStatus
+    if (status == null || limits == null) return null
     val treadmillSpeed = targetSpeed ?: treadmillState.requestedSpeed ?: status.speed
     val speed = Speed.fromTreadmillSpeed(treadmillSpeed)
     val stepped = stepOnGrid(speed, numberOfSteps, tenthsPerStep, treadmillState.unitSystem)

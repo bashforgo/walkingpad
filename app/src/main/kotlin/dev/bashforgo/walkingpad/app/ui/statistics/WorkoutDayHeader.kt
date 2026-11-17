@@ -39,7 +39,6 @@ fun WorkoutDayHeader(
             style = MaterialTheme.typography.titleMedium,
         )
         MeasureText(
-            measure,
             workoutDay.totalOf(measure),
             unitSystem,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

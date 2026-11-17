@@ -7,6 +7,7 @@ import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -41,9 +42,9 @@ class WorkoutLengthHistogramTest {
         val histogram = histogramOf(emptyList())
 
         assertEquals(8, histogram.rangeBins.size)
-        assertEquals(Bin.Range(0, 900, 0), histogram.bins.first())
-        assertEquals(Bin.Range(6300, 7200, 0), histogram.rangeBins.last())
-        assertEquals(Bin.Top(7200, 0), histogram.topBin)
+        assertEquals(rangeBin(Measure.Duration, 0, 900, 0), histogram.bins.first())
+        assertEquals(rangeBin(Measure.Duration, 6300, 7200, 0), histogram.rangeBins.last())
+        assertEquals(topBin(Measure.Duration, 7200, 0), histogram.topBin)
     }
 
     @Test
@@ -74,15 +75,15 @@ class WorkoutLengthHistogramTest {
                 HourlyCeilings(meters = 4300),
             )
 
-        assertEquals(Bin.Range(8000, 8600, 1), histogram.rangeBins.last())
-        assertEquals(Bin.Top(8600, 1), histogram.topBin)
+        assertEquals(rangeBin(Measure.Distance, 8000, 8600, 1), histogram.rangeBins.last())
+        assertEquals(topBin(Measure.Distance, 8600, 1), histogram.topBin)
     }
 
     @Test
     fun `bins distance by half a mile in imperial`() {
         val histogram = histogramOf(emptyList(), Measure.Distance, unitSystem = UnitSystem.IMPERIAL)
 
-        assertEquals(Bin.Range(0, 805, 0), histogram.bins.first())
+        assertEquals(rangeBin(Measure.Distance, 0, 805, 0), histogram.bins.first())
     }
 
     @Test
@@ -91,7 +92,7 @@ class WorkoutLengthHistogramTest {
             histogramOf(emptyList(), Measure.Steps, HourlyCeilings(numberOfSteps = 5000))
 
         assertEquals(10, histogram.rangeBins.size)
-        assertEquals(Bin.Top(10_000, 0), histogram.topBin)
+        assertEquals(topBin(Measure.Steps, 10_000, 0), histogram.topBin)
     }
 
     @Test
@@ -107,8 +108,8 @@ class WorkoutLengthHistogramTest {
             histogramOf(workoutsLasting(listOf(5.minutes, 31.minutes, 32.minutes))).mostCommonBin
         val tie = histogramOf(workoutsLasting(listOf(5.minutes, 31.minutes))).mostCommonBin
 
-        assertEquals(1800, mostCommon.start)
-        assertEquals(0, tie.start)
+        assertEquals(1800, mostCommon.start.value)
+        assertEquals(0, tie.start.value)
     }
 
     @Test
@@ -122,4 +123,36 @@ class WorkoutLengthHistogramTest {
         assertEquals(3, histogram.tallestBinOfAnyPeriod.numberOfWorkouts)
         assertEquals(2, histogramOf(workouts).tallestBinOfAnyPeriod.numberOfWorkouts)
     }
+
+    @Test
+    fun `refuses a range bin across two measures`() {
+        assertFailsWith<IllegalArgumentException> {
+            Bin.Range(Amount(Measure.Steps, 0), Amount(Measure.Distance, 805), 0)
+        }
+    }
+
+    @Test
+    fun `refuses bins of another measure than the histogram's`() {
+        val stepsBin = topBin(Measure.Steps, 10_000, 0)
+
+        assertFailsWith<IllegalArgumentException> {
+            WorkoutLengthHistogram(Measure.Distance, emptyList(), stepsBin, stepsBin)
+        }
+    }
+
+    @Test
+    fun `refuses a tallest bin of another measure than the histogram's`() {
+        val distanceBin = topBin(Measure.Distance, 8600, 0)
+        val stepsBin = topBin(Measure.Steps, 10_000, 0)
+
+        assertFailsWith<IllegalArgumentException> {
+            WorkoutLengthHistogram(Measure.Distance, emptyList(), distanceBin, stepsBin)
+        }
+    }
+
+    private fun rangeBin(measure: Measure, start: Long, end: Long, numberOfWorkouts: Int) =
+        Bin.Range(Amount(measure, start), Amount(measure, end), numberOfWorkouts)
+
+    private fun topBin(measure: Measure, start: Long, numberOfWorkouts: Int) =
+        Bin.Top(Amount(measure, start), numberOfWorkouts)
 }

@@ -9,22 +9,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
-/** An [amount] of [measure], in its unit: a distance in [unitSystem]'s, a duration, or steps. */
+/** [amount] in its measure's unit: a distance in [unitSystem]'s, a duration, or steps. */
 @Composable
 fun MeasureText(
-    measure: Measure,
-    amount: Long,
+    amount: Amount,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val text = amountText(LocalResources.current, measure, amount, unitSystem)
+    val text = amountText(LocalResources.current, amount, unitSystem)
     Text(text, modifier, color, style = style)
 }
 
@@ -33,8 +33,7 @@ fun MeasureText(
 private fun MeasureTextPreview() = Theme {
     Surface {
         MeasureText(
-            Measure.Distance,
-            Measure.Distance.of(previewWorkouts.first()),
+            Amount(Measure.Distance, Measure.Distance.of(previewWorkouts.first())),
             UnitSystem.METRIC,
         )
     }

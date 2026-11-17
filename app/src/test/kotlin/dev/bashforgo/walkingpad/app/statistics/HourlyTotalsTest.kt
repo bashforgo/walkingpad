@@ -52,6 +52,10 @@ class HourlyTotalsTest {
             hourlyCeiling = 4000,
         )
 
+    private fun levelsOf(hourlyTotals: HourlyTotals) = hourlyTotals.cells.map(LevelCell::level)
+
+    private fun heightsOf(hourlyTotals: HourlyTotals) = hourlyTotals.cells.map(LevelCell::height)
+
     @Test
     fun `splits a workout among hours at its counters before each hour boundary`() {
         val hourBoundaries =
@@ -59,7 +63,7 @@ class HourlyTotalsTest {
 
         val hourlyTotals = distancesOf(WorkoutHourBoundaries(workout, hourBoundaries))
 
-        assertEquals(listOf(1300L, 4000L, 700L), hourlyTotals.amounts.subList(13, 16))
+        assertEquals(listOf(1300L, 4000L, 700L), hourlyTotals.values.subList(13, 16))
     }
 
     @Test
@@ -68,8 +72,8 @@ class HourlyTotalsTest {
 
         val hourlyTotals = distancesOf(WorkoutHourBoundaries(shortWorkout, emptyList()))
 
-        assertEquals(2000, hourlyTotals.amounts[13])
-        assertEquals(2000, hourlyTotals.amounts.sum())
+        assertEquals(2000, hourlyTotals.values[13])
+        assertEquals(2000, hourlyTotals.values.sum())
     }
 
     @Test
@@ -79,7 +83,7 @@ class HourlyTotalsTest {
 
         val hourlyTotals = distancesOf(WorkoutHourBoundaries(workout, hourBoundaries))
 
-        assertEquals(listOf(0L, 5300L, 700L), hourlyTotals.amounts.subList(13, 16))
+        assertEquals(listOf(0L, 5300L, 700L), hourlyTotals.values.subList(13, 16))
     }
 
     @Test
@@ -92,7 +96,7 @@ class HourlyTotalsTest {
 
         val hourlyTotals = distancesOf(WorkoutHourBoundaries(shortWorkout, emptyList()))
 
-        assertEquals(2000, hourlyTotals.amounts[9])
+        assertEquals(2000, hourlyTotals.values[9])
     }
 
     @Test
@@ -108,7 +112,7 @@ class HourlyTotalsTest {
         val hourlyTotals = distancesOf(WorkoutHourBoundaries(morning, emptyList()), acrossMidnight)
 
         assertEquals(1, hourlyTotals.numberOfWorkoutDays)
-        assertEquals(listOf(500L, 1500L), listOf(hourlyTotals.amounts[23], hourlyTotals.amounts[0]))
+        assertEquals(listOf(500L, 1500L), listOf(hourlyTotals.values[23], hourlyTotals.values[0]))
     }
 
     @Test
@@ -130,12 +134,12 @@ class HourlyTotalsTest {
             6 to 20_000L,
         )
 
-        assertEquals(listOf(0, 1, 2, 3, 4, 4, 4), hourlyTotals.levels.take(7))
+        assertEquals(listOf(0, 1, 2, 3, 4, 4, 4), levelsOf(hourlyTotals).take(7))
     }
 
     @Test
     fun `gives any amount at least the first shade`() {
-        assertEquals(1, totalsOf(1, 9 to 1L).levels[9])
+        assertEquals(1, levelsOf(totalsOf(1, 9 to 1L))[9])
     }
 
     @Test
@@ -143,7 +147,7 @@ class HourlyTotalsTest {
         val hourlyTotals = totalsOf(2, 8 to 100L, 14 to 3000L, 19 to 3000L)
 
         assertEquals(14, hourlyTotals.busiestHour)
-        assertEquals(1500, hourlyTotals.dailyAverageOf(14))
+        assertEquals(Amount(Measure.Distance, 1500), hourlyTotals.dailyAverageOf(14))
     }
 
     @Test
@@ -151,23 +155,23 @@ class HourlyTotalsTest {
         val hourlyTotals = totalsOf(0, 9 to 100L)
 
         assertNull(hourlyTotals.busiestHour)
-        assertEquals(List(24) { 0 }, hourlyTotals.levels)
-        assertEquals(List(24) { 0f }, hourlyTotals.heights)
+        assertEquals(List(24) { 0 }, levelsOf(hourlyTotals))
+        assertEquals(List(24) { 0f }, heightsOf(hourlyTotals))
     }
 
     @Test
     fun `takes each hour's height against the busiest hour's, a quarter at least`() {
         val hourlyTotals = totalsOf(3, 9 to 4000L, 10 to 2000L, 11 to 100L)
 
-        assertEquals(listOf(0f, 1f, 0.5f, 0.25f), hourlyTotals.heights.subList(8, 12))
+        assertEquals(listOf(0f, 1f, 0.5f, 0.25f), heightsOf(hourlyTotals).subList(8, 12))
     }
 
     @Test
     fun `gives a negative hour no height and no shade`() {
         val hourlyTotals = totalsOf(1, 9 to -100L, 10 to 500L)
 
-        assertEquals(0f, hourlyTotals.heights[9])
-        assertEquals(0, hourlyTotals.levels[9])
+        assertEquals(0f, heightsOf(hourlyTotals)[9])
+        assertEquals(0, levelsOf(hourlyTotals)[9])
     }
 
     @Test
@@ -175,8 +179,8 @@ class HourlyTotalsTest {
         val bigWeek = totalsOf(7, 9 to 28_000L, 10 to 14_000L)
         val quietWeek = totalsOf(7, 9 to 7000L, 10 to 3500L)
 
-        assertEquals(bigWeek.heights, quietWeek.heights)
-        assertEquals(listOf(4, 2), bigWeek.levels.subList(9, 11))
-        assertEquals(listOf(1, 1), quietWeek.levels.subList(9, 11))
+        assertEquals(heightsOf(bigWeek), heightsOf(quietWeek))
+        assertEquals(listOf(4, 2), levelsOf(bigWeek).subList(9, 11))
+        assertEquals(listOf(1, 1), levelsOf(quietWeek).subList(9, 11))
     }
 }

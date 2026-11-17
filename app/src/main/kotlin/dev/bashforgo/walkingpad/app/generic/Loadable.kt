@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.generic
 
 /** A value read in the background: the [value] to show, and whether it's the latest read. */
 sealed interface Loadable<out T> {

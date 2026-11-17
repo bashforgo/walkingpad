@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
@@ -28,7 +27,7 @@ public val WalkingPad.Companion.DEFAULT_NUMBER_OF_PROPERTY_RETRIES: Int get() = 
  * only if nothing replies.
  *
  * **After a power cycle, this gets no reply until something has asked for [deviceInfo].** The
- * treadmill ignores property reads until it has answered one device info request since the
+ * treadmill ignores property reads until it has replied to one device info request since the
  * power cycle, on any connection, from any app. But asking for [deviceInfo] while the belt is
  * stopped ends the workout, so decide which matters more before a property read after a power
  * cycle. The same goes for everything built on this: [limits], [speedSettingLimits] and
@@ -55,14 +54,14 @@ private val REPLY_TIMEOUT = 1.seconds
 /**
  * Reads these [properties] by [enqueue]ing `B1` requests and collecting the `B2` frames among
  * [frames], numbered as they came; [enqueue] replies with the number of frames before the write.
- * Every frame from the first write on fills in values, whichever request it answers. Each
+ * Every frame from the first write on fills in values, whichever request it replies to. Each
  * round asks for all properties still missing, in as few requests as fit; each request waits
  * until its properties are in, or for [replyTimeout]; one not written doesn't wait.
  * After the first round, up to [numberOfRetries] more. [Reply.NoReply] if no `B2` frame comes at
  * all, [Reply.Disconnected] as soon as the connection ends.
  */
 internal suspend fun readProperties(
-    frames: Flow<IndexedValue<ByteArray>>,
+    frames: Flow<NumberedFrame>,
     enqueue: suspend (Request) -> Reply<Int>,
     properties: Set<Property<*>>,
     numberOfRetries: Int,
@@ -74,8 +73,8 @@ internal suspend fun readProperties(
     /** Undispatched, so it subscribes to the frames before the first request goes out. */
     val listening = launch(start = CoroutineStart.UNDISPATCHED) {
         frames
-            .filter { (index, _) -> index >= numberOfEarlierFrames.await() }
-            .mapNotNull { (_, frame) -> parseProperties(frame) }
+            .afterWrite(numberOfEarlierFrames)
+            .mapNotNull(::parseProperties)
             .collect { rawPropertyValues ->
                 values.update { reported -> reported + rawPropertyValues }
             }

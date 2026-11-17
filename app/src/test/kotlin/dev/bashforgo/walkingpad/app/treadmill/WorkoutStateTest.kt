@@ -2,6 +2,7 @@
 
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.model.BeltState
@@ -545,7 +546,7 @@ class WorkoutStateTest {
             at += after
             val previousWorkout = workoutState.workout
             treadmillState = transform(treadmillState)
-            val isNewWorkout = previousWorkout?.startedAt != workoutState.workout?.startedAt
+            val isNewWorkout = Consecutive(previousWorkout, workoutState.workout).isNewWorkout
             if (previousWorkout != null && isNewWorkout) endedWorkout = previousWorkout
             workoutState.workout?.let(workouts::add)
             return this

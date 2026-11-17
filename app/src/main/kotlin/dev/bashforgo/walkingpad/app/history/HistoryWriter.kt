@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.history
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
@@ -7,6 +8,7 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.ignoreWrongStepsQuirk
+import dev.bashforgo.walkingpad.app.treadmill.isNewWorkout
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.Property
@@ -47,40 +49,38 @@ internal fun writeHistory(
     transition: TreadmillTransition,
     zoneOffset: ZoneOffset,
 ) = queries.transaction {
-    val previous = transition.previous
-    val current = transition.current
-    val workoutId = writeWorkout(queries, previous.workoutState, current.workoutState, zoneOffset)
+    val workoutId = writeWorkout(queries, transition.workoutStates, zoneOffset)
     val input = transition.input as? TreadmillInput.StatusReceived ?: return@transaction
-    val previousStatus = if (previous.isStale) null else previous.status
-    val countedStatus = ignoreWrongStepsQuirk(previousStatus, input.status)
+    val countedStatus =
+        ignoreWrongStepsQuirk(Consecutive(transition.previous.liveStatus, input.status))
     val lastSnapshot = queries.lastSnapshot().executeAsOneOrNull()
     if (shouldWriteSnapshot(lastSnapshot, input.status, workoutId, input.at)) {
-        insertSnapshot(queries, countedStatus, current.propertyValues, workoutId, input.at)
+        val propertyValues = transition.current.propertyValues
+        insertSnapshot(queries, countedStatus, propertyValues, workoutId, input.at)
     }
 }
 
 /**
- * Writes [workoutState]'s workout, after [previous], and returns its row's ID, null with none. A
- * new workout (another start than [previous]'s) ends the open row first.
+ * Writes the current of [workoutStates]' workout and returns its row's ID, null with none. A new
+ * workout ([isNewWorkout]) ends the open row first.
  */
 private fun writeWorkout(
     queries: HistoryQueries,
-    previous: WorkoutState,
-    workoutState: WorkoutState,
+    workoutStates: Consecutive<WorkoutState>,
     zoneOffset: ZoneOffset,
 ): Long? {
-    val previousWorkout = previous.workout
-    val workout = workoutState.workout
+    val workouts = workoutStates.map(WorkoutState::workout)
+    val workout = workouts.current
     val openWorkout = queries.openWorkout().executeAsOneOrNull()
-    val isNewWorkout = workout?.startedAt != previousWorkout?.startedAt
-    val isSplit = isNewWorkout && previous is WorkoutState.Unconfirmed
-    if (openWorkout != null && isNewWorkout) endWorkout(queries, openWorkout.id, previousWorkout)
+    val isNewWorkout = workouts.isNewWorkout
+    val isSplit = isNewWorkout && workoutStates.previous is WorkoutState.Unconfirmed
+    if (openWorkout != null && isNewWorkout) endWorkout(queries, openWorkout.id, workouts.previous)
     return when {
         workout == null -> null
         openWorkout == null -> startWorkout(queries, workout, zoneOffset)
         isSplit -> splitWorkout(queries, openWorkout.id, workout, zoneOffset)
         isNewWorkout -> startWorkout(queries, workout, zoneOffset)
-        else -> updateOpenWorkout(queries, openWorkout.id, previousWorkout, workout)
+        else -> updateOpenWorkout(queries, openWorkout.id, workouts)
     }
 }
 
@@ -111,14 +111,14 @@ private fun splitWorkout(
     }
 }
 
-/** Writes [workout] to the open row [workoutId] when it changed since [previousWorkout]. */
+/** Writes the current of [workouts] to the open row [workoutId] when it changed. */
 private fun updateOpenWorkout(
     queries: HistoryQueries,
     workoutId: Long,
-    previousWorkout: Workout?,
-    workout: Workout,
+    workouts: Consecutive<Workout?>,
 ): Long {
-    if (workout != previousWorkout) updateWorkout(queries, workoutId, workout)
+    val workout = workouts.current
+    if (workout != null && workout != workouts.previous) updateWorkout(queries, workoutId, workout)
     return workoutId
 }
 

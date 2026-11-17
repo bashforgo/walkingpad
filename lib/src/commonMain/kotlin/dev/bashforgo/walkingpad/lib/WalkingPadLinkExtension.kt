@@ -98,7 +98,7 @@ private suspend fun awaitEnd(connection: Connection, silenceTimeout: Duration): 
         connection.scope.coroutineContext.job.join()
         emit(IllegalStateException("Connection lost"))
     },
-    silence(connection.isRequestInFlight, silenceTimeout).map {
+    silence(connection.traffic.map { traffic -> traffic.isRequestInFlight }, silenceTimeout).map {
         IllegalStateException("No reply for $silenceTimeout")
     },
 ).first()

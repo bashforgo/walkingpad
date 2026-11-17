@@ -8,7 +8,7 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
  * Workouts by their amount of [measure]: in [rangeBins] of the measure's round width from 0, then
  * in [topBin], the ones at 2 h worth of it or past it. [tallestBinOfAnyPeriod] is the bin with
  * the most workouts in any period of the same size, this one included: the y axis's top, so
- * heights compare across periods.
+ * heights compare across periods. Every bin is of [measure].
  */
 data class WorkoutLengthHistogram(
     val measure: Measure,
@@ -16,26 +16,37 @@ data class WorkoutLengthHistogram(
     val topBin: Bin.Top,
     val tallestBinOfAnyPeriod: Bin,
 ) {
+    init {
+        val binMeasures = (bins + tallestBinOfAnyPeriod).map { bin -> bin.start.measure }.toSet()
+        require(binMeasures == setOf(measure)) { "Bins of $binMeasures, not $measure" }
+    }
+
     /** Every bin, from the least. */
     val bins: List<Bin> get() = rangeBins + topBin
 
     /** The bin with the most workouts, the one of the least on a tie. */
     val mostCommonBin: Bin get() = bins.maxBy(Bin::numberOfWorkouts)
 
-    /** A bin of workouts by their amount of the measure, from [start], in its unit. */
+    /** A bin of workouts by their amount of the measure, from [start]. */
     sealed interface Bin {
-        val start: Long
+        val start: Amount
         val numberOfWorkouts: Int
 
-        /** The workouts from [start] to just under [end]. */
+        /** The workouts from [start] to just under [end], amounts of the same measure. */
         data class Range(
-            override val start: Long,
-            val end: Long,
+            override val start: Amount,
+            val end: Amount,
             override val numberOfWorkouts: Int,
-        ) : Bin
+        ) : Bin {
+            init {
+                require(start.measure == end.measure) {
+                    "One measure per bin, not ${start.measure} and ${end.measure}"
+                }
+            }
+        }
 
         /** The workouts at [start] or past it. */
-        data class Top(override val start: Long, override val numberOfWorkouts: Int) : Bin
+        data class Top(override val start: Amount, override val numberOfWorkouts: Int) : Bin
     }
 
     companion object {
@@ -81,13 +92,16 @@ private class Binning(
     fun binsOf(workouts: List<Workout>): List<Bin> = rangeBinsOf(workouts) + topBinOf(workouts)
 
     fun rangeBinsOf(workouts: List<Workout>): List<Bin.Range> {
-        val amounts = workouts.map(measure::of)
+        val values = workouts.map(measure::of)
         return (0 until topBinStart step width).map { start ->
             val end = minOf(start + width, topBinStart)
-            Bin.Range(start, end, amounts.count { amount -> amount in start..<end })
+            val numberOfWorkouts = values.count { value -> value in start..<end }
+            Bin.Range(Amount(measure, start), Amount(measure, end), numberOfWorkouts)
         }
     }
 
-    fun topBinOf(workouts: List<Workout>): Bin.Top =
-        Bin.Top(topBinStart, workouts.count { workout -> measure.of(workout) >= topBinStart })
+    fun topBinOf(workouts: List<Workout>): Bin.Top {
+        val numberOfWorkouts = workouts.count { workout -> measure.of(workout) >= topBinStart }
+        return Bin.Top(Amount(measure, topBinStart), numberOfWorkouts)
+    }
 }

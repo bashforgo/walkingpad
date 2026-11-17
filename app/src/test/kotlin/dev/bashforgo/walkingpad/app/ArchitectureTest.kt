@@ -39,10 +39,18 @@ class ArchitectureTest {
                 Layer("Treadmill extensions", "$ROOT_PACKAGE.treadmill.extensions")
             val units = Layer("Units", "$ROOT_PACKAGE.units")
             val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
+            val generic = Layer("Generic", "$ROOT_PACKAGE.generic")
 
             navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
             treadmillScreen.dependsOn(ui, treadmill, treadmillExtensions, units)
-            settingsScreen.dependsOn(ui, association, treadmill, treadmillExtensions, units)
+            settingsScreen.dependsOn(
+                ui,
+                association,
+                treadmill,
+                treadmillExtensions,
+                units,
+                generic,
+            )
             statisticsScreen.dependsOn(
                 ui,
                 statisticsSettings,
@@ -51,18 +59,20 @@ class ArchitectureTest {
                 panel,
                 units,
                 extensions,
+                generic,
             )
             ui.dependsOn(treadmill, units)
             association.dependsOn(ui, treadmill)
             healthConnect.dependsOn(ui, history, extensions)
             statisticsSettings.dependsOn(statistics)
             statistics.dependsOn(history, units)
-            history.dependsOn(treadmill, treadmillExtensions, units)
+            history.dependsOn(treadmill, treadmillExtensions, units, generic)
             panel.dependsOn(treadmill, units)
-            treadmill.dependsOn(treadmillExtensions, units)
+            treadmill.dependsOn(treadmillExtensions, units, generic)
             treadmillExtensions.dependsOnNothing()
             units.dependsOn(extensions)
             extensions.dependsOnNothing()
+            generic.dependsOnNothing()
         }
     }
 

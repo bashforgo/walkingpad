@@ -15,37 +15,32 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
+import dev.bashforgo.walkingpad.app.statistics.LevelCell
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
 
 /**
- * One rounded cell per level of [levels], each 0 to [HourlyTotals.NUMBER_OF_LEVELS], in a row as
- * wide and tall as the layout, 2 dp apart. A cell of level 0 is left empty, so it can't pass for
- * the first shade; the others are solid, from the theme's highest surface container for 1 to its
- * primary, in even steps. Mixed, not faded over the background, so each step stands out as much
- * as the next. Each cell is as tall as its height in [heights], one per level, a fraction of the
- * layout's from 0 to 1, centered: full height by default.
+ * One rounded cell per one of [cells], in a row as wide and tall as the layout, 2 dp apart. A cell
+ * of level 0 is left empty, so it can't pass for the first shade; the others are solid, from the
+ * theme's highest surface container for 1 to its primary, in even steps. Mixed, not faded over
+ * the background, so each step stands out as much as the next. Each cell is as tall as its
+ * height, a fraction of the layout's, centered.
  */
 @Composable
-fun LevelCells(
-    levels: List<Int>,
-    modifier: Modifier = Modifier,
-    heights: List<Float> = List(levels.size) { 1f },
-) {
-    require(heights.size == levels.size) { "One height per level, not ${heights.size}" }
+fun LevelCells(cells: List<LevelCell>, modifier: Modifier = Modifier) {
     val colors = levelColors(
         MaterialTheme.colorScheme.surfaceContainerHighest,
         MaterialTheme.colorScheme.primary,
     )
     Canvas(modifier) {
         val gap = CELL_GAP.toPx()
-        val cellWidth = (size.width - gap * (levels.size - 1)) / levels.size
+        val cellWidth = (size.width - gap * (cells.size - 1)) / cells.size
         val cornerRadius = CornerRadius(CELL_CORNER_RADIUS.toPx())
-        levels.forEachIndexed { index, level ->
-            if (level == 0) return@forEachIndexed
-            val cellHeight = size.height * heights[index]
+        cells.forEachIndexed { index, cell ->
+            if (cell.level == 0) return@forEachIndexed
+            val cellHeight = size.height * cell.height
             drawRoundRect(
-                colors[level - 1],
+                colors[cell.level - 1],
                 topLeft = Offset(index * (cellWidth + gap), (size.height - cellHeight) / 2),
                 size = Size(cellWidth, cellHeight),
                 cornerRadius = cornerRadius,
@@ -70,10 +65,6 @@ private fun levelColors(firstColor: Color, fullColor: Color): List<Color> =
 @Composable
 private fun LevelCellsPreview() = Theme {
     Surface {
-        LevelCells(
-            previewHourlyTotals.levels,
-            Modifier.fillMaxWidth().height(40.dp),
-            previewHourlyTotals.heights,
-        )
+        LevelCells(previewHourlyTotals.cells, Modifier.fillMaxWidth().height(40.dp))
     }
 }

@@ -9,7 +9,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.withTimeoutOrNull
@@ -33,8 +32,8 @@ internal suspend fun <T : Any> Connection.exchange(
     val numberOfEarlierFrames = CompletableDeferred<Int>()
     val parsed = async(start = CoroutineStart.UNDISPATCHED) {
         listener.frames
-            .filter { (index, _) -> index >= numberOfEarlierFrames.await() }
-            .mapNotNull { (_, frame) -> parse(frame) }
+            .afterWrite(numberOfEarlierFrames)
+            .mapNotNull(parse)
             .first()
     }
     transmitter.enqueue(request)

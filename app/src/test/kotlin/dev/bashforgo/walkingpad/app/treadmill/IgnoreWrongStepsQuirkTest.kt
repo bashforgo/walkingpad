@@ -2,6 +2,7 @@
 
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.afterWrongStepsFrame
 import dev.bashforgo.walkingpad.lib.testing.continuingAt39StepsCountdownFrame
@@ -17,8 +18,7 @@ class IgnoreWrongStepsQuirkTest {
     @Test
     fun `takes the countdown's steps from counters at 0`() {
         val status = ignoreWrongStepsQuirk(
-            statusOf(countdownFromIdleFrame),
-            statusOf(wrongStepsFirstRunFrame),
+            Consecutive(statusOf(countdownFromIdleFrame), statusOf(wrongStepsFirstRunFrame)),
         )
 
         assertEquals(0u, status.numberOfSteps)
@@ -27,8 +27,10 @@ class IgnoreWrongStepsQuirkTest {
     @Test
     fun `takes the countdown's steps when continuing`() {
         val status = ignoreWrongStepsQuirk(
-            statusOf(continuingAt39StepsCountdownFrame),
-            statusOf(continuingWrongStepsFirstRunFrame),
+            Consecutive(
+                statusOf(continuingAt39StepsCountdownFrame),
+                statusOf(continuingWrongStepsFirstRunFrame),
+            ),
         )
 
         assertEquals(39u, status.numberOfSteps)
@@ -36,9 +38,10 @@ class IgnoreWrongStepsQuirkTest {
 
     @Test
     fun `keeps the rest of the first run frame`() {
+        val countdown = statusOf(continuingAt39StepsCountdownFrame)
         val firstRun = statusOf(continuingWrongStepsFirstRunFrame)
 
-        val status = ignoreWrongStepsQuirk(statusOf(continuingAt39StepsCountdownFrame), firstRun)
+        val status = ignoreWrongStepsQuirk(Consecutive(countdown, firstRun))
 
         assertEquals(firstRun.copy(numberOfSteps = 39u), status)
     }
@@ -47,20 +50,25 @@ class IgnoreWrongStepsQuirkTest {
     fun `keeps a running status after a running one`() {
         val running = statusOf(afterWrongStepsFrame)
 
-        assertEquals(running, ignoreWrongStepsQuirk(statusOf(wrongStepsFirstRunFrame), running))
+        val status = ignoreWrongStepsQuirk(Consecutive(statusOf(wrongStepsFirstRunFrame), running))
+
+        assertEquals(running, status)
     }
 
     @Test
     fun `keeps the countdown itself`() {
         val countdown = statusOf(countdownFromIdleFrame)
 
-        assertEquals(countdown, ignoreWrongStepsQuirk(statusOf(pausedFrame), countdown))
+        assertEquals(
+            countdown,
+            ignoreWrongStepsQuirk(Consecutive(statusOf(pausedFrame), countdown)),
+        )
     }
 
     @Test
     fun `keeps the first status seen`() {
         val firstRun = statusOf(wrongStepsFirstRunFrame)
 
-        assertEquals(firstRun, ignoreWrongStepsQuirk(previousStatus = null, firstRun))
+        assertEquals(firstRun, ignoreWrongStepsQuirk(Consecutive(previous = null, firstRun)))
     }
 }

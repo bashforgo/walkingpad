@@ -2,6 +2,8 @@ package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.bashforgo.walkingpad.app.generic.Consecutive
+import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Period
@@ -10,7 +12,6 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
-import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -31,9 +32,11 @@ import kotlinx.coroutines.flow.update
  */
 data class SummaryUiState(
     val period: Period,
-    val summary: PeriodSummary,
-    /** Null where the period compares with nothing, or with days with no workouts. */
-    val comparedSummary: PeriodSummary?,
+    /**
+     * The period's summary after its compared range's, which is null where the period compares
+     * with nothing, or with days with no workouts.
+     */
+    val summaries: Consecutive<PeriodSummary>,
     /** Null in a day, or with no workouts. */
     val bestWorkout: BestWorkout?,
     /** Null in a day. */
@@ -48,11 +51,11 @@ data class SummaryUiState(
     val today: LocalDate,
     val unitSystem: UnitSystem,
 ) {
-    val hasWorkouts: Boolean get() = summary.numberOfWorkouts > 0
+    val hasWorkouts: Boolean get() = summaries.current.numberOfWorkouts > 0
 
-    /** The days [comparedSummary] covers; null without one. */
+    /** The days the compared range's summary covers; null without one. */
     val comparedDateRange: ClosedRange<LocalDate>?
-        get() = if (comparedSummary == null) null else period.comparedDateRange
+        get() = if (summaries.previous == null) null else period.comparedDateRange
 
     /** Whether the period ends before the current one, so a later one exists. */
     val canShowNext: Boolean get() = period is Period.Calendar

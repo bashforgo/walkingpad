@@ -9,62 +9,62 @@ import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
 /**
- * A [measure]'s amount in each local hour of the day over a period's live workouts: [amounts],
+ * A [measure]'s amount in each local hour of the day over a period's live workouts: [values],
  * indexed by hour, 0 to 23, and the [numberOfWorkoutDays] they came on. Shaded against
  * [hourlyCeiling] on a workout day, so a shade means the same amount in every period.
  */
 data class HourlyTotals(
     val measure: Measure,
-    val amounts: List<Long>,
+    val values: List<Long>,
     val numberOfWorkoutDays: Int,
     val hourlyCeiling: Long,
 ) {
     init {
-        require(amounts.size == NUMBER_OF_HOURS_PER_DAY) {
-            "One amount per hour, not ${amounts.size}"
+        require(values.size == NUMBER_OF_HOURS_PER_DAY) {
+            "One value per hour, not ${values.size}"
         }
     }
 
     /**
-     * Each hour's shade, from 0 for none to [NUMBER_OF_LEVELS] at [hourlyCeiling] on a workout day
-     * or past it: the quarter of the ceiling its daily average reaches, rounded up, so any amount
-     * shows. All 0 with no workout day.
+     * Each hour's cell. Its level: from 0 for none to [NUMBER_OF_LEVELS] at [hourlyCeiling] on a
+     * workout day or past it, the quarter of the ceiling its daily average reaches, rounded up, so
+     * any amount shows; all 0 with no workout day. Its height: its amount against the busiest
+     * hour's, at least [MINIMUM_HEIGHT] for any amount, 0 for none; all 0 with no busiest hour.
+     * The height is the shape of the period, where the level is the amount on a workout day, the
+     * same in every period.
      */
-    val levels: List<Int>
-        get() = amounts.map { amount ->
-            val hasAmount = amount > 0 && numberOfWorkoutDays > 0
-            if (hasAmount) levelOf(amount.toDouble() / numberOfWorkoutDays) else 0
-        }
-
-    /**
-     * Each hour's height, 0 to 1: its amount against the busiest hour's, at least
-     * [MINIMUM_HEIGHT] for any amount, 0 for none. The shape of the period, where [levels] are the
-     * amount on a workout day, the same in every period. All 0 with no busiest hour.
-     */
-    val heights: List<Float>
+    val cells: List<LevelCell>
         get() {
-            val busiestAmount = busiestHour?.let(amounts::get) ?: return List(amounts.size) { 0f }
-            return amounts.map { amount ->
-                val height = amount.toFloat() / busiestAmount
-                if (amount > 0) height.coerceAtLeast(MINIMUM_HEIGHT) else 0f
+            val busiestValue = busiestHour?.let(values::get)
+            return values.map { value ->
+                LevelCell(levelOf(value), heightOf(value, busiestValue))
             }
         }
 
     /** The hour with the most, the earliest on a tie; null with none, or with no workout day. */
     val busiestHour: Int?
-        get() = amounts.indices.maxByOrNull(amounts::get)?.takeIf { hour ->
-            amounts[hour] > 0 && numberOfWorkoutDays > 0
+        get() = values.indices.maxByOrNull(values::get)?.takeIf { hour ->
+            values[hour] > 0 && numberOfWorkoutDays > 0
         }
 
-    /**
-     * [hour]'s amount on an average workout day, rounded, in [measure]'s unit; for an hour with an
-     * amount.
-     */
-    fun dailyAverageOf(hour: Int): Long =
-        (amounts[hour].toDouble() / numberOfWorkoutDays).roundToLong()
+    /** [hour]'s amount on an average workout day, rounded; for an hour with an amount. */
+    fun dailyAverageOf(hour: Int): Amount =
+        Amount(measure, (values[hour].toDouble() / numberOfWorkoutDays).roundToLong())
 
-    private fun levelOf(dailyAverage: Double): Int =
-        ceil(dailyAverage / hourlyCeiling * NUMBER_OF_LEVELS).toInt().coerceAtMost(NUMBER_OF_LEVELS)
+    private fun levelOf(value: Long): Int {
+        val isNone = value <= 0 || numberOfWorkoutDays == 0
+        if (isNone) return 0
+        val dailyAverage = value.toDouble() / numberOfWorkoutDays
+        return ceil(dailyAverage / hourlyCeiling * NUMBER_OF_LEVELS)
+            .toInt()
+            .coerceAtMost(NUMBER_OF_LEVELS)
+    }
+
+    /** [value] against [busiestValue]; 0 for none, or without a busiest hour. */
+    private fun heightOf(value: Long, busiestValue: Long?): Float {
+        if (busiestValue == null || value <= 0) return 0f
+        return (value.toFloat() / busiestValue).coerceAtLeast(MINIMUM_HEIGHT)
+    }
 
     companion object {
         private val NUMBER_OF_HOURS_PER_DAY = 1.days.inWholeHours.toInt()
@@ -76,7 +76,7 @@ data class HourlyTotals(
         private const val MINIMUM_HEIGHT = 0.25f
 
         /**
-         * [measure]'s amounts by local hour over [workoutHourBoundaries], of live workouts, against
+         * [measure]'s values by local hour over [workoutHourBoundaries], of live workouts, against
          * its ceiling in [hourlyCeilings]. A workout's amount in an hour is its amount where the
          * hour ends less where it began: 0 at its start, its snapshot's at each hour boundary (0
          * with none), and its totals at its end. So an amount between two snapshots lands in the
@@ -89,34 +89,34 @@ data class HourlyTotals(
             measure: Measure,
             hourlyCeilings: HourlyCeilings,
         ): HourlyTotals {
-            val amountsByHour = workoutHourBoundaries
-                .flatMap { workout -> hourAmountsOf(workout, measure) }
-                .groupingBy(HourAmount::hour)
-                .fold(0L) { amount, hourAmount -> amount + hourAmount.amount }
+            val valuesByHour = workoutHourBoundaries
+                .flatMap { workout -> hourValuesOf(workout, measure) }
+                .groupingBy(HourValue::hour)
+                .fold(0L) { sum, hourValue -> sum + hourValue.value }
             val workouts = workoutHourBoundaries.map(WorkoutHourBoundaries::workout)
             return HourlyTotals(
                 measure,
-                List(NUMBER_OF_HOURS_PER_DAY) { hour -> amountsByHour[hour] ?: 0L },
+                List(NUMBER_OF_HOURS_PER_DAY) { hour -> valuesByHour[hour] ?: 0L },
                 workoutDays(workouts).size,
                 measure.hourlyCeilingOf(hourlyCeilings),
             )
         }
 
         /** [workoutHourBoundaries]' amount of [measure] in each local hour it touches. */
-        private fun hourAmountsOf(
+        private fun hourValuesOf(
             workoutHourBoundaries: WorkoutHourBoundaries,
             measure: Measure,
-        ): List<HourAmount> {
+        ): List<HourValue> {
             val workout = workoutHourBoundaries.workout
             val hourBoundaries = workoutHourBoundaries.hourBoundaries
             val hourStarts = listOf(workout.startedAt) + hourBoundaries.map(HourBoundary::at)
-            val amountsAtBoundaries = hourBoundaries.map { hourBoundary ->
+            val valuesAtBoundaries = hourBoundaries.map { hourBoundary ->
                 hourBoundary.snapshotBefore?.let(measure::of) ?: 0L
             }
-            val amounts = listOf(0L) + amountsAtBoundaries + measure.of(workout)
-            val amountsInHours = amounts.zipWithNext { start, end -> end - start }
-            return hourStarts.zip(amountsInHours) { hourStart, amount ->
-                HourAmount(hourOf(hourStart, workout.zoneOffset), amount)
+            val values = listOf(0L) + valuesAtBoundaries + measure.of(workout)
+            val valuesInHours = values.zipWithNext { start, end -> end - start }
+            return hourStarts.zip(valuesInHours) { hourStart, value ->
+                HourValue(hourOf(hourStart, workout.zoneOffset), value)
             }
         }
 
@@ -126,5 +126,5 @@ data class HourlyTotals(
     }
 }
 
-/** A workout's [amount] of a measure in the local [hour] of the day. */
-private data class HourAmount(val hour: Int, val amount: Long)
+/** A workout's amount of a measure, its [value], in the local [hour] of the day. */
+private data class HourValue(val hour: Int, val value: Long)

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app.ui.statistics
 
 import androidx.annotation.StringRes
+import dev.bashforgo.walkingpad.app.generic.Consecutive
 import kotlin.math.abs
 
 /** One Summary tile: its [value], as [valueText], null with no value, and its [change]. */
@@ -12,20 +13,18 @@ data class Metric(
 ) {
     companion object {
         /**
-         * [value] as [formatter] words it, and its change from [comparedValue] by [changeKind];
-         * no change without both.
+         * The current of [values] as [formatter] words it, and its change by [changeKind]; no
+         * value without [values], no change without a previous one.
          */
         fun of(
             @StringRes label: Int,
-            value: Double?,
-            comparedValue: Double?,
+            values: Consecutive<Double>?,
             formatter: (Double) -> String,
             changeKind: ChangeKind,
         ): Metric {
-            val change = if (value == null || comparedValue == null) {
-                null
-            } else {
-                changeKind.changeOf(comparedValue, value, formatter)
+            val value = values?.current
+            val change = values?.let { metricValues ->
+                changeKind.changeOf(metricValues, formatter)
             }
             return Metric(label, value?.let(formatter), value, change)
         }
@@ -34,20 +33,20 @@ data class Metric(
 
 /** How a metric's change is measured and worded. */
 sealed interface ChangeKind {
-    /** The change from [previous] to [current], a metric's values worded by [valueFormatter]. */
-    fun changeOf(
-        previous: Double,
-        current: Double,
-        valueFormatter: (Double) -> String,
-    ): MetricChange?
+    /**
+     * The change between [values], a metric's, worded by [valueFormatter]; none without a
+     * previous one.
+     */
+    fun changeOf(values: Consecutive<Double>, valueFormatter: (Double) -> String): MetricChange?
 
     /** The difference, worded as the metric's own value: for an average. */
     data object Absolute : ChangeKind {
         override fun changeOf(
-            previous: Double,
-            current: Double,
+            values: Consecutive<Double>,
             valueFormatter: (Double) -> String,
-        ) = MetricChange.of(current - previous, valueFormatter)
+        ): MetricChange? = values.previous?.let { previous ->
+            MetricChange.of(values.current - previous, valueFormatter)
+        }
     }
 
     /**
@@ -56,13 +55,16 @@ sealed interface ChangeKind {
      */
     data class Relative(val formatter: (Double) -> String) : ChangeKind {
         override fun changeOf(
-            previous: Double,
-            current: Double,
+            values: Consecutive<Double>,
             valueFormatter: (Double) -> String,
-        ): MetricChange? = if (previous == 0.0) {
-            null
-        } else {
-            MetricChange.of((current - previous) / previous, formatter)
+        ): MetricChange? {
+            val previous = values.previous
+            val isFromNothing = previous == null || previous == 0.0
+            return if (isFromNothing) {
+                null
+            } else {
+                MetricChange.of((values.current - previous) / previous, formatter)
+            }
         }
     }
 }

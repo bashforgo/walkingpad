@@ -14,7 +14,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
@@ -42,17 +42,16 @@ internal class Transmitter(private val pendingWrites: SendChannel<PendingWrite>)
  * Writes what is enqueued on the returned [Transmitter] while [connectionScope] lasts, one request
  * at a time with a throttle interval after each: belt control first, then settings, then reads,
  * each in the order they came. A request equal to one already queued joins it; one whose callers
- * all gave up isn't written. Sets [isRequestInFlight] before each write, and replies to it with
- * [numberOfFrames] as it was then. When the connection ends, replies [Reply.Disconnected] to
- * whatever is still queued; this also runs when the connection ended before the loop started.
- * The channel is closed first, so nothing gets in after the drain. What came during the last
- * throttle interval competes for each write too.
+ * all gave up isn't written. Marks a request in flight in [traffic] before each write, and replies
+ * to it with the number of frames as it was then. When the connection ends, replies
+ * [Reply.Disconnected] to whatever is still queued; this also runs when the connection ended
+ * before the loop started. The channel is closed first, so nothing gets in after the drain. What
+ * came during the last throttle interval competes for each write too.
  */
 internal fun transmitter(
     walkingPad: WalkingPad,
     connectionScope: CoroutineScope,
-    isRequestInFlight: MutableStateFlow<Boolean>,
-    numberOfFrames: StateFlow<Int>,
+    traffic: MutableStateFlow<Traffic>,
 ): Transmitter {
     /** A canceled receive can drop the pending write it took; its caller must not wait forever. */
     val pendingWrites =
@@ -65,8 +64,7 @@ internal fun transmitter(
             if (writeQueue.isEmpty()) writeQueue.add(pendingWrites.receive())
             drainPendingWrites(pendingWrites, writeQueue)
             writeQueue.poll()?.let { item ->
-                val wasWritten =
-                    maybeWrite(walkingPad.peripheral, item, isRequestInFlight, numberOfFrames)
+                val wasWritten = maybeWrite(walkingPad.peripheral, item, traffic)
                 if (wasWritten) delay(walkingPad.throttleInterval)
             }
         }
@@ -92,18 +90,17 @@ private fun drainPendingWrites(
 }
 
 /**
- * Returns whether it tried to write: a request all its callers gave up on is dropped. Sets
- * [isRequestInFlight] before writing, so a quick frame can't come before it. A failed write leaves
- * it set and replies [Reply.NoReply] to its callers only; the connection decides whether it goes
- * on. Writes without response, as FE02 only supports that. A write that fails because the link
- * dropped replies [Reply.Disconnected] instead, as the link can drop before Kable ends the
- * connection.
+ * Returns whether it tried to write: a request all its callers gave up on is dropped. Marks a
+ * request in flight in [traffic] before writing, so a quick frame can't come before it, and takes
+ * the number of frames in the same step. A failed write leaves it marked and replies
+ * [Reply.NoReply] to its callers only; the connection decides whether it goes on. Writes without
+ * response, as FE02 only supports that. A write that fails because the link dropped replies
+ * [Reply.Disconnected] instead, as the link can drop before Kable ends the connection.
  */
 private suspend fun maybeWrite(
     peripheral: Peripheral,
     item: WriteQueue.Item,
-    isRequestInFlight: MutableStateFlow<Boolean>,
-    numberOfFrames: StateFlow<Int>,
+    traffic: MutableStateFlow<Traffic>,
 ): Boolean {
     if (item.waiters.all { waiter -> waiter.isCancelled }) {
         logger.atDebug {
@@ -116,8 +113,9 @@ private suspend fun maybeWrite(
         message = "Sent"
         payload = item.request.logPayload() + ("numberOfCallers" to item.waiters.size)
     }
-    isRequestInFlight.value = true
-    val numberOfEarlierFrames = numberOfFrames.value
+    val numberOfEarlierFrames = traffic
+        .updateAndGet { earlierTraffic -> earlierTraffic.copy(isRequestInFlight = true) }
+        .numberOfFrames
     runCatching {
         peripheral.write(WRITE_CHARACTERISTIC, item.request.frame, WriteType.WithoutResponse)
     }.onSuccess {

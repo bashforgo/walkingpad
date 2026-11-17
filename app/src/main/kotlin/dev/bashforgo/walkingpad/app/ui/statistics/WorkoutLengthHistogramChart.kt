@@ -36,6 +36,7 @@ import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import com.patrykandpatrick.vico.compose.m3.common.rememberM3VicoTheme
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
@@ -61,7 +62,6 @@ fun WorkoutLengthHistogramChart(
 ) {
     val resources = LocalResources.current
     val bins = workoutLengthHistogram.bins
-    val measure = workoutLengthHistogram.measure
     val model = remember(workoutLengthHistogram) {
         CartesianChartModel(
             ColumnCartesianLayerModel.build { series(bins.map(Bin::numberOfWorkouts)) },
@@ -74,9 +74,9 @@ fun WorkoutLengthHistogramChart(
             if (value == 0.0) "" else resources.getString(R.string.summary_count, value.toLong())
         }
     }
-    val binStartFormatter = remember(resources, bins, measure, unitSystem) {
+    val binStartFormatter = remember(resources, bins, unitSystem) {
         CartesianValueFormatter { _, value, _ ->
-            binStartText(resources, measure, bins[value.toInt()].start, unitSystem)
+            binStartText(resources, bins[value.toInt()].start, unitSystem)
         }
     }
     val rangeProvider = remember(workoutLengthHistogram.tallestBinOfAnyPeriod) {
@@ -135,27 +135,22 @@ private fun roomForCountsUpTo(maximumNumberOfWorkouts: Int) = object : Cartesian
 /** The tallest bar of any period ends at 1 / 1.25, four fifths of the chart's height. */
 private const val MAXIMUM_Y_FACTOR = 1.25
 
-/** [start], a bin's, in [measure]'s unit: h:mm, km or mi in [unitSystem], or steps, short. */
-private fun binStartText(
-    resources: Resources,
-    measure: Measure,
-    start: Long,
-    unitSystem: UnitSystem,
-): String {
+/** The text of [start], a bin's: h:mm, km or mi in [unitSystem], or steps, short. */
+private fun binStartText(resources: Resources, start: Amount, unitSystem: UnitSystem): String {
     val locale = resources.configuration.locales[0]
-    return when (measure) {
+    return when (start.measure) {
         Measure.Distance -> NumberFormat.getInstance(locale)
             .apply { maximumFractionDigits = 1 }
-            .format(unitSystem.distanceValueOf(Distance(start.toUInt())))
+            .format(unitSystem.distanceValueOf(Distance(start.value.toUInt())))
 
-        Measure.Duration -> start.seconds.toComponents { hours, minutes, _, _ ->
+        Measure.Duration -> start.value.seconds.toComponents { hours, minutes, _, _ ->
             resources.getString(R.string.summary_workout_length_bin, hours, minutes)
         }
 
         Measure.Steps ->
             CompactDecimalFormat
                 .getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
-                .format(start)
+                .format(start.value)
     }
 }
 
@@ -204,13 +199,13 @@ private fun workoutLengthHistogramText(
     val mostCommonBin = workoutLengthHistogram.mostCommonBin
     val topBin = workoutLengthHistogram.topBin
 
-    fun textOf(amount: Long) = amountText(resources, measure, amount, unitSystem)
+    fun textOf(amount: Amount) = amountText(resources, amount, unitSystem)
 
     val topText = textOf(topBin.start)
     val mostCommonText = when (mostCommonBin) {
         is Bin.Top -> resources.getString(texts.top, topText)
 
-        is Bin.Range if mostCommonBin.start == 0L ->
+        is Bin.Range if mostCommonBin.start.value == 0L ->
             resources.getString(texts.under, textOf(mostCommonBin.end))
 
         is Bin.Range -> resources.getString(

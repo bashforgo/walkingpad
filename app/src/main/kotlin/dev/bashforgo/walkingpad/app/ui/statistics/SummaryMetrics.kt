@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
 /**
- * The summary's metrics in two columns, each with its change from the compared summary: a
+ * The summary's metrics in two columns, each with its change from the compared range's: a
  * percentage for a count or sum, the difference for an average.
  */
 @Composable
@@ -128,17 +128,14 @@ private class SummaryMetricList(
         ),
     )
 
-    /** The metric [valueOf] takes from this summary and the compared one. */
+    /** The metric [valueOf] takes from the summaries; no value where it gives none. */
     private fun metric(
         @StringRes label: Int,
         valueOf: (PeriodSummary) -> Double?,
         formatter: (Double) -> String,
         changeKind: ChangeKind,
-    ): Metric {
-        val value = valueOf(summaryUiState.summary)
-        val comparedValue = summaryUiState.comparedSummary?.let(valueOf)
-        return Metric.of(label, value, comparedValue, formatter, changeKind)
-    }
+    ): Metric =
+        Metric.of(label, summaryUiState.summaries.mapNotNull(valueOf), formatter, changeKind)
 
     private fun countFormatter(count: Double): String =
         resources.getString(R.string.summary_count, count.toLong())

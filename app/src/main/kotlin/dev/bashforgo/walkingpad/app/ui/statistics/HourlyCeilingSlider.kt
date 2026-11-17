@@ -25,8 +25,8 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * [label] and [hourlyCeilingSetting]'s value over its slider, which gives [onValueChange] each
- * new settable value as it's dragged, so what it changes follows the thumb. The slider has no
- * steps, as they'd draw a dot per settable value: a drag snaps by rounding, and the thumb shows
+ * new settable value as it's dragged, so what it changes follows the thumb. The slider takes no
+ * `steps`, as they'd draw a dot per settable value: a drag snaps by rounding, and the thumb shows
  * the value given back. Under it both ends, and the default between them, a button that resets it
  * to default through [onResetToDefault], enabled where the value is non-default.
  */
@@ -41,11 +41,9 @@ fun HourlyCeilingSlider(
     enabled: Boolean = true,
 ) {
     val resources = LocalResources.current
-    val measure = hourlyCeilingSetting.measure
     val settableValues = hourlyCeilingSetting.settableValues
-    val valueText = amountText(resources, measure, hourlyCeilingSetting.value, unitSystem)
-    val defaultValueText =
-        amountText(resources, measure, hourlyCeilingSetting.defaultValue, unitSystem)
+    val valueText = amountText(resources, hourlyCeilingSetting.amount, unitSystem)
+    val defaultValueText = amountText(resources, hourlyCeilingSetting.defaultAmount, unitSystem)
     Column(modifier) {
         Row {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -53,8 +51,8 @@ fun HourlyCeilingSlider(
         }
         Slider(
             value = hourlyCeilingSetting.value.toFloat(),
-            onValueChange = { amount ->
-                val settableValue = settableValues.valueNearest(amount.toDouble())
+            onValueChange = { sliderValue ->
+                val settableValue = settableValues.valueNearest(sliderValue.toDouble())
                 if (settableValue != hourlyCeilingSetting.value) onValueChange(settableValue)
             },
             Modifier.semantics {
@@ -66,8 +64,7 @@ fun HourlyCeilingSlider(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             MeasureText(
-                measure,
-                settableValues.first,
+                hourlyCeilingSetting.firstSettableAmount,
                 unitSystem,
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
@@ -83,8 +80,7 @@ fun HourlyCeilingSlider(
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 MeasureText(
-                    measure,
-                    settableValues.last,
+                    hourlyCeilingSetting.lastSettableAmount,
                     unitSystem,
                     style = MaterialTheme.typography.bodySmall,
                 )

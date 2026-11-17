@@ -17,10 +17,10 @@ public class Connection internal constructor(
     internal val transmitter: Transmitter,
     internal val listener: Listener,
     /**
-     * Whether a request was written since the last frame came. Set at the source, so no write
-     * or frame is missed, however late someone starts watching.
+     * The frames received and whether a request was written since the last one came. Set at the
+     * source, so no write or frame is missed, however late someone starts watching.
      */
-    internal val isRequestInFlight: StateFlow<Boolean>,
+    internal val traffic: StateFlow<Traffic>,
 )
 
 /** Connecting failed because the link dropped before the [Connection] was up. */

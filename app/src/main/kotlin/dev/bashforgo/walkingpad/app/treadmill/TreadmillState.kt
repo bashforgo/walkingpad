@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
 import dev.bashforgo.walkingpad.app.treadmill.extensions.isBeltMoving
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -22,7 +23,7 @@ import kotlin.time.Instant
  * holds it from the countdown. [isStale] from a link change (down, or up again) until the next
  * status: this state then only shows what was last seen, and requests can't be sent.
  * [workoutState] is folded from the same changes, and outlives staleness. [workoutClock] ticks the
- * duration only while [Phase.Running] and current.
+ * duration only while [Phase.Running] and live.
  */
 data class TreadmillState(
     val status: Status? = null,
@@ -34,6 +35,9 @@ data class TreadmillState(
     val workoutState: WorkoutState = WorkoutState.None(idleRecordId = null),
     val workoutClock: WorkoutClock? = null,
 ) {
+    /** [status] while live; null while stale, when it's only last seen. */
+    val liveStatus: Status? get() = status.takeUnless { isStale }
+
     /** The units the panel shows, from the latest property poll; metric until known. */
     val unitSystem: UnitSystem
         get() = propertyValues?.get(Property.UNIT_SYSTEM)
@@ -78,7 +82,7 @@ data class TreadmillState(
             requestedSpeed = seen.requestedSpeed?.takeIf { keepsRequestedSpeed(status) },
             countdown1Since = countdown1Since,
             isStale = false,
-            workoutState = seen.workoutState.after(seen.status, status, at),
+            workoutState = seen.workoutState.after(Consecutive(seen.status, status), at),
             workoutClock = WorkoutClock.at(status, at, phase, seen.workoutClock),
         )
     }

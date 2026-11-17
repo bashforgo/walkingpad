@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app.treadmill
 
+import dev.bashforgo.walkingpad.app.generic.Consecutive
+import dev.bashforgo.walkingpad.app.generic.consecutive
 import dev.bashforgo.walkingpad.app.treadmill.extensions.canAskDeviceInfo
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
@@ -34,8 +36,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -44,7 +46,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.job
@@ -76,7 +77,7 @@ object Treadmill {
     /**
      * Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. A
      * failure is logged and ends it, so its caller still stops cleanly. Each link change is folded
-     * before its link state is set, so the old status never counts as current on a new link.
+     * before its link state is set, so the old status never counts as live on a new link.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(macAddress: String): Unit = coroutineScope {
@@ -219,7 +220,7 @@ private suspend fun logStateChanges(): Unit = coroutineScope {
     }
     logChanges(mutableDeviceInfo) { deviceInfo -> "Device info: $deviceInfo" }
     logChanges(mutableLimits) { limits -> "Limits: $limits" }
-    logWorkoutChanges()
+    logWorkoutStates()
     logUnexpectedPhases()
 }
 
@@ -236,30 +237,32 @@ private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
 }
 
 /**
+ * Logs the workout states, each after the one before it, from the second: the first is where
+ * the process starts, with none before it.
+ *
  * shortcut: the state flow conflates, so a workout's last counters before its end can go
  * unlogged; log where it's folded if they ever must not.
  */
-private fun CoroutineScope.logWorkoutChanges(): Job = launch {
+private fun CoroutineScope.logWorkoutStates(): Job = launch {
     mutableState
         .map { treadmillState -> treadmillState.workoutState }
-        .runningReduce { previous, workoutState ->
-            logWorkoutChange(previous, workoutState)
-            workoutState
-        }
-        .collect()
+        .consecutive()
+        .drop(1)
+        .collect(::logWorkoutStates)
 }
 
-private fun logWorkoutChange(previous: WorkoutState, current: WorkoutState) {
-    val previousWorkout = previous.workout
-    val workout = current.workout
+private fun logWorkoutStates(workoutStates: Consecutive<WorkoutState>) {
+    val workouts = workoutStates.map(WorkoutState::workout)
+    val previousWorkout = workouts.previous
+    val workout = workouts.current
     val previousRecordId = previousWorkout?.recordId
     val recordId = workout?.recordId
-    val isNewWorkout = workout?.startedAt != previousWorkout?.startedAt
-    if (previous::class != current::class) {
-        logger.info { "Workout state: ${current::class.simpleName}" }
+    val workoutStateClasses = workoutStates.map { workoutState -> workoutState::class }
+    if (workoutStateClasses.previous != workoutStateClasses.current) {
+        logger.info { "Workout state: ${workoutStateClasses.current.simpleName}" }
     }
     when {
-        isNewWorkout -> {
+        workouts.isNewWorkout -> {
             if (previousWorkout != null) logger.info { "Workout ended: $previousWorkout" }
             if (workout != null) logger.info { "Workout started: $workout" }
         }

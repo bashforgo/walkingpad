@@ -31,10 +31,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
-import dev.bashforgo.walkingpad.app.ui.Loadable
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -74,14 +74,13 @@ fun HourlyTotalsChart(
     Labeled(stringResource(R.string.summary_time_of_day), modifier) {
         Box(contentAlignment = Alignment.Center) {
             LevelCells(
-                hourlyTotals.value.levels,
+                hourlyTotals.value.cells,
                 contentModifier
                     .fillMaxWidth()
                     .height(ButtonDefaults.MinHeight)
                     .border(borderStroke, shape)
                     .padding(CELL_INSET)
                     .clip(shape),
-                hourlyTotals.value.heights,
             )
             if (isLoadingIndicatorShown) {
                 CircularProgressIndicator(
@@ -130,7 +129,7 @@ private fun busiestHourText(
         if (isOneDay) R.string.summary_busiest_hour_one_day else R.string.summary_busiest_hour,
         timeOfDayText(context, start),
         timeOfDayText(context, start.plusHours(1)),
-        amountText(context.resources, hourlyTotals.measure, dailyAverage, unitSystem),
+        amountText(context.resources, dailyAverage, unitSystem),
     )
 }
 

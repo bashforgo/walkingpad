@@ -44,12 +44,11 @@ public suspend fun WalkingPad.disconnect() {
 internal suspend fun WalkingPad.connect(): Connection = try {
     logger.info { "Connecting" }
     val connectionScope = peripheral.connect()
-    val isRequestInFlight = MutableStateFlow(false)
-    val numberOfFrames = MutableStateFlow(0)
-    val transmitter = transmitter(this, connectionScope, isRequestInFlight, numberOfFrames)
-    val listener = listener(this, connectionScope, isRequestInFlight, numberOfFrames)
+    val traffic = MutableStateFlow(Traffic.NONE)
+    val transmitter = transmitter(this, connectionScope, traffic)
+    val listener = listener(this, connectionScope, traffic)
     logger.info { "Connected" }
-    Connection(this, connectionScope, transmitter, listener, isRequestInFlight)
+    Connection(this, connectionScope, transmitter, listener, traffic)
 } catch (cause: CancellationException) {
     currentCoroutineContext().ensureActive()
     throw DisconnectedException(cause)
