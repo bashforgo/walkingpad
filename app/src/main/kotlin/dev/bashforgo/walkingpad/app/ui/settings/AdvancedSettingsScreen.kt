@@ -80,7 +80,7 @@ private fun AdvancedSettingsContent(
     ) {
         LabeledSegmentedButton(
             stringResource(R.string.advanced_no_load_stop),
-            NO_LOAD_STOP_OPTIONS,
+            NO_LOAD_STOP_STRING_IDS,
             advancedSettingsUiState.isNoLoadStopOn,
             enabled = { advancedSettingsUiState.canWrite },
             onSelect = onNoLoadStopChange,
@@ -119,16 +119,16 @@ private fun AdvancedSettingsContent(
     }
 }
 
-private val NO_LOAD_STOP_OPTIONS: Map<Boolean, Int> =
+private val NO_LOAD_STOP_STRING_IDS: Map<Boolean, Int> =
     mapOf(false to R.string.advanced_no_load_stop_off, true to R.string.advanced_no_load_stop_on)
 
 /** One value per line: its name in the code and its decoded value, a dash if not reported. */
 @Composable
-private fun DumpGroup(label: String, lines: List<Pair<String, Any?>>) {
-    Labeled(label) {
-        lines.forEach { (name, value) ->
+private fun DumpGroup(labelText: String, lines: List<Pair<String, Any?>>) {
+    Labeled(labelText) {
+        lines.forEach { (nameText, value) ->
             Row {
-                Text(name, Modifier.weight(1f), fontFamily = FontFamily.Monospace)
+                Text(nameText, Modifier.weight(1f), fontFamily = FontFamily.Monospace)
                 /**
                  * Times to the second: the treadmill's are whole seconds, the phone's finer than
                  * anyone reads.

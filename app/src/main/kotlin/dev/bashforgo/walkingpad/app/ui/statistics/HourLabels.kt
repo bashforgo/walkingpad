@@ -27,7 +27,7 @@ fun HourLabels(modifier: Modifier = Modifier) {
         content = {
             LABELED_HOURS.forEach { hour ->
                 Text(
-                    localizedText(LocalTime.MIDNIGHT.plusHours(hour.toLong()), skeleton, locale),
+                    formatLocalized(LocalTime.MIDNIGHT.plusHours(hour.toLong()), skeleton, locale),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall,
                 )

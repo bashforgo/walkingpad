@@ -18,9 +18,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.linkDescription
+import dev.bashforgo.walkingpad.app.ui.formatLinkState
 
-/** A colored dot and the [linkState]'s description. */
+/** A colored dot and [linkState] formatted. */
 @Composable
 fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     val color = when (linkState) {
@@ -31,7 +31,7 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(color))
         Text(
-            linkDescription(LocalResources.current, linkState),
+            formatLinkState(LocalResources.current, linkState),
             modifier = Modifier.padding(start = 8.dp),
             style = MaterialTheme.typography.labelLarge,
         )

@@ -52,7 +52,7 @@ fun HourlyCeilingSettings(
         val alpha = if (hourlyCeilingSetting.isUsed) 1f else DISABLED_ALPHA
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(MEASURE_LABELS.getValue(hourlyCeilingSetting.measure)),
+                stringResource(MEASURE_STRING_IDS.getValue(hourlyCeilingSetting.measure)),
                 color = LocalContentColor.current.copy(alpha = alpha),
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -73,8 +73,8 @@ fun HourlyCeilingSettings(
     ) {
         val timeOfDay = stringResource(R.string.statistics_settings_time_of_day)
         val workoutLength = stringResource(R.string.statistics_settings_workout_length)
-        val label = stringResource(MEASURE_LABELS.getValue(hourlyCeilingSetting.measure))
-        val usage = when {
+        val labelText = stringResource(MEASURE_STRING_IDS.getValue(hourlyCeilingSetting.measure))
+        val usageText = when {
             hourlyCeilingSetting.isShadedChartMeasure &&
                 hourlyCeilingSetting.isWorkoutLengthMeasure ->
                 stringResource(R.string.statistics_settings_used_in_both, timeOfDay, workoutLength)
@@ -85,11 +85,11 @@ fun HourlyCeilingSettings(
             hourlyCeilingSetting.isWorkoutLengthMeasure ->
                 stringResource(R.string.statistics_settings_used_in, workoutLength)
 
-            else -> stringResource(R.string.statistics_settings_not_used, label)
+            else -> stringResource(R.string.statistics_settings_not_used, labelText)
         }
         Column {
             HourlyCeilingSlider(
-                label,
+                labelText,
                 hourlyCeilingSetting,
                 unitSystem,
                 onValueChange,
@@ -97,7 +97,7 @@ fun HourlyCeilingSettings(
                 enabled = hourlyCeilingSetting.isUsed,
             )
             Text(
-                usage,
+                usageText,
                 Modifier.padding(top = 8.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,

@@ -66,7 +66,7 @@ fun SpeedSettings(
         RollingSpeedText(
             speed?.let(Speed::fromTreadmillSpeed),
             unitSystem,
-            Modifier.sharedElement(entry.label),
+            Modifier.sharedElement(entry.labelStringId),
             style = MaterialTheme.typography.titleMedium,
         )
     Disclosure(
@@ -84,7 +84,7 @@ fun SpeedSettings(
         ) {
             entries.forEach { entry ->
                 SpeedSettingSlider(
-                    stringResource(entry.label),
+                    stringResource(entry.labelStringId),
                     entry.speedSetting,
                     unitSystem,
                     enabled = enabled,
@@ -97,8 +97,8 @@ fun SpeedSettings(
 
 /** One speed setting in [SpeedSettings]: its labels, collapsed and expanded, value and writer. */
 class SpeedSettingEntry(
-    @StringRes val shortLabel: Int,
-    @StringRes val label: Int,
+    @StringRes val shortLabelStringId: Int,
+    @StringRes val labelStringId: Int,
     val speedSetting: SpeedSetting,
     val onChange: (TreadmillSpeed) -> Unit,
 )

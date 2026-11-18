@@ -76,7 +76,7 @@ fun WorkoutLengthHistogramChart(
     }
     val binStartFormatter = remember(resources, bins, unitSystem) {
         CartesianValueFormatter { _, value, _ ->
-            binStartText(resources, bins[value.toInt()].start, unitSystem)
+            formatBinStart(resources, bins[value.toInt()].start, unitSystem)
         }
     }
     val rangeProvider = remember(workoutLengthHistogram.tallestBinOfAnyPeriod) {
@@ -111,7 +111,7 @@ fun WorkoutLengthHistogramChart(
             )
         }
         Text(
-            workoutLengthHistogramText(resources, workoutLengthHistogram, unitSystem),
+            formatWorkoutLengthHistogram(resources, workoutLengthHistogram, unitSystem),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -135,8 +135,8 @@ private fun roomForCountsUpTo(maximumNumberOfWorkouts: Int) = object : Cartesian
 /** The tallest bar of any period ends at 1 / 1.25, four fifths of the chart's height. */
 private const val MAXIMUM_Y_FACTOR = 1.25
 
-/** The text of [start], a bin's: h:mm, km or mi in [unitSystem], or steps, short. */
-private fun binStartText(resources: Resources, start: Amount, unitSystem: UnitSystem): String {
+/** [start], a bin's, formatted: h:mm, km or mi in [unitSystem], or steps, short. */
+private fun formatBinStart(resources: Resources, start: Amount, unitSystem: UnitSystem): String {
     val locale = resources.configuration.locales[0]
     return when (start.measure) {
         Measure.Distance -> NumberFormat.getInstance(locale)
@@ -154,30 +154,30 @@ private fun binStartText(resources: Resources, start: Amount, unitSystem: UnitSy
     }
 }
 
-/** What the chart says of [measure]'s workouts: its sentences' strings. */
-private data class WorkoutLengthTexts(
+/** What the chart says of [measure]'s workouts: its sentences' string IDs. */
+private data class WorkoutLengthStringIds(
     @StringRes val under: Int,
     @StringRes val between: Int,
     @StringRes val top: Int,
     @PluralsRes val topWorkouts: Int,
 )
 
-private fun workoutLengthTextsOf(measure: Measure) = when (measure) {
-    Measure.Distance -> WorkoutLengthTexts(
+private fun workoutLengthStringIdsOf(measure: Measure) = when (measure) {
+    Measure.Distance -> WorkoutLengthStringIds(
         R.string.summary_workout_length_distance_under,
         R.string.summary_workout_length_distance_between,
         R.string.summary_workout_length_distance_top,
         R.plurals.summary_workout_length_distance_top_workouts,
     )
 
-    Measure.Duration -> WorkoutLengthTexts(
+    Measure.Duration -> WorkoutLengthStringIds(
         R.string.summary_workout_length_duration_under,
         R.string.summary_workout_length_duration_between,
         R.string.summary_workout_length_duration_top,
         R.plurals.summary_workout_length_duration_top_workouts,
     )
 
-    Measure.Steps -> WorkoutLengthTexts(
+    Measure.Steps -> WorkoutLengthStringIds(
         R.string.summary_workout_length_steps_under,
         R.string.summary_workout_length_steps_between,
         R.string.summary_workout_length_steps_top,
@@ -189,42 +189,42 @@ private fun workoutLengthTextsOf(measure: Measure) = when (measure) {
  * Which bin most workouts of [workoutLengthHistogram] fall in, then how many reached the top bin,
  * in [unitSystem].
  */
-private fun workoutLengthHistogramText(
+private fun formatWorkoutLengthHistogram(
     resources: Resources,
     workoutLengthHistogram: WorkoutLengthHistogram,
     unitSystem: UnitSystem,
 ): String {
     val measure = workoutLengthHistogram.measure
-    val texts = workoutLengthTextsOf(measure)
+    val stringIds = workoutLengthStringIdsOf(measure)
     val mostCommonBin = workoutLengthHistogram.mostCommonBin
     val topBin = workoutLengthHistogram.topBin
 
-    fun textOf(amount: Amount) = amountText(resources, amount, unitSystem)
+    fun formatBinAmount(amount: Amount) = formatAmount(resources, amount, unitSystem)
 
-    val topText = textOf(topBin.start)
-    val mostCommonText = when (mostCommonBin) {
-        is Bin.Top -> resources.getString(texts.top, topText)
+    val formattedTopStart = formatBinAmount(topBin.start)
+    val mostCommonSentence = when (mostCommonBin) {
+        is Bin.Top -> resources.getString(stringIds.top, formattedTopStart)
 
         is Bin.Range if mostCommonBin.start.value == 0L ->
-            resources.getString(texts.under, textOf(mostCommonBin.end))
+            resources.getString(stringIds.under, formatBinAmount(mostCommonBin.end))
 
         is Bin.Range -> resources.getString(
-            texts.between,
-            textOf(mostCommonBin.start),
-            textOf(mostCommonBin.end),
+            stringIds.between,
+            formatBinAmount(mostCommonBin.start),
+            formatBinAmount(mostCommonBin.end),
         )
     }
     val isTopCountShown = mostCommonBin is Bin.Range && topBin.numberOfWorkouts > 0
     return if (isTopCountShown) {
-        val topWorkoutsText = resources.getQuantityString(
-            texts.topWorkouts,
+        val topWorkoutsSentence = resources.getQuantityString(
+            stringIds.topWorkouts,
             topBin.numberOfWorkouts,
             topBin.numberOfWorkouts,
-            topText,
+            formattedTopStart,
         )
-        "$mostCommonText $topWorkoutsText"
+        "$mostCommonSentence $topWorkoutsSentence"
     } else {
-        mostCommonText
+        mostCommonSentence
     }
 }
 

@@ -20,16 +20,16 @@ fun TimeOfDayText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    Text(timeOfDayText(LocalContext.current, time), modifier, style = style)
+    Text(formatTimeOfDay(LocalContext.current, time), modifier, style = style)
 }
 
 /**
  * [time] of day in the 12 or 24 hour format and the locale of [context], for strings. A [Context],
  * not `Resources`: the 12 or 24 hour setting is read through one.
  */
-fun timeOfDayText(context: Context, time: LocalTime): String {
+fun formatTimeOfDay(context: Context, time: LocalTime): String {
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
-    return localizedText(time, skeleton, context.resources.configuration.locales[0])
+    return formatLocalized(time, skeleton, context.resources.configuration.locales[0])
 }
 
 @PreviewLightDark

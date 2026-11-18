@@ -21,14 +21,14 @@ import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
- * One chart's measure: its [title] over a segment per measure, [selected] selected, another
- * going to [onSelect]; under them a [blurb] of what it changes, as supporting text, then the
+ * One chart's measure: its [titleText] over a segment per measure, [selected] selected, another
+ * going to [onSelect]; under them a [blurbText] of what it changes, as supporting text, then the
  * chart's [example] as set, drawn by [content] as a [SettingExample], coming and going with it.
  */
 @Composable
 fun <T : Any> MeasureSetting(
-    title: String,
-    blurb: String,
+    titleText: String,
+    blurbText: String,
     selected: Measure,
     onSelect: (Measure) -> Unit,
     example: T?,
@@ -36,9 +36,9 @@ fun <T : Any> MeasureSetting(
     content: @Composable (T) -> Unit,
 ) {
     Column(modifier) {
-        LabeledSegmentedButton(title, MEASURE_LABELS, selected, onSelect = onSelect)
+        LabeledSegmentedButton(titleText, MEASURE_STRING_IDS, selected, onSelect = onSelect)
         Text(
-            blurb,
+            blurbText,
             Modifier.padding(top = 8.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,

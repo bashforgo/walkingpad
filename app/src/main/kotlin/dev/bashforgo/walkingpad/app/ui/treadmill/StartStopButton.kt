@@ -28,19 +28,19 @@ fun StartStopButton(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val holdForStandby = stringResource(R.string.treadmill_hold_for_standby)
+    val holdForStandbyText = stringResource(R.string.treadmill_hold_for_standby)
     LongPressButton(
         onTap = onTap,
         onLongPress = onLongPress,
         modifier = modifier.fillMaxWidth().height(BELT_BUTTON_HEIGHT),
         enabled = enabled,
-        onLongPressLabel = holdForStandby.takeIf { startStopButtonState.canPress },
+        longPressDescription = holdForStandbyText.takeIf { startStopButtonState.canPress },
     ) {
         Column(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val label = when (startStopButtonState) {
+            val labelText = when (startStopButtonState) {
                 StartStopButtonState.Start -> stringResource(R.string.treadmill_start)
 
                 StartStopButtonState.Stop -> stringResource(R.string.treadmill_stop)
@@ -60,9 +60,9 @@ fun StartStopButton(
 
                 StartStopButtonState.Unavailable -> stringResource(R.string.treadmill_no_value)
             }
-            Text(label, style = MaterialTheme.typography.displaySmall)
+            Text(labelText, style = MaterialTheme.typography.displaySmall)
             if (startStopButtonState.canPress) {
-                Text(holdForStandby, style = MaterialTheme.typography.labelLarge)
+                Text(holdForStandbyText, style = MaterialTheme.typography.labelLarge)
             }
         }
     }

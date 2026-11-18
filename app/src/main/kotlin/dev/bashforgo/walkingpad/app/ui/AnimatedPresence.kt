@@ -43,6 +43,8 @@ fun <T : Any> AnimatedPresence(
 @Composable
 private fun AnimatedPresencePreview() = Theme {
     Surface {
-        AnimatedPresence(R.string.summary_time_of_day) { text -> Text(stringResource(text)) }
+        AnimatedPresence(R.string.summary_time_of_day) { stringId ->
+            Text(stringResource(stringId))
+        }
     }
 }

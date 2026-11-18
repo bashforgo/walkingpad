@@ -14,28 +14,28 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.lib.model.Sensitivity
 
 /**
- * [label] over one segment per key of [options], each labeled with its string resource,
+ * [labelText] over one segment per key of [optionStringIds], each labeled with its string,
  * [selected] if known. Disabled while [selected] is unknown, else where [enabled]; [onSelect] only
  * for another option.
  */
 @Composable
 fun <T> LabeledSegmentedButton(
-    label: String,
-    options: Map<T, Int>,
+    labelText: String,
+    optionStringIds: Map<T, Int>,
     selected: T?,
     modifier: Modifier = Modifier,
     enabled: (T) -> Boolean = { true },
     onSelect: (T) -> Unit = {},
 ) {
-    Labeled(label, modifier) {
+    Labeled(labelText, modifier) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            options.entries.forEachIndexed { index, (option, text) ->
+            optionStringIds.entries.forEachIndexed { index, (option, stringId) ->
                 SegmentedButton(
                     selected = option == selected,
                     onClick = { if (option != selected) onSelect(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                    shape = SegmentedButtonDefaults.itemShape(index, optionStringIds.size),
                     enabled = selected != null && enabled(option),
-                    label = { Text(stringResource(text)) },
+                    label = { Text(stringResource(stringId)) },
                 )
             }
         }

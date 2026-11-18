@@ -18,12 +18,12 @@ import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.distanceText
+import dev.bashforgo.walkingpad.app.ui.formatDistance
+import dev.bashforgo.walkingpad.app.ui.formatSpeed
 import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
-import dev.bashforgo.walkingpad.app.ui.speedText
-import dev.bashforgo.walkingpad.app.ui.unitTextsOf
+import dev.bashforgo.walkingpad.app.ui.unitStringIdsOf
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -44,8 +44,8 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 metricChunk.forEach { metric ->
                     SummaryMetric(
-                        stringResource(metric.label),
-                        metric.valueText ?: stringResource(R.string.summary_no_value),
+                        stringResource(metric.labelStringId),
+                        metric.formattedValue ?: stringResource(R.string.summary_no_value),
                         metric.value ?: 0.0,
                         Modifier.weight(1f),
                         metric.change,
@@ -57,33 +57,33 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
     }
 }
 
-/** The metrics of [summaryUiState], in order, as [resources] word them. */
+/** The metrics of [summaryUiState], in order, as [resources] format them. */
 private class SummaryMetricList(
     private val resources: Resources,
     private val summaryUiState: SummaryUiState,
 ) {
     private val unitSystem = summaryUiState.unitSystem
-    private val relative get() = ChangeKind.Relative(::percentFormatter)
+    private val relative get() = ChangeKind.Relative(::formatPercent)
 
     val metrics: List<Metric> = listOf(
         metric(
             R.string.summary_workouts,
             valueOf = { periodSummary -> periodSummary.numberOfWorkouts.toDouble() },
-            formatter = ::countFormatter,
+            formatter = ::formatCount,
             changeKind = relative,
         ),
         metric(
             R.string.summary_distance,
             valueOf = { periodSummary -> periodSummary.distance.meters.toDouble() },
             formatter = { meters ->
-                distanceText(resources, Distance(meters.toUInt()), unitSystem)
+                formatDistance(resources, Distance(meters.toUInt()), unitSystem)
             },
             changeKind = relative,
         ),
         metric(
             R.string.summary_duration,
             valueOf = { periodSummary -> periodSummary.duration.toDouble(DurationUnit.SECONDS) },
-            formatter = { seconds -> durationText(resources, seconds.seconds) },
+            formatter = { seconds -> formatDuration(resources, seconds.seconds) },
             changeKind = relative,
         ),
         metric(
@@ -95,19 +95,19 @@ private class SummaryMetricList(
         metric(
             R.string.summary_steps,
             valueOf = { periodSummary -> periodSummary.numberOfSteps.toDouble() },
-            formatter = ::countFormatter,
+            formatter = ::formatCount,
             changeKind = relative,
         ),
         metric(
             R.string.summary_average_speed,
             valueOf = { periodSummary -> periodSummary.averageSpeed?.kmh },
-            formatter = { kmh -> speedText(resources, Speed(kmh), unitSystem) },
+            formatter = { kmh -> formatSpeed(resources, Speed(kmh), unitSystem) },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
             R.string.summary_step_length,
             valueOf = PeriodSummary::stepLength,
-            formatter = { meters -> stepLengthText(resources, meters, unitSystem) },
+            formatter = { meters -> formatStepLength(resources, meters, unitSystem) },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
@@ -123,33 +123,40 @@ private class SummaryMetricList(
             valueOf = { periodSummary ->
                 periodSummary.pausedDuration.toDouble(DurationUnit.SECONDS)
             },
-            formatter = { seconds -> durationText(resources, seconds.seconds) },
+            formatter = { seconds -> formatDuration(resources, seconds.seconds) },
             changeKind = relative,
         ),
     )
 
     /** The metric [valueOf] takes from the summaries; no value where it gives none. */
     private fun metric(
-        @StringRes label: Int,
+        @StringRes labelStringId: Int,
         valueOf: (PeriodSummary) -> Double?,
         formatter: (Double) -> String,
         changeKind: ChangeKind,
-    ): Metric =
-        Metric.of(label, summaryUiState.summaries.mapNotNull(valueOf), formatter, changeKind)
+    ): Metric = Metric.of(
+        labelStringId,
+        summaryUiState.summaries.mapNotNull(valueOf),
+        formatter,
+        changeKind,
+    )
 
-    private fun countFormatter(count: Double): String =
+    private fun formatCount(count: Double): String =
         resources.getString(R.string.summary_count, count.toLong())
 
     /** A [fraction] as a whole percentage. */
-    private fun percentFormatter(fraction: Double): String =
+    private fun formatPercent(fraction: Double): String =
         resources.getString(R.string.summary_percent, (fraction * PERCENT).roundToInt())
 }
 
 private const val PERCENT = 100
 
 /** A step of [meters], in inches in imperial, as a step is measured there. */
-private fun stepLengthText(resources: Resources, meters: Double, unitSystem: UnitSystem): String =
-    resources.getString(unitTextsOf(unitSystem).stepLength, unitSystem.stepLengthValueOf(meters))
+private fun formatStepLength(resources: Resources, meters: Double, unitSystem: UnitSystem): String =
+    resources.getString(
+        unitStringIdsOf(unitSystem).stepLength,
+        unitSystem.stepLengthValueOf(meters),
+    )
 
 @PreviewLightDark
 @Composable

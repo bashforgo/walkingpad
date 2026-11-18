@@ -29,7 +29,7 @@ fun DayText(
 
         else -> {
             val skeleton = if (date.year == today.year) "EEEMMMd" else "EEEMMMdy"
-            localizedText(date, skeleton, LocalConfiguration.current.locales[0])
+            formatLocalized(date, skeleton, LocalConfiguration.current.locales[0])
         }
     }
     Text(text, modifier, style = style)

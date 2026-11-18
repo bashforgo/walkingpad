@@ -14,14 +14,14 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.distanceText
+import dev.bashforgo.walkingpad.app.ui.formatDistance
+import dev.bashforgo.walkingpad.app.ui.formatSpeed
 import dev.bashforgo.walkingpad.app.ui.previewNormal
-import dev.bashforgo.walkingpad.app.ui.speedText
 
 /** The workout of a treadmill out of standby: speed, duration, distance, steps and calories. */
 @Composable
 fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
-    val noValue = stringResource(R.string.treadmill_no_value)
+    val noValueText = stringResource(R.string.treadmill_no_value)
     val resources = LocalResources.current
     val unitSystem = treadmillView.unitSystem
     Column(
@@ -29,7 +29,7 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            speedText(resources, treadmillView.speed, unitSystem),
+            formatSpeed(resources, treadmillView.speed, unitSystem),
             style = MaterialTheme.typography.displayLarge,
         )
         WorkoutDurationText(
@@ -38,12 +38,14 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
             style = MaterialTheme.typography.headlineSmall,
         )
         listOf(
-            distanceText(resources, treadmillView.distance, unitSystem),
+            formatDistance(resources, treadmillView.distance, unitSystem),
             stringResource(R.string.treadmill_steps, treadmillView.numberOfSteps),
             treadmillView.calories?.let { calories ->
                 stringResource(R.string.treadmill_calories, calories.kcal)
-            } ?: noValue,
-        ).forEach { readout -> Text(readout, style = MaterialTheme.typography.headlineSmall) }
+            } ?: noValueText,
+        ).forEach { readoutText ->
+            Text(readoutText, style = MaterialTheme.typography.headlineSmall)
+        }
     }
 }
 

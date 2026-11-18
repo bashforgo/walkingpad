@@ -4,9 +4,11 @@ import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
-/** The text for [errorCode] on the screen and in the notifications: its panel code, terse. */
+/**
+ * The string ID of [errorCode]'s panel code, terse, for the screen and the notifications.
+ */
 @StringRes
-internal fun errorCodeText(errorCode: ErrorCode): Int = when (errorCode) {
+internal fun errorCodeStringId(errorCode: ErrorCode): Int = when (errorCode) {
     ErrorCode.NONE -> R.string.error_code_none
     ErrorCode.SOFTWARE_OVERCURRENT -> R.string.error_code_software_overcurrent
     ErrorCode.HARDWARE_OVERCURRENT -> R.string.error_code_hardware_overcurrent

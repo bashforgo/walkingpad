@@ -61,7 +61,7 @@ fun SettingList(
             AnimatedVisibility(settingsUiState.mode == Mode.AUTO) {
                 LabeledSegmentedButton(
                     stringResource(R.string.settings_sensitivity),
-                    SENSITIVITY_OPTIONS,
+                    SENSITIVITY_STRING_IDS,
                     settingsUiState.sensitivity,
                     Modifier.padding(top = 24.dp),
                     enabled = { canWrite },
@@ -84,7 +84,7 @@ fun SettingList(
         )
         LabeledSegmentedButton(
             stringResource(R.string.settings_child_lock),
-            CHILD_LOCK_OPTIONS,
+            CHILD_LOCK_STRING_IDS,
             settingsUiState.isChildLockOn,
             enabled = { settingsUiState.canSetChildLock },
             onSelect = onChildLockChange,
@@ -92,7 +92,7 @@ fun SettingList(
         PanelSegmentedButtons(settingsUiState.panel, enabled = canWrite, onChange = onPanelChange)
         LabeledSegmentedButton(
             stringResource(R.string.settings_unit_system),
-            UNIT_SYSTEM_OPTIONS,
+            UNIT_SYSTEM_STRING_IDS,
             settingsUiState.unitSystem,
             enabled = { canWrite },
             onSelect = onUnitSystemChange,
@@ -103,16 +103,16 @@ fun SettingList(
     }
 }
 
-private val SENSITIVITY_OPTIONS: Map<Sensitivity, Int> = mapOf(
+private val SENSITIVITY_STRING_IDS: Map<Sensitivity, Int> = mapOf(
     Sensitivity.LOW to R.string.settings_sensitivity_low,
     Sensitivity.MEDIUM to R.string.settings_sensitivity_medium,
     Sensitivity.HIGH to R.string.settings_sensitivity_high,
 )
 
-private val CHILD_LOCK_OPTIONS: Map<Boolean, Int> =
+private val CHILD_LOCK_STRING_IDS: Map<Boolean, Int> =
     mapOf(false to R.string.settings_child_lock_off, true to R.string.settings_child_lock_on)
 
-private val UNIT_SYSTEM_OPTIONS: Map<UnitSystem, Int> = mapOf(
+private val UNIT_SYSTEM_STRING_IDS: Map<UnitSystem, Int> = mapOf(
     UnitSystem.METRIC to R.string.settings_unit_system_metric,
     UnitSystem.IMPERIAL to R.string.settings_unit_system_imperial,
 )

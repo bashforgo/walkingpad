@@ -24,7 +24,7 @@ fun MeasureText(
     color: Color = Color.Unspecified,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    val text = amountText(LocalResources.current, amount, unitSystem)
+    val text = formatAmount(LocalResources.current, amount, unitSystem)
     Text(text, modifier, color, style = style)
 }
 

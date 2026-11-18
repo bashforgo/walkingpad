@@ -4,8 +4,8 @@ import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 
-/** The text for [phase] in the notification. */
-fun phaseDescription(resources: Resources, phase: Phase): String = when (phase) {
+/** [phase] formatted for the notification. */
+fun formatPhase(resources: Resources, phase: Phase): String = when (phase) {
     Phase.Standby -> resources.getString(R.string.link_phase_standby)
 
     Phase.Ready -> resources.getString(R.string.link_phase_ready)

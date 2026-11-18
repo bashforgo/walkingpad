@@ -36,7 +36,7 @@ fun ModeSegmentedButton(
         if (isStandby) {
             LabeledSegmentedButton(
                 stringResource(R.string.settings_mode),
-                POWER_ON_OPTIONS,
+                POWER_ON_STRING_IDS,
                 mode,
                 enabled = { enabled },
                 onSelect = { onPowerOn() },
@@ -44,7 +44,7 @@ fun ModeSegmentedButton(
         } else {
             LabeledSegmentedButton(
                 stringResource(R.string.settings_mode),
-                MODE_OPTIONS,
+                MODE_STRING_IDS,
                 mode,
                 enabled = { enabled && canSetAuto },
                 onSelect = onModeChange,
@@ -61,10 +61,10 @@ fun ModeSegmentedButton(
     }
 }
 
-private val MODE_OPTIONS: Map<Mode, Int> =
+private val MODE_STRING_IDS: Map<Mode, Int> =
     mapOf(Mode.MANUAL to R.string.settings_mode_manual, Mode.AUTO to R.string.settings_mode_auto)
 
-private val POWER_ON_OPTIONS: Map<Mode, Int> = mapOf(Mode.MANUAL to R.string.settings_power_on)
+private val POWER_ON_STRING_IDS: Map<Mode, Int> = mapOf(Mode.MANUAL to R.string.settings_power_on)
 
 @PreviewLightDark
 @Composable

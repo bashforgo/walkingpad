@@ -48,7 +48,7 @@ fun BestWorkoutItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(bestWorkoutTitleOf(measure)),
+                stringResource(bestWorkoutTitleStringIdOf(measure)),
                 Modifier.weight(1f).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -70,8 +70,8 @@ fun BestWorkoutItem(
     }
 }
 
-/** The title of the best workout by [measure]. */
-private fun bestWorkoutTitleOf(measure: Measure): Int = when (measure) {
+/** The string ID of the title of the best workout by [measure]. */
+private fun bestWorkoutTitleStringIdOf(measure: Measure): Int = when (measure) {
     Measure.Distance -> R.string.summary_best_distance
     Measure.Duration -> R.string.summary_best_duration
     Measure.Steps -> R.string.summary_best_steps

@@ -15,15 +15,15 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 
-/** [label] as a header over [content], as every setting and chart is laid out. */
+/** [labelText] as a header over [content], as every setting and chart is laid out. */
 @Composable
 fun Labeled(
-    label: String,
+    labelText: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        Text(labelText, style = MaterialTheme.typography.titleMedium)
         content()
     }
 }

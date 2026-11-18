@@ -90,7 +90,7 @@ fun StatisticsContent(
                         }
                     },
                     enabled = statisticsTab.isEnabled,
-                    text = { Text(stringResource(statisticsTab.title)) },
+                    text = { Text(stringResource(statisticsTab.titleStringId)) },
                     selectedContentColor = MaterialTheme.colorScheme.primary,
                     unselectedContentColor = if (statisticsTab.isEnabled) {
                         MaterialTheme.colorScheme.onSurfaceVariant

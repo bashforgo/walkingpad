@@ -22,18 +22,18 @@ private val SOLE_ACTION_BUTTON_SIZE = 240.dp
 /**
  * The look of the one big round button of a state that allows nothing else (association, standby,
  * child lock, calibration), centered: [button] draws it with the given modifier, shape and
- * content, which shows [label], and brings the behavior.
+ * content, which shows [labelText], and brings the behavior.
  */
 @Composable
 fun SoleActionButton(
-    label: String,
+    labelText: String,
     modifier: Modifier = Modifier,
     button: @Composable (modifier: Modifier, shape: Shape, content: @Composable () -> Unit) -> Unit,
 ) {
     Box(modifier, contentAlignment = Alignment.Center) {
         button(Modifier.size(SOLE_ACTION_BUTTON_SIZE), CircleShape) {
             Text(
-                label,
+                labelText,
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )

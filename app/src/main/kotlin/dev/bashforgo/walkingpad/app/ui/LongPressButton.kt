@@ -50,9 +50,9 @@ import kotlinx.coroutines.launch
  * A button that calls [onTap] on a tap, and [onLongPress] once at the long-press timeout; then
  * [onLongPressRelease] once let go, also when the finger slides off. Disabled mid-press, it calls
  * neither. [onLongPressChange] tells when a long press starts and ends, in either case; while
- * long-pressed, it turns primary and shrinks a little. [onLongPressLabel] offers the long press to
- * accessibility services. Without [onTap], it's long-press-only: a tap shakes it and buzzes a
- * rejection, and accessibility services get no click.
+ * long-pressed, it turns primary and shrinks a little. [longPressDescription] offers the long
+ * press to accessibility services. Without [onTap], it's long-press-only: a tap shakes it and
+ * buzzes a rejection, and accessibility services get no click.
  */
 @Composable
 fun LongPressButton(
@@ -61,7 +61,7 @@ fun LongPressButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shape: Shape = MaterialTheme.shapes.extraLarge,
-    onLongPressLabel: String? = null,
+    longPressDescription: String? = null,
     onLongPressRelease: () -> Unit = {},
     onLongPressChange: (Boolean) -> Unit = {},
     content: @Composable () -> Unit,
@@ -108,7 +108,7 @@ fun LongPressButton(
                 enabled,
                 onTap,
                 onLongPress = { currentOnLongPress() },
-                onLongPressLabel,
+                longPressDescription,
             )
             .then(
                 if (enabled) {
@@ -154,7 +154,7 @@ private fun Modifier.buttonSemantics(
     enabled: Boolean,
     onTap: (() -> Unit)?,
     onLongPress: () -> Unit,
-    onLongPressLabel: String?,
+    longPressDescription: String?,
 ): Modifier = semantics {
     role = Role.Button
     if (onTap != null) {
@@ -163,8 +163,8 @@ private fun Modifier.buttonSemantics(
             true
         }
     }
-    if (onLongPressLabel != null) {
-        onLongClick(onLongPressLabel) {
+    if (longPressDescription != null) {
+        onLongClick(longPressDescription) {
             onLongPress()
             true
         }

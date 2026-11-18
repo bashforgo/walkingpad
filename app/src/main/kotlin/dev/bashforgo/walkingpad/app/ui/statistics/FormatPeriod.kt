@@ -8,9 +8,9 @@ import java.time.LocalDate
 import java.util.Locale
 
 /**
- * [period]'s name: all time, today, the last 7 or 30 days, yesterday, else its [dateRangeText].
+ * [period]'s name: all time, today, the last 7 or 30 days, yesterday, else its [formatDateRange].
  */
-fun periodText(resources: Resources, period: Period, today: LocalDate, locale: Locale): String =
+fun formatPeriod(resources: Resources, period: Period, today: LocalDate, locale: Locale): String =
     when (period) {
         Period.AllTime -> resources.getString(R.string.summary_all_time)
 
@@ -27,7 +27,7 @@ fun periodText(resources: Resources, period: Period, today: LocalDate, locale: L
             if (isYesterday) {
                 resources.getString(R.string.statistics_yesterday)
             } else {
-                dateRangeText(resources, period.dateRange, today, locale)
+                formatDateRange(resources, period.dateRange, today, locale)
             }
         }
     }

@@ -26,13 +26,13 @@ fun PeriodSizeSegmentedButton(
                 selected = option == periodSize,
                 onClick = { if (option != periodSize) onPeriodSizeSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PeriodSize.entries.size),
-                label = { Text(stringResource(titleOf(option))) },
+                label = { Text(stringResource(titleStringIdOf(option))) },
             )
         }
     }
 }
 
-private fun titleOf(periodSize: PeriodSize): Int = when (periodSize) {
+private fun titleStringIdOf(periodSize: PeriodSize): Int = when (periodSize) {
     PeriodSize.DAY -> R.string.summary_day
     PeriodSize.WEEK -> R.string.summary_week
     PeriodSize.MONTH -> R.string.summary_month

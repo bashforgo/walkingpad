@@ -17,12 +17,12 @@ import dev.bashforgo.walkingpad.app.ui.previewToday
 /** That [period] has no workouts: none yet in all time, none in this period otherwise. */
 @Composable
 fun NoWorkoutsText(period: Period, modifier: Modifier = Modifier) {
-    val noWorkoutsText = when (period) {
+    val noWorkoutsStringId = when (period) {
         Period.AllTime -> R.string.statistics_no_workouts
         is Period.Bounded -> R.string.summary_no_workouts
     }
     Text(
-        stringResource(noWorkoutsText),
+        stringResource(noWorkoutsStringId),
         modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

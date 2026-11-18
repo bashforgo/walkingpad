@@ -19,15 +19,15 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 
-/** A [Disclosure]'s [title], with an arrow that turns up while it's [expanded]. */
+/** A [Disclosure]'s [titleText], with an arrow that turns up while it's [expanded]. */
 @Composable
-fun DisclosureHeader(title: String, expanded: Boolean, modifier: Modifier = Modifier) {
+fun DisclosureHeader(titleText: String, expanded: Boolean, modifier: Modifier = Modifier) {
     val arrowRotation by animateFloatAsState(if (expanded) HALF_TURN else 0f)
     Row(
         modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(titleText, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         Icon(
             painterResource(R.drawable.ic_keyboard_arrow_down),
             contentDescription = null,

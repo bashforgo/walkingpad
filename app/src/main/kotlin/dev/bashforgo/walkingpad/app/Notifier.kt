@@ -16,10 +16,10 @@ import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import dev.bashforgo.walkingpad.app.treadmill.start
 import dev.bashforgo.walkingpad.app.treadmill.stop
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
-import dev.bashforgo.walkingpad.app.ui.errorCodeText
-import dev.bashforgo.walkingpad.app.ui.linkDescription
-import dev.bashforgo.walkingpad.app.ui.phaseDescription
-import dev.bashforgo.walkingpad.app.ui.speedText
+import dev.bashforgo.walkingpad.app.ui.errorCodeStringId
+import dev.bashforgo.walkingpad.app.ui.formatLinkState
+import dev.bashforgo.walkingpad.app.ui.formatPhase
+import dev.bashforgo.walkingpad.app.ui.formatSpeed
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Instant
@@ -82,7 +82,7 @@ class Notifier(
         startForeground(
             LINK_NOTIFICATION_ID,
             linkNotification(
-                LinkNotification(linkDescription(context.resources, LinkState.NotRunning)),
+                LinkNotification(formatLinkState(context.resources, LinkState.NotRunning)),
             ),
         )
     }
@@ -103,7 +103,7 @@ class Notifier(
     private suspend fun postLinkNotifications() {
         combine(Treadmill.linkState, Treadmill.state) { linkState, treadmillState ->
             LinkNotification(
-                linkNotificationText(linkState, treadmillState),
+                formatLinkNotificationContent(linkState, treadmillState),
                 startStopAction(linkState, treadmillState),
                 workoutClockZeroAt(treadmillState),
                 isPromoted(treadmillState),
@@ -161,7 +161,7 @@ class Notifier(
         Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_walkingpad)
             .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(linkNotification.text)
+            .setContentText(linkNotification.formattedContent)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -187,10 +187,10 @@ class Notifier(
             }
             .build()
 
-    private fun action(title: Int, intentAction: String): Notification.Action =
+    private fun action(titleStringId: Int, intentAction: String): Notification.Action =
         Notification.Action.Builder(
             null,
-            context.getString(title),
+            context.getString(titleStringId),
             PendingIntent.getBroadcast(
                 context,
                 0,
@@ -203,7 +203,7 @@ class Notifier(
         Notification.Builder(context, ERROR_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_warning)
             .setContentTitle(context.getString(R.string.app_name))
-            .setContentText(context.getString(errorCodeText(errorCode)))
+            .setContentText(context.getString(errorCodeStringId(errorCode)))
             .setCategory(Notification.CATEGORY_ERROR)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openApp())
@@ -217,25 +217,29 @@ class Notifier(
     )
 
     /**
-     * The link notification's text while the link is up: the error, else [Phase] and speed. Else
-     * [linkDescription].
+     * The link notification's formatted content while the link is up: the error, else [Phase]
+     * and speed. Else [formatLinkState].
      */
-    private fun linkNotificationText(
+    private fun formatLinkNotificationContent(
         linkState: LinkState,
         treadmillState: TreadmillState,
     ): String {
         val phasedStatus = treadmillState.livePhasedStatus
         val isUnknown = linkState != LinkState.Up || phasedStatus == null
         return when {
-            isUnknown -> linkDescription(context.resources, linkState)
+            isUnknown -> formatLinkState(context.resources, linkState)
 
             phasedStatus.status.hasError ->
-                context.getString(errorCodeText(phasedStatus.status.errorCode))
+                context.getString(errorCodeStringId(phasedStatus.status.errorCode))
 
             else -> context.getString(
                 R.string.link_up_status,
-                phaseDescription(context.resources, phasedStatus.phase),
-                speedText(context.resources, phasedStatus.status.speed, treadmillState.unitSystem),
+                formatPhase(context.resources, phasedStatus.phase),
+                formatSpeed(
+                    context.resources,
+                    phasedStatus.status.speed,
+                    treadmillState.unitSystem,
+                ),
             )
         }
     }
@@ -243,7 +247,7 @@ class Notifier(
 
 /** What the link notification shows. */
 internal data class LinkNotification(
-    val text: String,
+    val formattedContent: String,
     val startStopAction: StartStopButtonState? = null,
     val workoutClockZeroAt: Instant? = null,
     val isPromoted: Boolean = true,

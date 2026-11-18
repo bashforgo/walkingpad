@@ -88,7 +88,7 @@ fun SpeedButtons(
 
     @Composable
     fun RowScope.SpeedButton(direction: SpeedDirection) {
-        val description = stringResource(direction.description)
+        val description = stringResource(direction.descriptionStringId)
         LongPressButton(
             onTap = {
                 pressed(onStepSpeed(direction.numberOfSteps))
@@ -107,7 +107,10 @@ fun SpeedButtons(
                 if (isLongPressing) showPopup(direction) else hidePopupLater()
             },
         ) {
-            Text(stringResource(direction.label), style = MaterialTheme.typography.displayMedium)
+            Text(
+                stringResource(direction.labelStringId),
+                style = MaterialTheme.typography.displayMedium,
+            )
             val selectedSpeed = treadmillView.selectedSpeed
             if (popupOwner == direction && selectedSpeed != null) {
                 PopupAbove(Modifier.padding(bottom = 8.dp)) {
@@ -122,11 +125,14 @@ fun SpeedButtons(
     }
 }
 
-/** A speed button: the steps it moves the speed, its [label] and its [description]. */
+/**
+ * A speed button: the steps it moves the speed, its [labelStringId] and its
+ * [descriptionStringId].
+ */
 private enum class SpeedDirection(
     val numberOfSteps: Int,
-    @StringRes val label: Int,
-    @StringRes val description: Int,
+    @StringRes val labelStringId: Int,
+    @StringRes val descriptionStringId: Int,
 ) {
     SLOWER(-1, R.string.treadmill_slower_label, R.string.treadmill_slower),
     FASTER(1, R.string.treadmill_faster_label, R.string.treadmill_faster),

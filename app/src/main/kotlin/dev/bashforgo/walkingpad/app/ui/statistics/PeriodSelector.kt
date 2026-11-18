@@ -38,7 +38,7 @@ fun PeriodSelector(
     onNextClick: () -> Unit = {},
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val text = periodText(LocalResources.current, period, today, locale)
+    val text = formatPeriod(LocalResources.current, period, today, locale)
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         IconButton(onPreviousClick, enabled = canShowPrevious) {
             Icon(

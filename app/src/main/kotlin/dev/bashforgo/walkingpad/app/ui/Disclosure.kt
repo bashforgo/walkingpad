@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.IntSize
 import dev.bashforgo.walkingpad.app.R
 
 /**
- * [title] over [collapsedContent], or over [content] while [expanded]. A tap on the title, or on
- * [collapsedContent], asks [onExpandedChange] for the other. Expanded by a tap, it asks its
+ * [titleText] over [collapsedContent], or over [content] while [expanded]. A tap on the title, or
+ * on [collapsedContent], asks [onExpandedChange] for the other. Expanded by a tap, it asks its
  * scrolling parent to bring its bottom into view once its transition settles: while it grows,
  * the parent's scroll range is still the collapsed one. Not when it shows expanded from the start
  * (restored state). Both swap inside one shared transition, so a value can move between them
@@ -37,7 +37,7 @@ import dev.bashforgo.walkingpad.app.R
  */
 @Composable
 fun Disclosure(
-    title: String,
+    titleText: String,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     collapsedContent: @Composable DisclosureScope.() -> Unit,
@@ -58,9 +58,9 @@ fun Disclosure(
             bringIntoViewRequester.bringIntoView(bottomEdgeOf(size))
         }
     }
-    val toggleLabel =
+    val toggleDescription =
         stringResource(if (expanded) R.string.disclosure_collapse else R.string.disclosure_expand)
-    val toggle = Modifier.clickable(onClickLabel = toggleLabel, role = Role.Button) {
+    val toggle = Modifier.clickable(onClickLabel = toggleDescription, role = Role.Button) {
         wasExpandedByTap = !expanded
         onExpandedChange(!expanded)
     }
@@ -69,7 +69,7 @@ fun Disclosure(
             .bringIntoViewRequester(bringIntoViewRequester)
             .onSizeChanged { changedSize -> size = changedSize },
     ) {
-        DisclosureHeader(title, expanded, toggle)
+        DisclosureHeader(titleText, expanded, toggle)
         SharedTransitionLayout {
             transition.AnimatedContent { isShowingContent ->
                 val disclosureScope = remember(this@SharedTransitionLayout, this@AnimatedContent) {

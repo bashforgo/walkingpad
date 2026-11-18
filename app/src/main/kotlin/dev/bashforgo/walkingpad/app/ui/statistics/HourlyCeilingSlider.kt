@@ -24,7 +24,7 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
- * [label] and [hourlyCeilingSetting]'s value over its slider, which gives [onValueChange] each
+ * [labelText] and [hourlyCeilingSetting]'s amount over its slider, which gives [onValueChange] each
  * new settable value as it's dragged, so what it changes follows the thumb. The slider takes no
  * `steps`, as they'd draw a dot per settable value: a drag snaps by rounding, and the thumb shows
  * the value given back. Under it both ends, and the default between them, a button that resets it
@@ -32,7 +32,7 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
  */
 @Composable
 fun HourlyCeilingSlider(
-    label: String,
+    labelText: String,
     hourlyCeilingSetting: HourlyCeilingSetting,
     unitSystem: UnitSystem,
     onValueChange: (Long) -> Unit,
@@ -42,12 +42,13 @@ fun HourlyCeilingSlider(
 ) {
     val resources = LocalResources.current
     val settableValues = hourlyCeilingSetting.settableValues
-    val valueText = amountText(resources, hourlyCeilingSetting.amount, unitSystem)
-    val defaultValueText = amountText(resources, hourlyCeilingSetting.defaultAmount, unitSystem)
+    val amountText = formatAmount(resources, hourlyCeilingSetting.amount, unitSystem)
+    val formattedDefaultAmount =
+        formatAmount(resources, hourlyCeilingSetting.defaultAmount, unitSystem)
     Column(modifier) {
         Row {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(valueText, style = MaterialTheme.typography.titleMedium)
+            Text(labelText, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(amountText, style = MaterialTheme.typography.titleMedium)
         }
         Slider(
             value = hourlyCeilingSetting.value.toFloat(),
@@ -56,8 +57,8 @@ fun HourlyCeilingSlider(
                 if (settableValue != hourlyCeilingSetting.value) onValueChange(settableValue)
             },
             Modifier.semantics {
-                contentDescription = label
-                stateDescription = valueText
+                contentDescription = labelText
+                stateDescription = amountText
             },
             enabled = enabled,
             valueRange = settableValues.first.toFloat()..settableValues.last.toFloat(),
@@ -69,14 +70,17 @@ fun HourlyCeilingSlider(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
             )
-            val resetToDefaultLabel =
-                stringResource(R.string.statistics_settings_reset_to_default, defaultValueText)
+            val resetToDefaultDescription =
+                stringResource(
+                    R.string.statistics_settings_reset_to_default,
+                    formattedDefaultAmount,
+                )
             TextButton(
                 onClick = onResetToDefault,
-                Modifier.semantics { contentDescription = resetToDefaultLabel },
+                Modifier.semantics { contentDescription = resetToDefaultDescription },
                 enabled = enabled && hourlyCeilingSetting.isNonDefault,
             ) {
-                Text(stringResource(R.string.statistics_settings_default, defaultValueText))
+                Text(stringResource(R.string.statistics_settings_default, formattedDefaultAmount))
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 MeasureText(

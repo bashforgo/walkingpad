@@ -10,8 +10,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.formatSpeed
 import dev.bashforgo.walkingpad.app.ui.previewSpeed
-import dev.bashforgo.walkingpad.app.ui.speedText
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
@@ -28,7 +28,7 @@ fun SelectedSpeed(speed: Speed, unitSystem: UnitSystem, modifier: Modifier = Mod
         shadowElevation = 4.dp,
     ) {
         Text(
-            speedText(LocalResources.current, speed, unitSystem),
+            formatSpeed(LocalResources.current, speed, unitSystem),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = MaterialTheme.typography.headlineMedium,
         )

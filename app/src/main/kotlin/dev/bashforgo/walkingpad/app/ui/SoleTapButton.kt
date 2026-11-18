@@ -14,13 +14,13 @@ import dev.bashforgo.walkingpad.app.R
 /** A [SoleActionButton] that calls [onTap] on a tap, if [enabled]. */
 @Composable
 fun SoleTapButton(
-    label: String,
+    labelText: String,
     enabled: Boolean,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    SoleActionButton(label, modifier) { buttonModifier, shape, content ->
+    SoleActionButton(labelText, modifier) { buttonModifier, shape, content ->
         FilledTonalButton(
             onClick = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)

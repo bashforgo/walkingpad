@@ -8,10 +8,11 @@ import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
 /**
- * A period's workouts, summed. The averages come from the sums, so each workout weighs by its
- * size.
+ * A period's workouts, summed. The averages come from the sums, so a longer workout weighs
+ * more.
  */
-data class PeriodSummary(
+@ConsistentCopyVisibility
+data class PeriodSummary private constructor(
     val numberOfWorkouts: Int,
     val distance: Distance,
     val duration: Duration,
@@ -19,10 +20,9 @@ data class PeriodSummary(
     /** Best effort: the treadmill reports them only sometimes, and a workout without adds none. */
     val calories: Energy,
     /**
-     * Each workout's span, start to last count, less its duration, at least 0. Short by about
-     * 0.5 % of the duration, as the duration counter runs that much fast; nothing for a synced
-     * record. The
-     * time after the last count, until the treadmill times out, is outside the span.
+     * Each workout's span less its duration, at least 0. Short by about 0.5 % of the duration,
+     * as the duration counter runs that much fast; nothing for a synced record. What follows the
+     * last count, until the treadmill times out, is outside the span.
      */
     val pausedDuration: Duration,
 ) {

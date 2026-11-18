@@ -5,7 +5,7 @@ import dev.bashforgo.walkingpad.app.R
 import kotlin.time.Duration
 
 /** A [duration]: hours and minutes (whole hours alone), else minutes, else seconds. */
-fun durationText(resources: Resources, duration: Duration): String =
+fun formatDuration(resources: Resources, duration: Duration): String =
     duration.toComponents { hours, minutes, seconds, _ ->
         when {
             hours > 0 && minutes == 0 ->

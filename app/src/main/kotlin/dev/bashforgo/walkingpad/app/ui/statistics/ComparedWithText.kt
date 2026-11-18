@@ -14,7 +14,7 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import java.time.LocalDate
 
-/** What the metrics' changes compare with, [dateRange], dim, as [dateRangeText] has it. */
+/** What the metrics' changes compare with, [dateRange], dim, as [formatDateRange] has it. */
 @Composable
 fun ComparedWithText(
     dateRange: ClosedRange<LocalDate>,
@@ -22,9 +22,9 @@ fun ComparedWithText(
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val dateRangeText = dateRangeText(LocalResources.current, dateRange, today, locale)
+    val formattedDateRange = formatDateRange(LocalResources.current, dateRange, today, locale)
     Text(
-        stringResource(R.string.summary_compared_with, dateRangeText),
+        stringResource(R.string.summary_compared_with, formattedDateRange),
         modifier,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodySmall,

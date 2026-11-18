@@ -21,14 +21,14 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import kotlin.math.sign
 
 /**
- * A small [label] over a big [valueText], over its smaller [change], if any, neutral whichever
- * way: whether more is better is the user's call. A new text rolls in, up from below when its
- * [value] is higher, down from above when lower; the same text stays put. A new change fades in.
- * Read out as one sentence.
+ * A small [labelText] over a big [valueText], over its smaller [change], if any, neutral
+ * whichever way: whether more is better is the user's call. A new text rolls in, up from below
+ * when its [value] is higher, down from above when lower; the same text stays put. A new change
+ * fades in. Read out as one sentence.
  */
 @Composable
 fun SummaryMetric(
-    label: String,
+    labelText: String,
     valueText: String,
     value: Double,
     modifier: Modifier = Modifier,
@@ -38,33 +38,38 @@ fun SummaryMetric(
         null
     } else {
         when (change.direction) {
-            ChangeDirection.UP -> stringResource(R.string.summary_change_up, change.text)
-            ChangeDirection.DOWN -> stringResource(R.string.summary_change_down, change.text)
-            ChangeDirection.NONE -> change.text
+            ChangeDirection.UP -> stringResource(R.string.summary_change_up, change.formattedSize)
+
+            ChangeDirection.DOWN -> stringResource(
+                R.string.summary_change_down,
+                change.formattedSize,
+            )
+
+            ChangeDirection.NONE -> change.formattedSize
         }
     }
     val description = if (change == null) {
-        stringResource(R.string.summary_metric_description, label, valueText)
+        stringResource(R.string.summary_metric_description, labelText, valueText)
     } else {
         val changeDescription = when (change.direction) {
             ChangeDirection.UP ->
-                stringResource(R.string.summary_change_up_description, change.text)
+                stringResource(R.string.summary_change_up_description, change.formattedSize)
 
             ChangeDirection.DOWN ->
-                stringResource(R.string.summary_change_down_description, change.text)
+                stringResource(R.string.summary_change_down_description, change.formattedSize)
 
             ChangeDirection.NONE -> stringResource(R.string.summary_change_none_description)
         }
         stringResource(
             R.string.summary_metric_change_description,
-            label,
+            labelText,
             valueText,
             changeDescription,
         )
     }
     Column(modifier.clearAndSetSemantics { contentDescription = description }) {
         Text(
-            label,
+            labelText,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelMedium,
         )

@@ -10,7 +10,7 @@ import java.util.Locale
  * [dateRange] in [locale]: the weekday and date of one day, the name of a whole calendar month,
  * else the first and last date; each with the year if not [today]'s.
  */
-fun dateRangeText(
+fun formatDateRange(
     resources: Resources,
     dateRange: ClosedRange<LocalDate>,
     today: LocalDate,
@@ -23,16 +23,16 @@ fun dateRangeText(
     val lastOfMonth = first.with(TemporalAdjusters.lastDayOfMonth())
     val isWholeMonth = first.dayOfMonth == 1 && last == lastOfMonth
     return when {
-        isOneDay -> localizedText(first, if (isThisYear) "EEEMMMd" else "EEEMMMdy", locale)
+        isOneDay -> formatLocalized(first, if (isThisYear) "EEEMMMd" else "EEEMMMdy", locale)
 
-        isWholeMonth -> localizedText(first, if (isThisYear) "MMMM" else "MMMMy", locale)
+        isWholeMonth -> formatLocalized(first, if (isThisYear) "MMMM" else "MMMMy", locale)
 
         else -> {
             val skeleton = if (isThisYear) "MMMd" else "MMMdy"
             resources.getString(
                 R.string.summary_date_range,
-                localizedText(first, skeleton, locale),
-                localizedText(last, skeleton, locale),
+                formatLocalized(first, skeleton, locale),
+                formatLocalized(last, skeleton, locale),
             )
         }
     }

@@ -11,18 +11,18 @@ import dev.bashforgo.walkingpad.app.R
 
 /**
  * A long-press-only [SoleActionButton] (see [LongPressButton]) that calls [onLongPress] on a long
- * press, if [enabled]. [onLongPressLabel] describes it to accessibility services.
+ * press, if [enabled]. [longPressDescription] describes it to accessibility services.
  */
 @Composable
 fun SoleLongPressButton(
-    label: String,
-    onLongPressLabel: String,
+    labelText: String,
+    longPressDescription: String,
     enabled: Boolean,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    SoleActionButton(label, modifier) { buttonModifier, shape, content ->
+    SoleActionButton(labelText, modifier) { buttonModifier, shape, content ->
         LongPressButton(
             onTap = null,
             onLongPress = {
@@ -32,7 +32,7 @@ fun SoleLongPressButton(
             buttonModifier,
             enabled,
             shape,
-            onLongPressLabel,
+            longPressDescription,
             content = content,
         )
     }

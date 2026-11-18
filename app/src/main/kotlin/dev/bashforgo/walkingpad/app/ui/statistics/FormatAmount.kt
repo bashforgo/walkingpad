@@ -4,7 +4,7 @@ import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.Measure
-import dev.bashforgo.walkingpad.app.ui.distanceText
+import dev.bashforgo.walkingpad.app.ui.formatDistance
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.seconds
@@ -13,11 +13,11 @@ import kotlin.time.Duration.Companion.seconds
  * [amount] in its measure's unit: a distance in [unitSystem]'s, a duration, or steps; for strings
  * it goes into.
  */
-fun amountText(resources: Resources, amount: Amount, unitSystem: UnitSystem) =
+fun formatAmount(resources: Resources, amount: Amount, unitSystem: UnitSystem) =
     when (amount.measure) {
-        Measure.Distance -> distanceText(resources, Distance(amount.value.toUInt()), unitSystem)
+        Measure.Distance -> formatDistance(resources, Distance(amount.value.toUInt()), unitSystem)
 
-        Measure.Duration -> durationText(resources, amount.value.seconds)
+        Measure.Duration -> formatDuration(resources, amount.value.seconds)
 
         Measure.Steps -> {
             val numberOfSteps = amount.value.toInt()

@@ -29,7 +29,10 @@ fun SpeedSettingsSummary(
     Row(modifier.fillMaxWidth()) {
         entries.forEach { entry ->
             Column(Modifier.weight(1f)) {
-                Text(stringResource(entry.shortLabel), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(entry.shortLabelStringId),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 value(entry)
             }
         }

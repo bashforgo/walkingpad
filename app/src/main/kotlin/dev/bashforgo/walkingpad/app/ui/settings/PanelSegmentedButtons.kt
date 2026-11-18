@@ -31,9 +31,9 @@ fun PanelSegmentedButtons(
     onChange: (Set<PanelReadout>) -> Unit = {},
 ) {
     Labeled(stringResource(R.string.settings_panel), modifier) {
-        PANEL_READOUT_OPTIONS.entries.chunked(NUMBER_OF_COLUMNS).forEach { row ->
+        PANEL_READOUT_STRING_IDS.entries.chunked(NUMBER_OF_COLUMNS).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (readout, text) ->
+                row.forEach { (readout, stringId) ->
                     val checked = panel?.contains(readout) ?: false
                     MultiChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         SegmentedButton(
@@ -44,7 +44,7 @@ fun PanelSegmentedButtons(
                             },
                             shape = SegmentedButtonDefaults.itemShape(0, 1),
                             enabled = enabled && canToggle(panel, readout),
-                            label = { Text(stringResource(text), maxLines = 1) },
+                            label = { Text(stringResource(stringId), maxLines = 1) },
                         )
                     }
                 }
@@ -64,7 +64,7 @@ internal fun canToggle(panel: Set<PanelReadout>?, readout: PanelReadout): Boolea
 
 private const val NUMBER_OF_COLUMNS = 3
 
-private val PANEL_READOUT_OPTIONS: Map<PanelReadout, Int> = mapOf(
+private val PANEL_READOUT_STRING_IDS: Map<PanelReadout, Int> = mapOf(
     PanelReadout.DURATION to R.string.settings_panel_duration,
     PanelReadout.DISTANCE to R.string.settings_panel_distance,
     PanelReadout.SPEED to R.string.settings_panel_speed,

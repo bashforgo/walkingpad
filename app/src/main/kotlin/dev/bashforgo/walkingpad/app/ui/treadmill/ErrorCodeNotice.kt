@@ -17,7 +17,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.errorCodeText
+import dev.bashforgo.walkingpad.app.ui.errorCodeStringId
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
 /**
@@ -42,7 +42,7 @@ fun ErrorCodeNotice(errorCode: ErrorCode, modifier: Modifier = Modifier) {
                 modifier = Modifier.size(WARNING_ICON_SIZE),
             )
             Text(
-                stringResource(errorCodeText(errorCode)),
+                stringResource(errorCodeStringId(errorCode)),
                 style = MaterialTheme.typography.displaySmall,
                 textAlign = TextAlign.Center,
             )

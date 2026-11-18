@@ -43,7 +43,7 @@ fun RollingSpeedText(
     ) { shownSpeed ->
         val text = when (shownSpeed) {
             null -> stringResource(R.string.treadmill_no_value)
-            else -> speedText(LocalResources.current, shownSpeed, unitSystem)
+            else -> formatSpeed(LocalResources.current, shownSpeed, unitSystem)
         }
         Text(text, style = style)
     }

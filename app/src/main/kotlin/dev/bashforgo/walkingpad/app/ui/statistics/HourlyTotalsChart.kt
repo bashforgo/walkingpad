@@ -68,7 +68,7 @@ fun HourlyTotalsChart(
     }
     val isLoadingIndicatorShown = isLoading && hasLoadingLastedLong
     val contentModifier = Modifier.alpha(if (isLoadingIndicatorShown) DIMMED_ALPHA else 1f)
-    val loadingText = stringResource(R.string.summary_loading)
+    val loadingDescription = stringResource(R.string.summary_loading)
     val shape = SegmentedButtonDefaults.baseShape
     val borderStroke = SegmentedButtonDefaults.borderStroke(MaterialTheme.colorScheme.outline)
     Labeled(stringResource(R.string.summary_time_of_day), modifier) {
@@ -86,14 +86,14 @@ fun HourlyTotalsChart(
                 CircularProgressIndicator(
                     Modifier
                         .size(24.dp)
-                        .semantics { contentDescription = loadingText },
+                        .semantics { contentDescription = loadingDescription },
                 )
             }
         }
         HourLabels(contentModifier.fillMaxWidth().clearAndSetSemantics {})
         hourlyTotals.value.busiestHour?.let { busiestHour ->
             Text(
-                busiestHourText(context, busiestHour, hourlyTotals.value, unitSystem),
+                formatBusiestHour(context, busiestHour, hourlyTotals.value, unitSystem),
                 if (isLoadingIndicatorShown) {
                     contentModifier.clearAndSetSemantics {}
                 } else {
@@ -113,10 +113,10 @@ private val CELL_INSET = 3.dp
 private val LOADING_INDICATOR_DELAY = 200.milliseconds
 
 /**
- * When [busiestHour] starts and ends, as [timeOfDayText] has it, and its amount on an average
+ * When [busiestHour] starts and ends, as [formatTimeOfDay] has it, and its amount on an average
  * workout day, in [unitSystem]; with one workout day, that day's, not called an average.
  */
-private fun busiestHourText(
+private fun formatBusiestHour(
     context: Context,
     busiestHour: Int,
     hourlyTotals: HourlyTotals,
@@ -127,9 +127,9 @@ private fun busiestHourText(
     val isOneDay = hourlyTotals.numberOfWorkoutDays == 1
     return context.getString(
         if (isOneDay) R.string.summary_busiest_hour_one_day else R.string.summary_busiest_hour,
-        timeOfDayText(context, start),
-        timeOfDayText(context, start.plusHours(1)),
-        amountText(context.resources, dailyAverage, unitSystem),
+        formatTimeOfDay(context, start),
+        formatTimeOfDay(context, start.plusHours(1)),
+        formatAmount(context.resources, dailyAverage, unitSystem),
     )
 }
 

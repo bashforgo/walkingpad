@@ -24,7 +24,7 @@ import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import kotlin.math.roundToInt
 
 /**
- * [speedSetting], [label], in steps of 0.1 km/h within its limits, shown at both ends (a
+ * [speedSetting], [labelText], in steps of 0.1 km/h within its limits, shown at both ends (a
  * placeholder until known), in [unitSystem]'s unit.
  * [onValueChange] gets the new speed only on release. Disabled while the speed or its limits are
  * unknown, or allow one speed. [value] shows the speed, the thumb's while it's dragged. The slider
@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun SpeedSettingSlider(
-    label: String,
+    labelText: String,
     speedSetting: SpeedSetting,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
@@ -52,7 +52,7 @@ fun SpeedSettingSlider(
     val limits = speedSetting.limits
     Column(modifier) {
         Row {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(labelText, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             value(thumbSpeed ?: speed)
         }
         /** A slider needs two ends. */
