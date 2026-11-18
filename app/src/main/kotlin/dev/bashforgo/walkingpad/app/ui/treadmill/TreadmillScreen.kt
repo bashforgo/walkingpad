@@ -16,13 +16,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
-import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.SoleLongPressButton
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewNormal
+import dev.bashforgo.walkingpad.app.ui.preview.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 

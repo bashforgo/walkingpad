@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.preview.previewSpeed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /** Floats [content] centered above the layout it's emitted in, as [Popup] does. */

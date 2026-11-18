@@ -1,10 +1,10 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.text
 
 import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 
-/** [phase] formatted for the notification. */
+/** [phase] formatted for the link notification. */
 fun formatPhase(resources: Resources, phase: Phase): String = when (phase) {
     Phase.Standby -> resources.getString(R.string.link_phase_standby)
 

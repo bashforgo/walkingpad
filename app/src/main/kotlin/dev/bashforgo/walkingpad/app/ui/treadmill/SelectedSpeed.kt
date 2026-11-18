@@ -11,8 +11,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.formatSpeed
-import dev.bashforgo.walkingpad.app.ui.previewSpeed
+import dev.bashforgo.walkingpad.app.ui.preview.previewSpeed
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 

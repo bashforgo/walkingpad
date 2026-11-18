@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.preview
 
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Devices

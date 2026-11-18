@@ -24,7 +24,7 @@ import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.Disclosure
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.preview.previewStatisticsSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState

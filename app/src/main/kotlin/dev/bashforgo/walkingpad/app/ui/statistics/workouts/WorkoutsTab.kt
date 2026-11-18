@@ -25,8 +25,8 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewToday
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /** Every workout, by day, newest first; the day at the top keeps its header pinned. */

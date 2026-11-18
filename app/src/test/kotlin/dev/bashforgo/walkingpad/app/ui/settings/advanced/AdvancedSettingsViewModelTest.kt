@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.settings
+package dev.bashforgo.walkingpad.app.ui.settings.advanced
 
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import kotlin.test.Test

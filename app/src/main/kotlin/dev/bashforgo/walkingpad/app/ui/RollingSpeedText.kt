@@ -16,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.preview.previewSpeed
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.math.sign

@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.settings
+package dev.bashforgo.walkingpad.app.ui.settings.advanced
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,10 +26,10 @@ import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
-import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewAdvancedSettings
+import dev.bashforgo.walkingpad.app.ui.preview.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.preview.previewAdvancedSettings
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import dev.bashforgo.walkingpad.lib.legacy.LegacyParameters

@@ -21,10 +21,10 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
-import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.preview.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.preview.previewStatisticsSettingsUiState
 
 /** The statistics settings, each stored immediately when it changes, closed by [onClose]. */
 @Composable

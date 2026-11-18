@@ -33,11 +33,11 @@ import dev.bashforgo.walkingpad.app.statistics.averageSpeedOf
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.formatDistance
-import dev.bashforgo.walkingpad.app.ui.formatSpeed
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.TimeOfDayText
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDuration
+import dev.bashforgo.walkingpad.app.ui.text.formatDistance
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**

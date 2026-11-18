@@ -4,7 +4,7 @@ import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.Measure
-import dev.bashforgo.walkingpad.app.ui.formatDistance
+import dev.bashforgo.walkingpad.app.ui.text.formatDistance
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.seconds

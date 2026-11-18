@@ -12,10 +12,10 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
-import dev.bashforgo.walkingpad.app.ui.previewToday
-import dev.bashforgo.walkingpad.app.ui.previewWorkoutHourBoundaries
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkoutHourBoundaries
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
 import java.time.DayOfWeek

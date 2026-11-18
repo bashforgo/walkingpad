@@ -44,7 +44,7 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatAmount
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem

@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.errorCodeStringId
+import dev.bashforgo.walkingpad.app.ui.text.errorCodeStringId
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
 /**

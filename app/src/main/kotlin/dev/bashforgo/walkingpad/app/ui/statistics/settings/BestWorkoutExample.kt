@@ -7,8 +7,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewToday
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.BestWorkoutItem
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate

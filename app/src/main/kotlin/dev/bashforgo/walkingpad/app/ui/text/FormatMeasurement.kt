@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.text
 
 import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.units.Distance

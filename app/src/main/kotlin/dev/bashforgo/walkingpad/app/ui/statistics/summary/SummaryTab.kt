@@ -18,10 +18,10 @@ import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
-import dev.bashforgo.walkingpad.app.ui.previewToday
-import dev.bashforgo.walkingpad.app.ui.previewWorkoutHourBoundaries
-import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkoutHourBoundaries
+import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import java.time.DayOfWeek
 
 /** A day, week, month or all time of workouts, summed, against its compared range. */

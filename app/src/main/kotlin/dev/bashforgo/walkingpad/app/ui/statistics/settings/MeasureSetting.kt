@@ -16,8 +16,8 @@ import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
-import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 

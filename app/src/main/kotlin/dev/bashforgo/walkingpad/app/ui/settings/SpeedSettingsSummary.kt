@@ -15,7 +15,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewSettings
+import dev.bashforgo.walkingpad.app.ui.preview.previewSettings
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 

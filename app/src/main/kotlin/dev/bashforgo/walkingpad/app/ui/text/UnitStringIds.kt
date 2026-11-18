@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.text
 
 import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R

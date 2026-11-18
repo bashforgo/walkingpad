@@ -13,6 +13,35 @@ class ArchitectureTest {
         .scopeFromProduction(moduleName = ":app")
         .slice { file -> file.packagee?.name != ROOT_PACKAGE }
 
+    // The layers of `packages depend downward only`, out of it to keep it under detekt's cap.
+
+    private val navigation = Layer("Navigation", "$ROOT_PACKAGE.navigation")
+    private val treadmillScreen = Layer("Treadmill screen", "$ROOT_PACKAGE.ui.treadmill")
+
+    /** The settings screen and, in its subpackage, the advanced settings screen. */
+    private val settingsScreens = Layer("Settings screens", "$ROOT_PACKAGE.ui.settings..")
+
+    /** The statistics screens, whose subpackages' own layers are in their test. */
+    private val statisticsScreens = Layer("Statistics screens", "$STATISTICS_SCREENS_PACKAGE..")
+    private val ui = Layer("UI", "$ROOT_PACKAGE.ui")
+    private val uiText = Layer("UI text", "$ROOT_PACKAGE.ui.text")
+
+    /** What the previews use; its `PreviewData.kt` is left out of the test. */
+    private val uiPreview = Layer("UI preview", "$ROOT_PACKAGE.ui.preview")
+    private val association = Layer("Association", "$ROOT_PACKAGE.association")
+    private val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
+    private val statisticsSettings =
+        Layer("Statistics settings", "$ROOT_PACKAGE.statistics.settings")
+    private val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
+    private val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
+    private val history = Layer("History", "$ROOT_PACKAGE.history")
+    private val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
+    private val treadmillExtensions =
+        Layer("Treadmill extensions", "$ROOT_PACKAGE.treadmill.extensions")
+    private val units = Layer("Units", "$ROOT_PACKAGE.units")
+    private val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
+    private val generic = Layer("Generic", "$ROOT_PACKAGE.generic")
+
     /**
      * The history, its export, its statistics and the remembered panel follow the treadmill,
      * never the other way. `PreviewData.kt` builds every screen's state for the previews, so it
@@ -22,31 +51,18 @@ class ArchitectureTest {
     fun `packages depend downward only`() {
         val withoutPreviewData = belowRoot.slice { file -> !file.hasName("PreviewData") }
         withoutPreviewData.assertArchitecture {
-            val navigation = Layer("Navigation", "$ROOT_PACKAGE.navigation")
-            val treadmillScreen = Layer("Treadmill screen", "$ROOT_PACKAGE.ui.treadmill")
-            val settingsScreen = Layer("Settings screen", "$ROOT_PACKAGE.ui.settings")
-
-            /** With its subpackages, whose own layers are in the test below. */
-            val statisticsScreens = Layer("Statistics screens", "$STATISTICS_SCREENS_PACKAGE..")
-            val ui = Layer("UI", "$ROOT_PACKAGE.ui")
-            val association = Layer("Association", "$ROOT_PACKAGE.association")
-            val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
-            val statisticsSettings =
-                Layer("Statistics settings", "$ROOT_PACKAGE.statistics.settings")
-            val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
-            val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
-            val history = Layer("History", "$ROOT_PACKAGE.history")
-            val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
-            val treadmillExtensions =
-                Layer("Treadmill extensions", "$ROOT_PACKAGE.treadmill.extensions")
-            val units = Layer("Units", "$ROOT_PACKAGE.units")
-            val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
-            val generic = Layer("Generic", "$ROOT_PACKAGE.generic")
-
-            navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreens, ui, treadmill)
-            treadmillScreen.dependsOn(ui, treadmill, treadmillExtensions, units)
-            settingsScreen.dependsOn(
+            navigation.dependsOn(
+                treadmillScreen,
+                settingsScreens,
+                statisticsScreens,
                 ui,
+                uiText,
+                treadmill,
+            )
+            treadmillScreen.dependsOn(ui, uiText, uiPreview, treadmill, treadmillExtensions, units)
+            settingsScreens.dependsOn(
+                ui,
+                uiPreview,
                 association,
                 treadmill,
                 treadmillExtensions,
@@ -55,6 +71,8 @@ class ArchitectureTest {
             )
             statisticsScreens.dependsOn(
                 ui,
+                uiText,
+                uiPreview,
                 statisticsSettings,
                 statistics,
                 history,
@@ -63,9 +81,11 @@ class ArchitectureTest {
                 extensions,
                 generic,
             )
-            ui.dependsOn(treadmill, units)
-            association.dependsOn(ui, treadmill)
-            healthConnect.dependsOn(ui, history, extensions)
+            ui.dependsOn(uiText, uiPreview, treadmill, units)
+            uiText.dependsOn(treadmill, units)
+            uiPreview.dependsOnNothing()
+            association.dependsOn(ui, uiPreview, treadmill)
+            healthConnect.dependsOn(ui, uiPreview, history, extensions)
             statisticsSettings.dependsOn(statistics)
             statistics.dependsOn(history, units)
             history.dependsOn(treadmill, treadmillExtensions, units, generic)
@@ -84,10 +104,10 @@ class ArchitectureTest {
      */
     @Test
     fun `the statistics screens depend downward only`() {
-        val statisticsScreens = belowRoot.slice { file ->
+        val statisticsScreenFiles = belowRoot.slice { file ->
             file.packagee?.name.orEmpty().startsWith(STATISTICS_SCREENS_PACKAGE)
         }
-        statisticsScreens.assertArchitecture {
+        statisticsScreenFiles.assertArchitecture {
             val statisticsScreen = Layer("Statistics screen", STATISTICS_SCREENS_PACKAGE)
             val statisticsSettingsScreen =
                 Layer("Statistics settings screen", "$STATISTICS_SCREENS_PACKAGE.settings")

@@ -18,7 +18,7 @@ import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.LevelCell
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
+import dev.bashforgo.walkingpad.app.ui.preview.previewHourlyTotals
 
 /**
  * One rounded cell per one of [cells], in a row as wide and tall as the layout,

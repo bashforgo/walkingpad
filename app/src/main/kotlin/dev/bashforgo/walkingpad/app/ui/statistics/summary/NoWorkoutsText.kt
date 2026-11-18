@@ -12,7 +12,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewToday
+import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 
 /** That [period] has no workouts: none yet in all time, none in this period otherwise. */
 @Composable

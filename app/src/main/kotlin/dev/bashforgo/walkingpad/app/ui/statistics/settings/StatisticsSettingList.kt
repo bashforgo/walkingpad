@@ -15,7 +15,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.preview.previewStatisticsSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState

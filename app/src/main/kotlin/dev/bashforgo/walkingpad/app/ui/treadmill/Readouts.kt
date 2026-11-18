@@ -14,9 +14,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.formatDistance
-import dev.bashforgo.walkingpad.app.ui.formatSpeed
-import dev.bashforgo.walkingpad.app.ui.previewNormal
+import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
+import dev.bashforgo.walkingpad.app.ui.text.formatDistance
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 
 /** The workout of a treadmill out of standby: speed, duration, distance, steps and calories. */
 @Composable

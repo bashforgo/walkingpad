@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.settings
+package dev.bashforgo.walkingpad.app.ui.settings.advanced
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
@@ -14,6 +14,7 @@ import dev.bashforgo.walkingpad.app.treadmill.readDump
 import dev.bashforgo.walkingpad.app.treadmill.setSetting
 import dev.bashforgo.walkingpad.app.treadmill.settings
 import dev.bashforgo.walkingpad.app.treadmill.startCalibration
+import dev.bashforgo.walkingpad.app.ui.settings.canWriteSettings
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.PropertyValues
 import kotlin.time.Duration.Companion.seconds

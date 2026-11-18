@@ -1,11 +1,12 @@
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.text
 
 import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
 /**
- * The string ID of [errorCode]'s panel code, terse, for the screen and the notifications.
+ * The string ID of [errorCode]'s panel code, terse, for the screen and `Notifier`'s
+ * notifications.
  */
 @StringRes
 internal fun errorCodeStringId(errorCode: ErrorCode): Int = when (errorCode) {

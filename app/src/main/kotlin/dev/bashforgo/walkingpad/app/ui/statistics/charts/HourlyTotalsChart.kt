@@ -37,7 +37,7 @@ import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
+import dev.bashforgo.walkingpad.app.ui.preview.previewHourlyTotals
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatAmount
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatTimeOfDay
 import dev.bashforgo.walkingpad.app.units.UnitSystem

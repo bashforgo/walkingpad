@@ -15,7 +15,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewSettings
+import dev.bashforgo.walkingpad.app.ui.preview.previewSettings
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 
 /**

@@ -16,10 +16,10 @@ import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import dev.bashforgo.walkingpad.app.treadmill.start
 import dev.bashforgo.walkingpad.app.treadmill.stop
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
-import dev.bashforgo.walkingpad.app.ui.errorCodeStringId
-import dev.bashforgo.walkingpad.app.ui.formatLinkState
-import dev.bashforgo.walkingpad.app.ui.formatPhase
-import dev.bashforgo.walkingpad.app.ui.formatSpeed
+import dev.bashforgo.walkingpad.app.ui.text.errorCodeStringId
+import dev.bashforgo.walkingpad.app.ui.text.formatLinkState
+import dev.bashforgo.walkingpad.app.ui.text.formatPhase
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Instant

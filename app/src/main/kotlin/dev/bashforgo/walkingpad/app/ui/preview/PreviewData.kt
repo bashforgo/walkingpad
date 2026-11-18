@@ -1,6 +1,6 @@
 @file:OptIn(TestOnly::class)
 
-package dev.bashforgo.walkingpad.app.ui
+package dev.bashforgo.walkingpad.app.ui.preview
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
@@ -16,9 +16,10 @@ import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
-import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
+import dev.bashforgo.walkingpad.app.ui.settings.advanced.AdvancedSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsExamples
 import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.PeriodHourBoundaries

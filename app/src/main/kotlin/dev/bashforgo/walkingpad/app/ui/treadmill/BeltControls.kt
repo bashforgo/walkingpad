@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.previewNormal
+import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
 
 internal val BELT_BUTTON_HEIGHT = 120.dp
 

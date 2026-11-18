@@ -31,8 +31,8 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
-import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsScreen
+import dev.bashforgo.walkingpad.app.ui.settings.advanced.AdvancedSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsScreen
 import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen

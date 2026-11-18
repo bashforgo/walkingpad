@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.formatLinkState
+import dev.bashforgo.walkingpad.app.ui.text.formatLinkState
 
 /** A colored dot and [linkState] formatted. */
 @Composable
