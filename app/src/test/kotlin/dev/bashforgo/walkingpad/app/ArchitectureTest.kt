@@ -25,7 +25,9 @@ class ArchitectureTest {
             val navigation = Layer("Navigation", "$ROOT_PACKAGE.navigation")
             val treadmillScreen = Layer("Treadmill screen", "$ROOT_PACKAGE.ui.treadmill")
             val settingsScreen = Layer("Settings screen", "$ROOT_PACKAGE.ui.settings")
-            val statisticsScreen = Layer("Statistics screen", "$ROOT_PACKAGE.ui.statistics")
+
+            /** With its subpackages, whose own layers are in the test below. */
+            val statisticsScreens = Layer("Statistics screens", "$STATISTICS_SCREENS_PACKAGE..")
             val ui = Layer("UI", "$ROOT_PACKAGE.ui")
             val association = Layer("Association", "$ROOT_PACKAGE.association")
             val healthConnect = Layer("Health Connect", "$ROOT_PACKAGE.health.connect")
@@ -41,7 +43,7 @@ class ArchitectureTest {
             val extensions = Layer("Extensions", "$ROOT_PACKAGE.extensions")
             val generic = Layer("Generic", "$ROOT_PACKAGE.generic")
 
-            navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreen, ui, treadmill)
+            navigation.dependsOn(treadmillScreen, settingsScreen, statisticsScreens, ui, treadmill)
             treadmillScreen.dependsOn(ui, treadmill, treadmillExtensions, units)
             settingsScreen.dependsOn(
                 ui,
@@ -51,7 +53,7 @@ class ArchitectureTest {
                 units,
                 generic,
             )
-            statisticsScreen.dependsOn(
+            statisticsScreens.dependsOn(
                 ui,
                 statisticsSettings,
                 statistics,
@@ -73,6 +75,35 @@ class ArchitectureTest {
             units.dependsOn(extensions)
             extensions.dependsOnNothing()
             generic.dependsOnNothing()
+        }
+    }
+
+    /**
+     * Inside the statistics screens: the screen over its tabs, the settings screen over the
+     * pieces it draws as examples, then what they share: the charts, the text, the utilities.
+     */
+    @Test
+    fun `the statistics screens depend downward only`() {
+        val statisticsScreens = belowRoot.slice { file ->
+            file.packagee?.name.orEmpty().startsWith(STATISTICS_SCREENS_PACKAGE)
+        }
+        statisticsScreens.assertArchitecture {
+            val statisticsScreen = Layer("Statistics screen", STATISTICS_SCREENS_PACKAGE)
+            val statisticsSettingsScreen =
+                Layer("Statistics settings screen", "$STATISTICS_SCREENS_PACKAGE.settings")
+            val summaryTab = Layer("Summary tab", "$STATISTICS_SCREENS_PACKAGE.summary")
+            val workoutsTab = Layer("Workouts tab", "$STATISTICS_SCREENS_PACKAGE.workouts")
+            val charts = Layer("Charts", "$STATISTICS_SCREENS_PACKAGE.charts")
+            val text = Layer("Text", "$STATISTICS_SCREENS_PACKAGE.text")
+            val utilities = Layer("Utilities", "$STATISTICS_SCREENS_PACKAGE.utilities")
+
+            statisticsScreen.dependsOn(summaryTab, workoutsTab)
+            statisticsSettingsScreen.dependsOn(summaryTab, workoutsTab, charts, text, utilities)
+            summaryTab.dependsOn(workoutsTab, charts, text, utilities)
+            workoutsTab.dependsOn(text, utilities)
+            charts.dependsOn(text)
+            text.dependsOnNothing()
+            utilities.dependsOnNothing()
         }
     }
 
@@ -120,3 +151,4 @@ class ArchitectureTest {
 
 private const val ROOT_PACKAGE = "dev.bashforgo.walkingpad.app"
 private const val LIBRARY_PACKAGE = "dev.bashforgo.walkingpad.lib"
+private const val STATISTICS_SCREENS_PACKAGE = "$ROOT_PACKAGE.ui.statistics"

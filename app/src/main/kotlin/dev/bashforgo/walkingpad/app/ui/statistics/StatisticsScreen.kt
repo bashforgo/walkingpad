@@ -27,6 +27,10 @@ import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryTab
+import dev.bashforgo.walkingpad.app.ui.statistics.workouts.WorkoutsContent
+import dev.bashforgo.walkingpad.app.ui.statistics.workouts.WorkoutsTab
+import dev.bashforgo.walkingpad.app.ui.statistics.workouts.WorkoutsUiState
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlinx.coroutines.launch
 

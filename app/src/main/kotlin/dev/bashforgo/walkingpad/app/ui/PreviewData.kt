@@ -19,11 +19,11 @@ import dev.bashforgo.walkingpad.app.treadmill.TreadmillDump
 import dev.bashforgo.walkingpad.app.ui.settings.AdvancedSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SettingsUiState
 import dev.bashforgo.walkingpad.app.ui.settings.SpeedSetting
-import dev.bashforgo.walkingpad.app.ui.statistics.PeriodHourBoundaries
-import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsSettingsExamples
-import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsSettingsUiState
-import dev.bashforgo.walkingpad.app.ui.statistics.SummaryDisplay
-import dev.bashforgo.walkingpad.app.ui.statistics.summaryUiState
+import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsExamples
+import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.statistics.summary.PeriodHourBoundaries
+import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryDisplay
+import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
