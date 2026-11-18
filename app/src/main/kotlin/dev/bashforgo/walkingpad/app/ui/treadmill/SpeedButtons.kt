@@ -23,10 +23,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.LongPressButton
 import dev.bashforgo.walkingpad.app.ui.PopupAbove
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewNormal
 import kotlin.math.pow
@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
 private val SELECTED_SPEED_HIDE_DELAY = 1.seconds
 
 /**
- * Speed +/-. A tap steps the speed; a long press steps the target ever faster
+ * Speed +/-. A tap steps the speed; a long press steps the target speed ever faster
  * ([longPressRepeatDelay]) and sends it on release. The [SelectedSpeed] floats above the button
  * pressed while it's long-pressed and for 1 s after a tap or a release; a press on the other one
  * takes it over. The speed callbacks return whether the new speed is at a limit, for a stronger
@@ -56,8 +56,8 @@ fun SpeedButtons(
     modifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    fun pressed(isAtEdge: Boolean) = hapticFeedback.performHapticFeedback(
-        if (isAtEdge) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
+    fun pressed(isAtLimit: Boolean) = hapticFeedback.performHapticFeedback(
+        if (isAtLimit) HapticFeedbackType.LongPress else HapticFeedbackType.VirtualKey,
     )
     var popupOwner by remember { mutableStateOf<SpeedDirection?>(null) }
     var longPressedButton by remember { mutableStateOf<SpeedDirection?>(null) }
@@ -113,13 +113,13 @@ fun SpeedButtons(
             )
             val selectedSpeed = treadmillView.selectedSpeed
             if (popupOwner == direction && selectedSpeed != null) {
-                PopupAbove(Modifier.padding(bottom = 8.dp)) {
+                PopupAbove(Modifier.padding(bottom = Spacing.Medium)) {
                     SelectedSpeed(selectedSpeed, treadmillView.unitSystem)
                 }
             }
         }
     }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         SpeedButton(SpeedDirection.SLOWER)
         SpeedButton(SpeedDirection.FASTER)
     }

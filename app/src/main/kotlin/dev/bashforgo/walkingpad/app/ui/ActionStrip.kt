@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 
 /**
@@ -46,7 +45,8 @@ fun ActionStrip(
 /** The defaults of [ActionStrip]. */
 object ActionStripDefaults {
     /** Insets the strip from the sides and the top of the screen. */
-    val ContentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp)
+    val ContentPadding =
+        PaddingValues(start = Spacing.Large, top = Spacing.Large, end = Spacing.Large)
 }
 
 @PreviewLightDark

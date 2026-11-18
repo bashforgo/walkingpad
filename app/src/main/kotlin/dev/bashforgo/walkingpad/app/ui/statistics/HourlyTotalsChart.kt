@@ -35,6 +35,7 @@ import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -48,7 +49,7 @@ import kotlinx.coroutines.delay
  * (its shade absolute, its height relative), empty for none, over
  * [HourLabels], then the busiest hour, dim, its amount in [unitSystem]. TalkBack reads that text,
  * not the cells. While loading for longer than [LOADING_INDICATOR_DELAY], they dim under a
- * progress indicator, and TalkBack hears it instead of the last period's text.
+ * loading indicator, and TalkBack hears it instead of the last period's text.
  */
 @Composable
 fun HourlyTotalsChart(
@@ -85,7 +86,7 @@ fun HourlyTotalsChart(
             if (isLoadingIndicatorShown) {
                 CircularProgressIndicator(
                     Modifier
-                        .size(24.dp)
+                        .size(LOADING_INDICATOR_SIZE)
                         .semantics { contentDescription = loadingDescription },
                 )
             }
@@ -106,11 +107,13 @@ fun HourlyTotalsChart(
     }
 }
 
-/** The outline's 1 dp, then the 2 dp between cells. */
-private val CELL_INSET = 3.dp
+/** The outline, then the gap between cells. */
+private val CELL_INSET = SegmentedButtonDefaults.BorderWidth + Spacing.ExtraSmall
 
 /** A read quicker than this shows no indicator, so the strip doesn't flicker. */
 private val LOADING_INDICATOR_DELAY = 200.milliseconds
+
+private val LOADING_INDICATOR_SIZE = 24.dp
 
 /**
  * When [busiestHour] starts and ends, as [formatTimeOfDay] has it, and its amount on an average
@@ -124,9 +127,13 @@ private fun formatBusiestHour(
 ): String {
     val start = LocalTime.of(busiestHour, 0)
     val dailyAverage = hourlyTotals.dailyAverageOf(busiestHour)
-    val isOneDay = hourlyTotals.numberOfWorkoutDays == 1
+    val isOneWorkoutDay = hourlyTotals.numberOfWorkoutDays == 1
     return context.getString(
-        if (isOneDay) R.string.summary_busiest_hour_one_day else R.string.summary_busiest_hour,
+        if (isOneWorkoutDay) {
+            R.string.summary_busiest_hour_one_workout_day
+        } else {
+            R.string.summary_busiest_hour
+        },
         formatTimeOfDay(context, start),
         formatTimeOfDay(context, start.plusHours(1)),
         formatAmount(context.resources, dailyAverage, unitSystem),

@@ -12,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.formatDistance
 import dev.bashforgo.walkingpad.app.ui.formatSpeed
@@ -39,9 +39,9 @@ import kotlin.time.DurationUnit
 @Composable
 fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
     val metrics = SummaryMetricList(LocalResources.current, summaryUiState).metrics
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         metrics.chunked(2).forEach { metricChunk ->
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
                 metricChunk.forEach { metric ->
                     SummaryMetric(
                         stringResource(metric.labelStringId),

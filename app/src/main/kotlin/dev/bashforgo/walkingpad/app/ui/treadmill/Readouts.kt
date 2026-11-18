@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.formatDistance
 import dev.bashforgo.walkingpad.app.ui.formatSpeed
@@ -26,7 +26,7 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
     val unitSystem = treadmillView.unitSystem
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
         Text(
             formatSpeed(resources, treadmillView.speed, unitSystem),

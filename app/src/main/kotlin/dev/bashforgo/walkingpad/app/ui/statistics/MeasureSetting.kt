@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
 import dev.bashforgo.walkingpad.app.ui.previewToday
@@ -39,11 +39,14 @@ fun <T : Any> MeasureSetting(
         LabeledSegmentedButton(titleText, MEASURE_STRING_IDS, selected, onSelect = onSelect)
         Text(
             blurbText,
-            Modifier.padding(top = 8.dp),
+            Modifier.padding(top = Spacing.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        AnimatedPresence(example, contentPadding = PaddingValues(top = 16.dp)) { shownExample ->
+        AnimatedPresence(
+            example,
+            contentPadding = PaddingValues(top = Spacing.Large),
+        ) { shownExample ->
             SettingExample { content(shownExample) }
         }
     }

@@ -16,14 +16,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
- * First run, or no association: one action that pairs the treadmill, and a hint unless
+ * First run, or no association: one action that associates the treadmill, and a notice unless
  * [isLocationEnabled], as the picker finds nothing then.
  */
 @Composable
@@ -35,7 +35,7 @@ fun AssociationScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier)
         rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     AssociationContent(
         isLocationEnabled,
-        onPair = {
+        onAssociate = {
             Association.associate(context) { intentSender ->
                 picker.launch(IntentSenderRequest.Builder(intentSender).build())
             }
@@ -48,14 +48,14 @@ fun AssociationScreen(isLocationEnabled: Boolean, modifier: Modifier = Modifier)
 @Composable
 private fun AssociationContent(
     isLocationEnabled: Boolean,
-    onPair: () -> Unit,
+    onAssociate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().padding(16.dp)) {
+    Box(modifier = modifier.fillMaxSize().padding(Spacing.Large)) {
         SoleTapButton(
             stringResource(R.string.association_pair),
             enabled = true,
-            onPair,
+            onAssociate,
             Modifier.align(Alignment.Center),
         )
         if (!isLocationEnabled) {
@@ -73,11 +73,11 @@ private fun AssociationContent(
 @PreviewLightDark
 @Composable
 private fun AssociationScreenPreview() = Theme {
-    Surface { AssociationContent(isLocationEnabled = true, onPair = {}) }
+    Surface { AssociationContent(isLocationEnabled = true, onAssociate = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun AssociationScreenLocationOffPreview() = Theme {
-    Surface { AssociationContent(isLocationEnabled = false, onPair = {}) }
+    Surface { AssociationContent(isLocationEnabled = false, onAssociate = {}) }
 }

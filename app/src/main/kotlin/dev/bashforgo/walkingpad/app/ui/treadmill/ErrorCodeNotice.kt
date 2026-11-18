@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.errorCodeStringId
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
@@ -32,12 +34,12 @@ fun ErrorCodeNotice(errorCode: ErrorCode, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.errorContainer,
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Large, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Decorative: the text says it all.
             Icon(
                 painterResource(R.drawable.ic_warning),
+                // Decorative: the text says it all.
                 contentDescription = null,
                 modifier = Modifier.size(WARNING_ICON_SIZE),
             )
@@ -54,4 +56,6 @@ private val WARNING_ICON_SIZE = 96.dp
 
 @PreviewLightDark
 @Composable
-private fun ErrorCodeNoticePreview() = Theme { ErrorCodeNotice(ErrorCode.LOW_VOLTAGE) }
+private fun ErrorCodeNoticePreview() = Theme {
+    ErrorCodeNotice(ErrorCode.LOW_VOLTAGE, Modifier.fillMaxSize())
+}

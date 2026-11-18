@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
@@ -20,6 +19,7 @@ import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
 import dev.bashforgo.walkingpad.app.ui.SoleLongPressButton
 import dev.bashforgo.walkingpad.app.ui.SoleTapButton
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewNormal
@@ -72,8 +72,8 @@ private fun TreadmillContent(
     }
     val isLive = treadmillUiState is TreadmillUiState.Live
     Column(
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxSize().padding(Spacing.Large),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         when (treadmillView) {
             null -> Unit

@@ -7,10 +7,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
@@ -35,7 +35,11 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
                     bestWorkout.measure,
                     shownUiState.today,
                     shownUiState.unitSystem,
-                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    Modifier.padding(
+                        start = Spacing.Large,
+                        end = Spacing.Large,
+                        bottom = Spacing.Large,
+                    ),
                     isBestOfAllIndicatorShown = shownUiState.isBestOfAllIndicatorShown,
                 )
             }
@@ -44,22 +48,22 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
             WorkoutLengthHistogramChart(
                 workoutLengthHistogram,
                 summaryUiState.unitSystem,
-                Modifier.padding(16.dp),
+                Modifier.padding(Spacing.Large),
             )
         }
         AnimatedPresence(summaryUiState.hourlyTotals) { hourlyTotals ->
             HourlyTotalsChart(
                 hourlyTotals,
                 summaryUiState.unitSystem,
-                Modifier.padding(16.dp),
+                Modifier.padding(Spacing.Large),
             )
         }
-        SummaryMetrics(summaryUiState, Modifier.padding(16.dp))
+        SummaryMetrics(summaryUiState, Modifier.padding(Spacing.Large))
         AnimatedPresence(summaryUiState.comparedDateRange) { comparedDateRange ->
             ComparedWithText(
                 comparedDateRange,
                 summaryUiState.today,
-                Modifier.padding(horizontal = 16.dp),
+                Modifier.padding(horizontal = Spacing.Large),
             )
         }
     }

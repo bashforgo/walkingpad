@@ -18,7 +18,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
@@ -28,6 +27,7 @@ import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewAdvancedSettings
 import dev.bashforgo.walkingpad.lib.Property
@@ -73,10 +73,10 @@ private fun AdvancedSettingsContent(
     Column(
         modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(Spacing.Large)
             .verticalScroll(rememberScrollState())
             .alpha(if (isLive) 1f else DIMMED_ALPHA),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
     ) {
         LabeledSegmentedButton(
             stringResource(R.string.advanced_no_load_stop),

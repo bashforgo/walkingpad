@@ -31,6 +31,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.averageSpeedOf
 import dev.bashforgo.walkingpad.app.statistics.localStartOf
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.formatDistance
 import dev.bashforgo.walkingpad.app.ui.formatSpeed
@@ -40,8 +41,8 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 /**
  * One [workout], under [overlineContent], by default its start time: its distance in its
  * duration, its steps and average speed in [unitSystem], with its glyph, still a placeholder;
- * inset by [contentPadding], read by TalkBack as one. A three-line list item's look and text,
- * built here as Material's `ListItem` takes no inset.
+ * inset by [contentPadding], read by TalkBack as one. Material's three-line `ListItem`'s look
+ * and text, built here as it takes no inset.
  */
 @Composable
 fun WorkoutListItem(
@@ -93,8 +94,8 @@ fun WorkoutListItem(
         }
         Box(
             Modifier
-                .padding(start = 16.dp)
-                .size(56.dp)
+                .padding(start = Spacing.Large)
+                .size(GLYPH_SIZE)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                 .clearAndSetSemantics {},
@@ -109,9 +110,11 @@ fun WorkoutListItem(
     }
 }
 
+private val GLYPH_SIZE = 56.dp
+
 object WorkoutListItemDefaults {
-    /** A three-line list item's: a list's edges, and its 88 dp height, room between items. */
-    val ContentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
+    /** A list's edges, and room between items. */
+    val ContentPadding = PaddingValues(Spacing.Large)
 }
 
 @PreviewLightDark

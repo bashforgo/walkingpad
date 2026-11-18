@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.formatLinkState
 
@@ -29,14 +30,16 @@ fun LinkIndicator(linkState: LinkState, modifier: Modifier = Modifier) {
         is LinkState.Down, LinkState.NotRunning -> MaterialTheme.colorScheme.error
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+        Box(Modifier.size(DOT_SIZE).clip(CircleShape).background(color))
         Text(
             formatLinkState(LocalResources.current, linkState),
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = Spacing.Medium),
             style = MaterialTheme.typography.labelLarge,
         )
     }
 }
+
+private val DOT_SIZE = 12.dp
 
 @Composable
 private fun LinkIndicatorPreview(linkState: LinkState) = Theme {

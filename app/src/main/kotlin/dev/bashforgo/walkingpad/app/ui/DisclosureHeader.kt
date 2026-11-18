@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,7 +17,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 
 /** A [Disclosure]'s [titleText], with an arrow that turns up while it's [expanded]. */
@@ -24,7 +24,7 @@ import dev.bashforgo.walkingpad.app.R
 fun DisclosureHeader(titleText: String, expanded: Boolean, modifier: Modifier = Modifier) {
     val arrowRotation by animateFloatAsState(if (expanded) HALF_TURN else 0f)
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp),
+        modifier.fillMaxWidth().heightIn(min = LocalMinimumInteractiveComponentSize.current),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(titleText, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)

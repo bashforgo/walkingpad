@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -109,7 +110,7 @@ private fun SettingsContent(
     val isLive = settingsUiState.isLive
     val isDeviceInfoPromptShown = settingsUiState.isDeviceInfoPromptShown
     var deviceInfoPromptHeight by remember { mutableIntStateOf(0) }
-    Box(modifier.fillMaxSize().padding(16.dp)) {
+    Box(modifier.fillMaxSize().padding(Spacing.Large)) {
         SettingList(
             settingsUiState,
             onModeChange,

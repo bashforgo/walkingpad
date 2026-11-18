@@ -19,10 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
 import dev.bashforgo.walkingpad.app.ui.Disclosure
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
 
@@ -74,7 +74,7 @@ fun HourlyCeilingSettings(
         val timeOfDay = stringResource(R.string.statistics_settings_time_of_day)
         val workoutLength = stringResource(R.string.statistics_settings_workout_length)
         val labelText = stringResource(MEASURE_STRING_IDS.getValue(hourlyCeilingSetting.measure))
-        val usageText = when {
+        val blurbText = when {
             hourlyCeilingSetting.isShadedChartMeasure &&
                 hourlyCeilingSetting.isWorkoutLengthMeasure ->
                 stringResource(R.string.statistics_settings_used_in_both, timeOfDay, workoutLength)
@@ -97,8 +97,8 @@ fun HourlyCeilingSettings(
                 enabled = hourlyCeilingSetting.isUsed,
             )
             Text(
-                usageText,
-                Modifier.padding(top = 8.dp),
+                blurbText,
+                Modifier.padding(top = Spacing.Medium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -128,7 +128,7 @@ fun HourlyCeilingSettings(
         },
         modifier,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge)) {
             Text(
                 stringResource(R.string.statistics_settings_hourly_ceilings_blurb),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -148,8 +148,8 @@ fun HourlyCeilingSettings(
     }
 }
 
-/** An example's gap to the usage line above it, inside its animation. */
-private val EXAMPLE_PADDING = PaddingValues(top = 16.dp)
+/** An example's gap to the blurb above it, inside its animation. */
+private val EXAMPLE_PADDING = PaddingValues(top = Spacing.Large)
 
 /** Material's alpha for disabled content: a ceiling no chart takes. */
 private const val DISABLED_ALPHA = 0.38f

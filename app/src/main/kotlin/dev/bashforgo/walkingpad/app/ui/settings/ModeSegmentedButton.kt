@@ -10,9 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.lib.model.Mode
 
@@ -53,7 +53,7 @@ fun ModeSegmentedButton(
         AnimatedVisibility(isBlurbShown) {
             Text(
                 stringResource(R.string.settings_mode_handrail_up),
-                Modifier.padding(top = 8.dp),
+                Modifier.padding(top = Spacing.Medium),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )

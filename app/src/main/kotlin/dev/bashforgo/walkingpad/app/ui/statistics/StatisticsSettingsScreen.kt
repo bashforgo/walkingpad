@@ -15,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
@@ -23,10 +22,11 @@ import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
 
-/** The statistics' settings, each stored as soon as it changes, closed by [onClose]. */
+/** The statistics settings, each stored immediately when it changes, closed by [onClose]. */
 @Composable
 fun StatisticsSettingsScreen(
     onClose: () -> Unit,
@@ -93,7 +93,7 @@ fun StatisticsSettingsContent(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(Spacing.Large),
         )
     }
 }

@@ -12,9 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
@@ -28,8 +28,8 @@ fun PrivacyPolicyScreen(modifier: Modifier = Modifier) {
             Modifier
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(Spacing.Large),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
             Text(
                 stringResource(R.string.privacy_policy_title),

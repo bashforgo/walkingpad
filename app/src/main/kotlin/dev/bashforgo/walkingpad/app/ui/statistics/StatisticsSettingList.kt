@@ -11,9 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Measure
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewStatisticsSettingsUiState
 
@@ -41,7 +41,7 @@ fun StatisticsSettingList(
     val today = statisticsSettingsUiState.today
     val statisticsSettingsExamples = statisticsSettingsUiState.statisticsSettingsExamples
     val summaryUiState = statisticsSettingsExamples?.summaryUiState
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge)) {
         MeasureSetting(
             stringResource(R.string.statistics_settings_day_headers),
             stringResource(R.string.statistics_settings_day_headers_blurb),

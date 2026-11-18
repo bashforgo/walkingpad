@@ -5,7 +5,8 @@ import android.icu.text.CompactDecimalFormat
 import android.icu.text.NumberFormat
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -85,7 +86,7 @@ fun WorkoutLengthHistogramChart(
     val bar = rememberLineComponent(
         Fill(MaterialTheme.colorScheme.primary),
         thickness = BAR_WIDTH,
-        shape = RoundedCornerShape(topStart = BAR_CORNER_RADIUS, topEnd = BAR_CORNER_RADIUS),
+        shape = MaterialTheme.shapes.extraSmall.withSquareBottom(),
     )
     Labeled(stringResource(R.string.summary_workout_length), modifier) {
         ProvideVicoTheme(rememberM3VicoTheme()) {
@@ -120,7 +121,10 @@ fun WorkoutLengthHistogramChart(
 
 private val CHART_AREA_HEIGHT = 160.dp
 private val BAR_WIDTH = 16.dp
-private val BAR_CORNER_RADIUS = 4.dp
+
+/** Returns this shape with its bottom corners square: a bar's, rounded on top only. */
+private fun CornerBasedShape.withSquareBottom() =
+    copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize)
 
 /**
  * The y axis up to [maximumNumberOfWorkouts], stretched by [MAXIMUM_Y_FACTOR] for room above the

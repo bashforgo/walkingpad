@@ -11,9 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Labeled
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
@@ -31,9 +31,9 @@ fun PanelSegmentedButtons(
     onChange: (Set<PanelReadout>) -> Unit = {},
 ) {
     Labeled(stringResource(R.string.settings_panel), modifier) {
-        PANEL_READOUT_STRING_IDS.entries.chunked(NUMBER_OF_COLUMNS).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { (readout, stringId) ->
+        PANEL_READOUT_STRING_IDS.entries.chunked(NUMBER_OF_COLUMNS).forEach { readoutChunk ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+                readoutChunk.forEach { (readout, stringId) ->
                     val checked = panel?.contains(readout) ?: false
                     MultiChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         SegmentedButton(

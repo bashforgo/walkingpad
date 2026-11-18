@@ -16,10 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -29,8 +29,8 @@ import dev.bashforgo.walkingpad.lib.model.Sensitivity
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 
 /**
- * Every setting of [settingsUiState], each sent as soon as it changes, a speed on release. The
- * sensitivity grows in under the mode, with its gap inside, so the rest slides down.
+ * Every setting of [settingsUiState], each sent immediately when it changes, a speed on release.
+ * The sensitivity grows in under the mode, with its gap inside, so the rest slides down.
  */
 @Composable
 fun SettingList(
@@ -49,7 +49,7 @@ fun SettingList(
 ) {
     val canWrite = settingsUiState.canWrite
     var areSpeedsExpanded by rememberSaveable { mutableStateOf(false) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge)) {
         Column {
             ModeSegmentedButton(
                 settingsUiState.mode,
@@ -63,7 +63,7 @@ fun SettingList(
                     stringResource(R.string.settings_sensitivity),
                     SENSITIVITY_STRING_IDS,
                     settingsUiState.sensitivity,
-                    Modifier.padding(top = 24.dp),
+                    Modifier.padding(top = Spacing.ExtraLarge),
                     enabled = { canWrite },
                     onSelect = onSensitivityChange,
                 )

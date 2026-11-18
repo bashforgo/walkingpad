@@ -12,11 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.previewToday
@@ -54,17 +54,17 @@ fun SummaryContent(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(vertical = 16.dp),
+            .padding(vertical = Spacing.Large),
     ) {
         PeriodSizeSegmentedButton(
             summaryUiState.period.size,
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.Large),
             onPeriodSizeSelect,
         )
         PeriodSelector(
             summaryUiState.period,
             summaryUiState.today,
-            Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.Small),
             summaryUiState.canShowPrevious,
             summaryUiState.canShowNext,
             onPreviousClick,
@@ -76,7 +76,7 @@ fun SummaryContent(
             } else {
                 NoWorkoutsText(
                     shownUiState.period,
-                    Modifier.fillMaxWidth().padding(16.dp),
+                    Modifier.fillMaxWidth().padding(Spacing.Large),
                 )
             }
         }

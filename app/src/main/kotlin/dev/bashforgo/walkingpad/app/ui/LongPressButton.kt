@@ -222,7 +222,7 @@ private fun LongPressButtonPreview() = Theme {
     ) {
         Text(
             stringResource(R.string.treadmill_faster_label),
-            Modifier.padding(16.dp),
+            Modifier.padding(Spacing.Large),
             style = MaterialTheme.typography.displayMedium,
         )
     }

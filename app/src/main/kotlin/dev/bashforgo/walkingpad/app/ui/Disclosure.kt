@@ -8,6 +8,8 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Surface
@@ -30,10 +32,11 @@ import dev.bashforgo.walkingpad.app.R
 /**
  * [titleText] over [collapsedContent], or over [content] while [expanded]. A tap on the title, or
  * on [collapsedContent], asks [onExpandedChange] for the other. Expanded by a tap, it asks its
- * scrolling parent to bring its bottom into view once its transition settles: while it grows,
+ * scrolling parent to bring its bottom into view once its animation settles: while it grows,
  * the parent's scroll range is still the collapsed one. Not when it shows expanded from the start
- * (restored state). Both swap inside one shared transition, so a value can move between them
- * ([DisclosureScope.sharedElement]).
+ * (a restored [expanded]). Both swap inside one shared animation, so a value can move between
+ * them ([DisclosureScope.sharedElement]). [contentPadding] goes around [content], inside the
+ * animation, so its gap comes and goes with it.
  */
 @Composable
 fun Disclosure(
@@ -42,6 +45,7 @@ fun Disclosure(
     onExpandedChange: (Boolean) -> Unit,
     collapsedContent: @Composable DisclosureScope.() -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = DisclosureDefaults.ContentPadding,
     content: @Composable DisclosureScope.() -> Unit,
 ) {
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -76,13 +80,19 @@ fun Disclosure(
                     SharedDisclosureScope(this@SharedTransitionLayout, this@AnimatedContent)
                 }
                 if (isShowingContent) {
-                    disclosureScope.content()
+                    Box(Modifier.padding(contentPadding)) { disclosureScope.content() }
                 } else {
                     Box(toggle) { disclosureScope.collapsedContent() }
                 }
             }
         }
     }
+}
+
+/** The defaults of [Disclosure]. */
+object DisclosureDefaults {
+    /** The gap between the title and the content. */
+    val ContentPadding = PaddingValues(top = Spacing.Medium)
 }
 
 /**

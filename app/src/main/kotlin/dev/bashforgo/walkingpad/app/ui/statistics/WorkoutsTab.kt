@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
@@ -24,6 +23,7 @@ import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewToday
 import dev.bashforgo.walkingpad.app.ui.previewWorkouts
@@ -61,10 +61,10 @@ fun WorkoutsContent(workoutsUiState: WorkoutsUiState?, modifier: Modifier = Modi
                                 workoutsUiState.dayHeaderMeasure,
                                 workoutsUiState.unitSystem,
                                 Modifier.padding(
-                                    start = 16.dp,
-                                    top = 16.dp,
-                                    end = 16.dp,
-                                    bottom = 8.dp,
+                                    start = Spacing.Large,
+                                    top = Spacing.Large,
+                                    end = Spacing.Large,
+                                    bottom = Spacing.Medium,
                                 ),
                             )
                             HorizontalDivider()

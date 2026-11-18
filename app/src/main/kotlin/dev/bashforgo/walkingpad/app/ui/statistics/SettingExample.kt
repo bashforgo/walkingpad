@@ -9,8 +9,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.generic.Loadable
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewHourlyTotals
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -38,7 +38,7 @@ fun SettingExample(
 
 object SettingExampleDefaults {
     /** Room around the example inside its shade. */
-    val ContentPadding = PaddingValues(16.dp)
+    val ContentPadding = PaddingValues(Spacing.Large)
 }
 
 @PreviewLightDark

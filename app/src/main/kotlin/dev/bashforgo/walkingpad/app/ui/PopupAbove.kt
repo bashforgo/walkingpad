@@ -46,7 +46,7 @@ private fun PopupAbovePreview() = Theme {
             enabled = true,
             onLongPress = {},
         )
-        PopupAbove(Modifier.padding(bottom = 8.dp)) {
+        PopupAbove(Modifier.padding(bottom = Spacing.Medium)) {
             RollingSpeedText(previewSpeed, UnitSystem.METRIC)
         }
     }

@@ -3,18 +3,17 @@ package dev.bashforgo.walkingpad.app.ui.settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Disclosure
 import dev.bashforgo.walkingpad.app.ui.DisclosureScope
 import dev.bashforgo.walkingpad.app.ui.RollingSpeedText
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.previewSettings
 import dev.bashforgo.walkingpad.app.units.Speed
@@ -78,10 +77,7 @@ fun SpeedSettings(
         },
         modifier,
     ) {
-        Column(
-            Modifier.padding(top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge)) {
             entries.forEach { entry ->
                 SpeedSettingSlider(
                     stringResource(entry.labelStringId),
@@ -95,7 +91,10 @@ fun SpeedSettings(
     }
 }
 
-/** One speed setting in [SpeedSettings]: its labels, collapsed and expanded, value and writer. */
+/**
+ * One speed setting in [SpeedSettings]: its string IDs, collapsed and expanded, its value and
+ * its change callback.
+ */
 class SpeedSettingEntry(
     @StringRes val shortLabelStringId: Int,
     @StringRes val labelStringId: Int,
