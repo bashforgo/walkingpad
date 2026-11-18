@@ -88,7 +88,7 @@ class Notifier(
     }
 
     /**
-     * Reposts both notifications as [Treadmill]'s state changes, and sends the link notification's
+     * Reposts both notifications at each new [Treadmill] state, and sends the link notification's
      * start and stop presses to [Treadmill], until canceled.
      */
     suspend fun run() {
@@ -144,10 +144,13 @@ class Notifier(
             .map { treadmillState -> treadmillState.status?.errorCode ?: ErrorCode.NONE }
             .distinctUntilChanged()
             .collect { errorCode ->
-                if (errorCode == ErrorCode.NONE) {
-                    notificationManager.cancel(ERROR_NOTIFICATION_ID)
-                } else {
-                    notificationManager.notify(ERROR_NOTIFICATION_ID, errorNotification(errorCode))
+                when (errorCode) {
+                    ErrorCode.NONE -> notificationManager.cancel(ERROR_NOTIFICATION_ID)
+
+                    else -> notificationManager.notify(
+                        ERROR_NOTIFICATION_ID,
+                        errorNotification(errorCode),
+                    )
                 }
             }
     }

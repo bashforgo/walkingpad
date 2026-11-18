@@ -54,11 +54,13 @@ suspend fun <T> Treadmill.setSetting(property: WritableProperty<T>, value: T): R
     val reply = request("Set $property to $value") { connection ->
         connection.setProperty(property, value, mutableSpeedSettingLimits.value)
     }
-    if (reply == Reply.Received(value)) {
-        mutableSettings.update { settings -> settings?.with(property, value) }
-        if (value is TreadmillSpeed) readSpeedSettingLimits()
-    } else {
-        readSettings()
+    when (reply) {
+        Reply.Received(value) -> {
+            mutableSettings.update { settings -> settings?.with(property, value) }
+            if (value is TreadmillSpeed) readSpeedSettingLimits()
+        }
+
+        else -> readSettings()
     }
     return reply
 }
@@ -75,7 +77,7 @@ suspend fun Treadmill.setChildLock(isChildLockOn: Boolean): Reply<Status> =
 
 suspend fun Treadmill.turnOffChildLock(): Reply<Status> = setChildLock(false)
 
-/** Everything the treadmill reports about itself, each null if it didn't answer. */
+/** Everything the treadmill gives about itself, each null if its request got no reply. */
 data class TreadmillDump(
     val deviceInfo: DeviceInfo?,
     val propertyValues: PropertyValues?,

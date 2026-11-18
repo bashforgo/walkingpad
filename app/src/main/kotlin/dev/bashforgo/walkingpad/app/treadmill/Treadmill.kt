@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.app.treadmill
 
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.generic.consecutive
-import dev.bashforgo.walkingpad.app.treadmill.extensions.canAskDeviceInfo
+import dev.bashforgo.walkingpad.app.treadmill.extensions.canRequestDeviceInfo
 import dev.bashforgo.walkingpad.lib.Connection
 import dev.bashforgo.walkingpad.lib.Link
 import dev.bashforgo.walkingpad.lib.Property
@@ -68,10 +68,10 @@ object Treadmill {
      */
     val state: StateFlow<TreadmillState> = mutableState.asStateFlow()
 
-    /** The treadmill's device info, from the latest connection that asked for it. */
+    /** The treadmill's device info, from the latest connection that requested it. */
     val deviceInfo: StateFlow<DeviceInfo?> = mutableDeviceInfo.asStateFlow()
 
-    /** The treadmill's speed limits, read right after [deviceInfo] and at every belt start. */
+    /** The treadmill's limits, read right after [deviceInfo] and at every belt start. */
     val limits: StateFlow<Limits?> = mutableLimits.asStateFlow()
 
     /**
@@ -81,7 +81,7 @@ object Treadmill {
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(macAddress: String): Unit = coroutineScope {
-        val logging = launch { logStateChanges() }
+        val logging = launch { logValues() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
             walkingPad.link()
@@ -139,29 +139,29 @@ object Treadmill {
 
     /** A reply's status goes into the state like a polled one. */
     internal suspend fun requestStatus(
-        action: String,
+        logLabel: String,
         send: suspend (Connection) -> Reply<Status>,
     ): Reply<Status> =
-        request(action, send).also { reply -> if (reply is Reply.Received) receive(reply.value) }
+        request(logLabel, send).also { reply -> if (reply is Reply.Received) receive(reply.value) }
 
     /** With the link down, the same reply a connection gives once it has ended. */
     internal suspend fun <T> request(
-        action: String,
+        logLabel: String,
         send: suspend (Connection) -> Reply<T>,
     ): Reply<T> {
-        logger.debug { "$action: requesting" }
+        logger.debug { "$logLabel: requesting" }
         val reply =
             mutableConnection.value?.let { connection -> send(connection) } ?: Reply.Disconnected
-        logger.info { "$action: $reply" }
+        logger.info { "$logLabel: $reply" }
         return reply
     }
 
     /** What [open] streams from the connection; fails with the link down. */
-    internal fun <T> requestFlow(action: String, open: (Connection) -> Flow<T>): Flow<T> = flow {
-        val connection = checkNotNull(mutableConnection.value) { "$action: link down" }
-        logger.debug { "$action: requesting" }
+    internal fun <T> requestFlow(logLabel: String, open: (Connection) -> Flow<T>): Flow<T> = flow {
+        val connection = checkNotNull(mutableConnection.value) { "$logLabel: link down" }
+        logger.debug { "$logLabel: requesting" }
         emitAll(open(connection))
-        logger.info { "$action: done" }
+        logger.info { "$logLabel: done" }
     }
 }
 
@@ -198,28 +198,30 @@ private fun receive(status: Status) {
 }
 
 /**
+ * Logs each of [Treadmill]'s values whenever it differs from the last one logged.
+ *
  * shortcut: the state flows conflate, so a value replaced within a moment can go unlogged; log
  * where it's set if one ever must not.
  */
-private suspend fun logStateChanges(): Unit = coroutineScope {
-    fun <T> logChanges(values: Flow<T>, message: (T) -> String) = launch {
+private suspend fun logValues(): Unit = coroutineScope {
+    fun <T> logDistinct(values: Flow<T>, message: (T) -> String) = launch {
         values.distinctUntilChanged().collect { value -> logger.info { message(value) } }
     }
-    logChanges(mutableLinkState) { linkState -> "Link: $linkState" }
-    logChanges(mutableState.map { treadmillState -> treadmillState.isStale }) { isStale ->
+    logDistinct(mutableLinkState) { linkState -> "Link: $linkState" }
+    logDistinct(mutableState.map { treadmillState -> treadmillState.isStale }) { isStale ->
         "Stale: $isStale"
     }
-    logChanges(mutableState.map { treadmillState -> treadmillState.phase }) { phase ->
+    logDistinct(mutableState.map { treadmillState -> treadmillState.phase }) { phase ->
         "Phase: $phase"
     }
-    logChanges(mutableState.map { treadmillState -> treadmillState.requestedSpeed }) { speed ->
+    logDistinct(mutableState.map { treadmillState -> treadmillState.requestedSpeed }) { speed ->
         "Requested speed: $speed"
     }
-    logChanges(mutableState.map { treadmillState -> treadmillState.unitSystem }) { unitSystem ->
+    logDistinct(mutableState.map { treadmillState -> treadmillState.unitSystem }) { unitSystem ->
         "Unit system: $unitSystem"
     }
-    logChanges(mutableDeviceInfo) { deviceInfo -> "Device info: $deviceInfo" }
-    logChanges(mutableLimits) { limits -> "Limits: $limits" }
+    logDistinct(mutableDeviceInfo) { deviceInfo -> "Device info: $deviceInfo" }
+    logDistinct(mutableLimits) { limits -> "Limits: $limits" }
     logWorkoutStates()
     logUnexpectedPhases()
 }
@@ -237,8 +239,8 @@ private fun CoroutineScope.logUnexpectedPhases(): Job = launch {
 }
 
 /**
- * Logs the workout states, each after the one before it, from the second: the first is where
- * the process starts, with none before it.
+ * Logs the workout states, each with its previous one, from the second: the first is where the
+ * process starts, with no previous one.
  *
  * shortcut: the state flow conflates, so a workout's last counters before its end can go
  * unlogged; log where it's folded if they ever must not.
@@ -297,32 +299,34 @@ private suspend fun runConnection(connection: Connection): Unit = coroutineScope
 }
 
 /**
- * Once per connection, at the first status it can't end the workout at, or immediately when
- * asked, so the device info is up to date after a power cycle, which also needs one device info
- * request before a property read gets a reply. A failure (no reply, link ended) keeps the link;
- * the next connection asks again. Asks again only when what decides it changes, on a fresh
- * status.
+ * Once per connection, at the first status it can't end the workout at, or immediately on
+ * [Treadmill.requestDeviceInfoImmediately], so the device info is up to date after a power
+ * cycle, which also needs one device info request before a property read gets a reply. A
+ * failure (no reply, link ended) keeps the link; the next connection requests it again. Requests
+ * it again only when what decides it changes, on a fresh status.
  */
 private suspend fun requestDeviceInfo(connection: Connection, statuses: Flow<Status>) {
     val reply = merge(
         deviceInfoDecidingStatuses(statuses).map { deviceInfoKeepingWorkout(connection) },
         immediateDeviceInfoRequests.map { connection.deviceInfo() },
     ).first { reply -> reply !is Reply.NotSent }
-    if (reply is Reply.Received) {
-        mutableDeviceInfo.value = reply.value
-        readLimits(connection, reply.value)
-    } else {
-        logger.warn { "No device info: $reply" }
+    when (reply) {
+        is Reply.Received -> {
+            mutableDeviceInfo.value = reply.value
+            readLimits(connection, reply.value)
+        }
+
+        else -> logger.warn { "No device info: $reply" }
     }
 }
 
 /**
- * The device info, asked only if a fresh status shows asking keeps the workout
- * ([canAskDeviceInfo]); else [Reply.NotSent], with nothing more sent.
+ * The device info, requested only if a fresh status shows the request keeps the workout
+ * ([canRequestDeviceInfo]); else [Reply.NotSent], with nothing more sent.
  */
 private suspend fun deviceInfoKeepingWorkout(connection: Connection): Reply<DeviceInfo> =
     connection.status().then { status ->
-        if (status.canAskDeviceInfo) {
+        if (status.canRequestDeviceInfo) {
             connection.deviceInfo()
         } else {
             Reply.NotSent("Not sent; it would end the workout: $status")
@@ -342,18 +346,17 @@ private suspend fun readLimitsAtStarts(connection: Connection, statuses: Flow<St
 
 private suspend fun readLimits(connection: Connection, deviceInfo: DeviceInfo) {
     val reply = connection.limits(deviceInfo)
-    if (reply is Reply.Received) {
-        mutableLimits.value = reply.value
-    } else {
-        logger.warn { "No limits: $reply" }
+    when (reply) {
+        is Reply.Received -> mutableLimits.value = reply.value
+        else -> logger.warn { "No limits: $reply" }
     }
 }
 
 /**
  * What's worth charting, and the recordId to file the workout under. Distance is there because
- * the treadmill sends calories only when distance is asked for too. The handrail, as moving it
+ * the treadmill sends calories only when distance is requested too. The handrail, as moving it
  * sends nothing and auto mode needs it down. The unit system, for every speed and distance shown.
- * The read's retries ask again for those left out; calories stay best effort.
+ * The read's retries request those left out again; calories stay best effort.
  */
 private val POLLED_PROPERTIES: Set<Property<*>> = setOf(
     Property.DISTANCE,

@@ -95,17 +95,17 @@ class StatusExtensionsTest {
     }
 
     @Test
-    fun `asks the device info while the belt runs, workout or not`() {
-        assertTrue(running.copy(duration = 1.seconds).canAskDeviceInfo)
+    fun `requests the device info while the belt runs, workout or not`() {
+        assertTrue(running.copy(duration = 1.seconds).canRequestDeviceInfo)
     }
 
     @Test
-    fun `asks the device info with no workout to end`() {
-        assertTrue(zero.canAskDeviceInfo)
+    fun `requests the device info with no workout to end`() {
+        assertTrue(zero.canRequestDeviceInfo)
     }
 
     @Test
-    fun `doesn't ask the device info when it would end a stopped workout`() {
-        assertFalse(paused.canAskDeviceInfo)
+    fun `doesn't request the device info when it would end a stopped workout`() {
+        assertFalse(paused.canRequestDeviceInfo)
     }
 }

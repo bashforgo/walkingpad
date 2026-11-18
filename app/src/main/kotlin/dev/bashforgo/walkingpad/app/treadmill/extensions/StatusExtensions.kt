@@ -37,7 +37,7 @@ val Status.isBeltMoving: Boolean
         else -> false
     }
 
-/** Whether the treadmill reports an error, [Status.errorCode]. */
+/** Whether the status shows an error, [Status.errorCode]. */
 val Status.hasError: Boolean get() = errorCode != ErrorCode.NONE
 
 /**
@@ -54,10 +54,10 @@ val Status.canApplyMaximumSpeedSettings: Boolean get() = beltState != BeltState.
 val Status.canTakeSpeed: Boolean get() = beltState == BeltState.RUNNING && mode == Mode.MANUAL
 
 /**
- * Whether a device info request now keeps the workout: while the belt runs, or with no workout
+ * Whether a device info request keeps the workout: while the belt runs, or with no workout
  * to end. Stopped, the request ends it: its counters go to 0.
  */
-val Status.canAskDeviceInfo: Boolean
+val Status.canRequestDeviceInfo: Boolean
     get() {
         val isBeltRunning = beltState == BeltState.RUNNING
         return isBeltRunning || !hasWorkout

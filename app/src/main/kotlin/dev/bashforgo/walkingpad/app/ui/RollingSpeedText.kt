@@ -35,15 +35,16 @@ fun RollingSpeedText(
         speed,
         modifier,
         transitionSpec = {
-            val direction = ((targetState?.kmh ?: 0.0) - (initialState?.kmh ?: 0.0)).sign.toInt()
-            val rollIn = slideInVertically { height -> height * direction } + fadeIn()
-            val rollOut = slideOutVertically { height -> -height * direction } + fadeOut()
+            val rollSign = ((targetState?.kmh ?: 0.0) - (initialState?.kmh ?: 0.0)).sign.toInt()
+            val rollIn = slideInVertically { height -> height * rollSign } + fadeIn()
+            val rollOut = slideOutVertically { height -> -height * rollSign } + fadeOut()
             rollIn togetherWith rollOut
         },
     ) { shownSpeed ->
-        val text = when (shownSpeed) {
-            null -> stringResource(R.string.treadmill_no_value)
-            else -> formatSpeed(LocalResources.current, shownSpeed, unitSystem)
+        val text = if (shownSpeed == null) {
+            stringResource(R.string.treadmill_no_value)
+        } else {
+            formatSpeed(LocalResources.current, shownSpeed, unitSystem)
         }
         Text(text, style = style)
     }

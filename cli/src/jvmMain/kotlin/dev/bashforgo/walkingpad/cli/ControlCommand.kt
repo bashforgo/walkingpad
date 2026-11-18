@@ -17,9 +17,9 @@ private val DEFAULT_WATCH = 10.seconds
  * Prints the status for a short lead, sends one control command and prints the status for a while
  * longer.
  */
-internal abstract class ControlCommand(name: String, private val description: String) :
+internal abstract class ControlCommand(name: String, private val help: String) :
     ConnectedCommand(name) {
-    override fun help(context: Context) = "$description Prints the status before and after."
+    override fun help(context: Context) = "$help Prints the status before and after."
 
     private val pollInterval by pollInterval()
     private val watch by watch(DEFAULT_WATCH)
@@ -42,14 +42,13 @@ internal abstract class ControlCommand(name: String, private val description: St
     }
 
     /**
-     * Says so when a checked command had nothing to do, and fails on no reply; a received status
+     * Says so when a checked request had nothing to do, and fails on no reply; a received status
      * is printed with the rest.
      */
     private fun report(reply: Reply<*>) {
-        if (reply is Reply.NotSent) {
-            echo(reply.message)
-        } else {
-            reply.orFail()
+        when (reply) {
+            is Reply.NotSent -> echo(reply.message)
+            else -> reply.orFail()
         }
     }
 }
