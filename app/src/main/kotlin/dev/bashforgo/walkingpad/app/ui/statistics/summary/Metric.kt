@@ -40,7 +40,10 @@ sealed interface ChangeKind {
      */
     fun changeOf(values: Consecutive<Double>, valueFormatter: (Double) -> String): MetricChange?
 
-    /** The difference, formatted as the metric's own value: for an average. */
+    /**
+     * The change, formatted as the metric's own value: for a rate. Its values are shown values,
+     * so two values shown alike get no change.
+     */
     data object Absolute : ChangeKind {
         override fun changeOf(
             values: Consecutive<Double>,

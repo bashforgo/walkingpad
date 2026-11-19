@@ -22,12 +22,10 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDuration
+import dev.bashforgo.walkingpad.app.ui.text.NumberStringId
 import dev.bashforgo.walkingpad.app.ui.text.formatDistance
-import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.ui.text.unitStringIdsOf
 import dev.bashforgo.walkingpad.app.units.Distance
-import dev.bashforgo.walkingpad.app.units.Speed
-import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
@@ -35,7 +33,7 @@ import kotlin.time.DurationUnit
 
 /**
  * The summary's metrics in two columns, each with its change from the compared range's: a
- * percentage for a count or sum, the difference for an average.
+ * relative change for a count or sum, an absolute change for a rate.
  */
 @Composable
 fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
@@ -58,12 +56,16 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
     }
 }
 
-/** The metrics of [summaryUiState], in order, as [resources] format them. */
+/**
+ * The metrics of [summaryUiState], in order, as [resources] format them. A rate's value is its
+ * shown value, so two values shown alike get no change.
+ */
 private class SummaryMetricList(
     private val resources: Resources,
     private val summaryUiState: SummaryUiState,
 ) {
     private val unitSystem = summaryUiState.unitSystem
+    private val unitStringIds = unitStringIdsOf(unitSystem)
     private val relative get() = ChangeKind.Relative(::formatPercent)
 
     val metrics: List<Metric> = listOf(
@@ -101,21 +103,35 @@ private class SummaryMetricList(
         ),
         metric(
             R.string.summary_average_speed,
-            valueOf = { periodSummary -> periodSummary.averageSpeed?.kmh },
-            formatter = { kmh -> formatSpeed(resources, Speed(kmh), unitSystem) },
+            valueOf = { periodSummary ->
+                periodSummary.averageSpeed
+                    ?.let(unitSystem::speedValueOf)
+                    ?.let(unitStringIds.speed::shownValueOf)
+            },
+            formatter = { speedValue ->
+                resources.getString(unitStringIds.speed.stringId, speedValue)
+            },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
             R.string.summary_step_length,
-            valueOf = PeriodSummary::stepLength,
-            formatter = { meters -> formatStepLength(resources, meters, unitSystem) },
+            valueOf = { periodSummary ->
+                periodSummary.stepLength
+                    ?.let(unitSystem::stepLengthValueOf)
+                    ?.let(unitStringIds.stepLength::shownValueOf)
+            },
+            formatter = { stepLengthValue ->
+                resources.getString(unitStringIds.stepLength.stringId, stepLengthValue)
+            },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
             R.string.summary_cadence,
-            valueOf = PeriodSummary::cadence,
-            formatter = { cadence ->
-                resources.getString(R.string.summary_steps_per_minute, cadence)
+            valueOf = { periodSummary ->
+                periodSummary.cadence?.let(CADENCE_STRING_ID::shownValueOf)
+            },
+            formatter = { stepsPerMinute ->
+                resources.getString(CADENCE_STRING_ID.stringId, stepsPerMinute)
             },
             changeKind = ChangeKind.Absolute,
         ),
@@ -129,7 +145,7 @@ private class SummaryMetricList(
         ),
     )
 
-    /** The metric [valueOf] takes from the summaries; no value where it gives none. */
+    /** Builds the metric [valueOf] takes from the summaries; no value where it gives none. */
     private fun metric(
         @StringRes labelStringId: Int,
         valueOf: (PeriodSummary) -> Double?,
@@ -145,19 +161,15 @@ private class SummaryMetricList(
     private fun formatCount(count: Double): String =
         resources.getString(R.string.summary_count, count.toLong())
 
-    /** A [fraction] as a whole percentage. */
+    /** Formats [fraction] as a whole percentage. */
     private fun formatPercent(fraction: Double): String =
         resources.getString(R.string.summary_percent, (fraction * PERCENT).roundToInt())
 }
 
 private const val PERCENT = 100
 
-/** A step of [meters], in inches in imperial, as a step is measured there. */
-private fun formatStepLength(resources: Resources, meters: Double, unitSystem: UnitSystem): String =
-    resources.getString(
-        unitStringIdsOf(unitSystem).stepLength,
-        unitSystem.stepLengthValueOf(meters),
-    )
+private val CADENCE_STRING_ID =
+    NumberStringId(R.string.summary_steps_per_minute, numberOfDecimals = 0)
 
 @PreviewLightDark
 @Composable
