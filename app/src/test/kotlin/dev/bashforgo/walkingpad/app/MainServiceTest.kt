@@ -31,6 +31,7 @@ class MainServiceTest {
         errorCode = ErrorCode.NONE,
         remoteKey = RemoteKey.NONE,
     )
+    private val idleState = TreadmillState(PhasedStatus(Phase.Ready, idle))
     private val linkDown = LinkState.Down(IllegalStateException())
     private val paused = idle.copy(
         duration = 45.minutes,
@@ -40,14 +41,27 @@ class MainServiceTest {
 
     @Test
     fun `keeps running while the app is visible`() {
-        assertNull(stopAfter(true, linkDown, TreadmillState(PhasedStatus(Phase.Ready, idle))))
+        assertNull(stopAfter(isAppVisible = true, linkDown, idleState, isSyncPending = false))
     }
 
     @Test
     fun `stops immediately when hidden and idle`() {
         assertEquals(
             Duration.ZERO,
-            stopAfter(false, LinkState.Up, TreadmillState(PhasedStatus(Phase.Ready, idle))),
+            stopAfter(isAppVisible = false, LinkState.Up, idleState, isSyncPending = false),
+        )
+    }
+
+    @Test
+    fun `keeps running when hidden and idle while the sync after a workout is pending`() {
+        assertNull(stopAfter(isAppVisible = false, LinkState.Up, idleState, isSyncPending = true))
+    }
+
+    @Test
+    fun `stops after the reconnect timeout when a pending sync has the link down`() {
+        assertEquals(
+            HIDDEN_RECONNECT_TIMEOUT,
+            stopAfter(isAppVisible = false, linkDown, idleState, isSyncPending = true),
         )
     }
 
@@ -55,7 +69,9 @@ class MainServiceTest {
     fun `keeps running when hidden during a pause`() {
         val treadmillState = TreadmillState(PhasedStatus(Phase.Ready, paused))
 
-        assertNull(stopAfter(false, LinkState.Up, treadmillState))
+        assertNull(
+            stopAfter(isAppVisible = false, LinkState.Up, treadmillState, isSyncPending = false),
+        )
     }
 
     @Test
@@ -63,19 +79,28 @@ class MainServiceTest {
         val countdown = idle.copy(beltState = BeltState.COUNTDOWN_2)
         val treadmillState = TreadmillState(PhasedStatus(Phase.Countdown(2), countdown))
 
-        assertNull(stopAfter(false, LinkState.Up, treadmillState))
+        assertNull(
+            stopAfter(isAppVisible = false, LinkState.Up, treadmillState, isSyncPending = false),
+        )
     }
 
     @Test
     fun `keeps running when hidden before the first status`() {
-        assertNull(stopAfter(false, LinkState.Up, TreadmillState()))
+        assertNull(
+            stopAfter(isAppVisible = false, LinkState.Up, TreadmillState(), isSyncPending = false),
+        )
     }
 
     @Test
     fun `stops after the reconnect timeout when hidden with the link down`() {
         assertEquals(
             HIDDEN_RECONNECT_TIMEOUT,
-            stopAfter(false, linkDown, TreadmillState(PhasedStatus(Phase.Ready, paused))),
+            stopAfter(
+                isAppVisible = false,
+                linkDown,
+                TreadmillState(PhasedStatus(Phase.Ready, paused)),
+                isSyncPending = false,
+            ),
         )
     }
 }

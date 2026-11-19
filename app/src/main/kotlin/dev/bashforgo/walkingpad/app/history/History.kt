@@ -29,14 +29,17 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
 
 /**
- * The stored history: every workout, and the snapshots at its changes, process-wide like
- * [Treadmill]. Started at process start by [HistoryInitializer], which restores [Treadmill]'s open
- * workout from it.
+ * The app's database, process-wide like [Treadmill]: every workout and its snapshots, filled from
+ * [Treadmill]'s transitions and the record sync. Started at process start by [HistoryInitializer],
+ * which restores [Treadmill]'s open workout from it.
  */
 object History {
     /** Set once by [start], at process start. */
@@ -44,11 +47,20 @@ object History {
 
     val queries: HistoryQueries get() = database.historyQueries
 
+    private val mutableIsSyncPending = MutableStateFlow(false)
+
     /**
-     * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it
-     * and writes [Treadmill]'s transitions and records into it. The driver opens the file
-     * at its first statement, the restore's, so opening and migrating never block the main thread;
-     * a failure there crashes the process.
+     * Whether the record sync is due or running: true while a workout is open and during a sync,
+     * until the sync after it has run, failed or been canceled ([writeRecords]), but for a shortcut
+     * `syncRecords` notes.
+     */
+    val isSyncPending: StateFlow<Boolean> = mutableIsSyncPending.asStateFlow()
+
+    /**
+     * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it,
+     * stores [Treadmill]'s transitions in it and runs the record sync. The driver opens the file at
+     * its first statement, the restore's, so opening and migrating never block the main thread; a
+     * failure there crashes the process.
      */
     fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
@@ -56,7 +68,7 @@ object History {
             /**
              * Turns foreign keys and write-ahead logging on, so a read outside a transaction
              * never waits for a transaction, nor a transaction for it. A transaction still waits
-             * for another: the driver starts each one immediate, read-only ones too.
+             * for another: the driver starts each with `BEGIN IMMEDIATE`, read-only ones too.
              */
             override fun onConfigure(db: SupportSQLiteDatabase) {
                 db.setForeignKeyConstraintsEnabled(true)
@@ -68,7 +80,7 @@ object History {
         ProcessLifecycleOwner.get().lifecycleScope.launch(ioDispatcher) {
             Treadmill.restore(restoredWorkoutState(queries))
             launch { writeTransitions(queries, Treadmill.transitions) }
-            launch { writeRecords(queries) }
+            launch { writeRecords(queries, mutableIsSyncPending) }
         }
     }
 }

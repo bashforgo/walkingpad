@@ -7,6 +7,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import dev.bashforgo.walkingpad.app.association.Association
 import dev.bashforgo.walkingpad.app.health.connect.HealthConnectWriter
+import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
@@ -54,12 +55,18 @@ class MainService : LifecycleService() {
             stop()
         }
         lifecycleScope.launch {
-            combine(isAppVisible(), Treadmill.linkState, Treadmill.state, ::stopAfter)
+            combine(
+                isAppVisible(),
+                Treadmill.linkState,
+                Treadmill.state,
+                History.isSyncPending,
+                ::stopAfter,
+            )
                 .distinctUntilChanged()
                 .collectLatest { stopDelay ->
                     if (stopDelay == null) return@collectLatest
                     delay(stopDelay)
-                    logger.info { "Stopping: app hidden and no workout" }
+                    logger.info { "Stopping: app hidden, no workout and no sync pending" }
                     stop()
                 }
         }
@@ -67,8 +74,9 @@ class MainService : LifecycleService() {
 
     /**
      * Writes to Health Connect first, while still in the foreground: once stopped, with the app
-     * hidden, the process gets frozen. The history may store the workout's end only after that
-     * write; the end changes nothing Health Connect gets, so it waits for the next write.
+     * hidden, the process gets frozen. Stopped immediately by [stopAfter] after a workout, the
+     * history has already ended it and, but for a rare shortcut (`syncRecords`), run its sync,
+     * which may have failed; the write has what the history stored.
      */
     private suspend fun stop() {
         HealthConnectWriter.writeImmediately()
@@ -86,17 +94,23 @@ internal val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
 
 /**
  * When [MainService] stops: null while it keeps running, else after the returned delay. It runs
- * while the app is visible or [treadmillState]'s last status isn't [isIdle] (a pause
- * counts as busy). With the app hidden and [linkState] not up, it stops after
- * [HIDDEN_RECONNECT_TIMEOUT], as the treadmill may have lost power.
+ * while the app is visible. With the app hidden, it stops immediately when [treadmillState]'s last
+ * status is [isIdle] (a pause counts as busy) and no sync is pending ([isSyncPending] false);
+ * else it runs while [linkState] is up, and stops after [HIDDEN_RECONNECT_TIMEOUT] while it isn't,
+ * as the treadmill may have lost power.
  */
 internal fun stopAfter(
     isAppVisible: Boolean,
     linkState: LinkState,
     treadmillState: TreadmillState,
-): Duration? = when {
-    isAppVisible -> null
-    treadmillState.status?.isIdle ?: false -> Duration.ZERO
-    linkState == LinkState.Up -> null
-    else -> HIDDEN_RECONNECT_TIMEOUT
+    isSyncPending: Boolean,
+): Duration? {
+    val isIdle = treadmillState.status?.isIdle ?: false
+    val isSynced = !isSyncPending
+    return when {
+        isAppVisible -> null
+        isIdle && isSynced -> Duration.ZERO
+        linkState == LinkState.Up -> null
+        else -> HIDDEN_RECONNECT_TIMEOUT
+    }
 }

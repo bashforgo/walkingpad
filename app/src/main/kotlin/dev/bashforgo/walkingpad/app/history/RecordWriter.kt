@@ -20,49 +20,76 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 private val logger = KotlinLogging.logger {}
 
 /**
- * Syncs the treadmill's stored workouts into [queries] each time [canSyncRecords] turns true: on
- * every connection that comes up idle, and after every workout. The sync stops once it turns
- * false, so a workout started meanwhile is never stored as a record before its live workout has its
- * recordId. A failed or stopped sync waits for the next time; the treadmill keeps what wasn't
- * acknowledged.
+ * Syncs the treadmill's records into [queries] each time [canSyncRecords] turns true: on every
+ * connection that comes up idle, and after every workout. A sync is canceled once
+ * [canSyncRecords] turns false, so a workout started meanwhile is never stored as a record row
+ * before its live row has its recordId. A failed or canceled sync waits for the next time; the
+ * treadmill keeps what wasn't acknowledged.
+ *
+ * [isSyncPending] is true while a workout is open and during a sync, so `MainService` doesn't
+ * stop between a workout's end and the sync after it; a canceled sync clears it (`syncRecords`).
+ * It's kept by hand, not combined from the two: the row ends before the sync starts, and a
+ * combined value would be false in between.
  */
-internal suspend fun writeRecords(queries: HistoryQueries) {
-    val openWorkouts = queries.openWorkout().asFlow().map { query -> query.executeAsOneOrNull() }
+internal suspend fun writeRecords(
+    queries: HistoryQueries,
+    isSyncPending: MutableStateFlow<Boolean>,
+) {
+    val openWorkouts = queries.openWorkout().asFlow()
+        .map { query -> query.executeAsOneOrNull() }
+        .onEach { openWorkout -> if (openWorkout != null) isSyncPending.value = true }
     combine(Treadmill.state, openWorkouts, ::canSyncRecords)
         .distinctUntilChanged()
-        .collectLatest { canSync -> if (canSync) syncRecords(queries) }
+        .collectLatest { canSync -> if (canSync) syncRecords(queries, isSyncPending) }
 }
 
 /**
- * Whether the stored workouts can be synced: the status is live and idle, and no workout is
- * open, so the current workout's records come once its row has ended with its recordId. Earlier,
- * a record would store it a second time, and the recordId attached later would clash with it.
+ * Whether the treadmill's records can be synced: the status is live and idle, and no workout is
+ * open, so the current workout's records come once its row has ended with its recordId. A sync
+ * before that would store the workout a second time, as a record row, and the recordId the live
+ * row gets later would clash with it.
  */
 internal fun canSyncRecords(treadmillState: TreadmillState, openWorkout: Workout?): Boolean {
     val isIdle = treadmillState.liveStatus?.isIdle ?: false
     return isIdle && openWorkout == null
 }
 
-/** Each record is stored before it's acknowledged, at [startOf], in the phone's time zone then. */
-private suspend fun syncRecords(queries: HistoryQueries) {
-    val clockDrift = readClockDrift(queries)
-    Treadmill.workoutRecords()
-        .catch { cause -> logger.warn(cause) { "Records sync failed" } }
-        .collect { workoutRecord ->
-            val syncedAt = Clock.System.now()
-            val startedAt = startOf(workoutRecord, clockDrift, syncedAt)
-            val zoneOffset = ZoneId.systemDefault().rules.getOffset(startedAt.toJavaInstant())
-            writeRecord(queries, workoutRecord, startedAt, zoneOffset)
-        }
+/**
+ * Each record is stored before it's acknowledged, at [startOf], in the phone's time zone then.
+ * [isSyncPending] is true meanwhile, false once the sync has run, failed or been canceled. A
+ * workout started during the sync cancels it, and may have stored its row first; the row's next
+ * change, when the counters rise or a property poll changes it, sets [isSyncPending] true again.
+ *
+ * shortcut: a row unchanged from then to its end (paused immediately, or held while the link is
+ * down) leaves [isSyncPending] false, so `MainService` may stop before its sync, which the next
+ * connection runs; read the open row here if a log shows "Stopping" before a sync after a workout.
+ */
+private suspend fun syncRecords(queries: HistoryQueries, isSyncPending: MutableStateFlow<Boolean>) {
+    isSyncPending.value = true
+    try {
+        val clockDrift = readClockDrift(queries)
+        Treadmill.workoutRecords()
+            .catch { cause -> logger.warn(cause) { "Record sync failed" } }
+            .collect { workoutRecord ->
+                val syncedAt = Clock.System.now()
+                val startedAt = startOf(workoutRecord, clockDrift, syncedAt)
+                val zoneOffset = ZoneId.systemDefault().rules.getOffset(startedAt.toJavaInstant())
+                writeRecord(queries, workoutRecord, startedAt, zoneOffset)
+            }
+    } finally {
+        isSyncPending.value = false
+    }
 }
 
 /**
@@ -103,7 +130,7 @@ internal fun startOf(
  * Stores [workoutRecord] as started at [startedAt] ([startOf]), in [zoneOffset], in one
  * transaction. Its start on the treadmill's clock is its recordId: a new one is a new workout; the
  * workout stored with it is extended to it when it is longer: a later record of the same
- * workout ([extendRecordWorkout]), or the end of a live one whose link dropped before it
+ * workout ([extendRecordWorkout]), or the end of a live one whose link went down before it
  * ([extendLiveWorkout]).
  */
 internal fun writeRecord(
