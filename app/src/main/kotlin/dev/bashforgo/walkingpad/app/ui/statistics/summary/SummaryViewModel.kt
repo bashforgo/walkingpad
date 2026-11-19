@@ -88,12 +88,12 @@ data class PeriodHourBoundaries(
 )
 
 /**
- * The selected period's Summary, read on [dispatcher] and summed on [sumDispatcher], as
+ * The selected period's Summary, read on [ioDispatcher] and summed on [defaultDispatcher], as
  * [summaryUiStateFlow] has it. Only the current period and all time move.
  */
 class SummaryViewModel(
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    sumDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val summarySelection =
         MutableStateFlow(SummarySelection(PeriodSize.WEEK, LocalDate.now()))
@@ -107,12 +107,17 @@ class SummaryViewModel(
         }.distinctUntilChanged()
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
-    private val workouts = workoutsNewestFirst(dispatcher)
+    private val workouts = workoutsNewestFirst(ioDispatcher)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
     /** Null until read. */
-    val uiState: StateFlow<SummaryUiState?> =
-        viewModelScope.summaryUiStateFlow(workouts, periods, localDates, dispatcher, sumDispatcher)
+    val uiState: StateFlow<SummaryUiState?> = viewModelScope.summaryUiStateFlow(
+        workouts,
+        periods,
+        localDates,
+        ioDispatcher,
+        defaultDispatcher,
+    )
 
     /** Shows [periodSize] around the same anchor day. */
     fun selectPeriodSize(periodSize: PeriodSize) =

@@ -31,12 +31,12 @@ data class WorkoutsUiState(
     val dayHeaderMeasure: Measure,
 )
 
-/** Reads the workouts on [dispatcher], as [workoutsNewestFirst] does. */
-class WorkoutsViewModel(dispatcher: CoroutineDispatcher = Dispatchers.IO) : ViewModel() {
+/** Reads the workouts on [ioDispatcher], as [workoutsNewestFirst] does. */
+class WorkoutsViewModel(ioDispatcher: CoroutineDispatcher = Dispatchers.IO) : ViewModel() {
     /** Null until read. */
     val uiState: StateFlow<WorkoutsUiState?> =
         combine(
-            workoutsNewestFirst(dispatcher).map(::workoutDays),
+            workoutsNewestFirst(ioDispatcher).map(::workoutDays),
             localDates(),
             Panel.unitSystems,
             StatisticsSettings.states

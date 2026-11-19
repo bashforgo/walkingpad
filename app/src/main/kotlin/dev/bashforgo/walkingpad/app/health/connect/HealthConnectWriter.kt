@@ -57,20 +57,20 @@ object HealthConnectWriter {
     }
 
     /**
-     * Writes what's left on [dispatcher] immediately, while all permissions are granted: before the
-     * process may get frozen. Alongside a write under way, it writes the same versions again;
+     * Writes what's left on [ioDispatcher] immediately, while all permissions are granted: before
+     * the process may get frozen. Alongside a write under way, it writes the same versions again;
      * harmless.
      */
-    suspend fun writeImmediately(dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    suspend fun writeImmediately(ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         if (arePermissionsGranted.value) {
-            withContext(dispatcher) { writeWorkouts(client, History.queries) }
+            withContext(ioDispatcher) { writeWorkouts(client, History.queries) }
         }
     }
 
-    /** Writes on [dispatcher], as the database calls block. */
-    internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    /** Writes on [ioDispatcher], as the database calls block. */
+    internal fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         client = HealthConnectClient.getOrCreate(context)
-        ProcessLifecycleOwner.get().lifecycleScope.launch(dispatcher) {
+        ProcessLifecycleOwner.get().lifecycleScope.launch(ioDispatcher) {
             val grantedPermissions = client.permissionController.getGrantedPermissions()
             updatePermissions(grantedPermissions)
             writeChanges(client, History.queries, arePermissionsGranted)
@@ -162,7 +162,7 @@ private suspend fun writeWorkout(
 
 /**
  * Starts [HealthConnectWriter] at process start, through `androidx.startup` (see the manifest),
- * once [History] is open.
+ * once [History] has started.
  */
 class HealthConnectInitializer : Initializer<HealthConnectWriter> {
     override fun create(context: Context): HealthConnectWriter =

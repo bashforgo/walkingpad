@@ -80,14 +80,14 @@ data class StatisticsSettingsExamples(
 )
 
 /**
- * Reads the workouts on [dispatcher] and sums the examples' on [sumDispatcher], as
+ * Reads the workouts on [ioDispatcher] and sums the examples' on [defaultDispatcher], as
  * [summaryUiStateFlow] does: the latest workout's week, or the last 7 days if it's today's.
  */
 class StatisticsSettingsViewModel(
-    dispatcher: CoroutineDispatcher = Dispatchers.IO,
-    sumDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    private val workouts = workoutsNewestFirst(dispatcher)
+    private val workouts = workoutsNewestFirst(ioDispatcher)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
     private val localDates = localDates()
@@ -110,8 +110,8 @@ class StatisticsSettingsViewModel(
                 workouts,
                 examplePeriods,
                 localDates,
-                dispatcher,
-                sumDispatcher,
+                ioDispatcher,
+                defaultDispatcher,
             ),
         ) { workouts, summaryUiState ->
             val latestWorkoutDay = workoutDays(workouts).firstOrNull()
@@ -120,7 +120,7 @@ class StatisticsSettingsViewModel(
             } else {
                 StatisticsSettingsExamples(latestWorkoutDay, summaryUiState)
             }
-        }.flowOn(sumDispatcher)
+        }.flowOn(defaultDispatcher)
 
     /** Null until read. */
     val uiState: StateFlow<StatisticsSettingsUiState?> =

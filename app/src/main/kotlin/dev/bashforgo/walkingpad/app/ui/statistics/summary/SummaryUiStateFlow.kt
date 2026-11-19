@@ -39,18 +39,18 @@ import kotlinx.coroutines.flow.stateIn
 private val logger = KotlinLogging.logger {}
 
 /**
- * The Summary of each of [periods] over [workouts] on each of [localDates], in the panel's units
- * and as the statistics settings have it, summed on [sumDispatcher] again as any of them changes;
- * null until read, kept in this scope while collected, as a coroutine builder is. The hourly
- * totals are read on [dispatcher], as [periodHourBoundariesOf] does; until a new period's are
- * read, the last period's show.
+ * The Summary of each of [periods] over [workouts] on each of [localDates], in the panel's unit
+ * system and as the statistics settings have it, summed on [defaultDispatcher] again as any of
+ * them changes; null until read, kept in this scope while collected, as a coroutine builder is.
+ * The hourly totals are read on [ioDispatcher], as [periodHourBoundariesOf] does; until a new
+ * period's are read, the last period's show.
  */
 fun CoroutineScope.summaryUiStateFlow(
     workouts: Flow<List<Workout>>,
     periods: Flow<Period>,
     localDates: Flow<LocalDate>,
-    dispatcher: CoroutineDispatcher,
-    sumDispatcher: CoroutineDispatcher,
+    ioDispatcher: CoroutineDispatcher,
+    defaultDispatcher: CoroutineDispatcher,
 ): StateFlow<SummaryUiState?> {
     val summaryDisplays: Flow<SummaryDisplay> =
         combine(
@@ -64,16 +64,16 @@ fun CoroutineScope.summaryUiStateFlow(
         periods,
         localDates,
         summaryDisplays,
-        periodHourBoundariesOf(workouts, periods, dispatcher),
+        periodHourBoundariesOf(workouts, periods, ioDispatcher),
     ) { allWorkouts, period, today, summaryDisplay, periodHourBoundaries ->
         summaryUiState(allWorkouts, period, today, summaryDisplay, periodHourBoundaries)
-    }.flowOn(sumDispatcher)
+    }.flowOn(defaultDispatcher)
         .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
 }
 
 /**
  * The hour boundaries of each of [periods]' live workouts in [workouts] (synced records have no
- * snapshots), read on [dispatcher], each workout's again only when its row changed since the
+ * snapshots), read on [ioDispatcher], each workout's again only when its row changed since the
  * last read: on a period change all, while one is open, its own. Null until the first read, kept
  * in this scope while nobody collects. One read at a time, the latest waiting. The scan's seed is
  * dropped, so a collector coming back keeps the last read until the next.
@@ -81,14 +81,14 @@ fun CoroutineScope.summaryUiStateFlow(
 private fun CoroutineScope.periodHourBoundariesOf(
     workouts: Flow<List<Workout>>,
     periods: Flow<Period>,
-    dispatcher: CoroutineDispatcher,
+    ioDispatcher: CoroutineDispatcher,
 ): StateFlow<PeriodHourBoundaries?> = combine(workouts, periods) { allWorkouts, period ->
     PeriodWorkouts(period, workoutsIn(period, allWorkouts).filter(::isLive))
 }.distinctUntilChanged()
     .conflate()
     .scan<PeriodWorkouts, PeriodHourBoundaries?>(null, ::readHourBoundaries)
     .drop(1)
-    .flowOn(dispatcher)
+    .flowOn(ioDispatcher)
     .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
 
 /** [period]'s [workouts]. */
@@ -104,7 +104,7 @@ private fun readHourBoundaries(
 ): PeriodHourBoundaries {
     val lastWorkoutHourBoundaries = lastPeriodHourBoundaries?.workoutHourBoundaries.orEmpty()
         .associateBy(WorkoutHourBoundaries::workout)
-    val (workoutHourBoundaries, readDuration) = measureTimedValue {
+    val (workoutHourBoundaries, elapsed) = measureTimedValue {
         History.queries.transactionWithResult {
             periodWorkouts.workouts.map { workout ->
                 lastWorkoutHourBoundaries[workout] ?: readWorkoutHourBoundaries(workout)
@@ -115,7 +115,7 @@ private fun readHourBoundaries(
         val numberOfWorkoutsRead =
             periodWorkouts.workouts.count { workout -> workout !in lastWorkoutHourBoundaries }
         "Hour boundaries of ${periodWorkouts.workouts.size} workouts, $numberOfWorkoutsRead " +
-            "read, in $readDuration"
+            "read, in $elapsed"
     }
     return PeriodHourBoundaries(periodWorkouts.period, workoutHourBoundaries)
 }

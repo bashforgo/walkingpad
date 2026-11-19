@@ -23,6 +23,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -77,10 +78,12 @@ object Treadmill {
     /**
      * Keeps the treadmill at [macAddress] linked and polled until canceled or the link fails. A
      * failure is logged and ends it, so its caller still stops cleanly. Each link change is folded
-     * before its link state is set, so the old status never counts as live on a new link.
+     * before its link state is set, so the old status never counts as live on a new link. Waits
+     * for [restore] first, so the first status is folded against the restored workout.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(macAddress: String): Unit = coroutineScope {
+        restoration.await()
         val logging = launch { logValues() }
         val walkingPad = WalkingPad.fromMacAddress(macAddress)
         try {
@@ -118,13 +121,14 @@ object Treadmill {
 
     /**
      * Starts [state] from [workoutState], the workout held across a restart. Once, at process
-     * start, before the first fold.
+     * start, before the first fold: [run] waits for it.
      */
     internal fun restore(workoutState: WorkoutState) {
         synchronized(stateLock) {
             check(mutableState.value == TreadmillState()) { "Restored after the first fold" }
             mutableState.value = TreadmillState(workoutState = workoutState)
         }
+        restoration.complete(Unit)
     }
 
     /** Folds [input] into [state] and queues the transition. Every change to the state does. */
@@ -171,6 +175,9 @@ private val mutableState = MutableStateFlow(TreadmillState())
 
 /** Held for each fold, so a transition's previous state is the one it folded. */
 private val stateLock = Any()
+
+/** Completed by [Treadmill.restore], once, at process start. */
+private val restoration = CompletableDeferred<Unit>()
 
 private val transitionQueue = Channel<TreadmillTransition>(Channel.UNLIMITED)
 

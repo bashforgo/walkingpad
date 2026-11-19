@@ -5,10 +5,13 @@ import dev.bashforgo.walkingpad.app.history.HistoryDatabase
 import dev.bashforgo.walkingpad.app.history.HistoryQueries
 import java.util.Properties
 
-/** A new, empty database, with foreign keys on as on the phone. */
-internal fun inMemoryQueries(): HistoryQueries {
+/**
+ * Creates a new, empty database, with foreign keys on as on the phone, behind the phone's driver
+ * wrapper, whose statements and transactions run on the main thread when [isOnMainThread].
+ */
+fun inMemoryQueries(isOnMainThread: Boolean = false): HistoryQueries {
     val properties = Properties().apply { setProperty("foreign_keys", "true") }
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, properties)
     HistoryDatabase.Schema.create(driver)
-    return historyDatabase(driver).historyQueries
+    return historyDatabase(TimedBackgroundSqlDriver(driver) { isOnMainThread }).historyQueries
 }

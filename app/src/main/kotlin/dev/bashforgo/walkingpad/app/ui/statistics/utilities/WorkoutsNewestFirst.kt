@@ -10,11 +10,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Every workout, newest first, read on [dispatcher], then again as they change: the open
+ * Every workout, newest first, read on [ioDispatcher], then again as they change: the open
  * workout's row changes about once a second, so at most that often.
  */
-fun workoutsNewestFirst(dispatcher: CoroutineDispatcher): Flow<List<Workout>> =
+fun workoutsNewestFirst(ioDispatcher: CoroutineDispatcher): Flow<List<Workout>> =
     History.queries.workoutsNewestFirst()
         .asFlow()
         .throttle(1.seconds)
-        .mapToList(dispatcher)
+        .mapToList(ioDispatcher)

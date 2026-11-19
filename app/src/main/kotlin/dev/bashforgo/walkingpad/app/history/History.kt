@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 private val logger = KotlinLogging.logger {}
 
 /**
- * The stored history: every workout, and the treadmill's status at its changes, process-wide like
+ * The stored history: every workout, and the snapshots at its changes, process-wide like
  * [Treadmill]. Started at process start by [HistoryInitializer], which restores [Treadmill]'s open
  * workout from it.
  */
@@ -45,29 +45,38 @@ object History {
     val queries: HistoryQueries get() = database.historyQueries
 
     /**
-     * Opens the database, restores [Treadmill]'s open workout from it, then writes [Treadmill]'s
-     * transitions and stored workouts into it on [dispatcher].
+     * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it
+     * and writes [Treadmill]'s transitions and records into it. The driver opens the file
+     * at its first statement, the restore's, so opening and migrating never block the main thread;
+     * a failure there crashes the process.
      */
-    internal fun start(context: Context, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
         val callback = object : AndroidSqliteDriver.Callback(schema) {
+            /**
+             * Turns foreign keys and write-ahead logging on, so a read outside a transaction
+             * never waits for a transaction, nor a transaction for it. A transaction still waits
+             * for another: the driver starts each one immediate, read-only ones too.
+             */
             override fun onConfigure(db: SupportSQLiteDatabase) {
                 db.setForeignKeyConstraintsEnabled(true)
+                db.enableWriteAheadLogging()
             }
         }
         val driver = AndroidSqliteDriver(schema, context, DATABASE_NAME, callback = callback)
-        database = historyDatabase(driver)
-        Treadmill.restore(restoredWorkoutState(queries))
-        val scope = ProcessLifecycleOwner.get().lifecycleScope
-        scope.launch(dispatcher) { writeTransitions(queries, Treadmill.transitions) }
-        scope.launch(dispatcher) { writeRecords(queries) }
+        database = historyDatabase(TimedBackgroundSqlDriver(driver))
+        ProcessLifecycleOwner.get().lifecycleScope.launch(ioDispatcher) {
+            Treadmill.restore(restoredWorkoutState(queries))
+            launch { writeTransitions(queries, Treadmill.transitions) }
+            launch { writeRecords(queries) }
+        }
     }
 }
 
 private const val DATABASE_NAME = "history.db"
 
 /** The database on [driver], which must have foreign keys on. */
-internal fun historyDatabase(driver: SqlDriver): HistoryDatabase = HistoryDatabase(
+fun historyDatabase(driver: SqlDriver): HistoryDatabase = HistoryDatabase(
     driver,
     snapshotAdapter = Snapshot.Adapter(
         atAdapter = instantAdapter,
@@ -102,7 +111,7 @@ internal fun historyDatabase(driver: SqlDriver): HistoryDatabase = HistoryDataba
  * After a restart, the open workout as [WorkoutState.Unconfirmed]: the counters may since be an
  * unseen new workout's.
  */
-internal fun restoredWorkoutState(queries: HistoryQueries): WorkoutState {
+fun restoredWorkoutState(queries: HistoryQueries): WorkoutState {
     val openWorkout = queries.openWorkout().executeAsOneOrNull()
     if (openWorkout == null) {
         logger.info { "No open workout to restore" }
