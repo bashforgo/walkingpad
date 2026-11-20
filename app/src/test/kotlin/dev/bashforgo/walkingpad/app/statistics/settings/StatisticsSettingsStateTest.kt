@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
 
 class StatisticsSettingsStateTest {
@@ -19,6 +20,7 @@ class StatisticsSettingsStateTest {
             Measure.Distance,
             Measure.Steps,
             HourlyCeilings(meters = 5000),
+            150.minutes,
         )
         val output = ByteArrayOutputStream()
         StatisticsSettingsStateSerializer.writeTo(written, output)

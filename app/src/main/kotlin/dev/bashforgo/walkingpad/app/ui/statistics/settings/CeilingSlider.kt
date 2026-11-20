@@ -26,16 +26,16 @@ import dev.bashforgo.walkingpad.app.ui.statistics.text.formatAmount
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
- * [labelText] and [hourlyCeilingSetting]'s amount over its slider, which gives [onValueChange] each
+ * [labelText] and [ceilingSetting]'s amount over its slider, which gives [onValueChange] each
  * new settable value as it's dragged, so what it changes follows the thumb. The slider takes no
  * `steps`, as they'd draw a dot per settable value: a drag snaps by rounding, and the thumb shows
  * the value given back. Under it both ends, and the default between them, a button that resets it
  * to default through [onResetToDefault], enabled where the value is non-default.
  */
 @Composable
-fun HourlyCeilingSlider(
+fun CeilingSlider(
     labelText: String,
-    hourlyCeilingSetting: HourlyCeilingSetting,
+    ceilingSetting: CeilingSetting,
     unitSystem: UnitSystem,
     onValueChange: (Long) -> Unit,
     onResetToDefault: () -> Unit,
@@ -43,20 +43,20 @@ fun HourlyCeilingSlider(
     enabled: Boolean = true,
 ) {
     val resources = LocalResources.current
-    val settableValues = hourlyCeilingSetting.settableValues
-    val amountText = formatAmount(resources, hourlyCeilingSetting.amount, unitSystem)
+    val settableValues = ceilingSetting.settableValues
+    val amountText = formatAmount(resources, ceilingSetting.amount, unitSystem)
     val formattedDefaultAmount =
-        formatAmount(resources, hourlyCeilingSetting.defaultAmount, unitSystem)
+        formatAmount(resources, ceilingSetting.defaultAmount, unitSystem)
     Column(modifier) {
         Row {
             Text(labelText, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Text(amountText, style = MaterialTheme.typography.titleMedium)
         }
         Slider(
-            value = hourlyCeilingSetting.value.toFloat(),
+            value = ceilingSetting.value.toFloat(),
             onValueChange = { sliderValue ->
                 val settableValue = settableValues.valueNearest(sliderValue.toDouble())
-                if (settableValue != hourlyCeilingSetting.value) onValueChange(settableValue)
+                if (settableValue != ceilingSetting.value) onValueChange(settableValue)
             },
             Modifier.semantics {
                 contentDescription = labelText
@@ -67,7 +67,7 @@ fun HourlyCeilingSlider(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             MeasureText(
-                hourlyCeilingSetting.firstSettableAmount,
+                ceilingSetting.firstSettableAmount,
                 unitSystem,
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
@@ -80,13 +80,13 @@ fun HourlyCeilingSlider(
             TextButton(
                 onClick = onResetToDefault,
                 Modifier.semantics { contentDescription = resetToDefaultDescription },
-                enabled = enabled && hourlyCeilingSetting.isNonDefault,
+                enabled = enabled && ceilingSetting.isNonDefault,
             ) {
                 Text(stringResource(R.string.statistics_settings_default, formattedDefaultAmount))
             }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                 MeasureText(
-                    hourlyCeilingSetting.lastSettableAmount,
+                    ceilingSetting.lastSettableAmount,
                     unitSystem,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -97,17 +97,16 @@ fun HourlyCeilingSlider(
 
 @PreviewLightDark
 @Composable
-private fun HourlyCeilingSliderPreview() = Theme {
+private fun CeilingSliderPreview() = Theme {
     Surface {
-        HourlyCeilingSlider(
+        CeilingSlider(
             stringResource(R.string.statistics_settings_distance),
-            HourlyCeilingSetting(
+            CeilingSetting(
                 Measure.Distance,
                 value = 5000,
                 defaultValue = 4000,
                 settableValues = 1000L..10_000L step 500,
-                isShadedChartMeasure = true,
-                isWorkoutLengthMeasure = false,
+                chartKinds = setOf(ChartKind.DAILY_TOTALS, ChartKind.HOURLY_TOTALS),
             ),
             UnitSystem.METRIC,
             onValueChange = {},

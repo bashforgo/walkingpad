@@ -1,8 +1,7 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.text
 
 import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.ui.statistics.text.formatLocalized
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale

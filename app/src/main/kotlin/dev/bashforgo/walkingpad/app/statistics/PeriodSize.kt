@@ -10,9 +10,18 @@ enum class PeriodSize {
     TOTAL,
     ;
 
+    /** The size one of its days opens to, around that day; none for a day. */
+    val smaller: PeriodSize?
+        get() = when (this) {
+            DAY -> null
+            WEEK -> DAY
+            MONTH -> WEEK
+            TOTAL -> MONTH
+        }
+
     /**
-     * [anchor] at the same place in the period before: the day before, the same weekday, or the
-     * same day of the month, clipped to that month's length. All time has no other period.
+     * [anchor] at the same place in the period before: the day before, the same day of the week,
+     * or the same day of the month, clipped to that month's length. All time has no other period.
      */
     fun anchorBefore(anchor: LocalDate): LocalDate = when (this) {
         DAY -> anchor.minusDays(1)

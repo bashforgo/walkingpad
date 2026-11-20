@@ -1,16 +1,11 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.charts
 
 import android.content.Context
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,7 +29,6 @@ import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
-import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewHourlyTotals
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatAmount
@@ -46,12 +39,12 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * [hourlyTotals] under their title as a heat strip in the segmented buttons' outlined pill: one
- * [LevelCells] cell per hour of the local day, shaded by its level and as tall as its height
- * (its shade absolute, its height relative), empty for none, over
- * [HourLabels], then the busiest hour, dim, its amount in [unitSystem]. TalkBack reads that text,
- * not the cells. While loading for longer than [LOADING_INDICATOR_DELAY], they dim under a
- * loading indicator, and TalkBack hears it instead of the last period's text.
+ * [hourlyTotals] under their title as a heat strip in a pill-shaped [LevelOutline]: a one-row
+ * [LevelGrid], a cell per hour of the local day, shaded by its level and as tall as its height (its
+ * shade absolute, its height relative), empty for none, over [HourLabels], then the busiest hour,
+ * dim, its amount in [unitSystem]. TalkBack reads that text, not the cells. While loading for
+ * longer than [LOADING_INDICATOR_DELAY], they dim under a loading indicator, and TalkBack hears it
+ * instead of the last period's text.
  */
 @Composable
 fun HourlyTotalsChart(
@@ -72,19 +65,16 @@ fun HourlyTotalsChart(
     val isLoadingIndicatorShown = isLoading && hasLoadingLastedLong
     val contentModifier = Modifier.alpha(if (isLoadingIndicatorShown) DIMMED_ALPHA else 1f)
     val loadingDescription = stringResource(R.string.summary_loading)
-    val shape = SegmentedButtonDefaults.baseShape
-    val borderStroke = SegmentedButtonDefaults.borderStroke(MaterialTheme.colorScheme.outline)
     Labeled(stringResource(R.string.summary_time_of_day), modifier) {
         Box(contentAlignment = Alignment.Center) {
-            LevelCells(
-                hourlyTotals.value.cells,
-                contentModifier
-                    .fillMaxWidth()
-                    .height(ButtonDefaults.MinHeight)
-                    .border(borderStroke, shape)
-                    .padding(CELL_INSET)
-                    .clip(shape),
-            )
+            LevelOutline(LevelOutlineDefaults.StripShape, contentModifier.fillMaxWidth()) {
+                val cells = hourlyTotals.value.cells
+                LevelGrid(
+                    listOf(cells),
+                    LevelGridColumns(cells.size),
+                    Modifier.fillMaxWidth(),
+                )
+            }
             if (isLoadingIndicatorShown) {
                 CircularProgressIndicator(
                     Modifier
@@ -108,9 +98,6 @@ fun HourlyTotalsChart(
         }
     }
 }
-
-/** The outline, then the gap between cells. */
-private val CELL_INSET = SegmentedButtonDefaults.BorderWidth + Spacing.ExtraSmall
 
 /** A read quicker than this shows no indicator, so the strip doesn't flicker. */
 private val LOADING_INDICATOR_DELAY = 200.milliseconds

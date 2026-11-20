@@ -44,6 +44,8 @@ fun StatisticsSettingsScreen(
         viewModel::resetDistanceHourlyCeilingToDefault,
         viewModel::setStepsHourlyCeiling,
         viewModel::resetStepsHourlyCeilingToDefault,
+        viewModel::setDailyCeiling,
+        viewModel::resetDailyCeilingToDefault,
         onClose,
         modifier,
     )
@@ -64,6 +66,8 @@ fun StatisticsSettingsContent(
     onDistanceHourlyCeilingResetToDefault: () -> Unit,
     onStepsHourlyCeilingChange: (Long) -> Unit,
     onStepsHourlyCeilingResetToDefault: () -> Unit,
+    onDailyCeilingChange: (Long) -> Unit,
+    onDailyCeilingResetToDefault: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -90,6 +94,8 @@ fun StatisticsSettingsContent(
             onDistanceHourlyCeilingResetToDefault,
             onStepsHourlyCeilingChange,
             onStepsHourlyCeilingResetToDefault,
+            onDailyCeilingChange,
+            onDailyCeilingResetToDefault,
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -113,6 +119,8 @@ private fun StatisticsSettingsContentPreview() = Theme {
             onDistanceHourlyCeilingResetToDefault = {},
             onStepsHourlyCeilingChange = {},
             onStepsHourlyCeilingResetToDefault = {},
+            onDailyCeilingChange = {},
+            onDailyCeilingResetToDefault = {},
             onClose = {},
         )
     }

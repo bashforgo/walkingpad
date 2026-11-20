@@ -4,6 +4,7 @@ import android.content.res.Resources
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDateRange
 import java.time.LocalDate
 import java.util.Locale
 

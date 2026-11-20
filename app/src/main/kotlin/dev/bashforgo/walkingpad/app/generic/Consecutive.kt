@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.runningFold
 
 /**
  * Two values one after the other: [current] and the one before it, [previous], null when there
- * is none. Coupled values travel together, so a swap of the two can't compile.
+ * is none. Coupled values travel together.
  */
 data class Consecutive<out T>(val previous: T?, val current: T) {
     /**
@@ -23,6 +23,10 @@ data class Consecutive<out T>(val previous: T?, val current: T) {
     fun <R : Any> mapNotNull(transform: (T) -> R?): Consecutive<R>? =
         transform(current)?.let { mapped -> Consecutive(previous?.let(transform), mapped) }
 }
+
+/** Each value of this list after the one before it; the first after none. */
+fun <T> List<T>.consecutive(): List<Consecutive<T>> =
+    mapIndexed { index, value -> Consecutive(getOrNull(index - 1), value) }
 
 /** Each value of this flow after the one before it; the first after none. */
 fun <T> Flow<T>.consecutive(): Flow<Consecutive<T>> =

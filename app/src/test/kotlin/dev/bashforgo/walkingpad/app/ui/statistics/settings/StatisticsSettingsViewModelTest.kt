@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 class StatisticsSettingsViewModelTest {
     private val today = LocalDate.parse("2026-11-13")
@@ -54,9 +55,25 @@ class StatisticsSettingsViewModelTest {
         )
         val uiState = uiStateOf(statisticsSettingsState, UnitSystem.METRIC)
 
-        assertTrue(uiState.distanceHourlyCeiling.isShadedChartMeasure)
-        assertFalse(uiState.distanceHourlyCeiling.isWorkoutLengthMeasure)
-        assertTrue(uiState.stepsHourlyCeiling.isWorkoutLengthMeasure)
+        assertEquals(
+            setOf(ChartKind.DAILY_TOTALS, ChartKind.HOURLY_TOTALS),
+            uiState.distanceHourlyCeiling.chartKinds,
+        )
+        assertEquals(
+            setOf(ChartKind.WORKOUT_LENGTH_HISTOGRAM),
+            uiState.stepsHourlyCeiling.chartKinds,
+        )
+    }
+
+    @Test
+    fun `sets the daily ceiling in half hours, from one hour to six`() {
+        val statisticsSettingsState = StatisticsSettingsState(dailyCeilingHours = 150.minutes)
+        val setting = uiStateOf(statisticsSettingsState, UnitSystem.METRIC).dailyCeiling
+
+        assertEquals(3600L..21_600L step 1800, setting.settableValues)
+        assertEquals(9000, setting.value)
+        assertEquals(7200, setting.defaultValue)
+        assertTrue(setting.isUsed)
     }
 
     @Test

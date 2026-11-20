@@ -3,6 +3,8 @@ package dev.bashforgo.walkingpad.app.statistics
 import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
+import kotlin.math.roundToLong
+import kotlin.time.Duration as TimeDuration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.SerialName
@@ -29,6 +31,14 @@ sealed interface Measure {
      * non-default one in [hourlyCeilings], else the default.
      */
     fun hourlyCeilingOf(hourlyCeilings: HourlyCeilings): Long
+
+    /**
+     * The most of this measure a day counts for in a chart, the same in every period: as many of
+     * its [hourlyCeilingOf] as [dailyCeilingHours] holds hours, so a day of duration tops out at
+     * [dailyCeilingHours] itself. Rounded to its unit.
+     */
+    fun dailyCeilingOf(hourlyCeilings: HourlyCeilings, dailyCeilingHours: TimeDuration): Long =
+        (hourlyCeilingOf(hourlyCeilings) * (dailyCeilingHours / 1.hours)).roundToLong()
 
     /** A workout length bin's width in [unitSystem], in this measure's unit: a round number. */
     fun binWidthIn(unitSystem: UnitSystem): Long

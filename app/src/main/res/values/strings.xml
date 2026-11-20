@@ -115,20 +115,21 @@
     <string name="statistics_settings_steps">Steps</string>
     <string name="statistics_settings_workout_length">Workout length</string>
     <string name="statistics_settings_workout_length_blurb">How long each workout was.</string>
+    <string name="statistics_settings_daily_totals">Calendar</string>
     <string name="statistics_settings_time_of_day">Time of day</string>
-    <string name="statistics_settings_time_of_day_blurb">When in the day you work out. Taller means busier than your other hours. Stronger color means closer to a full hour of working out.</string>
-    <string name="statistics_settings_hourly_ceilings">Full hour</string>
-    <string name="statistics_settings_hourly_ceilings_blurb">How far, or how many steps, fill an hour of working out. A full hour gets the strongest color. Workouts of two full hours or more share the last bar.</string>
+    <string name="statistics_settings_shaded_charts">Calendar and time of day</string>
+    <string name="statistics_settings_shaded_charts_blurb">Which days, and when in the day, you work out. Stronger color means closer to a full day, or a full hour, of working out. Taller hours are busier than your other hours.</string>
+    <string name="statistics_settings_ceilings">Full hour and day</string>
+    <string name="statistics_settings_ceilings_blurb">How far, or how many steps, fill an hour of working out, and how many full hours fill a day. A full hour or day gets the strongest color. Workouts of two full hours or more share the last bar.</string>
+    <string name="statistics_settings_daily_ceiling">Full day</string>
     <string name="statistics_settings_km">km</string>
     <string name="statistics_settings_mi">mi</string>
     <!-- %1$s: the default amount. Resets the setting to it. -->
     <string name="statistics_settings_default">Default: %1$s</string>
     <!-- %1$s: the default amount. What TalkBack reads for the default's button. -->
     <string name="statistics_settings_reset_to_default">Reset to the default, %1$s</string>
-    <!-- %1$s: the chart's name. -->
+    <!-- %1$s: the charts' names, as a list. -->
     <string name="statistics_settings_used_in">Used in %1$s</string>
-    <!-- %1$s, %2$s: the charts' names. -->
-    <string name="statistics_settings_used_in_both">Used in %1$s and %2$s</string>
     <!-- %1$s: the measure's name. -->
     <string name="statistics_settings_not_used">No chart is set to %1$s</string>
 
@@ -222,9 +223,25 @@
         <item quantity="one">%1$d took %2$s or more.</item>
         <item quantity="other">%1$d took %2$s or more.</item>
     </plurals>
+    <string name="summary_daily_totals">Calendar</string>
+    <!-- %1$d: the workout days, %2$d: the days shown. -->
+    <plurals name="summary_workout_days">
+        <item quantity="one">Workouts on %1$d of %2$d day.</item>
+        <item quantity="other">Workouts on %1$d of %2$d days.</item>
+    </plurals>
+    <!-- %1$d: the streak's days, %2$s: its first and last day. -->
+    <plurals name="summary_longest_streak">
+        <item quantity="one">Longest streak: %1$d day, %2$s.</item>
+        <item quantity="other">Longest streak: %1$d days, %2$s.</item>
+    </plurals>
+    <!-- %1$d: the streak's days, %2$s: its first and last day. -->
+    <plurals name="summary_current_streak">
+        <item quantity="one">Current streak: %1$d day, %2$s.</item>
+        <item quantity="other">Current streak: %1$d days, %2$s.</item>
+    </plurals>
     <string name="summary_time_of_day">Time of day</string>
     <string name="summary_loading">Loading</string>
-    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: its amount of the measure on an average day. -->
+    <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: its amount of the measure on an average workout day. -->
     <string name="summary_busiest_hour">Busiest from %1$s to %2$s: %3$s a day on average.</string>
     <!-- %1$s: when the busiest hour starts, %2$s: when it ends, %3$s: its amount of the measure. -->
     <string name="summary_busiest_hour_one_workout_day">Busiest from %1$s to %2$s: %3$s.</string>

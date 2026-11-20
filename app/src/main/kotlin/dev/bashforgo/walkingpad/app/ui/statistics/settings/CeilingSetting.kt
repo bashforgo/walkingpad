@@ -4,17 +4,15 @@ import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.Measure
 
 /**
- * One hourly ceiling of [measure] to set, in its unit (meters or steps): its [value] and
- * [defaultValue], and the [settableValues] a slider snaps to. Whether a chart takes it now:
- * [isShadedChartMeasure], [isWorkoutLengthMeasure].
+ * One ceiling to set, of [measure] in its unit (meters, seconds or steps): its [value] and
+ * [defaultValue], the [settableValues] a slider snaps to, and the [chartKinds] that take it now.
  */
-data class HourlyCeilingSetting(
+data class CeilingSetting(
     val measure: Measure,
     val value: Long,
     val defaultValue: Long,
     val settableValues: LongProgression,
-    val isShadedChartMeasure: Boolean,
-    val isWorkoutLengthMeasure: Boolean,
+    val chartKinds: Set<ChartKind>,
 ) {
     /** [value] as an amount of [measure]. */
     val amount: Amount get() = Amount(measure, value)
@@ -31,6 +29,6 @@ data class HourlyCeilingSetting(
     /** Whether [value] isn't [defaultValue], so it can be reset to default. */
     val isNonDefault: Boolean get() = value != defaultValue
 
-    /** Whether a chart takes it now: one set to its [measure]. */
-    val isUsed: Boolean get() = isShadedChartMeasure || isWorkoutLengthMeasure
+    /** Whether a chart takes it now. */
+    val isUsed: Boolean get() = chartKinds.isNotEmpty()
 }

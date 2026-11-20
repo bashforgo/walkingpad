@@ -87,7 +87,7 @@ class ArchitectureTest {
             association.dependsOn(ui, uiPreview, treadmill)
             healthConnect.dependsOn(ui, uiPreview, history, extensions)
             statisticsSettings.dependsOn(statistics)
-            statistics.dependsOn(history, units)
+            statistics.dependsOn(history, units, generic)
             history.dependsOn(treadmill, treadmillExtensions, units, generic)
             panel.dependsOn(treadmill, units)
             treadmill.dependsOn(treadmillExtensions, units, generic)

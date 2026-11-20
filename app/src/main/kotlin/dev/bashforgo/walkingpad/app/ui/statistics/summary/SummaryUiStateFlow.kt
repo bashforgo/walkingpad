@@ -6,7 +6,9 @@ import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.panel.Panel
+import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
+import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Period
@@ -65,9 +67,8 @@ fun CoroutineScope.summaryUiStateFlow(
         localDates,
         summaryDisplays,
         periodHourBoundariesOf(workouts, periods, ioDispatcher),
-    ) { allWorkouts, period, today, summaryDisplay, periodHourBoundaries ->
-        summaryUiState(allWorkouts, period, today, summaryDisplay, periodHourBoundaries)
-    }.flowOn(defaultDispatcher)
+        ::summaryUiState,
+    ).flowOn(defaultDispatcher)
         .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
 }
 
@@ -160,6 +161,7 @@ internal fun summaryUiState(
         } else {
             BestWorkout.of(workoutsInPeriod, workouts, statisticsSettingsState.bestWorkoutMeasure)
         },
+        dailyTotals = dailyTotalsOf(workouts, period, today, summaryDisplay),
         workoutLengthHistogram = if (period.size == PeriodSize.DAY) {
             null
         } else {
@@ -172,6 +174,31 @@ internal fun summaryUiState(
         },
         today = today,
         unitSystem = summaryDisplay.unitSystem,
+    )
+}
+
+/**
+ * [workouts]' daily totals in [period] on [today], in the shaded chart measure, as
+ * [summaryDisplay] has it; null for a day, which has none.
+ */
+private fun dailyTotalsOf(
+    workouts: List<Workout>,
+    period: Period,
+    today: LocalDate,
+    summaryDisplay: SummaryDisplay,
+): DailyTotals? {
+    val statisticsSettingsState = summaryDisplay.statisticsSettingsState
+    val measure = statisticsSettingsState.shadedChartMeasure
+    val dailyCeiling = measure.dailyCeilingOf(
+        statisticsSettingsState.hourlyCeilings,
+        statisticsSettingsState.dailyCeilingHours,
+    )
+    return DailyTotals.of(
+        workouts,
+        period,
+        today,
+        summaryDisplay.firstDayOfWeek,
+        Amount(measure, dailyCeiling),
     )
 }
 

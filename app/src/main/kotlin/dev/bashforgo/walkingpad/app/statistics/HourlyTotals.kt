@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import java.time.LocalDateTime
 import java.time.ZoneOffset
-import kotlin.math.ceil
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -26,20 +25,22 @@ data class HourlyTotals(
     }
 
     /**
-     * Each hour's cell. Its level: from 0 for none to [NUMBER_OF_LEVELS] at [hourlyCeiling] on a
-     * workout day or past it, the quarter of the ceiling its daily average reaches, rounded up, so
-     * any amount shows; all 0 with no workout day. Its height: its amount against the busiest
-     * hour's, at least [MINIMUM_HEIGHT] for any amount, 0 for none; all 0 with no busiest hour.
-     * The height is the shape of the period, where the level is the amount on a workout day, the
-     * same in every period.
+     * Each hour's cell, as [LevelCell.of] has it: its daily average against [hourlyCeiling], all
+     * level 0 with no workout day; its height its amount against the busiest hour's, as
+     * [LevelCell.heightOf] has it, all 0 with no busiest hour.
      */
     val cells: List<LevelCell>
         get() {
             val busiestValue = busiestHour?.let(values::get)
             return values.map { value ->
-                LevelCell(levelOf(value), heightOf(value, busiestValue))
+                val height = LevelCell.heightOf(value, busiestValue)
+                LevelCell.of(dailyAverageValueOf(value), hourlyCeiling, height)
             }
         }
+
+    /** [value] on an average workout day; 0 with no workout day. */
+    private fun dailyAverageValueOf(value: Long): Double =
+        if (numberOfWorkoutDays == 0) 0.0 else value.toDouble() / numberOfWorkoutDays
 
     /** The hour with the most, the earliest on a tie; null with none, or with no workout day. */
     val busiestHour: Int?
@@ -49,31 +50,10 @@ data class HourlyTotals(
 
     /** [hour]'s amount on an average workout day, rounded; for an hour with an amount. */
     fun dailyAverageOf(hour: Int): Amount =
-        Amount(measure, (values[hour].toDouble() / numberOfWorkoutDays).roundToLong())
-
-    private fun levelOf(value: Long): Int {
-        val isNone = value <= 0 || numberOfWorkoutDays == 0
-        if (isNone) return 0
-        val dailyAverage = value.toDouble() / numberOfWorkoutDays
-        return ceil(dailyAverage / hourlyCeiling * NUMBER_OF_LEVELS)
-            .toInt()
-            .coerceAtMost(NUMBER_OF_LEVELS)
-    }
-
-    /** [value] against [busiestValue]; 0 for none, or without a busiest hour. */
-    private fun heightOf(value: Long, busiestValue: Long?): Float {
-        if (busiestValue == null || value <= 0) return 0f
-        return (value.toFloat() / busiestValue).coerceAtLeast(MINIMUM_HEIGHT)
-    }
+        Amount(measure, dailyAverageValueOf(values[hour]).roundToLong())
 
     companion object {
         private val NUMBER_OF_HOURS_PER_DAY = 1.days.inWholeHours.toInt()
-
-        /** The shades of an hour with an amount, on top of the one for none. */
-        const val NUMBER_OF_LEVELS = 4
-
-        /** The least height of an hour with an amount, so any amount shows. */
-        private const val MINIMUM_HEIGHT = 0.25f
 
         /**
          * [measure]'s values by local hour over [workoutHourBoundaries], of live workouts, against

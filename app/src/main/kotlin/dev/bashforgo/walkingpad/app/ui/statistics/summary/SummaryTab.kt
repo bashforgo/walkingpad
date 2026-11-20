@@ -23,6 +23,7 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 /** A day, week, month or all time of workouts, summed, against its compared range. */
 @Composable
@@ -34,12 +35,14 @@ fun SummaryTab(modifier: Modifier = Modifier, viewModel: SummaryViewModel = view
         onPeriodSizeSelect = viewModel::selectPeriodSize,
         onPreviousClick = viewModel::showPrevious,
         onNextClick = viewModel::showNext,
+        onDateClick = viewModel::showSmallerPeriod,
     )
 }
 
 /**
  * The period's size and name, then its best workout, its charts, its metrics and what they're
- * compared with; or, with no workouts, only that. Nothing until [summaryUiState] is read.
+ * compared with; or, with no workouts, only that. Nothing until [summaryUiState] is read. A tap on
+ * a day of the heatmap gives [onDateClick] its date.
  */
 @Composable
 fun SummaryContent(
@@ -48,6 +51,7 @@ fun SummaryContent(
     onPeriodSizeSelect: (PeriodSize) -> Unit = {},
     onPreviousClick: () -> Unit = {},
     onNextClick: () -> Unit = {},
+    onDateClick: (LocalDate) -> Unit = {},
 ) {
     if (summaryUiState == null) return
     Column(
@@ -72,7 +76,7 @@ fun SummaryContent(
         )
         AnimatedContent(summaryUiState, contentKey = SummaryUiState::hasWorkouts) { shownUiState ->
             if (shownUiState.hasWorkouts) {
-                SummarySections(shownUiState)
+                SummarySections(shownUiState, onDateClick = onDateClick)
             } else {
                 NoWorkoutsText(
                     shownUiState.period,

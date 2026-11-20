@@ -68,4 +68,13 @@ class MeasureTest {
     fun `keeps duration's hourly ceiling at an hour`() {
         assertEquals(3600, Measure.Duration.hourlyCeilingOf(HourlyCeilings(5000, 7000)))
     }
+
+    @Test
+    fun `takes as many hourly ceilings for a day as the daily ceiling holds hours`() {
+        val hourlyCeilings = HourlyCeilings(meters = 5000)
+
+        assertEquals(12_500, Measure.Distance.dailyCeilingOf(hourlyCeilings, 150.minutes))
+        assertEquals(9000, Measure.Duration.dailyCeilingOf(hourlyCeilings, 150.minutes))
+        assertEquals(15_000, Measure.Steps.dailyCeilingOf(hourlyCeilings, 150.minutes))
+    }
 }

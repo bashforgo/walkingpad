@@ -16,12 +16,17 @@ sealed interface Period {
     /** Whether a workout that started on [date], a local day, counts. */
     operator fun contains(date: LocalDate): Boolean
 
+    /** Whether any day of [otherDateRange] is in it. */
+    fun overlaps(otherDateRange: ClosedRange<LocalDate>): Boolean
+
     /** Every workout, compared with nothing. */
     data object AllTime : Period {
         override val size = PeriodSize.TOTAL
         override val comparedDateRange: ClosedRange<LocalDate>? = null
 
         override fun contains(date: LocalDate) = true
+
+        override fun overlaps(otherDateRange: ClosedRange<LocalDate>) = true
     }
 
     /** The days in [dateRange], both ends included. */
@@ -29,6 +34,10 @@ sealed interface Period {
         val dateRange: ClosedRange<LocalDate>
 
         override fun contains(date: LocalDate) = date in dateRange
+
+        override fun overlaps(otherDateRange: ClosedRange<LocalDate>) =
+            otherDateRange.start <= dateRange.endInclusive &&
+                otherDateRange.endInclusive >= dateRange.start
     }
 
     /**

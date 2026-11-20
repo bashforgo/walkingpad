@@ -4,6 +4,8 @@ package dev.bashforgo.walkingpad.app.ui.preview
 
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
+import dev.bashforgo.walkingpad.app.statistics.Amount
+import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
@@ -145,6 +147,22 @@ internal val previewWorkoutHourBoundaries = previewWorkouts
 /** [previewWorkoutHourBoundaries]' distances by local hour. */
 internal val previewHourlyTotals =
     HourlyTotals.of(previewWorkoutHourBoundaries, Measure.Distance, HourlyCeilings.DEFAULT)
+
+/** [previewWorkouts]' distances by local day in the [periodSize] period of [previewToday]. */
+internal fun previewDailyTotalsOf(periodSize: PeriodSize): DailyTotals {
+    val dailyCeiling = Measure.Distance.dailyCeilingOf(
+        HourlyCeilings.DEFAULT,
+        DailyTotals.DEFAULT_DAILY_CEILING_HOURS,
+    )
+    val dailyTotals = DailyTotals.of(
+        previewWorkouts,
+        Period.of(periodSize, previewToday, previewToday, DayOfWeek.MONDAY),
+        previewToday,
+        DayOfWeek.MONDAY,
+        Amount(Measure.Distance, dailyCeiling),
+    )
+    return checkNotNull(dailyTotals) { "A day has no daily totals" }
+}
 
 /**
  * The statistics settings at their defaults, but steps for workout length, in metric, with the

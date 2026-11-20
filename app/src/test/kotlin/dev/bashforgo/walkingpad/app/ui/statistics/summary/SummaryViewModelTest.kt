@@ -2,6 +2,7 @@ package dev.bashforgo.walkingpad.app.ui.statistics.summary
 
 import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Measure
@@ -172,6 +173,30 @@ class SummaryViewModelTest {
         val histogram = summaryUiStateOf(workouts).workoutLengthHistogram
 
         assertEquals(3, histogram?.tallestBinOfAnyPeriod?.numberOfWorkouts)
+    }
+
+    @Test
+    fun `has no daily totals in a day`() {
+        val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-14")), PeriodSize.DAY)
+
+        assertNull(summaryUiState.dailyTotals)
+    }
+
+    @Test
+    fun `takes the daily totals in the shaded chart's measure, against the daily ceiling`() {
+        val stepsDisplay = summaryDisplay.copy(
+            statisticsSettingsState = StatisticsSettingsState(
+                shadedChartMeasure = Measure.Steps,
+                dailyCeilingHours = 90.minutes,
+            ),
+        )
+
+        val summaryUiState =
+            summaryUiStateOf(listOf(workoutOn("2026-11-14")), summaryDisplay = stepsDisplay)
+
+        val dailyTotals = summaryUiState.dailyTotals
+        assertEquals(Amount(Measure.Steps, 9000), dailyTotals?.dailyCeiling)
+        assertEquals(3000, dailyTotals?.values?.get(today))
     }
 
     @Test

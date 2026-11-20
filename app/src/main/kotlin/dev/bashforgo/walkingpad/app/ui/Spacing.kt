@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
  * to what it would be, a tie rounded up. Each doubles the one before it.
  */
 object Spacing {
+    val Hairline = 1.dp
     val ExtraSmall = 2.dp
     val Small = 4.dp
     val Medium = 8.dp

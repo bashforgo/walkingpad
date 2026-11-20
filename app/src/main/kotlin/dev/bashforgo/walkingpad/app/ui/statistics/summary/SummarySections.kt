@@ -16,16 +16,23 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.statistics.charts.DailyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
 import java.time.DayOfWeek
+import java.time.LocalDate
 
 /**
  * The best workout, the charts, the metrics and what they're compared with, each with its own
- * spacing; a section that comes or goes animates its own space, so the ones below move with it.
+ * spacing; a section that comes or goes animates its own space, so the ones below move with it. A
+ * tap on a day of the heatmap gives [onDateClick] its date.
  */
 @Composable
-fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
+fun SummarySections(
+    summaryUiState: SummaryUiState,
+    modifier: Modifier = Modifier,
+    onDateClick: (LocalDate) -> Unit = {},
+) {
     Column(modifier) {
         AnimatedContent(
             summaryUiState,
@@ -46,16 +53,24 @@ fun SummarySections(summaryUiState: SummaryUiState, modifier: Modifier = Modifie
                 )
             }
         }
-        AnimatedPresence(summaryUiState.workoutLengthHistogram) { workoutLengthHistogram ->
-            WorkoutLengthHistogramChart(
-                workoutLengthHistogram,
-                summaryUiState.unitSystem,
+        AnimatedPresence(summaryUiState.dailyTotals) { dailyTotals ->
+            DailyTotalsChart(
+                dailyTotals,
+                summaryUiState.today,
                 Modifier.padding(Spacing.Large),
+                onDateClick,
             )
         }
         AnimatedPresence(summaryUiState.hourlyTotals) { hourlyTotals ->
             HourlyTotalsChart(
                 hourlyTotals,
+                summaryUiState.unitSystem,
+                Modifier.padding(Spacing.Large),
+            )
+        }
+        AnimatedPresence(summaryUiState.workoutLengthHistogram) { workoutLengthHistogram ->
+            WorkoutLengthHistogramChart(
+                workoutLengthHistogram,
                 summaryUiState.unitSystem,
                 Modifier.padding(Spacing.Large),
             )

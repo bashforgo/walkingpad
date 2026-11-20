@@ -3,6 +3,7 @@ package dev.bashforgo.walkingpad.app.ui.statistics.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.panel.Panel
+import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
@@ -19,6 +20,9 @@ import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.workoutsNewestFirst
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -43,32 +47,64 @@ data class StatisticsSettingsUiState(
     val today: LocalDate,
     val statisticsSettingsExamples: StatisticsSettingsExamples? = null,
 ) {
-    val distanceHourlyCeiling: HourlyCeilingSetting
-        get() = hourlyCeilingSettingOf(Measure.Distance)
+    val distanceHourlyCeiling: CeilingSetting get() = hourlyCeilingSettingOf(Measure.Distance)
 
-    val stepsHourlyCeiling: HourlyCeilingSetting get() = hourlyCeilingSettingOf(Measure.Steps)
+    val stepsHourlyCeiling: CeilingSetting get() = hourlyCeilingSettingOf(Measure.Steps)
+
+    /**
+     * The daily ceiling's hours, as a duration: from [MINIMUM_DAILY_CEILING_HOURS] to
+     * [MAXIMUM_DAILY_CEILING_HOURS], stopping every [DAILY_CEILING_HOURS_STEP]. Every measure's
+     * daily ceiling is that many of its hourly ceiling, so the daily totals always take it.
+     */
+    val dailyCeiling: CeilingSetting
+        get() {
+            val first = MINIMUM_DAILY_CEILING_HOURS.inWholeSeconds
+            val last = MAXIMUM_DAILY_CEILING_HOURS.inWholeSeconds
+            return CeilingSetting(
+                Measure.Duration,
+                statisticsSettingsState.dailyCeilingHours.inWholeSeconds,
+                DailyTotals.DEFAULT_DAILY_CEILING_HOURS.inWholeSeconds,
+                first..last step DAILY_CEILING_HOURS_STEP.inWholeSeconds,
+                setOf(ChartKind.DAILY_TOTALS),
+            )
+        }
 
     /**
      * [measure]'s hourly ceiling, settable from one workout length bin width to
      * [MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS], stopping at every half bin: the top bin, at twice
      * the ceiling, then starts on a whole bin. In imperial, half a bin is 402.5 m, taken as 402:
-     * the last range bin is then a few meters short.
+     * the last range bin is then a few meters short. Taken by the charts set to [measure]: the
+     * daily totals and the hourly totals share the shaded chart measure.
      */
-    private fun hourlyCeilingSettingOf(measure: Measure): HourlyCeilingSetting {
+    private fun hourlyCeilingSettingOf(measure: Measure): CeilingSetting {
         val binWidth = measure.binWidthIn(unitSystem)
-        return HourlyCeilingSetting(
+        val isShadedChartMeasure = statisticsSettingsState.shadedChartMeasure == measure
+        val isWorkoutLengthMeasure = statisticsSettingsState.workoutLengthMeasure == measure
+        return CeilingSetting(
             measure,
             measure.hourlyCeilingOf(statisticsSettingsState.hourlyCeilings),
             measure.hourlyCeilingOf(HourlyCeilings.DEFAULT),
             binWidth..binWidth * MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS step binWidth / 2,
-            statisticsSettingsState.shadedChartMeasure == measure,
-            statisticsSettingsState.workoutLengthMeasure == measure,
+            buildSet {
+                if (isShadedChartMeasure) {
+                    add(ChartKind.DAILY_TOTALS)
+                    add(ChartKind.HOURLY_TOTALS)
+                }
+                if (isWorkoutLengthMeasure) add(ChartKind.WORKOUT_LENGTH_HISTOGRAM)
+            },
         )
     }
 }
 
 /** The most an hourly ceiling takes, in workout length bin widths: past any hour on foot. */
 private const val MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS = 10L
+
+private val MINIMUM_DAILY_CEILING_HOURS = 1.hours
+
+/** Three workouts of two hours, each ended by the cooldown. */
+private val MAXIMUM_DAILY_CEILING_HOURS = 6.hours
+
+private val DAILY_CEILING_HOURS_STEP = 30.minutes
 
 /**
  * What the statistics settings change, shown on the latest workouts: the [latestWorkoutDay], and
@@ -162,5 +198,16 @@ class StatisticsSettingsViewModel(
 
     fun resetStepsHourlyCeilingToDefault() {
         viewModelScope.launch { StatisticsSettings.setStepsHourlyCeiling(null) }
+    }
+
+    /** Sets the daily ceiling's hours to [seconds], as its setting counts them. */
+    fun setDailyCeiling(seconds: Long) {
+        viewModelScope.launch { StatisticsSettings.setDailyCeilingHours(seconds.seconds) }
+    }
+
+    fun resetDailyCeilingToDefault() {
+        viewModelScope.launch {
+            StatisticsSettings.setDailyCeilingHours(DailyTotals.DEFAULT_DAILY_CEILING_HOURS)
+        }
     }
 }

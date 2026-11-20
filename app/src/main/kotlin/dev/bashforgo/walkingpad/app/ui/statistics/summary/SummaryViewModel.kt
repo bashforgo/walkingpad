@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.generic.Loadable
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
+import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
@@ -42,6 +43,8 @@ data class SummaryUiState(
     val summaries: Consecutive<PeriodSummary>,
     /** Null in a day, or with no workouts. */
     val bestWorkout: BestWorkout?,
+    /** Null in a day. */
+    val dailyTotals: DailyTotals?,
     /** Null in a day. */
     val workoutLengthHistogram: WorkoutLengthHistogram?,
     /**
@@ -129,5 +132,11 @@ class SummaryViewModel(
 
     fun showNext() = summarySelection.update { selection ->
         selection.copy(anchor = selection.periodSize.anchorAfter(selection.anchor, LocalDate.now()))
+    }
+
+    /** Shows the next smaller period around [anchor], one of the shown period's days. */
+    fun showSmallerPeriod(anchor: LocalDate) = summarySelection.update { selection ->
+        selection.periodSize.smaller?.let { smaller -> SummarySelection(smaller, anchor) }
+            ?: selection
     }
 }

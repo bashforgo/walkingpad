@@ -52,5 +52,13 @@ class ConsecutiveTest {
         )
     }
 
+    @Test
+    fun `gives each value of a list after the one before it, the first after none`() {
+        assertEquals(
+            listOf(Consecutive(null, 1), Consecutive(1, 2), Consecutive(2, 3)),
+            listOf(1, 2, 3).consecutive(),
+        )
+    }
+
     private fun halfOfEven(value: Int): Int? = if (value % 2 == 0) value / 2 else null
 }

@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -117,5 +118,16 @@ class PeriodTest {
         assertEquals(Period.AllTime, period)
         assertTrue(LocalDate.parse("2001-01-01") in period)
         assertNull(period.comparedDateRange)
+    }
+
+    @Test
+    fun `overlaps any date range that shares a day with it`() {
+        val period = periodOf(PeriodSize.MONTH, anchor = LocalDate.parse("2026-10-14"))
+
+        assertTrue(period.overlaps(dateRangeOf("2026-09-25", "2026-10-01")))
+        assertTrue(period.overlaps(dateRangeOf("2026-10-31", "2026-11-20")))
+        assertFalse(period.overlaps(dateRangeOf("2026-09-25", "2026-09-30")))
+        assertFalse(period.overlaps(dateRangeOf("2026-11-01", "2026-11-20")))
+        assertTrue(Period.AllTime.overlaps(dateRangeOf("2001-01-01", "2001-01-01")))
     }
 }

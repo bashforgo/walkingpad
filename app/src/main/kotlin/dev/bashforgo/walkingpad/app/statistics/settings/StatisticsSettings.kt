@@ -7,6 +7,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
 import androidx.startup.Initializer
 import dev.bashforgo.walkingpad.app.statistics.Measure
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -64,6 +65,13 @@ object StatisticsSettings {
             val hourlyCeilings =
                 statisticsSettingsState.hourlyCeilings.withNumberOfSteps(numberOfSteps)
             statisticsSettingsState.copy(hourlyCeilings = hourlyCeilings)
+        }
+    }
+
+    /** Sets the daily ceiling, in [dailyCeilingHours] of each measure's hourly ceiling. */
+    suspend fun setDailyCeilingHours(dailyCeilingHours: Duration) {
+        dataStore.updateData { statisticsSettingsState ->
+            statisticsSettingsState.copy(dailyCeilingHours = dailyCeilingHours)
         }
     }
 

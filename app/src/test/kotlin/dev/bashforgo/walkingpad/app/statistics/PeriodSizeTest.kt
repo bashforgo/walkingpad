@@ -38,6 +38,14 @@ class PeriodSizeTest {
     }
 
     @Test
+    fun `opens a day of a period in the next smaller size, a day in none`() {
+        assertEquals(
+            listOf(null, PeriodSize.DAY, PeriodSize.WEEK, PeriodSize.MONTH),
+            PeriodSize.entries.map(PeriodSize::smaller),
+        )
+    }
+
+    @Test
     fun `keeps the anchor for all time`() {
         assertEquals(anchor, PeriodSize.TOTAL.anchorBefore(anchor))
         assertEquals(anchor, PeriodSize.TOTAL.anchorAfter(anchor, today))

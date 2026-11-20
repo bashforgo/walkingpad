@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.settings
 
+import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
@@ -25,43 +28,49 @@ import dev.bashforgo.walkingpad.app.ui.Disclosure
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewStatisticsSettingsUiState
+import dev.bashforgo.walkingpad.app.ui.statistics.charts.DailyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
-import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.text.MeasureText
 
 /**
- * The hourly ceilings of [statisticsSettingsUiState], distance in the panel's unit and steps, a
- * [Disclosure] collapsed to a strip of their values; [expanded], what they do, then a slider each,
- * which charts take it now, and those charts' examples. A ceiling no chart takes is disabled.
+ * The ceilings of [statisticsSettingsUiState]: the hourly ones, distance in the panel's unit and
+ * steps, and the daily one, a [Disclosure] collapsed to a strip of their values; [expanded], what
+ * they do, then a slider each, which charts take it now, and those charts' examples. A ceiling no
+ * chart takes is disabled.
  */
 @Composable
-fun HourlyCeilingSettings(
+fun CeilingSettings(
     statisticsSettingsUiState: StatisticsSettingsUiState,
     onDistanceHourlyCeilingChange: (Long) -> Unit,
     onDistanceHourlyCeilingResetToDefault: () -> Unit,
     onStepsHourlyCeilingChange: (Long) -> Unit,
     onStepsHourlyCeilingResetToDefault: () -> Unit,
+    onDailyCeilingChange: (Long) -> Unit,
+    onDailyCeilingResetToDefault: () -> Unit,
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
     onExpandedChange: (Boolean) -> Unit = {},
 ) {
     val unitSystem = statisticsSettingsUiState.unitSystem
+    val today = statisticsSettingsUiState.today
     val summaryUiState = statisticsSettingsUiState.statisticsSettingsExamples?.summaryUiState
     val distanceHourlyCeiling = statisticsSettingsUiState.distanceHourlyCeiling
     val stepsHourlyCeiling = statisticsSettingsUiState.stepsHourlyCeiling
+    val dailyCeiling = statisticsSettingsUiState.dailyCeiling
+    val dailyCeilingText = stringResource(R.string.statistics_settings_daily_ceiling)
 
     @Composable
-    fun RowScope.HourlyCeilingValue(hourlyCeilingSetting: HourlyCeilingSetting) {
-        val alpha = if (hourlyCeilingSetting.isUsed) 1f else DISABLED_ALPHA
+    fun RowScope.CeilingValue(labelText: String, ceilingSetting: CeilingSetting) {
+        val alpha = if (ceilingSetting.isUsed) 1f else DISABLED_ALPHA
         Column(Modifier.weight(1f)) {
             Text(
-                stringResource(MEASURE_STRING_IDS.getValue(hourlyCeilingSetting.measure)),
+                labelText,
                 color = LocalContentColor.current.copy(alpha = alpha),
                 style = MaterialTheme.typography.bodySmall,
             )
             MeasureText(
-                hourlyCeilingSetting.amount,
+                ceilingSetting.amount,
                 unitSystem,
                 color = LocalContentColor.current.copy(alpha = alpha),
                 style = MaterialTheme.typography.titleMedium,
@@ -70,35 +79,31 @@ fun HourlyCeilingSettings(
     }
 
     @Composable
-    fun HourlyCeiling(
-        hourlyCeilingSetting: HourlyCeilingSetting,
+    fun Ceiling(
+        labelText: String,
+        ceilingSetting: CeilingSetting,
         onValueChange: (Long) -> Unit,
         onResetToDefault: () -> Unit,
     ) {
-        val timeOfDay = stringResource(R.string.statistics_settings_time_of_day)
-        val workoutLength = stringResource(R.string.statistics_settings_workout_length)
-        val labelText = stringResource(MEASURE_STRING_IDS.getValue(hourlyCeilingSetting.measure))
-        val blurbText = when {
-            hourlyCeilingSetting.isShadedChartMeasure &&
-                hourlyCeilingSetting.isWorkoutLengthMeasure ->
-                stringResource(R.string.statistics_settings_used_in_both, timeOfDay, workoutLength)
-
-            hourlyCeilingSetting.isShadedChartMeasure ->
-                stringResource(R.string.statistics_settings_used_in, timeOfDay)
-
-            hourlyCeilingSetting.isWorkoutLengthMeasure ->
-                stringResource(R.string.statistics_settings_used_in, workoutLength)
-
-            else -> stringResource(R.string.statistics_settings_not_used, labelText)
+        val resources = LocalResources.current
+        val locale = LocalConfiguration.current.locales[0]
+        val blurbText = if (ceilingSetting.isUsed) {
+            val chartNames = ChartKind.entries
+                .filter { chartKind -> chartKind in ceilingSetting.chartKinds }
+                .map { chartKind -> resources.getString(chartKind.nameStringId) }
+            val formattedChartNames = ListFormatter.getInstance(locale).format(chartNames)
+            stringResource(R.string.statistics_settings_used_in, formattedChartNames)
+        } else {
+            stringResource(R.string.statistics_settings_not_used, labelText)
         }
         Column {
-            HourlyCeilingSlider(
+            CeilingSlider(
                 labelText,
-                hourlyCeilingSetting,
+                ceilingSetting,
                 unitSystem,
                 onValueChange,
                 onResetToDefault,
-                enabled = hourlyCeilingSetting.isUsed,
+                enabled = ceilingSetting.isUsed,
             )
             Text(
                 blurbText,
@@ -107,12 +112,20 @@ fun HourlyCeilingSettings(
                 style = MaterialTheme.typography.bodySmall,
             )
             AnimatedPresence(
-                summaryUiState?.hourlyTotals?.takeIf { hourlyCeilingSetting.isShadedChartMeasure },
+                summaryUiState?.dailyTotals?.takeIf {
+                    ChartKind.DAILY_TOTALS in ceilingSetting.chartKinds
+                },
+                contentPadding = EXAMPLE_PADDING,
+            ) { dailyTotals -> SettingExample { DailyTotalsChart(dailyTotals, today) } }
+            AnimatedPresence(
+                summaryUiState?.hourlyTotals?.takeIf {
+                    ChartKind.HOURLY_TOTALS in ceilingSetting.chartKinds
+                },
                 contentPadding = EXAMPLE_PADDING,
             ) { hourlyTotals -> SettingExample { HourlyTotalsChart(hourlyTotals, unitSystem) } }
             AnimatedPresence(
                 summaryUiState?.workoutLengthHistogram?.takeIf {
-                    hourlyCeilingSetting.isWorkoutLengthMeasure
+                    ChartKind.WORKOUT_LENGTH_HISTOGRAM in ceilingSetting.chartKinds
                 },
                 contentPadding = EXAMPLE_PADDING,
             ) { workoutLengthHistogram ->
@@ -120,33 +133,45 @@ fun HourlyCeilingSettings(
             }
         }
     }
+
+    val distanceText = stringResource(MEASURE_STRING_IDS.getValue(distanceHourlyCeiling.measure))
+    val stepsText = stringResource(MEASURE_STRING_IDS.getValue(stepsHourlyCeiling.measure))
     Disclosure(
-        stringResource(R.string.statistics_settings_hourly_ceilings),
+        stringResource(R.string.statistics_settings_ceilings),
         expanded,
         onExpandedChange,
         collapsedContent = {
             Row(Modifier.fillMaxWidth()) {
-                HourlyCeilingValue(distanceHourlyCeiling)
-                HourlyCeilingValue(stepsHourlyCeiling)
+                CeilingValue(distanceText, distanceHourlyCeiling)
+                CeilingValue(stepsText, stepsHourlyCeiling)
+                CeilingValue(dailyCeilingText, dailyCeiling)
             }
         },
         modifier,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge)) {
             Text(
-                stringResource(R.string.statistics_settings_hourly_ceilings_blurb),
+                stringResource(R.string.statistics_settings_ceilings_blurb),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            HourlyCeiling(
+            Ceiling(
+                distanceText,
                 distanceHourlyCeiling,
                 onDistanceHourlyCeilingChange,
                 onDistanceHourlyCeilingResetToDefault,
             )
-            HourlyCeiling(
+            Ceiling(
+                stepsText,
                 stepsHourlyCeiling,
                 onStepsHourlyCeilingChange,
                 onStepsHourlyCeilingResetToDefault,
+            )
+            Ceiling(
+                dailyCeilingText,
+                dailyCeiling,
+                onDailyCeilingChange,
+                onDailyCeilingResetToDefault,
             )
         }
     }
@@ -162,12 +187,14 @@ private const val DISABLED_ALPHA = 0.38f
 @Composable
 private fun CollapsedPreview() = Theme {
     Surface {
-        HourlyCeilingSettings(
+        CeilingSettings(
             previewStatisticsSettingsUiState,
             onDistanceHourlyCeilingChange = {},
             onDistanceHourlyCeilingResetToDefault = {},
             onStepsHourlyCeilingChange = {},
             onStepsHourlyCeilingResetToDefault = {},
+            onDailyCeilingChange = {},
+            onDailyCeilingResetToDefault = {},
         )
     }
 }
@@ -177,12 +204,14 @@ private fun CollapsedPreview() = Theme {
 private fun ExpandedPreview() = Theme {
     Surface {
         var expanded by remember { mutableStateOf(true) }
-        HourlyCeilingSettings(
+        CeilingSettings(
             previewStatisticsSettingsUiState,
             onDistanceHourlyCeilingChange = {},
             onDistanceHourlyCeilingResetToDefault = {},
             onStepsHourlyCeilingChange = {},
             onStepsHourlyCeilingResetToDefault = {},
+            onDailyCeilingChange = {},
+            onDailyCeilingResetToDefault = {},
             expanded = expanded,
             onExpandedChange = { isExpanded -> expanded = isExpanded },
         )

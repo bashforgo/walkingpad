@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
+import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDateRange
 import java.time.LocalDate
 
 /** What the metrics' changes compare with, [dateRange], dim, as [formatDateRange] has it. */
