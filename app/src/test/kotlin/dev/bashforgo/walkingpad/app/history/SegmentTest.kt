@@ -1,10 +1,12 @@
 package dev.bashforgo.walkingpad.app.history
 
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -21,10 +23,10 @@ class SegmentTest {
     @Test
     fun `keeps a gap walked through at its speed`() {
         val gaps = workoutFixture24.segments.filter { segment ->
-            segment.kind is SegmentKind.Gap
+            segment.kind == SegmentKind.GAP
         }
 
-        assertEquals(listOf<SegmentKind>(SegmentKind.Gap(Speed(2.5))), gaps.map(Segment::kind))
+        assertEquals(listOf(Speed(2.5)), gaps.map(Segment::speed))
         assertEquals(1593.seconds, gaps.single().counters.duration)
     }
 
@@ -32,7 +34,7 @@ class SegmentTest {
     @Test
     fun `keeps a gap with a pause in it without a speed`() {
         val gap = workoutFixture27.segments.single { segment ->
-            segment.kind == SegmentKind.Gap(speed = null)
+            segment.kind == SegmentKind.GAP && segment.speed == null
         }
 
         assertEquals(602.seconds, gap.counters.duration)
@@ -43,7 +45,8 @@ class SegmentTest {
         val workoutFixture = workoutFixture1
         val workout = workoutFixture.workout
         val segment = Segment(
-            SegmentKind.Running(Speed(3.9)),
+            SegmentKind.RUNNING,
+            Speed(3.9),
             workout.startedAt,
             workout.lastCountedAt,
             Counters.fromWorkout(workout),
@@ -72,10 +75,11 @@ class SegmentTest {
 
     private fun segment(
         kind: SegmentKind,
+        speed: Speed?,
         startedAfter: Duration,
         endedAfter: Duration,
         counters: Counters,
-    ) = Segment(kind, startedAt + startedAfter, startedAt + endedAfter, counters)
+    ) = Segment(kind, speed, startedAt + startedAfter, startedAt + endedAfter, counters)
 
     private val fourKmh = Speed(4.0)
 
@@ -105,7 +109,8 @@ class SegmentTest {
     private val pausedCounters = counters(seconds = 20, meters = 20, numberOfSteps = 30)
 
     private val first20SecondsSegment = segment(
-        SegmentKind.Running(fourKmh),
+        SegmentKind.RUNNING,
+        fourKmh,
         0.seconds,
         20.seconds,
         pausedCounters,
@@ -155,9 +160,30 @@ class SegmentTest {
         val totals = counters(seconds = 30, meters = 30, numberOfSteps = 45)
 
         assertEquals(
-            listOf(segment(SegmentKind.Running(threeKmh), 0.seconds, 30.seconds, totals)),
+            listOf(segment(SegmentKind.RUNNING, threeKmh, 0.seconds, 30.seconds, totals)),
             segmentsOf(workout(30.seconds, totals), snapshots),
         )
+    }
+
+    @Test
+    fun `refuses a running segment without a speed`() {
+        assertFailsWith<IllegalArgumentException> {
+            segment(SegmentKind.RUNNING, speed = null, 0.seconds, 10.seconds, Counters.ZERO)
+        }
+    }
+
+    @Test
+    fun `refuses a pause with a speed`() {
+        assertFailsWith<IllegalArgumentException> {
+            segment(SegmentKind.PAUSE, fourKmh, 0.seconds, 10.seconds, Counters.ZERO)
+        }
+    }
+
+    @Test
+    fun `has no segments for a workout without snapshots`() {
+        val totals = counters(seconds = 30, meters = 30, numberOfSteps = 45)
+
+        assertEquals(emptyList(), segmentsOf(workout(30.seconds, totals), snapshots = emptyList()))
     }
 
     @Test
@@ -193,9 +219,10 @@ class SegmentTest {
         assertEquals(
             listOf(
                 first20SecondsSegment,
-                segment(SegmentKind.Pause, 20.seconds, 43.seconds, Counters.ZERO),
+                segment(SegmentKind.PAUSE, speed = null, 20.seconds, 43.seconds, Counters.ZERO),
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     43.seconds,
                     60.seconds,
                     counters(seconds = 17, meters = 20, numberOfSteps = 25),
@@ -237,9 +264,10 @@ class SegmentTest {
         assertEquals(
             listOf(
                 first20SecondsSegment,
-                segment(SegmentKind.Pause, 20.seconds, 46.seconds, Counters.ZERO),
+                segment(SegmentKind.PAUSE, speed = null, 20.seconds, 46.seconds, Counters.ZERO),
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     46.seconds,
                     63.seconds,
                     counters(seconds = 17, meters = 20, numberOfSteps = 25),
@@ -273,9 +301,10 @@ class SegmentTest {
         assertEquals(
             listOf(
                 first20SecondsSegment,
-                segment(SegmentKind.Pause, 20.seconds, 80.seconds, Counters.ZERO),
+                segment(SegmentKind.PAUSE, speed = null, 20.seconds, 80.seconds, Counters.ZERO),
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     80.seconds,
                     100.seconds,
                     counters(seconds = 19, meters = 20, numberOfSteps = 30),
@@ -293,7 +322,8 @@ class SegmentTest {
             listOf(
                 first20SecondsSegment,
                 segment(
-                    SegmentKind.Gap(speed = null),
+                    SegmentKind.GAP,
+                    speed = null,
                     20.seconds,
                     620.seconds,
                     counters(seconds = 280, meters = 310, numberOfSteps = 420),
@@ -319,9 +349,10 @@ class SegmentTest {
         assertEquals(
             listOf(
                 first20SecondsSegment,
-                segment(SegmentKind.Pause, 20.seconds, 31.seconds, Counters.ZERO),
+                segment(SegmentKind.PAUSE, speed = null, 20.seconds, 31.seconds, Counters.ZERO),
                 segment(
-                    SegmentKind.Gap(speed = null),
+                    SegmentKind.GAP,
+                    speed = null,
                     31.seconds,
                     40.seconds,
                     counters(seconds = 20, meters = 20, numberOfSteps = 30),
@@ -341,7 +372,7 @@ class SegmentTest {
         )
 
         assertEquals(
-            listOf(segment(SegmentKind.Running(Speed(2.9)), 0.seconds, 1.seconds, totals)),
+            listOf(segment(SegmentKind.RUNNING, Speed(2.9), 0.seconds, 1.seconds, totals)),
             segmentsOf(workout(1.seconds, totals), snapshots),
         )
     }
@@ -354,7 +385,7 @@ class SegmentTest {
             snapshotAfter(25.seconds - 1.hours, BeltState.READY, Speed(0.0), totals)
 
         assertEquals(
-            listOf(segment(SegmentKind.Running(fourKmh), 0.seconds, 25.seconds - 1.hours, totals)),
+            listOf(segment(SegmentKind.RUNNING, fourKmh, 0.seconds, 25.seconds - 1.hours, totals)),
             segmentsOf(workout(25.seconds - 1.hours, totals), snapshots),
         )
     }
@@ -379,7 +410,7 @@ class SegmentTest {
         val totals = counters(seconds = 20, meters = 20, numberOfSteps = 30)
 
         assertEquals(
-            listOf(segment(SegmentKind.Running(fourKmh), 0.seconds, 20.seconds, totals)),
+            listOf(segment(SegmentKind.RUNNING, fourKmh, 0.seconds, 20.seconds, totals)),
             segmentsOf(workout(20.seconds, totals), snapshots),
         )
     }
@@ -408,13 +439,15 @@ class SegmentTest {
             listOf(
                 first20SecondsSegment,
                 segment(
-                    SegmentKind.Gap(speed = null),
+                    SegmentKind.GAP,
+                    speed = null,
                     20.seconds,
                     80.seconds,
                     counters(seconds = 60, meters = 60, numberOfSteps = 90),
                 ),
                 segment(
-                    SegmentKind.Running(threeKmh),
+                    SegmentKind.RUNNING,
+                    threeKmh,
                     80.seconds,
                     100.seconds,
                     counters(seconds = 20, meters = 20, numberOfSteps = 30),
@@ -447,13 +480,15 @@ class SegmentTest {
             listOf(
                 first20SecondsSegment,
                 segment(
-                    SegmentKind.Gap(fourKmh),
+                    SegmentKind.GAP,
+                    fourKmh,
                     20.seconds,
                     80500.milliseconds,
                     counters(seconds = 60, meters = 60, numberOfSteps = 90),
                 ),
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     80500.milliseconds,
                     100500.milliseconds,
                     counters(seconds = 20, meters = 20, numberOfSteps = 30),
@@ -465,7 +500,7 @@ class SegmentTest {
 
     /** The belt ran at 0 km/h for 2 s after the countdown, then at 2.0 km/h for 1 s. */
     @Test
-    fun `joins short segments between a pause and the end into one at the moving belt's speed`() {
+    fun `joins short segments between a pause and the end into one at the speed above zero`() {
         val snapshots = first20Seconds + listOf(
             snapshotAfter(21.seconds, BeltState.READY, Speed(0.0), pausedCounters),
             snapshotAfter(30.seconds, BeltState.COUNTDOWN_3, Speed(0.0), pausedCounters),
@@ -482,9 +517,10 @@ class SegmentTest {
         assertEquals(
             listOf(
                 first20SecondsSegment,
-                segment(SegmentKind.Pause, 20.seconds, 33.seconds, Counters.ZERO),
+                segment(SegmentKind.PAUSE, speed = null, 20.seconds, 33.seconds, Counters.ZERO),
                 segment(
-                    SegmentKind.Running(Speed(2.0)),
+                    SegmentKind.RUNNING,
+                    Speed(2.0),
                     33.seconds,
                     36.seconds,
                     counters(seconds = 2, meters = 0, numberOfSteps = 2),
@@ -516,13 +552,15 @@ class SegmentTest {
         assertEquals(
             listOf(
                 segment(
-                    SegmentKind.Gap(speed = null),
+                    SegmentKind.GAP,
+                    speed = null,
                     0.seconds,
                     300.seconds,
                     counters(seconds = 300, meters = 330, numberOfSteps = 450),
                 ),
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     300.seconds,
                     320.seconds,
                     counters(seconds = 20, meters = 20, numberOfSteps = 30),
@@ -559,13 +597,15 @@ class SegmentTest {
         assertEquals(
             listOf(
                 segment(
-                    SegmentKind.Running(fourKmh),
+                    SegmentKind.RUNNING,
+                    fourKmh,
                     0.seconds,
                     30.seconds - jump,
                     counters(seconds = 30, meters = 30, numberOfSteps = 45),
                 ),
                 segment(
-                    SegmentKind.Running(threeKmh),
+                    SegmentKind.RUNNING,
+                    threeKmh,
                     30.seconds - jump,
                     50.seconds - jump,
                     counters(seconds = 20, meters = 20, numberOfSteps = 30),
@@ -598,7 +638,7 @@ class WorkoutFixtureSegmentTest(workoutFixture: WorkoutFixture) {
 
     @Test
     fun `counts no duration in a pause`() {
-        val pauses = segments.filter { segment -> segment.kind == SegmentKind.Pause }
+        val pauses = segments.filter { segment -> segment.kind == SegmentKind.PAUSE }
 
         assertTrue(pauses.all { pause -> pause.counters.duration == Duration.ZERO }, "$pauses")
     }
@@ -610,9 +650,7 @@ class WorkoutFixtureSegmentTest(workoutFixture: WorkoutFixture) {
      */
     @Test
     fun `leaves idle statuses and the cooldown out of the pauses`() {
-        val segmentsWithoutSpeed = segments.filter { segment ->
-            segment.kind in setOf(SegmentKind.Pause, SegmentKind.Gap(speed = null))
-        }
+        val segmentsWithoutSpeed = segments.filter { segment -> segment.speed == null }
         val segmentsPausedDuration = segmentsWithoutSpeed.fold(Duration.ZERO) { sum, segment ->
             sum + segment.span - segment.counters.duration
         }
@@ -630,7 +668,7 @@ class WorkoutFixtureSegmentTest(workoutFixture: WorkoutFixture) {
 
     @Test
     fun `keeps a short segment only with no running segment beside it`() {
-        val isRunning = { segment: Segment? -> segment?.kind is SegmentKind.Running }
+        val isRunning = { segment: Segment? -> segment?.kind == SegmentKind.RUNNING }
         val shortIndexesBesideRunning = segments.indices.filter { index ->
             val segmentsBeside =
                 listOf(segments.getOrNull(index - 1), segments.getOrNull(index + 1))

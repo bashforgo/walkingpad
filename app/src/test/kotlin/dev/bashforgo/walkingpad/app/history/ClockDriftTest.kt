@@ -2,7 +2,7 @@
 
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.history.ClockPair
+import dev.bashforgo.walkingpad.app.history.database.ClockPair
 import dev.bashforgo.walkingpad.lib.Property
 import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.idleRecordIdFrame

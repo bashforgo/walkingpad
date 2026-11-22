@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.statistics
 
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import java.time.temporal.ChronoUnit
 import kotlin.time.Instant
 import kotlin.time.toKotlinInstant

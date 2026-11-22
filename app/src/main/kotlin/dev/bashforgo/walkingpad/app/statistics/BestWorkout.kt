@@ -1,6 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout
 
 /**
  * A period's best [workout] by [measure], in its [Measure.bestWorkoutOrder], and whether it's the

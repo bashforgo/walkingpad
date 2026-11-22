@@ -2,7 +2,7 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.generic.consecutive
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 

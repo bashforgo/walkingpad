@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.app.history
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import dev.bashforgo.walkingpad.app.history.HistoryDatabase
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.database.HistoryDatabase
+import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
 import java.util.Properties
 
 /**

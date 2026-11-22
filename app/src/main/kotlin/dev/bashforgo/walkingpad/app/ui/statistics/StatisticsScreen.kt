@@ -19,7 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.ActionStrip

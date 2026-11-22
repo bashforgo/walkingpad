@@ -438,6 +438,61 @@ class WorkoutStateTest {
     }
 
     @Test
+    fun `splits when no recordId comes and the counters show another workout`() {
+        val replay = startedWorkout()
+            .linkChange()
+            .status(slower(10.minutes), after = 30.minutes)
+        repeat(MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID - 1) { replay.poll(null) }
+
+        assertIs<WorkoutState.Unconfirmed>(replay.workoutState)
+        replay.poll(null)
+        assertEquals(60.seconds, replay.ended().duration)
+        assertEquals(recordId, replay.ended().recordId)
+        assertEquals(replay.at - 10.minutes, replay.workout().startedAt)
+    }
+
+    @Test
+    fun `splits when a later recordId comes after polls without one`() {
+        val replay = startedWorkout()
+            .linkChange()
+            .status(running(10.minutes), after = 30.minutes)
+        repeat(MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID - 1) { replay.poll(null) }
+
+        replay.poll(laterRecordId)
+
+        assertEquals(60.seconds, replay.ended().duration)
+        assertEquals(laterRecordId, replay.workout().recordId)
+    }
+
+    @Test
+    fun `merges when the same recordId comes, whatever the counters`() {
+        val replay = startedWorkout()
+        val startedAt = replay.workout().startedAt
+        replay
+            .linkChange()
+            .status(slower(70.seconds), after = 10.seconds)
+            .poll(recordId)
+
+        assertIs<WorkoutState.Confirmed>(replay.workoutState)
+        assertEquals(startedAt, replay.workout().startedAt)
+    }
+
+    @Test
+    fun `splits without a recordId to compare when the counters show another workout`() {
+        val replay = Replay()
+            .status(idle)
+            .countdown(idle)
+            .status(firstRun)
+            .run(to = 60.seconds)
+            .linkChange()
+            .status(slower(10.minutes), after = 30.minutes)
+            .poll(null)
+
+        assertEquals(60.seconds, replay.ended().duration)
+        assertEquals(replay.at - 10.minutes, replay.workout().startedAt)
+    }
+
+    @Test
     fun `waits on an earlier recordId`() {
         val replay = startedWorkout()
             .linkChange()
@@ -479,6 +534,10 @@ class WorkoutStateTest {
     )
 
     private fun recordIdIn(frame: ByteArray): Instant? = propertyValuesOf(frame)[Property.RECORD_ID]
+
+    /** [running], with a distance below the held workout's after its first minute. */
+    private fun slower(duration: Duration): Status =
+        running(duration).copy(distance = TreadmillDistance(30u))
 
     private fun stopped(duration: Duration): Status =
         running(duration).copy(beltState = BeltState.READY, speed = speedOf(0.0))

@@ -8,10 +8,15 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class ArchitectureTest {
-    /** The app below the root package (activity, gate, service), which composes the rest. */
-    private val belowRoot = Konsist
-        .scopeFromProduction(moduleName = ":app")
-        .slice { file -> file.packagee?.name != ROOT_PACKAGE }
+    /**
+     * The app below the root package (activity, gate, service), which composes the rest, and the
+     * history's generated database. A scope skips `build/` unless a folder in it is asked for by
+     * name: the debug folder, as only the debug unit tests run, once the database is generated.
+     */
+    private val belowRoot = (
+        Konsist.scopeFromProduction(moduleName = ":app") +
+            Konsist.scopeFromDirectory(GENERATED_HISTORY_DATABASE_DIRECTORY)
+        ).slice { file -> file.packagee?.name != ROOT_PACKAGE }
 
     // The layers of `packages depend downward only`, out of it to keep it under detekt's cap.
 
@@ -35,6 +40,9 @@ class ArchitectureTest {
     private val statistics = Layer("Statistics", "$ROOT_PACKAGE.statistics")
     private val panel = Layer("Panel", "$ROOT_PACKAGE.panel")
     private val history = Layer("History", "$ROOT_PACKAGE.history")
+
+    /** The generated database, its rows and the types its columns are made of. */
+    private val historyDatabase = Layer("History database", "$ROOT_PACKAGE.history.database..")
     private val treadmill = Layer("Treadmill", "$ROOT_PACKAGE.treadmill")
     private val treadmillExtensions =
         Layer("Treadmill extensions", "$ROOT_PACKAGE.treadmill.extensions")
@@ -76,6 +84,7 @@ class ArchitectureTest {
                 statisticsSettings,
                 statistics,
                 history,
+                historyDatabase,
                 panel,
                 units,
                 extensions,
@@ -85,10 +94,11 @@ class ArchitectureTest {
             uiText.dependsOn(treadmill, units)
             uiPreview.dependsOnNothing()
             association.dependsOn(ui, uiPreview, treadmill)
-            healthConnect.dependsOn(ui, uiPreview, history, extensions)
+            healthConnect.dependsOn(ui, uiPreview, history, historyDatabase, extensions)
             statisticsSettings.dependsOn(statistics)
-            statistics.dependsOn(history, units, generic)
-            history.dependsOn(treadmill, treadmillExtensions, units, generic)
+            statistics.dependsOn(history, historyDatabase, units, generic)
+            history.dependsOn(historyDatabase, treadmill, treadmillExtensions, units, generic)
+            historyDatabase.dependsOn(units)
             panel.dependsOn(treadmill, units)
             treadmill.dependsOn(treadmillExtensions, units, generic)
             treadmillExtensions.dependsOnNothing()
@@ -153,6 +163,15 @@ class ArchitectureTest {
         }
     }
 
+    /**
+     * The generated code is in [belowRoot]: its hand-written column types would keep the history
+     * database's layer from being empty without it, so the layer check can't tell.
+     */
+    @Test
+    fun `the scope holds the history's generated database`() {
+        assertTrue(belowRoot.files.any { file -> file.hasName("HistoryQueries") })
+    }
+
     /** Layers can't express this: the root package also holds the generated `R`, for everyone. */
     @Test
     fun `nothing imports the root package but its R`() {
@@ -177,3 +196,5 @@ class ArchitectureTest {
 private const val ROOT_PACKAGE = "dev.bashforgo.walkingpad.app"
 private const val LIBRARY_PACKAGE = "dev.bashforgo.walkingpad.lib"
 private const val STATISTICS_SCREENS_PACKAGE = "$ROOT_PACKAGE.ui.statistics"
+private const val GENERATED_HISTORY_DATABASE_DIRECTORY =
+    "app/build/generated/sqldelight/code/HistoryDatabase/debug"

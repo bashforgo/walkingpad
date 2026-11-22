@@ -1,9 +1,11 @@
--- What the stats read: every workout, and the status at its changes and every 10 s. Times are
--- UTC epoch milliseconds, durations seconds, speeds 0.1 km/h, distances meters. Enums are stored
--- by name: renaming an entry in :lib needs a migration, or loading old rows throws. Foreign keys
+-- What the stats read: every workout, the status at its changes and every 10 s, and its segments.
+-- Times are UTC epoch milliseconds, durations seconds, speeds 0.1 km/h, distances meters. Enums
+-- are stored by name, :lib's and this package's alike: renaming an entry needs a migration (and
+-- the segment table's CHECK names SegmentKind's), or loading old rows throws. Foreign keys
 -- are off by default on every connection: each driver turns them on.
 
-import dev.bashforgo.walkingpad.app.history.WorkoutSource;
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind;
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource;
 import dev.bashforgo.walkingpad.app.units.Distance;
 import dev.bashforgo.walkingpad.app.units.Energy;
 import dev.bashforgo.walkingpad.app.units.Speed;
@@ -47,6 +49,10 @@ CREATE TABLE workout (
     clientRecordVersion INTEGER NOT NULL DEFAULT 0,
     -- The clientRecordVersion last written to Health Connect; null until then.
     writtenClientRecordVersion INTEGER,
+    -- The segment version its segments were stored by, SEGMENT_VERSION in the code; null until
+    -- stored: an open workout, every workout stored before segments, and a record row until the
+    -- next start sets it, with none.
+    segmentVersion INTEGER,
     CHECK (source = 'LIVE' OR isEnded = 1)
 );
 
@@ -55,8 +61,8 @@ CREATE UNIQUE INDEX openWorkout ON workout(isEnded) WHERE isEnded = 0;
 
 -- The status when a workout starts, on every change of speed, belt state, mode or error, and
 -- 10 s after the last one during a workout. Ordered by id, the order they came in: the phone's
--- clock can jump. More than 10 s between a workout's rows is a gap (a link drop, a killed
--- service).
+-- clock can jump. More than 15 s between a workout's rows is a gap (a link drop, a killed
+-- service): the periodic snapshot comes with the first status after 10 s.
 CREATE TABLE snapshot (
     id INTEGER PRIMARY KEY,
     -- Null outside a workout.
@@ -78,6 +84,27 @@ CREATE TABLE snapshot (
 -- A workout's snapshots by the phone's clock: the cascade's lookup, a split's move, the last
 -- snapshot before a time. In arrival order (by id), a workout's few hundred get sorted.
 CREATE INDEX snapshotWorkout ON snapshot(workoutId, at);
+
+-- Each ended workout's segments, as the segment fold makes them from its snapshots, so the
+-- statistics read them across workouts with no fold. A live workout's are stored when it ends,
+-- when a synced record extends it, and at start whenever its segments are outdated. A record
+-- row has none. The counters are their change across the segment.
+CREATE TABLE segment (
+    workoutId INTEGER NOT NULL REFERENCES workout(id) ON DELETE CASCADE,
+    -- Its place in the workout, from 0.
+    position INTEGER NOT NULL,
+    kind TEXT AS SegmentKind NOT NULL,
+    -- The speed held: a running segment's, or a gap's walked through at one; null for a pause
+    -- and a gap with no speed.
+    speed INTEGER AS Speed,
+    startedAt INTEGER AS Instant NOT NULL,
+    endedAt INTEGER AS Instant NOT NULL,
+    duration INTEGER AS Duration NOT NULL,
+    distance INTEGER AS Distance NOT NULL,
+    numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
+    PRIMARY KEY (workoutId, position),
+    CHECK (kind = 'GAP' OR (kind = 'RUNNING') = (speed IS NOT NULL))
+) WITHOUT ROWID;
 
 insertLiveWorkout:
 INSERT INTO workout(
@@ -178,3 +205,28 @@ SELECT * FROM snapshot WHERE workoutId = :workoutId AND at < :at ORDER BY at DES
 -- startedAt, which a restarted fold recomputes from the next status.
 moveSnapshots:
 UPDATE snapshot SET workoutId = :toWorkoutId WHERE workoutId = :fromWorkoutId AND at >= :since;
+
+-- A workout's segments, in order.
+segmentsOf:
+SELECT * FROM segment WHERE workoutId = ? ORDER BY position;
+
+-- Deletes a workout's segments, before its fold is stored again.
+deleteSegments:
+DELETE FROM segment WHERE workoutId = ?;
+
+insertSegment:
+INSERT INTO segment(
+    workoutId, position, kind, speed, startedAt, endedAt, duration, distance, numberOfSteps
+)
+VALUES (
+    :workoutId, :position, :kind, :speed, :startedAt, :endedAt, :duration, :distance,
+    :numberOfSteps
+);
+
+setSegmentVersion:
+UPDATE workout SET segmentVersion = :segmentVersion WHERE id = :id;
+
+-- The ended workouts whose segments are outdated: of a segment version other than
+-- :segmentVersion, or none stored.
+workoutIdsWithOutdatedSegments:
+SELECT id FROM workout WHERE isEnded = 1 AND segmentVersion IS NOT :segmentVersion ORDER BY id;

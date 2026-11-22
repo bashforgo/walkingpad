@@ -8,8 +8,8 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.History
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout

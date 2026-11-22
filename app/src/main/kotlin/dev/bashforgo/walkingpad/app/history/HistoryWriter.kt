@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.generic.Consecutive
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
@@ -40,9 +40,10 @@ internal suspend fun writeTransitions(
 }
 
 /**
- * Writes what [transition] adds to the history, in [zoneOffset], in one transaction: its workout,
- * and, for a status received, a snapshot of it when [shouldWriteSnapshot]. Every write follows from
- * the transition alone, so it also holds across a restart.
+ * Stores what [transition] adds to the history, in [zoneOffset], in one transaction: its workout,
+ * with the segments of the workout it ended, and, for a status received, a snapshot of it when
+ * [shouldWriteSnapshot]. Everything stored follows from the transition alone, so it also holds
+ * across a restart.
  */
 internal fun writeHistory(
     queries: HistoryQueries,
@@ -61,8 +62,9 @@ internal fun writeHistory(
 }
 
 /**
- * Writes the current of [workoutStates]' workout and returns its row's ID, null with none. A new
- * workout ([isNewWorkout]) ends the open row first.
+ * Stores the current of [workoutStates]' workout and returns its row's ID, null with none. A new
+ * workout ([isNewWorkout]) ends the open row first, and stores its segments once a split has
+ * moved the new workout's snapshots off it.
  */
 private fun writeWorkout(
     queries: HistoryQueries,
@@ -74,14 +76,17 @@ private fun writeWorkout(
     val openWorkout = queries.openWorkout().executeAsOneOrNull()
     val isNewWorkout = workouts.isNewWorkout
     val isSplit = isNewWorkout && workoutStates.previous is WorkoutState.Unconfirmed
-    if (openWorkout != null && isNewWorkout) endWorkout(queries, openWorkout.id, workouts.previous)
-    return when {
+    val endedWorkoutId = openWorkout?.id?.takeIf { isNewWorkout }
+    if (endedWorkoutId != null) endWorkout(queries, endedWorkoutId, workouts.previous)
+    val workoutId = when {
         workout == null -> null
         openWorkout == null -> startWorkout(queries, workout, zoneOffset)
         isSplit -> splitWorkout(queries, openWorkout.id, workout, zoneOffset)
         isNewWorkout -> startWorkout(queries, workout, zoneOffset)
         else -> updateOpenWorkout(queries, openWorkout.id, workouts)
     }
+    if (endedWorkoutId != null) writeSegments(queries, endedWorkoutId)
+    return workoutId
 }
 
 /** Ends the open row [workoutId], with [ended]'s totals as last held, when known. */

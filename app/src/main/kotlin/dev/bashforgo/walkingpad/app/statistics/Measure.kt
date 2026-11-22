@@ -1,8 +1,8 @@
 package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Counters
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.math.roundToLong
 import kotlin.time.Duration as TimeDuration

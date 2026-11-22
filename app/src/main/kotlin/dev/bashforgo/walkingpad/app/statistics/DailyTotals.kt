@@ -1,6 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth

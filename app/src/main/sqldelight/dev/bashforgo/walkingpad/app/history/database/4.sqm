@@ -1,0 +1,17 @@
+-- Segments: every ended workout already in the table gets its segments at the app's next start,
+-- as its segmentVersion is null.
+ALTER TABLE workout ADD COLUMN segmentVersion INTEGER;
+
+CREATE TABLE segment (
+    workoutId INTEGER NOT NULL REFERENCES workout(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    speed INTEGER,
+    startedAt INTEGER NOT NULL,
+    endedAt INTEGER NOT NULL,
+    duration INTEGER NOT NULL,
+    distance INTEGER NOT NULL,
+    numberOfSteps INTEGER NOT NULL,
+    PRIMARY KEY (workoutId, position),
+    CHECK (kind = 'GAP' OR (kind = 'RUNNING') = (speed IS NOT NULL))
+) WITHOUT ROWID;

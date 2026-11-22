@@ -91,7 +91,7 @@ dependencies {
 sqldelight {
     databases {
         create("HistoryDatabase") {
-            packageName = "dev.bashforgo.walkingpad.app.history"
+            packageName = "dev.bashforgo.walkingpad.app.history.database"
             dialect(libs.sqldelight.sqlite.dialect)
             // Every released schema, as <version>.db, so `check` verifies each .sqm migration.
             schemaOutputDirectory = file("src/main/sqldelight/databases")

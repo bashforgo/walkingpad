@@ -2,8 +2,8 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Counters
 import dev.bashforgo.walkingpad.app.history.Segment
-import dev.bashforgo.walkingpad.app.history.SegmentKind
 import dev.bashforgo.walkingpad.app.history.counters
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.history.workoutFixture6
 import dev.bashforgo.walkingpad.app.units.Speed
 import kotlin.test.Test
@@ -19,20 +19,27 @@ class SegmentedWorkoutTest {
 
     private fun segment(
         kind: SegmentKind,
+        speed: Speed?,
         startMinute: Int,
         endMinute: Int,
         counters: Counters = Counters.ZERO,
-    ) = Segment(kind, startedAt + startMinute.minutes, startedAt + endMinute.minutes, counters)
+    ) = Segment(
+        kind,
+        speed,
+        startedAt + startMinute.minutes,
+        startedAt + endMinute.minutes,
+        counters,
+    )
 
     @Test
     fun `sums the pauses' spans, not a gap's`() {
         val segmentedWorkout = SegmentedWorkout(
             workout,
             listOf(
-                segment(SegmentKind.Running(Speed(3.0)), 0, 10),
-                segment(SegmentKind.Pause, 10, 12),
-                segment(SegmentKind.Gap(speed = null), 12, 20),
-                segment(SegmentKind.Pause, 20, 23),
+                segment(SegmentKind.RUNNING, Speed(3.0), 0, 10),
+                segment(SegmentKind.PAUSE, speed = null, 10, 12),
+                segment(SegmentKind.GAP, speed = null, 12, 20),
+                segment(SegmentKind.PAUSE, speed = null, 20, 23),
             ),
         )
 
@@ -80,9 +87,9 @@ class SegmentedWorkoutTest {
         val segmentedWorkout = SegmentedWorkout(
             workout,
             listOf(
-                segment(SegmentKind.Running(Speed(3.0)), 0, 10, tiedCounters),
-                segment(SegmentKind.Pause, 10, 12),
-                segment(SegmentKind.Running(Speed(3.0)), 12, 22, tiedCounters),
+                segment(SegmentKind.RUNNING, Speed(3.0), 0, 10, tiedCounters),
+                segment(SegmentKind.PAUSE, speed = null, 10, 12),
+                segment(SegmentKind.RUNNING, Speed(3.0), 12, 22, tiedCounters),
             ),
         )
 
@@ -93,7 +100,8 @@ class SegmentedWorkoutTest {
 
     @Test
     fun `has no best bout in a workout of pauses`() {
-        val segmentedWorkout = SegmentedWorkout(workout, listOf(segment(SegmentKind.Pause, 0, 5)))
+        val segments = listOf(segment(SegmentKind.PAUSE, speed = null, 0, 5))
+        val segmentedWorkout = SegmentedWorkout(workout, segments)
 
         assertNull(segmentedWorkout.bestBoutBy(Measure.Distance))
     }

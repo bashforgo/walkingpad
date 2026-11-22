@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app.history
 
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed

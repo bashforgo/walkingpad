@@ -11,8 +11,8 @@ data class Bout(val startedAt: Instant, val endedAt: Instant, val counters: Coun
 
 /** The bouts of [segments], a workout's, in order: each broken by a segment with no speed. */
 fun boutsOf(segments: List<Segment>): List<Bout> = segments
-    .chunkedBy { segment -> segment.kind.hasSpeed }
-    .filter { chunk -> chunk.first().kind.hasSpeed }
+    .chunkedBy { segment -> segment.hasSpeed }
+    .filter { chunk -> chunk.first().hasSpeed }
     .map { chunk ->
         Bout(
             chunk.first().startedAt,

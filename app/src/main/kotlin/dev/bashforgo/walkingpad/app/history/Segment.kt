@@ -1,6 +1,9 @@
 package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.generic.chunkedBy
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import kotlin.time.Duration
@@ -16,15 +19,28 @@ private val MINIMUM_RUNNING_SPAN = 10.seconds
 
 /**
  * A part of a workout of one [kind], from [startedAt] to [endedAt] by the phone's clock, with the
- * [counters]' change across it. A workout's segments, [segmentsOf], add up to its totals.
- * Distance comes in whole tens of meters, so one short segment's is coarse; their sums are exact.
+ * [speed] held throughout, if one was, and the [counters]' change across it: running has a speed,
+ * a pause none, a gap one if it was walked through at one. A workout's segments, [segmentsOf], add
+ * up to its totals. Distance comes in whole tens of meters, so one short segment's is coarse;
+ * their sums are exact.
  */
 data class Segment(
     val kind: SegmentKind,
+    val speed: Speed?,
     val startedAt: Instant,
     val endedAt: Instant,
     val counters: Counters,
 ) {
+    init {
+        val isRunning = kind == SegmentKind.RUNNING
+        require(kind == SegmentKind.GAP || isRunning == hasSpeed) {
+            "A running segment has a speed, a pause none: $kind at $speed"
+        }
+    }
+
+    /** Whether it has a [speed]: else it breaks a bout. */
+    val hasSpeed: Boolean get() = speed != null
+
     /** Its span, by the phone's clock; negative where the clock went back. */
     val span: Duration get() = endedAt - startedAt
 
@@ -33,44 +49,14 @@ data class Segment(
      * jump back of the phone's clock: its negative span says nothing of how long the speed held.
      */
     val isShort: Boolean
-        get() = kind is SegmentKind.Running && span in Duration.ZERO..<MINIMUM_RUNNING_SPAN
+        get() = kind == SegmentKind.RUNNING && span in Duration.ZERO..<MINIMUM_RUNNING_SPAN
 
-    /** Joins [next], the segment right after this one, into one segment of this one's kind. */
+    /**
+     * Joins [next], the segment right after this one, into one segment of this one's kind and
+     * speed.
+     */
     operator fun plus(next: Segment): Segment =
         copy(endedAt = next.endedAt, counters = counters + next.counters)
-}
-
-/**
- * What a [Segment] is: the belt running at one speed, a pause, or a gap. A kind with no [speed]
- * (a pause, or a gap that may hold a pause) breaks a bout.
- */
-sealed interface SegmentKind {
-    /** The speed held throughout, if one was. */
-    val speed: Speed?
-
-    /** Whether it has a [speed]: else it breaks a bout. */
-    val hasSpeed: Boolean get() = speed != null
-
-    /** The belt running at [speed]. */
-    data class Running(override val speed: Speed) : SegmentKind
-
-    /**
-     * The time from where the duration counter last rose until it rises again, so no duration
-     * counts in it. A stop's ramp-down, the countdown and the belt at 0 km/h after the countdown
-     * are in it.
-     */
-    data object Pause : SegmentKind {
-        override val speed: Speed? get() = null
-    }
-
-    /**
-     * No snapshot for more than [GAP_THRESHOLD] (a link drop, a killed service) while the
-     * duration counter rose, or a rise with no snapshot showing the belt running. [speed] is the
-     * one it was walked through at, when the counter rose by the whole span, less its 1 s
-     * resolution, with the belt running at that speed on both sides; null when a pause may be in
-     * it.
-     */
-    data class Gap(override val speed: Speed?) : SegmentKind
 }
 
 /**
@@ -79,9 +65,11 @@ sealed interface SegmentKind {
  * them shows. What follows the last count (idle statuses, the cooldown) is outside the workout:
  * the snapshots from the first at its totals on. A row a synced record extended past its
  * snapshots has none at its totals: it ends in a gap, and may end before its last snapshots,
- * the ones seen live after the old last count, which are left out too.
+ * the ones seen live after the old last count, which are left out too. Empty for a workout
+ * without snapshots, as a record row's is.
  */
 fun segmentsOf(workout: Workout, snapshots: List<Snapshot>): List<Segment> {
+    if (snapshots.isEmpty()) return emptyList()
     val snapshotAtTotals = snapshots.firstOrNull { snapshot ->
         snapshot.duration >= workout.duration
     }
@@ -139,7 +127,7 @@ private data class SegmentEnds(val start: Point, val end: Point) {
     private val span: Duration = end.at - start.at
 
     /**
-     * The segment between the ends. Over [GAP_THRESHOLD] apart, of [kindOverGapThreshold]. Else,
+     * The segment between the ends. Over [GAP_THRESHOLD] apart, [segmentOverGapThreshold]. Else,
      * where the duration counter rose, running at [start]'s speed, or [end]'s when [start] isn't
      * running, a gap with neither; where it didn't, as [start] shows the belt, or [end] at the
      * workout's start.
@@ -147,34 +135,41 @@ private data class SegmentEnds(val start: Point, val end: Point) {
     val segment: Segment
         get() {
             val isAtWorkoutStart = start.snapshot == null
-            val kind = when {
-                span > GAP_THRESHOLD -> kindOverGapThreshold
+            return when {
+                span > GAP_THRESHOLD -> segmentOverGapThreshold
 
-                counters.hasDuration -> (start.runningSpeed ?: end.runningSpeed)
-                    ?.let(SegmentKind::Running)
-                    ?: SegmentKind.Gap(speed = null)
+                counters.hasDuration ->
+                    (start.runningSpeed ?: end.runningSpeed)?.let(::running) ?: gap(speed = null)
 
-                isAtWorkoutStart -> end.runningSpeed?.let(SegmentKind::Running) ?: SegmentKind.Pause
+                isAtWorkoutStart -> end.runningSpeed?.let(::running) ?: pause
 
-                else -> start.runningSpeed?.let(SegmentKind::Running) ?: SegmentKind.Pause
+                else -> start.runningSpeed?.let(::running) ?: pause
             }
-            return Segment(kind, start.at, end.at, counters)
         }
 
     /**
-     * The kind of the segment between ends over [GAP_THRESHOLD] apart: a pause if the duration
-     * counter didn't rise; a gap walked through at one speed if it rose by the whole span, less
+     * The segment between ends over [GAP_THRESHOLD] apart: a pause if the duration counter didn't
+     * rise; a gap walked through at one speed if it rose by the whole span, less
      * [DURATION_COUNTER_RESOLUTION], with the belt running at that speed on both sides; else a
      * gap with no speed.
      */
-    private val kindOverGapThreshold: SegmentKind
+    private val segmentOverGapThreshold: Segment
         get() = if (counters.hasDuration) {
             val isWalkedThrough = counters.duration >= span - DURATION_COUNTER_RESOLUTION
             val speed = start.runningSpeed?.takeIf { speed -> speed == end.runningSpeed }
-            SegmentKind.Gap(speed?.takeIf { isWalkedThrough })
+            gap(speed?.takeIf { isWalkedThrough })
         } else {
-            SegmentKind.Pause
+            pause
         }
+
+    private fun running(speed: Speed): Segment = segmentOf(SegmentKind.RUNNING, speed)
+
+    private fun gap(speed: Speed?): Segment = segmentOf(SegmentKind.GAP, speed)
+
+    private val pause: Segment get() = segmentOf(SegmentKind.PAUSE, speed = null)
+
+    private fun segmentOf(kind: SegmentKind, speed: Speed?): Segment =
+        Segment(kind, speed, start.at, end.at, counters)
 }
 
 /**
@@ -185,43 +180,53 @@ private data class SegmentEnds(val start: Point, val end: Point) {
  * second or so apart.
  */
 private fun pausedIfHoldsPause(chunk: List<Segment>): List<Segment> {
-    val hasPause = chunk.any { segment -> segment.kind == SegmentKind.Pause }
-    return if (hasPause) chunk.map { segment -> segment.copy(kind = SegmentKind.Pause) } else chunk
+    val hasPause = chunk.any { segment -> segment.kind == SegmentKind.PAUSE }
+    return if (hasPause) chunk.map(::pausedSegmentOf) else chunk
 }
 
-/** Joins [segments] in a row of one kind into one. */
-private fun joined(segments: List<Segment>): List<Segment> =
-    segments.chunkedBy(Segment::kind).map { chunk -> chunk.reduce(Segment::plus) }
+private fun pausedSegmentOf(segment: Segment): Segment =
+    segment.copy(kind = SegmentKind.PAUSE, speed = null)
+
+/**
+ * What segments in a row join by: one [kind] at one [speed], so running at two speeds stays two
+ * segments.
+ */
+private data class JoinKey(val kind: SegmentKind, val speed: Speed?)
+
+/** Joins [segments] in a row of one join key into one. */
+private fun joined(segments: List<Segment>): List<Segment> = segments
+    .chunkedBy { segment -> JoinKey(segment.kind, segment.speed) }
+    .map { chunk -> chunk.reduce(Segment::plus) }
 
 /**
  * Joins each chunk of short [segments] in a row into the running segment after it, else the one
  * before it, else into one running segment at the speed held longest in the chunk. [segments]
- * come joined by kind, so a speed held across two segments in a row isn't short.
+ * come joined, so a speed held across two segments in a row isn't short.
  */
 private fun withShortSegmentsJoined(segments: List<Segment>): List<Segment> {
     val chunks = segments.chunkedBy(Segment::isShort)
-    val segmentsWithJoinedKinds = chunks.flatMapIndexed { index, chunk ->
+    val segmentsWithJoinedSpeeds = chunks.flatMapIndexed { index, chunk ->
         if (chunk.first().isShort) {
             val shortChunk = ShortChunk(
                 chunk,
                 previous = chunks.getOrNull(index - 1)?.last(),
                 next = chunks.getOrNull(index + 1)?.first(),
             )
-            val joinedKind = shortChunk.joinedKind
-            chunk.map { segment -> segment.copy(kind = joinedKind) }
+            val joinedSpeed = shortChunk.joinedSpeed
+            chunk.map { segment -> segment.copy(speed = joinedSpeed) }
         } else {
             chunk
         }
     }
-    return joined(segmentsWithJoinedKinds)
+    return joined(segmentsWithJoinedSpeeds)
 }
 
-/** Running at 0 km/h: the belt state is running right after a countdown, before the belt moves. */
-private val RUNNING_AT_ZERO_SPEED = SegmentKind.Running(Speed(0.0))
+/** The speed a running status shows right after a countdown, before the belt moves. */
+private val ZERO_SPEED = Speed(0.0)
 
 /**
- * A chunk of short [segments], with the segments right before and after it, [previous] and
- * [next], none at the workout's start or end.
+ * A chunk of short [segments], all running, with the segments right before and after it,
+ * [previous] and [next], none at the workout's start or end.
  */
 private data class ShortChunk(
     val segments: List<Segment>,
@@ -229,23 +234,20 @@ private data class ShortChunk(
     val next: Segment?,
 ) {
     /**
-     * The kind the chunk joins: [next]'s if running, else [previous]'s if running, else
-     * [kindHeldLongest].
+     * The speed of the running segment the chunk joins: [next]'s if running, else [previous]'s if
+     * running, else [speedHeldLongest].
      */
-    val joinedKind: SegmentKind
-        get() = next?.kind?.takeIf { kind -> kind is SegmentKind.Running }
-            ?: previous?.kind?.takeIf { kind -> kind is SegmentKind.Running }
-            ?: kindHeldLongest
+    val joinedSpeed: Speed
+        get() = next?.takeIf { segment -> segment.kind == SegmentKind.RUNNING }?.speed
+            ?: previous?.takeIf { segment -> segment.kind == SegmentKind.RUNNING }?.speed
+            ?: speedHeldLongest
 
-    /**
-     * Running at the speed held longest in the chunk, preferring one above
-     * [RUNNING_AT_ZERO_SPEED].
-     */
-    private val kindHeldLongest: SegmentKind
+    /** The speed held longest in the chunk, preferring one above [ZERO_SPEED]. */
+    private val speedHeldLongest: Speed
         get() {
-            val spansByKind = segments.groupBy(Segment::kind)
-                .mapValues { (_, segmentsOfKind) -> spanOf(segmentsOfKind) }
-            val movingSpansByKind = spansByKind.filterKeys { kind -> kind != RUNNING_AT_ZERO_SPEED }
-            return movingSpansByKind.ifEmpty { spansByKind }.maxBy { (_, span) -> span }.key
+            val spansBySpeed = segments.groupBy { segment -> checkNotNull(segment.speed) }
+                .mapValues { (_, segmentsAtSpeed) -> spanOf(segmentsAtSpeed) }
+            val spansBySpeedAboveZero = spansBySpeed.filterKeys { speed -> speed != ZERO_SPEED }
+            return spansBySpeedAboveZero.ifEmpty { spansBySpeed }.maxBy { (_, span) -> span }.key
         }
 }

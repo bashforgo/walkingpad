@@ -11,9 +11,9 @@ import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Velocity
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout
-import dev.bashforgo.walkingpad.app.history.WorkoutSource
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import kotlin.time.toJavaInstant
 
 /**

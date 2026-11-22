@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.history
 
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.units.Speed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,14 +10,19 @@ import kotlin.time.Instant
 class BoutTest {
     private val startedAt = Instant.parse("2026-11-20T10:00:00Z")
 
-    /** A segment of [kind] from [startMinute] to [endMinute], covering [metersPerMinute]. */
+    /**
+     * A segment of [kind] at [speed] from [startMinute] to [endMinute], covering
+     * [metersPerMinute].
+     */
     private fun segment(
         kind: SegmentKind,
+        speed: Speed?,
         startMinute: Int,
         endMinute: Int,
         metersPerMinute: Int = 60,
     ) = Segment(
         kind,
+        speed,
         startedAt + startMinute.minutes,
         startedAt + endMinute.minutes,
         counters(
@@ -32,11 +38,11 @@ class BoutTest {
     @Test
     fun `breaks bouts at a pause and at a gap with no speed`() {
         val segments = listOf(
-            segment(SegmentKind.Running(Speed(3.0)), 0, 10),
-            segment(SegmentKind.Pause, 10, 12, metersPerMinute = 0),
-            segment(SegmentKind.Running(Speed(4.0)), 12, 20),
-            segment(SegmentKind.Gap(speed = null), 20, 25),
-            segment(SegmentKind.Running(Speed(5.0)), 25, 30),
+            segment(SegmentKind.RUNNING, Speed(3.0), 0, 10),
+            segment(SegmentKind.PAUSE, speed = null, 10, 12, metersPerMinute = 0),
+            segment(SegmentKind.RUNNING, Speed(4.0), 12, 20),
+            segment(SegmentKind.GAP, speed = null, 20, 25),
+            segment(SegmentKind.RUNNING, Speed(5.0), 25, 30),
         )
 
         val bouts = boutsOf(segments)
@@ -50,9 +56,9 @@ class BoutTest {
     @Test
     fun `keeps a gap walked through at one speed inside its bout, counters summed`() {
         val segments = listOf(
-            segment(SegmentKind.Running(Speed(3.0)), 0, 10),
-            segment(SegmentKind.Gap(Speed(3.0)), 10, 30),
-            segment(SegmentKind.Running(Speed(4.0)), 30, 40),
+            segment(SegmentKind.RUNNING, Speed(3.0), 0, 10),
+            segment(SegmentKind.GAP, Speed(3.0), 10, 30),
+            segment(SegmentKind.RUNNING, Speed(4.0), 30, 40),
         )
 
         val bout = boutsOf(segments).single()
@@ -65,7 +71,7 @@ class BoutTest {
 
     @Test
     fun `has no bout in a workout of pauses`() {
-        val segments = listOf(segment(SegmentKind.Pause, 0, 5, metersPerMinute = 0))
+        val segments = listOf(segment(SegmentKind.PAUSE, speed = null, 0, 5, metersPerMinute = 0))
 
         assertEquals(emptyList(), boutsOf(segments))
     }

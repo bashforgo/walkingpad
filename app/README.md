@@ -141,7 +141,8 @@ stateDiagram-v2
     Confirmed --> Confirmed: duration drops, counters above 0 (ended, a new one started)
     Confirmed --> Unconfirmed: link change, restart
     Unconfirmed --> Unconfirmed: status (the counters since held apart), poll before a status, earlier recordId
-    Unconfirmed --> Confirmed: same recordId, none held, or 5 property polls without either
-    Unconfirmed --> Confirmed: later recordId (split: ended as held, a new one started)
+    Unconfirmed --> Confirmed: same recordId (merge)
+    Unconfirmed --> Confirmed: no recordId on the held workout, or 5 property polls without one, and no counter below the held one's (merge)
+    Unconfirmed --> Confirmed: later recordId; or no recordId on the held workout, or 5 polls without one, and a counter below the held one's (split: ended as held, a new one started)
     Unconfirmed --> None: duration drops, counters 0
 ```

@@ -2,8 +2,9 @@
 
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
+import dev.bashforgo.walkingpad.app.treadmill.MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
@@ -27,6 +28,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -57,6 +59,25 @@ class HistoryTest {
         assertEquals(zoneOffset, workout.zoneOffset)
         assertEquals(WorkoutSource.LIVE, workout.source)
         assertTrue(workout.isEnded)
+    }
+
+    @Test
+    fun `stores a workout's segments as it ends`() {
+        startedWorkout().status(idle)
+
+        val workout = queries.workoutsNewestFirst().executeAsOne()
+        assertEquals(SEGMENT_VERSION, workout.segmentVersion)
+        val segments = queries.segmentsOf(workout.id).executeAsList()
+        assertEquals(workout.lastCountedAt, segments.last().endedAt)
+    }
+
+    @Test
+    fun `stores no segments for a workout still open`() {
+        startedWorkout()
+
+        val workout = queries.workoutsNewestFirst().executeAsOne()
+        assertNull(workout.segmentVersion)
+        assertEquals(emptyList(), queries.segmentsOf(workout.id).executeAsList())
     }
 
     @Test
@@ -147,6 +168,43 @@ class HistoryTest {
         assertEquals(replay.at - 10.minutes, workout.startedAt)
         val movedSnapshot = queries.snapshotsOf(workout.id).executeAsOne()
         assertEquals(10.minutes, movedSnapshot.duration)
+    }
+
+    @Test
+    fun `stores the segments of the workout a split ends`() {
+        startedWorkout()
+            .linkChange()
+            .status(running(10.minutes), after = 30.minutes)
+            .poll(laterRecordId)
+
+        val (workout, endedWorkout) = queries.workoutsNewestFirst().executeAsList()
+        assertEquals(SEGMENT_VERSION, endedWorkout.segmentVersion)
+        assertEquals(
+            endedWorkout.lastCountedAt,
+            queries.segmentsOf(endedWorkout.id).executeAsList().last().endedAt,
+        )
+        assertNull(workout.segmentVersion)
+    }
+
+    /**
+     * A workout held across a link drop, then one started unseen with less distance, found on the
+     * counters with no recordId in [MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID] polls: a merge
+     * would leave the held one's snapshots farther than its totals.
+     */
+    @Test
+    fun `stores an unseen workout with less distance apart from the one held`() {
+        val shorter = running(10.minutes).copy(distance = TreadmillDistance(30u))
+        val replay = startedWorkout()
+            .linkChange()
+            .status(shorter, after = 30.minutes)
+        repeat(MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID) { replay.pollWithoutRecordId() }
+
+        replay.status(idle)
+
+        val (newestWorkout, heldWorkout) = queries.workoutsNewestFirst().executeAsList()
+        assertEquals(60.seconds, heldWorkout.duration)
+        assertEquals(10.minutes, newestWorkout.duration)
+        assertTrue(newestWorkout.isEnded && heldWorkout.isEnded)
     }
 
     @Test
@@ -241,6 +299,13 @@ class HistoryTest {
             at += after
             val value = rawValueOf(Property.RECORD_ID, recordId.epochSeconds.toUInt())
             val propertyValues = propertyValuesOf(Property.RECORD_ID to value)
+            return fold(TreadmillInput.PropertiesPolled(propertyValues))
+        }
+
+        /** A property poll with the recordId left out, as the treadmill may leave it. */
+        fun pollWithoutRecordId(): Replay {
+            val value = rawValueOf(Property.VOLTAGE, 159u)
+            val propertyValues = propertyValuesOf(Property.VOLTAGE to value)
             return fold(TreadmillInput.PropertiesPolled(propertyValues))
         }
 

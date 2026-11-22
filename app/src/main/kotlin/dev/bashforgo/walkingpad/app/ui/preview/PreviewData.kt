@@ -5,9 +5,9 @@ package dev.bashforgo.walkingpad.app.ui.preview
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.Counters
 import dev.bashforgo.walkingpad.app.history.Segment
-import dev.bashforgo.walkingpad.app.history.SegmentKind
-import dev.bashforgo.walkingpad.app.history.Workout
-import dev.bashforgo.walkingpad.app.history.WorkoutSource
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
+import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
@@ -149,19 +149,22 @@ internal val previewSegmentedWorkout: SegmentedWorkout = run {
         workout,
         listOf(
             Segment(
-                SegmentKind.Running(Speed(3.6)),
+                SegmentKind.RUNNING,
+                Speed(3.6),
                 startedAt,
                 startedAt + 25.minutes,
                 Counters(25.minutes, Distance(1500u), 2500u),
             ),
             Segment(
-                SegmentKind.Gap(speed = null),
+                SegmentKind.GAP,
+                speed = null,
                 startedAt + 25.minutes,
                 startedAt + 28.minutes,
                 Counters(3.minutes, Distance(200u), 300u),
             ),
             Segment(
-                SegmentKind.Running(Speed(4.9)),
+                SegmentKind.RUNNING,
+                Speed(4.9),
                 startedAt + 28.minutes,
                 startedAt + 68.minutes,
                 Counters(40.minutes, Distance(3290u), 4012u),
@@ -248,4 +251,5 @@ private fun previewWorkout(
     isEnded = true,
     clientRecordVersion = 0,
     writtenClientRecordVersion = null,
+    segmentVersion = null,
 )

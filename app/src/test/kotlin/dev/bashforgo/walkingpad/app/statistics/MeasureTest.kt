@@ -1,6 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
-import dev.bashforgo.walkingpad.app.history.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState

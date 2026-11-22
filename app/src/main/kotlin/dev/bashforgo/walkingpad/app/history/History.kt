@@ -10,10 +10,11 @@ import app.cash.sqldelight.ColumnAdapter
 import app.cash.sqldelight.EnumColumnAdapter
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
-import dev.bashforgo.walkingpad.app.history.HistoryDatabase
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout as WorkoutRow
+import dev.bashforgo.walkingpad.app.history.database.HistoryDatabase
+import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.database.Segment as SegmentRow
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout as WorkoutRow
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
@@ -37,7 +38,8 @@ import kotlinx.coroutines.launch
 private val logger = KotlinLogging.logger {}
 
 /**
- * The app's database, process-wide like [Treadmill]: every workout and its snapshots, filled from
+ * The app's database, process-wide like [Treadmill]: every workout, its snapshots and its stored
+ * segments, filled from
  * [Treadmill]'s transitions and the record sync. Started at process start by [HistoryInitializer],
  * which restores [Treadmill]'s open workout from it.
  */
@@ -58,9 +60,10 @@ object History {
 
     /**
      * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it,
-     * stores [Treadmill]'s transitions in it and runs the record sync. The driver opens the file at
-     * its first statement, the restore's, so opening and migrating never block the main thread; a
-     * failure there crashes the process.
+     * stores [Treadmill]'s transitions in it, runs the record sync and stores again the segments
+     * that are outdated ([rewriteOutdatedSegments]). The driver opens the file at its first
+     * statement, the restore's, so opening and migrating never block the main thread; a failure
+     * there crashes the process.
      */
     fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema
@@ -81,6 +84,7 @@ object History {
             Treadmill.restore(restoredWorkoutState(queries))
             launch { writeTransitions(queries, Treadmill.transitions) }
             launch { writeRecords(queries, mutableIsSyncPending) }
+            launch { rewriteOutdatedSegments(queries) }
         }
     }
 }
@@ -116,6 +120,15 @@ fun historyDatabase(driver: SqlDriver): HistoryDatabase = HistoryDatabase(
         numberOfStepsAdapter = uIntAdapter,
         caloriesAdapter = columnAdapter(::Energy, Energy::kcal),
         recordIdAdapter = instantAdapter,
+    ),
+    segmentAdapter = SegmentRow.Adapter(
+        kindAdapter = EnumColumnAdapter(),
+        speedAdapter = speedAdapter,
+        startedAtAdapter = instantAdapter,
+        endedAtAdapter = instantAdapter,
+        durationAdapter = durationAdapter,
+        distanceAdapter = distanceAdapter,
+        numberOfStepsAdapter = uIntAdapter,
     ),
 )
 

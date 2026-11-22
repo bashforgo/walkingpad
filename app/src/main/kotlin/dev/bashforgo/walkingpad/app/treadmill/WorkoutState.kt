@@ -83,8 +83,8 @@ sealed interface WorkoutState {
 
     /**
      * After a link change or a restart: the counters may be an unseen new workout's, whose duration
-     * is higher. Holds [workout] as last confirmed and [latest], the workout the counters show
-     * since, until a recordId tells them apart.
+     * is higher. Holds [workout], the held workout, as last confirmed, and [latest], the workout
+     * the counters show since, until a recordId, or the counters, tell them apart.
      */
     data class Unconfirmed(
         override val workout: Workout,
@@ -99,6 +99,8 @@ sealed interface WorkoutState {
         override fun after(statuses: Consecutive<Status>, at: Instant): WorkoutState {
             val counted = ignoreWrongStepsQuirk(statuses)
             return when {
+                // shortcut: a latest that ends before a decision leaves its snapshots in the held
+                // workout's row (the fold cuts them at its totals); split first if ever seen.
                 (latest ?: workout).hasEndedAt(counted) ->
                     None(idleRecordId = null).after(statuses, at)
 
@@ -109,34 +111,44 @@ sealed interface WorkoutState {
         }
 
         /**
-         * [Confirmed] as [workout] counted on by [latest] when [workout] has no recordId, the
-         * poll has the same one, or none has come in [MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID]
-         * polls. [Confirmed] as [latest], ending [workout] as held, when the poll has a later one:
-         * the treadmill never changes the recordId of a workout on the counters. Else waits, also
-         * while no status has come yet.
+         * Once a status has come, merges [workout] and [latest] when the poll has [workout]'s
+         * recordId, and splits them when it has a later one: the treadmill never changes the
+         * recordId of a workout on the counters. With neither, when [workout] has no recordId or
+         * after [MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID] polls, merges them if [workout]
+         * [Workout.canMergeWith] [latest], else splits them: a counter of [latest] below
+         * [workout]'s is another workout's. Else waits.
          */
         override fun after(propertyValues: PropertyValues, status: Status?): WorkoutState {
             val recordId = workout.recordId
             val polledRecordId = propertyValues[Property.RECORD_ID]
             val numberOfPropertyPolls = numberOfPropertyPolls + 1
             val hasWaitedEnough = numberOfPropertyPolls >= MAXIMUM_NUMBER_OF_POLLS_WITHOUT_RECORD_ID
+            val hasSameRecordId = polledRecordId != null && polledRecordId == recordId
+            val hasLaterRecordId =
+                polledRecordId != null && recordId != null && polledRecordId > recordId
+
+            /** No recordId to go on: the counters decide. */
+            val isUpToCounters = recordId == null || hasWaitedEnough
             return when {
                 latest == null -> copy(numberOfPropertyPolls = numberOfPropertyPolls)
-
-                recordId == null || polledRecordId == recordId || hasWaitedEnough -> Confirmed(
-                    workout.mergedWith(latest).after(propertyValues, idleRecordId = null),
-                    idleRecordId = null,
-                )
-
-                (polledRecordId ?: Instant.DISTANT_PAST) > recordId ->
-                    Confirmed(
-                        latest.after(propertyValues, idleRecordId = null),
-                        idleRecordId = null,
-                    )
-
+                hasSameRecordId -> merge(latest, propertyValues)
+                hasLaterRecordId -> split(latest, propertyValues)
+                isUpToCounters && workout.canMergeWith(latest) -> merge(latest, propertyValues)
+                isUpToCounters -> split(latest, propertyValues)
                 else -> copy(numberOfPropertyPolls = numberOfPropertyPolls)
             }
         }
+
+        /** [Confirmed] as [workout] counted on by [latest], with [propertyValues]. */
+        private fun merge(latest: Workout, propertyValues: PropertyValues): WorkoutState =
+            Confirmed(
+                workout.mergedWith(latest).after(propertyValues, idleRecordId = null),
+                idleRecordId = null,
+            )
+
+        /** [Confirmed] as [latest], with [propertyValues], ending [workout] as held. */
+        private fun split(latest: Workout, propertyValues: PropertyValues): WorkoutState =
+            Confirmed(latest.after(propertyValues, idleRecordId = null), idleRecordId = null)
 
         /** Unchanged. */
         override fun afterLinkChange(): WorkoutState = this

@@ -1,6 +1,9 @@
 package dev.bashforgo.walkingpad.app.history
 
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.units.Distance
+import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import kotlin.time.Duration
 
 /**
@@ -17,12 +20,17 @@ data class Counters(val duration: Duration, val distance: Distance, val numberOf
         numberOfSteps + other.numberOfSteps,
     )
 
+    /** Whether each counter is at or above [other]'s. */
+    fun isAtOrAbove(other: Counters): Boolean {
+        val isDurationAtOrAbove = duration >= other.duration
+        val isDistanceAtOrAbove = distance.meters >= other.distance.meters
+        val isNumberOfStepsAtOrAbove = numberOfSteps >= other.numberOfSteps
+        return isDurationAtOrAbove && isDistanceAtOrAbove && isNumberOfStepsAtOrAbove
+    }
+
     /** Their change since [earlier]; fails if one dropped, as none drops inside a workout. */
     operator fun minus(earlier: Counters): Counters {
-        val isDurationAtOrAbove = duration >= earlier.duration
-        val isDistanceAtOrAbove = distance.meters >= earlier.distance.meters
-        val isNumberOfStepsAtOrAbove = numberOfSteps >= earlier.numberOfSteps
-        require(isDurationAtOrAbove && isDistanceAtOrAbove && isNumberOfStepsAtOrAbove) {
+        require(isAtOrAbove(earlier)) {
             "Counters can't drop inside a workout: $earlier, then $this"
         }
         return Counters(
@@ -42,5 +50,12 @@ data class Counters(val duration: Duration, val distance: Distance, val numberOf
         /** [workout]'s totals. */
         fun fromWorkout(workout: Workout): Counters =
             Counters(workout.duration, workout.distance, workout.numberOfSteps)
+
+        /** [workoutRecord]'s totals. */
+        fun fromWorkoutRecord(workoutRecord: WorkoutRecord): Counters = Counters(
+            workoutRecord.duration,
+            Distance.fromTreadmillDistance(workoutRecord.distance),
+            workoutRecord.numberOfSteps,
+        )
     }
 }

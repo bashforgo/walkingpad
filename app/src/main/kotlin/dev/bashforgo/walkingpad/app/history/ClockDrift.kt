@@ -1,6 +1,6 @@
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.history.ClockPair
+import dev.bashforgo.walkingpad.app.history.database.ClockPair
 import kotlin.time.Duration
 import kotlin.time.Instant
 

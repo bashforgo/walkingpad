@@ -1,8 +1,9 @@
 package dev.bashforgo.walkingpad.app.history
 
 import app.cash.sqldelight.coroutines.asFlow
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.extensions.isIdle
@@ -131,7 +132,8 @@ internal fun startOf(
  * transaction. Its start on the treadmill's clock is its recordId: a new one is a new workout; the
  * workout stored with it is extended to it when it is longer: a later record of the same
  * workout ([extendRecordWorkout]), or the end of a live one whose link went down before it
- * ([extendLiveWorkout]).
+ * ([extendLiveWorkout]). A record that would drop a live workout's distance or steps doesn't
+ * extend it, logged as an error: the segment fold ([segmentsOf]) fails on a counter that drops.
  */
 internal fun writeRecord(
     queries: HistoryQueries,
@@ -146,10 +148,15 @@ internal fun writeRecord(
         workoutRecord.duration <= workout.duration ->
             logger.info { "Workout ${workout.id} already has record $workoutRecord" }
 
-        workout.source == WorkoutSource.LIVE ->
+        workout.source == WorkoutSource.RECORD ->
+            extendRecordWorkout(queries, workout, workoutRecord, startedAt, zoneOffset)
+
+        Counters.fromWorkoutRecord(workoutRecord).isAtOrAbove(Counters.fromWorkout(workout)) ->
             extendLiveWorkout(queries, workout, workoutRecord)
 
-        else -> extendRecordWorkout(queries, workout, workoutRecord, startedAt, zoneOffset)
+        else -> logger.error {
+            "Workout ${workout.id} not extended to record $workoutRecord: a counter would drop"
+        }
     }
 }
 
@@ -175,7 +182,8 @@ private fun insertRecord(
 
 /**
  * Extends the live [workout] to [workoutRecord]: its totals, and its end moved by the duration
- * added. Its start is the phone's, so the end stays before the sync.
+ * added; its start is the phone's, so the end stays before the sync. Then stores its segments
+ * again, if it ended, which end in a gap holding the offline walking.
  */
 private fun extendLiveWorkout(
     queries: HistoryQueries,
@@ -191,6 +199,7 @@ private fun extendLiveWorkout(
         recordId = workout.recordId,
         id = workout.id,
     )
+    if (workout.isEnded) writeSegments(queries, workout.id)
     logger.info { "Workout ${workout.id} extended to record $workoutRecord" }
 }
 

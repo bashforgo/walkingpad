@@ -2,8 +2,9 @@
 
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.history.ClockPair
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.ClockPair
+import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.linkChanged
 import dev.bashforgo.walkingpad.app.treadmill.received
@@ -119,6 +120,15 @@ class RecordWriterTest {
     }
 
     @Test
+    fun `sets a live workout's segment version when its record extends it`() {
+        insertEndedLiveWorkout(duration = 100.minutes)
+
+        writeRecordAsIs(lastRecord)
+
+        assertEquals(SEGMENT_VERSION, onlyWorkout().segmentVersion)
+    }
+
+    @Test
     fun `keeps a live workout with as much duration as its record`() {
         insertEndedLiveWorkout(duration = lastRecord.duration)
 
@@ -126,6 +136,31 @@ class RecordWriterTest {
 
         val workout = onlyWorkout()
         assertEquals(Distance(1u), workout.distance)
+    }
+
+    @Test
+    fun `keeps a live workout whose record has less distance`() {
+        val recordDistance = Distance.fromTreadmillDistance(lastRecord.distance)
+        val distance = Distance(recordDistance.meters + 10u)
+        insertEndedLiveWorkout(duration = 100.minutes, distance = distance)
+
+        writeRecordAsIs(lastRecord)
+
+        val workout = onlyWorkout()
+        assertEquals(100.minutes, workout.duration)
+        assertEquals(distance, workout.distance)
+    }
+
+    @Test
+    fun `keeps a live workout whose record has fewer steps`() {
+        val numberOfSteps = lastRecord.numberOfSteps + 1u
+        insertEndedLiveWorkout(duration = 100.minutes, numberOfSteps = numberOfSteps)
+
+        writeRecordAsIs(lastRecord)
+
+        val workout = onlyWorkout()
+        assertEquals(100.minutes, workout.duration)
+        assertEquals(numberOfSteps, workout.numberOfSteps)
     }
 
     @Test
@@ -263,25 +298,36 @@ class RecordWriterTest {
         writeRecord(queries, workoutRecord, workoutRecord.startedAt, zoneOffset)
     }
 
-    /** A live workout, started at [startedAt] with [recordId], with [duration] counted. */
+    /**
+     * A live workout, started at [startedAt] with [recordId], with [duration], [distance] and
+     * [numberOfSteps] counted.
+     */
     private fun insertLiveWorkout(
         duration: Duration,
         startedAt: Instant = start,
         recordId: Instant = lastRecord.startedAt,
+        distance: Distance = Distance(1u),
+        numberOfSteps: UInt = 1u,
     ): Long = queries.insertLiveWorkout(
         clientRecordId = Uuid.random(),
         startedAt = startedAt,
         zoneOffset = zoneOffset,
         lastCountedAt = startedAt + duration,
         duration = duration,
-        distance = Distance(1u),
-        numberOfSteps = 1u,
+        distance = distance,
+        numberOfSteps = numberOfSteps,
         calories = null,
         recordId = recordId,
     ).executeAsOne()
 
-    private fun insertEndedLiveWorkout(duration: Duration) {
-        queries.endWorkout(insertLiveWorkout(duration))
+    private fun insertEndedLiveWorkout(
+        duration: Duration,
+        distance: Distance = Distance(1u),
+        numberOfSteps: UInt = 1u,
+    ) {
+        queries.endWorkout(
+            insertLiveWorkout(duration, distance = distance, numberOfSteps = numberOfSteps),
+        )
     }
 
     /**

@@ -2,10 +2,10 @@ package dev.bashforgo.walkingpad.app.statistics
 
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.Segment
-import dev.bashforgo.walkingpad.app.history.SegmentKind
-import dev.bashforgo.walkingpad.app.history.Snapshot
-import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.boutsOf
+import dev.bashforgo.walkingpad.app.history.database.SegmentKind
+import dev.bashforgo.walkingpad.app.history.database.Snapshot
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.segmentsOf
 import dev.bashforgo.walkingpad.app.history.spanOf
 import dev.bashforgo.walkingpad.app.units.Distance
@@ -29,7 +29,7 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
      */
     override val pausedDuration: Duration?
         get() = segments?.let { knownSegments ->
-            spanOf(knownSegments.filter { segment -> segment.kind == SegmentKind.Pause })
+            spanOf(knownSegments.filter { segment -> segment.kind == SegmentKind.PAUSE })
         }
 
     /**
@@ -44,7 +44,7 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
         /** [workout] with its segments folded from [snapshots], its own; none without any. */
         fun of(workout: Workout, snapshots: List<Snapshot>): SegmentedWorkout = SegmentedWorkout(
             workout,
-            if (snapshots.isEmpty()) null else segmentsOf(workout, snapshots),
+            segmentsOf(workout, snapshots).ifEmpty { null },
         )
     }
 }

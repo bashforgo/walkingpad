@@ -17,8 +17,8 @@ import app.cash.sqldelight.coroutines.asFlow
 import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.HistoryInitializer
-import dev.bashforgo.walkingpad.app.history.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.IOException
 import kotlin.time.Clock

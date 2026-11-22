@@ -1,7 +1,7 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.summary
 
 import dev.bashforgo.walkingpad.app.generic.Loadable
-import dev.bashforgo.walkingpad.app.history.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals

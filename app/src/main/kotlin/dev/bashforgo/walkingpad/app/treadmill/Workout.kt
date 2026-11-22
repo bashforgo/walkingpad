@@ -28,6 +28,18 @@ data class Workout(
     /** Whether [status] ends this: its duration dropped, or nothing is on the counters. */
     fun hasEndedAt(status: Status): Boolean = status.duration < duration || !status.hasWorkout
 
+    /**
+     * Whether [latest] may be this workout seen later, as [mergedWith] takes it: no counter of
+     * [latest] dropped below this one's, as none drops inside a workout. A workout started since
+     * with every counter at or above these passes too: only a recordId tells it apart.
+     */
+    fun canMergeWith(latest: Workout): Boolean {
+        val isDurationAtOrAbove = latest.duration >= duration
+        val isDistanceAtOrAbove = latest.distance.meters >= distance.meters
+        val isNumberOfStepsAtOrAbove = latest.numberOfSteps >= numberOfSteps
+        return isDurationAtOrAbove && isDistanceAtOrAbove && isNumberOfStepsAtOrAbove
+    }
+
     /** This, counted on by [status] at [at]. */
     fun after(status: Status, at: Instant): Workout = copy(
         duration = status.duration,
