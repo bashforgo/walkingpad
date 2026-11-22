@@ -16,10 +16,12 @@ import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import dev.bashforgo.walkingpad.app.treadmill.start
 import dev.bashforgo.walkingpad.app.treadmill.stop
 import dev.bashforgo.walkingpad.app.ui.StartStopButtonState
+import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
 import dev.bashforgo.walkingpad.app.ui.text.errorCodeStringId
 import dev.bashforgo.walkingpad.app.ui.text.formatLinkState
 import dev.bashforgo.walkingpad.app.ui.text.formatPhase
 import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
+import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlin.time.Instant
@@ -240,8 +242,8 @@ class Notifier(
                 formatPhase(context.resources, phasedStatus.phase),
                 formatSpeed(
                     context.resources,
-                    phasedStatus.status.speed,
-                    treadmillState.unitSystem,
+                    Speed.fromTreadmillSpeed(phasedStatus.status.speed),
+                    UnitDisplay.of(treadmillState.unitSystem),
                 ),
             )
         }

@@ -36,6 +36,7 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.TimeOfDayText
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDuration
+import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
 import dev.bashforgo.walkingpad.app.ui.text.formatDistance
 import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -57,9 +58,10 @@ fun WorkoutListItem(
     },
 ) {
     val resources = LocalResources.current
+    val unitDisplay = UnitDisplay.of(unitSystem)
     val headlineText = stringResource(
         R.string.statistics_distance_in_duration,
-        formatDistance(resources, workout.distance, unitSystem),
+        formatDistance(resources, workout.distance, unitDisplay),
         formatDuration(resources, workout.duration),
     )
     val numberOfSteps = workout.numberOfSteps.toInt()
@@ -69,8 +71,8 @@ fun WorkoutListItem(
     val supportingText = if (averageSpeed == null) {
         stepsText
     } else {
-        val formattedAverageSpeed = formatSpeed(resources, averageSpeed, unitSystem)
-        stringResource(R.string.statistics_steps_and_speed, stepsText, formattedAverageSpeed)
+        val averageSpeedText = formatSpeed(resources, averageSpeed, unitDisplay)
+        stringResource(R.string.statistics_steps_and_speed, stepsText, averageSpeedText)
     }
     val colors = ListItemDefaults.colors()
     Row(

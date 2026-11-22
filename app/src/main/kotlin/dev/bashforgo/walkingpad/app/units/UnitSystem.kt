@@ -1,11 +1,13 @@
 package dev.bashforgo.walkingpad.app.units
 
 import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 
 /**
  * The units the panel shows speeds and distances in, which the app shows them in too. Each
  * converts the treadmill's km/h and meters to the numbers it shows, and back for what's typed or
- * stepped to.
+ * stepped to, and gives a speed's pace over its distance unit.
  */
 enum class UnitSystem {
     METRIC {
@@ -49,6 +51,15 @@ enum class UnitSystem {
 
     /** A step's length of [meters] in this unit system's unit for it: meters or inches. */
     abstract fun stepLengthValueOf(meters: Double): Double
+
+    /**
+     * Gives the pace of [speed]: how long it takes to cover this unit system's distance unit, a
+     * km or a mile; null at a speed of zero, which never covers it.
+     */
+    fun paceOf(speed: Speed): Duration? {
+        val speedValue = speedValueOf(speed)
+        return if (speedValue == 0.0) null else (1 / speedValue).hours
+    }
 
     /** This unit system as the panel's setting. */
     fun toTreadmillUnitSystem(): TreadmillUnitSystem = when (this) {

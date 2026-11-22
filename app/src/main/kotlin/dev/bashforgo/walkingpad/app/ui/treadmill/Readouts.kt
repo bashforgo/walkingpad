@@ -15,6 +15,7 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
+import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
 import dev.bashforgo.walkingpad.app.ui.text.formatDistance
 import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 
@@ -23,13 +24,13 @@ import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
     val noValueText = stringResource(R.string.treadmill_no_value)
     val resources = LocalResources.current
-    val unitSystem = treadmillView.unitSystem
+    val unitDisplay = UnitDisplay.of(treadmillView.unitSystem)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
         Text(
-            formatSpeed(resources, treadmillView.speed, unitSystem),
+            formatSpeed(resources, treadmillView.speed, unitDisplay),
             style = MaterialTheme.typography.displayLarge,
         )
         WorkoutDurationText(
@@ -38,7 +39,7 @@ fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier)
             style = MaterialTheme.typography.headlineSmall,
         )
         listOf(
-            formatDistance(resources, treadmillView.distance, unitSystem),
+            formatDistance(resources, treadmillView.distance, unitDisplay),
             stringResource(R.string.treadmill_steps, treadmillView.numberOfSteps),
             treadmillView.calories?.let { calories ->
                 stringResource(R.string.treadmill_calories, calories.kcal)

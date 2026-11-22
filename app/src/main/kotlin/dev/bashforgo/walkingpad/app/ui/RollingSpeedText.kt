@@ -17,6 +17,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.preview.previewSpeed
+import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
 import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -46,7 +47,7 @@ fun RollingSpeedText(
         val text = if (shownSpeed == null) {
             stringResource(R.string.treadmill_no_value)
         } else {
-            formatSpeed(LocalResources.current, shownSpeed, unitSystem)
+            formatSpeed(LocalResources.current, shownSpeed, UnitDisplay.of(unitSystem))
         }
         Text(text, style = style)
     }

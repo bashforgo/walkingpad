@@ -18,4 +18,9 @@ class NumberStringIdTest {
         assertEquals(0.63, twoDecimals.shownValueOf(value = 0.625))
         assertEquals(101.0, noDecimals.shownValueOf(value = 100.5))
     }
+
+    @Test
+    fun `rounds a pace's seconds up into the next minute`() {
+        assertEquals(420.0, noDecimals.shownValueOf(value = 419.7))
+    }
 }

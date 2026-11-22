@@ -23,8 +23,9 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDuration
 import dev.bashforgo.walkingpad.app.ui.text.NumberStringId
+import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
 import dev.bashforgo.walkingpad.app.ui.text.formatDistance
-import dev.bashforgo.walkingpad.app.ui.text.unitStringIdsOf
+import dev.bashforgo.walkingpad.app.ui.text.formatPace
 import dev.bashforgo.walkingpad.app.units.Distance
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
@@ -32,16 +33,16 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
 /**
- * The summary's metrics in two columns, each with its change from the compared range's: a
+ * The Summary's metrics in two columns, each with its change from the compared range's: a
  * relative change for a count or sum, an absolute change for a rate.
  */
 @Composable
 fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
     val metrics = SummaryMetricList(LocalResources.current, summaryUiState).metrics
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        metrics.chunked(2).forEach { metricChunk ->
+        metrics.chunked(2).forEach { metricPair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-                metricChunk.forEach { metric ->
+                metricPair.forEach { metric ->
                     SummaryMetric(
                         stringResource(metric.labelStringId),
                         metric.formattedValue ?: stringResource(R.string.summary_no_value),
@@ -50,7 +51,7 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
                         metric.change,
                     )
                 }
-                if (metricChunk.size == 1) Spacer(Modifier.weight(1f))
+                if (metricPair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -64,8 +65,7 @@ private class SummaryMetricList(
     private val resources: Resources,
     private val summaryUiState: SummaryUiState,
 ) {
-    private val unitSystem = summaryUiState.unitSystem
-    private val unitStringIds = unitStringIdsOf(unitSystem)
+    private val unitDisplay = UnitDisplay.of(summaryUiState.unitSystem)
     private val relative get() = ChangeKind.Relative(::formatPercent)
 
     val metrics: List<Metric> = listOf(
@@ -79,7 +79,7 @@ private class SummaryMetricList(
             R.string.summary_distance,
             valueOf = { periodSummary -> periodSummary.distance.meters.toDouble() },
             formatter = { meters ->
-                formatDistance(resources, Distance(meters.toUInt()), unitSystem)
+                formatDistance(resources, Distance(meters.toUInt()), unitDisplay)
             },
             changeKind = relative,
         ),
@@ -90,9 +90,11 @@ private class SummaryMetricList(
             changeKind = relative,
         ),
         metric(
-            R.string.summary_calories,
-            valueOf = { periodSummary -> periodSummary.calories.kcal },
-            formatter = { kcal -> resources.getString(R.string.summary_kcal, kcal) },
+            R.string.summary_paused_duration,
+            valueOf = { periodSummary ->
+                periodSummary.pausedDuration.toDouble(DurationUnit.SECONDS)
+            },
+            formatter = { seconds -> formatDuration(resources, seconds.seconds) },
             changeKind = relative,
         ),
         metric(
@@ -102,27 +104,38 @@ private class SummaryMetricList(
             changeKind = relative,
         ),
         metric(
-            R.string.summary_average_speed,
+            R.string.summary_step_length,
             valueOf = { periodSummary ->
-                periodSummary.averageSpeed
-                    ?.let(unitSystem::speedValueOf)
-                    ?.let(unitStringIds.speed::shownValueOf)
+                periodSummary.stepLength
+                    ?.let(unitDisplay.unitSystem::stepLengthValueOf)
+                    ?.let(unitDisplay.stepLength::shownValueOf)
             },
-            formatter = { speedValue ->
-                resources.getString(unitStringIds.speed.stringId, speedValue)
+            formatter = { stepLengthValue ->
+                resources.getString(unitDisplay.stepLength.stringId, stepLengthValue)
             },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
-            R.string.summary_step_length,
+            R.string.summary_average_speed,
             valueOf = { periodSummary ->
-                periodSummary.stepLength
-                    ?.let(unitSystem::stepLengthValueOf)
-                    ?.let(unitStringIds.stepLength::shownValueOf)
+                periodSummary.averageSpeed
+                    ?.let(unitDisplay.unitSystem::speedValueOf)
+                    ?.let(unitDisplay.speed::shownValueOf)
             },
-            formatter = { stepLengthValue ->
-                resources.getString(unitStringIds.stepLength.stringId, stepLengthValue)
+            formatter = { speedValue ->
+                resources.getString(unitDisplay.speed.stringId, speedValue)
             },
+            changeKind = ChangeKind.Absolute,
+        ),
+        metric(
+            R.string.summary_pace,
+            valueOf = { periodSummary ->
+                periodSummary.averageSpeed
+                    ?.let(unitDisplay.unitSystem::paceOf)
+                    ?.toDouble(DurationUnit.SECONDS)
+                    ?.let(unitDisplay.pace::shownValueOf)
+            },
+            formatter = { seconds -> formatPace(resources, seconds.seconds, unitDisplay) },
             changeKind = ChangeKind.Absolute,
         ),
         metric(
@@ -136,11 +149,9 @@ private class SummaryMetricList(
             changeKind = ChangeKind.Absolute,
         ),
         metric(
-            R.string.summary_paused_duration,
-            valueOf = { periodSummary ->
-                periodSummary.pausedDuration.toDouble(DurationUnit.SECONDS)
-            },
-            formatter = { seconds -> formatDuration(resources, seconds.seconds) },
+            R.string.summary_calories,
+            valueOf = { periodSummary -> periodSummary.calories.kcal },
+            formatter = { kcal -> resources.getString(R.string.summary_kcal, kcal) },
             changeKind = relative,
         ),
     )

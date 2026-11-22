@@ -3,6 +3,8 @@ package dev.bashforgo.walkingpad.app.units
 import dev.bashforgo.walkingpad.lib.model.UnitSystem as TreadmillUnitSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
 
 class UnitSystemTest {
     @Test
@@ -39,5 +41,20 @@ class UnitSystemTest {
     @Test
     fun `takes a distance typed in miles`() {
         assertEquals(Distance(8047u), UnitSystem.IMPERIAL.distanceOf(5.0))
+    }
+
+    @Test
+    fun `gives the pace over a kilometer in metric`() {
+        assertEquals(10.minutes, UnitSystem.METRIC.paceOf(Speed(6.0)))
+    }
+
+    @Test
+    fun `gives the pace over a mile in imperial`() {
+        assertEquals(20.minutes, UnitSystem.IMPERIAL.paceOf(Speed.fromMph(3.0)))
+    }
+
+    @Test
+    fun `gives no pace at a speed of zero`() {
+        assertNull(UnitSystem.METRIC.paceOf(Speed(0.0)))
     }
 }
