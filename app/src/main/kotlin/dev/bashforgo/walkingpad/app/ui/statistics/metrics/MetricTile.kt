@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.metrics
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -27,7 +27,7 @@ import kotlin.math.sign
  * fades in. Read out as one sentence.
  */
 @Composable
-fun SummaryMetric(
+fun MetricTile(
     labelText: String,
     valueText: String,
     value: Double,
@@ -102,9 +102,9 @@ private data class ShownValue(val text: String, val value: Double)
 
 @PreviewLightDark
 @Composable
-private fun SummaryMetricPreview() = Theme {
+private fun MetricTilePreview() = Theme {
     Surface {
-        SummaryMetric(
+        MetricTile(
             stringResource(R.string.summary_distance),
             "23.40 km",
             value = 23_400.0,

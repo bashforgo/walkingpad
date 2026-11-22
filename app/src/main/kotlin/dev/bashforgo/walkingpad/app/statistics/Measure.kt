@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.Counters
 import dev.bashforgo.walkingpad.app.history.Snapshot
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -22,6 +23,9 @@ sealed interface Measure {
 
     /** [snapshot]'s amount of this measure, in its unit: where its workout stood then. */
     fun of(snapshot: Snapshot): Long
+
+    /** [counters]' amount of this measure, in its unit: a segment's or a bout's change. */
+    fun of(counters: Counters): Long
 
     /** What makes a workout the best by this measure: the most of it, then a tiebreak. */
     val bestWorkoutOrder: Comparator<Workout>
@@ -58,6 +62,8 @@ sealed interface Measure {
 
         override fun of(snapshot: Snapshot): Long = snapshot.distance.meters.toLong()
 
+        override fun of(counters: Counters): Long = counters.distance.meters.toLong()
+
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =
             compareBy<Workout>(::of).thenBy(Workout::startedAt)
@@ -81,6 +87,8 @@ sealed interface Measure {
         override fun of(workout: Workout): Long = workout.duration.inWholeSeconds
 
         override fun of(snapshot: Snapshot): Long = snapshot.duration.inWholeSeconds
+
+        override fun of(counters: Counters): Long = counters.duration.inWholeSeconds
 
         /**
          * On a tie, the farthest, since workouts that reach the 2 h cooldown tie on duration; then
@@ -110,6 +118,8 @@ sealed interface Measure {
         override fun of(workout: Workout): Long = workout.numberOfSteps.toLong()
 
         override fun of(snapshot: Snapshot): Long = snapshot.numberOfSteps.toLong()
+
+        override fun of(counters: Counters): Long = counters.numberOfSteps.toLong()
 
         /** On a tie, the most recent. */
         override val bestWorkoutOrder: Comparator<Workout> =

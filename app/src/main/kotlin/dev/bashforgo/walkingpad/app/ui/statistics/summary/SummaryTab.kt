@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Spacing
@@ -25,9 +26,16 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-/** A day, week, month or all time of workouts, summed, against its compared range. */
+/**
+ * A day, week, month or all time of workouts, summed, against its compared range. A tapped best
+ * workout goes to [onBestWorkoutClick].
+ */
 @Composable
-fun SummaryTab(modifier: Modifier = Modifier, viewModel: SummaryViewModel = viewModel()) {
+fun SummaryTab(
+    onBestWorkoutClick: (Workout) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SummaryViewModel = viewModel(),
+) {
     val summaryUiState by viewModel.uiState.collectAsStateWithLifecycle()
     SummaryContent(
         summaryUiState,
@@ -36,13 +44,15 @@ fun SummaryTab(modifier: Modifier = Modifier, viewModel: SummaryViewModel = view
         onPreviousClick = viewModel::showPrevious,
         onNextClick = viewModel::showNext,
         onDateClick = viewModel::showSmallerPeriod,
+        onBestWorkoutClick = onBestWorkoutClick,
     )
 }
 
 /**
  * The period's size and name, then its best workout, its charts, its metrics and what they're
  * compared with; or, with no workouts, only that. Nothing until [summaryUiState] is read. A tap on
- * a day of the heatmap gives [onDateClick] its date.
+ * a day of the heatmap gives [onDateClick] its date; a tapped best workout goes to
+ * [onBestWorkoutClick].
  */
 @Composable
 fun SummaryContent(
@@ -52,6 +62,7 @@ fun SummaryContent(
     onPreviousClick: () -> Unit = {},
     onNextClick: () -> Unit = {},
     onDateClick: (LocalDate) -> Unit = {},
+    onBestWorkoutClick: (Workout) -> Unit = {},
 ) {
     if (summaryUiState == null) return
     Column(
@@ -76,7 +87,11 @@ fun SummaryContent(
         )
         AnimatedContent(summaryUiState, contentKey = SummaryUiState::hasWorkouts) { shownUiState ->
             if (shownUiState.hasWorkouts) {
-                SummarySections(shownUiState, onDateClick = onDateClick)
+                SummarySections(
+                    shownUiState,
+                    onDateClick = onDateClick,
+                    onBestWorkoutClick = onBestWorkoutClick,
+                )
             } else {
                 NoWorkoutsText(
                     shownUiState.period,

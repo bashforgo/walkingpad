@@ -104,12 +104,16 @@
     <string name="statistics_steps_and_speed">%1$s · %2$s</string>
     <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
     <string name="statistics_glyph_placeholder">🚶</string>
+    <!-- %1$s: when it started, %2$s: when it ended, both times of day. -->
+    <string name="statistics_time_range">%1$s – %2$s</string>
+    <!-- What TalkBack reads a tap on a workout does. -->
+    <string name="statistics_open_workout_description">Open workout</string>
     <string name="statistics_settings">Statistics settings</string>
     <string name="statistics_settings_close">Close statistics settings</string>
     <string name="statistics_settings_day_headers">Day totals</string>
     <string name="statistics_settings_day_headers_blurb">The total for each day in your workout list.</string>
     <string name="statistics_settings_best_workout">Best workout</string>
-    <string name="statistics_settings_best_workout_blurb">How your best workout is picked.</string>
+    <string name="statistics_settings_best_workout_blurb">How your best workout, and the best nonstop part of each workout, are picked.</string>
     <string name="statistics_settings_distance">Distance</string>
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
@@ -132,6 +136,13 @@
     <string name="statistics_settings_used_in">Used in %1$s</string>
     <!-- %1$s: the measure's name. -->
     <string name="statistics_settings_not_used">No chart is set to %1$s</string>
+
+    <string name="workout_title">Workout</string>
+    <string name="workout_close">Close workout</string>
+    <string name="workout_record_row_note">Synced from the treadmill after the fact, so its pauses, and its nonstop parts, aren\'t known.</string>
+    <string name="workout_best_bout_distance">Farthest nonstop</string>
+    <string name="workout_best_bout_duration">Longest nonstop</string>
+    <string name="workout_best_bout_steps">Most steps nonstop</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>

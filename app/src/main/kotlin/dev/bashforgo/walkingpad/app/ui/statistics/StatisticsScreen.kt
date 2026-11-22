@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.ActionStrip
@@ -34,17 +35,22 @@ import dev.bashforgo.walkingpad.app.ui.statistics.workouts.WorkoutsUiState
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlinx.coroutines.launch
 
-/** The statistics, a tab each, their settings opened by [onOpenSettings], closed by [onClose]. */
+/**
+ * The statistics, a tab each, their settings opened by [onOpenSettings], a workout tapped in a tab
+ * by [onOpenWorkout] with the workout's `id`, closed by [onClose].
+ */
 @Composable
 fun StatisticsScreen(
     onOpenSettings: () -> Unit,
+    onOpenWorkout: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val onWorkoutClick = { workout: Workout -> onOpenWorkout(workout.id) }
     StatisticsContent(onOpenSettings, onClose, modifier) { statisticsTab ->
         when (statisticsTab) {
-            StatisticsTab.WORKOUTS -> WorkoutsTab()
-            StatisticsTab.SUMMARY -> SummaryTab()
+            StatisticsTab.WORKOUTS -> WorkoutsTab(onWorkoutClick)
+            StatisticsTab.SUMMARY -> SummaryTab(onWorkoutClick)
             StatisticsTab.TRENDS -> Unit
         }
     }

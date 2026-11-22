@@ -1,12 +1,16 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.summary
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.AnimatedPresence
@@ -25,14 +29,17 @@ import java.time.LocalDate
 /**
  * The best workout, the charts, the metrics and what they're compared with, each with its own
  * spacing; a section that comes or goes animates its own space, so the ones below move with it. A
- * tap on a day of the heatmap gives [onDateClick] its date.
+ * tap on a day of the heatmap gives [onDateClick] its date; a tapped best workout goes to
+ * [onBestWorkoutClick].
  */
 @Composable
 fun SummarySections(
     summaryUiState: SummaryUiState,
     modifier: Modifier = Modifier,
     onDateClick: (LocalDate) -> Unit = {},
+    onBestWorkoutClick: (Workout) -> Unit = {},
 ) {
+    val openWorkoutDescription = stringResource(R.string.statistics_open_workout_description)
     Column(modifier) {
         AnimatedContent(
             summaryUiState,
@@ -44,11 +51,15 @@ fun SummarySections(
                     bestWorkout.measure,
                     shownUiState.today,
                     shownUiState.unitSystem,
-                    Modifier.padding(
-                        start = Spacing.Large,
-                        end = Spacing.Large,
-                        bottom = Spacing.Large,
-                    ),
+                    Modifier
+                        .clickable(onClickLabel = openWorkoutDescription) {
+                            onBestWorkoutClick(bestWorkout.workout)
+                        }
+                        .padding(
+                            start = Spacing.Large,
+                            end = Spacing.Large,
+                            bottom = Spacing.Large,
+                        ),
                     isBestOfAllIndicatorShown = shownUiState.isBestOfAllIndicatorShown,
                 )
             }

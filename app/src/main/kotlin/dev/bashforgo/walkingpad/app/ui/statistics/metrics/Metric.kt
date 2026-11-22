@@ -1,10 +1,13 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.metrics
 
 import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import kotlin.math.abs
 
-/** One Summary tile: its [value], as [formattedValue], null with no value, and its [change]. */
+/**
+ * One tile of the Summary or the workout screen: its [value], as [formattedValue], null with no
+ * value, and its [change].
+ */
 @ConsistentCopyVisibility
 data class Metric private constructor(
     @field:StringRes val labelStringId: Int,

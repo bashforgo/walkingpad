@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.metrics
 
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import kotlin.math.roundToInt

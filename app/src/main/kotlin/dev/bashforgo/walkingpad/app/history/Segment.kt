@@ -1,6 +1,6 @@
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.generic.consecutive
+import dev.bashforgo.walkingpad.app.generic.chunkedBy
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import kotlin.time.Duration
@@ -40,17 +40,28 @@ data class Segment(
         copy(endedAt = next.endedAt, counters = counters + next.counters)
 }
 
-/** What a [Segment] is: the belt running at one speed, a pause, or a gap. */
+/**
+ * What a [Segment] is: the belt running at one speed, a pause, or a gap. A kind with no [speed]
+ * (a pause, or a gap that may hold a pause) breaks a bout.
+ */
 sealed interface SegmentKind {
+    /** The speed held throughout, if one was. */
+    val speed: Speed?
+
+    /** Whether it has a [speed]: else it breaks a bout. */
+    val hasSpeed: Boolean get() = speed != null
+
     /** The belt running at [speed]. */
-    data class Running(val speed: Speed) : SegmentKind
+    data class Running(override val speed: Speed) : SegmentKind
 
     /**
      * The time from where the duration counter last rose until it rises again, so no duration
      * counts in it. A stop's ramp-down, the countdown and the belt at 0 km/h after the countdown
      * are in it.
      */
-    data object Pause : SegmentKind
+    data object Pause : SegmentKind {
+        override val speed: Speed? get() = null
+    }
 
     /**
      * No snapshot for more than [GAP_THRESHOLD] (a link drop, a killed service) while the
@@ -59,7 +70,7 @@ sealed interface SegmentKind {
      * resolution, with the belt running at that speed on both sides; null when a pause may be in
      * it.
      */
-    data class Gap(val speed: Speed?) : SegmentKind
+    data class Gap(override val speed: Speed?) : SegmentKind
 }
 
 /**
@@ -237,19 +248,4 @@ private data class ShortChunk(
             val movingSpansByKind = spansByKind.filterKeys { kind -> kind != RUNNING_AT_ZERO_SPEED }
             return movingSpansByKind.ifEmpty { spansByKind }.maxBy { (_, span) -> span }.key
         }
-}
-
-/** The total span of [segments], by the phone's clock. */
-private fun spanOf(segments: List<Segment>): Duration =
-    segments.fold(Duration.ZERO) { span, segment -> span + segment.span }
-
-/**
- * Splits this into chunks, items in a row with the same [key], in order: a chunk starts at each
- * item whose key isn't the one before it, the first after none.
- */
-private fun <T, K : Any> List<T>.chunkedBy(key: (T) -> K): List<List<T>> {
-    val chunkStarts = map(key).consecutive().withIndex()
-        .filter { (_, keys) -> keys.previous != keys.current }
-        .map { (index, _) -> index }
-    return (chunkStarts + size).zipWithNext(this::subList)
 }

@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.workouts
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,16 +30,28 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
-/** Every workout, by day, newest first; the day at the top keeps its header pinned. */
+/**
+ * Every workout, by day, newest first; the day at the top keeps its header pinned. A tapped
+ * workout goes to [onWorkoutClick].
+ */
 @Composable
-fun WorkoutsTab(modifier: Modifier = Modifier, viewModel: WorkoutsViewModel = viewModel()) {
+fun WorkoutsTab(
+    onWorkoutClick: (Workout) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WorkoutsViewModel = viewModel(),
+) {
     val workoutsUiState by viewModel.uiState.collectAsStateWithLifecycle()
-    WorkoutsContent(workoutsUiState, modifier)
+    WorkoutsContent(workoutsUiState, modifier, onWorkoutClick)
 }
 
-/** Nothing until [workoutsUiState] is read. */
+/** Nothing until [workoutsUiState] is read. A tapped workout goes to [onWorkoutClick]. */
 @Composable
-fun WorkoutsContent(workoutsUiState: WorkoutsUiState?, modifier: Modifier = Modifier) {
+fun WorkoutsContent(
+    workoutsUiState: WorkoutsUiState?,
+    modifier: Modifier = Modifier,
+    onWorkoutClick: (Workout) -> Unit = {},
+) {
+    val openWorkoutDescription = stringResource(R.string.statistics_open_workout_description)
     when {
         workoutsUiState == null -> Unit
 
@@ -76,7 +89,13 @@ fun WorkoutsContent(workoutsUiState: WorkoutsUiState?, modifier: Modifier = Modi
                     key = { workout -> workout.clientRecordId.toString() },
                     contentType = { Workout::class },
                 ) { workout ->
-                    WorkoutListItem(workout, workoutsUiState.unitSystem)
+                    WorkoutListItem(
+                        workout,
+                        workoutsUiState.unitSystem,
+                        Modifier.clickable(onClickLabel = openWorkoutDescription) {
+                            onWorkoutClick(workout)
+                        },
+                    )
                 }
             }
         }

@@ -18,8 +18,9 @@ import kotlin.uuid.Uuid;
 -- One row per workout: the fold's Workout. While Unconfirmed, the held workout, never the latest
 -- one, so a split leaves the old row as it was.
 CREATE TABLE workout (
-    -- A deleted newest row's id comes back; nothing outside the database holds one. Something
-    -- that keeps an id across a delete (a saved screen) needs AUTOINCREMENT.
+    -- A deleted newest row's id comes back, so a saved screen holding one would need
+    -- AUTOINCREMENT. The workout screen's saved id is one, safe only as no workout is ever
+    -- deleted.
     id INTEGER PRIMARY KEY,
     -- Health Connect's clientRecordId, random at insert: the id restarts at 1 when the app's
     -- data is cleared, Health Connect's sessions don't.
@@ -137,6 +138,9 @@ SELECT * FROM workout ORDER BY startedAt DESC;
 
 workoutWithRecordId:
 SELECT * FROM workout WHERE recordId = ?;
+
+workoutWithId:
+SELECT * FROM workout WHERE id = ?;
 
 -- The newest live workout started after :since and seen from its start (its first snapshot at
 -- most :maximumStartDuration in), with its recordId: its start on both the phone's clock and the

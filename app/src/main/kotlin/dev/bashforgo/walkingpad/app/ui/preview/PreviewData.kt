@@ -2,6 +2,10 @@
 
 package dev.bashforgo.walkingpad.app.ui.preview
 
+import dev.bashforgo.walkingpad.app.history.Bout
+import dev.bashforgo.walkingpad.app.history.Counters
+import dev.bashforgo.walkingpad.app.history.Segment
+import dev.bashforgo.walkingpad.app.history.SegmentKind
 import dev.bashforgo.walkingpad.app.history.Workout
 import dev.bashforgo.walkingpad.app.history.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.Amount
@@ -12,6 +16,7 @@ import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
@@ -132,6 +137,42 @@ internal val previewWorkouts = listOf(
         numberOfSteps = 6480u,
     ),
 )
+
+/**
+ * The first of [previewWorkouts] with its segments: 25 min at 3.6 km/h, a 3 min link drop, then
+ * 40 min at 4.9 km/h.
+ */
+internal val previewSegmentedWorkout: SegmentedWorkout = run {
+    val workout = previewWorkouts.first()
+    val startedAt = workout.startedAt
+    SegmentedWorkout(
+        workout,
+        listOf(
+            Segment(
+                SegmentKind.Running(Speed(3.6)),
+                startedAt,
+                startedAt + 25.minutes,
+                Counters(25.minutes, Distance(1500u), 2500u),
+            ),
+            Segment(
+                SegmentKind.Gap(speed = null),
+                startedAt + 25.minutes,
+                startedAt + 28.minutes,
+                Counters(3.minutes, Distance(200u), 300u),
+            ),
+            Segment(
+                SegmentKind.Running(Speed(4.9)),
+                startedAt + 28.minutes,
+                startedAt + 68.minutes,
+                Counters(40.minutes, Distance(3290u), 4012u),
+            ),
+        ),
+    )
+}
+
+/** The best bout of [previewSegmentedWorkout] by distance: the last 40 min. */
+internal val previewBestBout: Bout =
+    checkNotNull(previewSegmentedWorkout.bestBoutBy(Measure.Distance))
 
 /**
  * The live [previewWorkouts] with their hour boundaries, none with a snapshot before it: a workout
