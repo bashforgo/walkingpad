@@ -148,7 +148,7 @@
 
     <string name="workout_title">Workout</string>
     <string name="workout_close">Close workout</string>
-    <string name="workout_record_row_note">Synced from the treadmill after the fact, so its pauses, and its nonstop parts, aren\'t known.</string>
+    <string name="workout_record_workout_note">Synced from the treadmill after the fact, so its pauses, and its nonstop parts, aren\'t known.</string>
 
     <string name="metrics_workouts">Workouts</string>
     <string name="metrics_distance">Distance</string>

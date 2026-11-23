@@ -11,7 +11,7 @@ import kotlin.time.Duration.Companion.milliseconds
  */
 fun readPausedDurations(queries: HistoryQueries): Map<Long, Duration> =
     queries.pausedDurations().executeAsList().associate { row ->
-        row.workoutId to row.pausedMilliseconds.milliseconds
+        row.workoutId to row.pausedDurationMilliseconds.milliseconds
     }
 
 /**

@@ -41,7 +41,7 @@ class SegmentedWorkoutsTest {
         ),
     )
 
-    /** The stored ones hold stale values for the open workout too, which its fold wins over. */
+    /** The stored ones hold old values for the open workout too, which its fold wins over. */
     private val segmentedWorkouts = SegmentedWorkouts(
         listOf(openWorkout, endedWorkout),
         pausedDurations = mapOf(endedWorkout.id to 3.minutes, openWorkout.id to 9.minutes),
@@ -65,11 +65,11 @@ class SegmentedWorkoutsTest {
     }
 
     @Test
-    fun `knows no paused duration and no bout of a record row`() {
-        val recordRow = workoutRow(startedAt).copy(id = 3, source = WorkoutSource.RECORD)
+    fun `knows no paused duration and no bout of a record workout`() {
+        val recordWorkout = workoutRow(startedAt).copy(id = 3, source = WorkoutSource.RECORD)
 
-        assertEquals(Duration.ZERO, segmentedWorkouts.pausedDurationOf(recordRow))
-        assertEquals(emptyList(), segmentedWorkouts.boutsOf(recordRow))
+        assertEquals(Duration.ZERO, segmentedWorkouts.pausedDurationOf(recordWorkout))
+        assertEquals(emptyList(), segmentedWorkouts.boutsOf(recordWorkout))
     }
 
     @Test

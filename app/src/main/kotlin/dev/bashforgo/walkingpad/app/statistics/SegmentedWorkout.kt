@@ -13,7 +13,7 @@ import dev.bashforgo.walkingpad.app.units.Energy
 import kotlin.time.Duration
 
 /**
- * [workout] with its [segments], null without snapshots, as a record row has none: its totals,
+ * [workout] with its [segments], null without snapshots, as a record workout has none: its totals,
  * its paused duration from its segments, and its bouts ([boutsOf]).
  */
 data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) : Totals {

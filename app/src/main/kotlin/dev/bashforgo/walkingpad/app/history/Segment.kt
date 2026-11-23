@@ -63,10 +63,10 @@ data class Segment(
  * Folds [workout]'s segments from its [snapshots], in the order they came in: from its start at
  * zero counters to its end, [Workout.lastCountedAt], at its totals, which the first snapshot at
  * them shows. What follows the last count (idle statuses, the cooldown) is outside the workout:
- * the snapshots from the first at its totals on. A row a synced record extended past its
+ * the snapshots from the first at its totals on. A live workout a synced record extended past its
  * snapshots has none at its totals: it ends in a gap, and may end before its last snapshots,
- * the ones seen live after the old last count, which are left out too. Empty for a workout
- * without snapshots, as a record row's is.
+ * the ones the live workout stored after the old last count, which are left out too. Empty for a
+ * workout without snapshots, as a record workout's is.
  */
 fun segmentsOf(workout: Workout, snapshots: List<Snapshot>): List<Segment> {
     if (snapshots.isEmpty()) return emptyList()

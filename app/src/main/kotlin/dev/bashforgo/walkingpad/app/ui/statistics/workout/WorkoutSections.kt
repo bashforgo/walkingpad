@@ -31,7 +31,7 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
  * The workout's day and its start and end as times of day, its metrics with no change, and its
- * best bout; a record row's, with no snapshots, a dim note on why it has no paused duration
+ * best bout; a record workout's, with no snapshots, a dim note on why it has no paused duration
  * or bout.
  */
 @Composable
@@ -73,7 +73,7 @@ fun WorkoutSections(workoutUiState: WorkoutUiState, modifier: Modifier = Modifie
         }
         if (segmentedWorkout.segments == null) {
             Text(
-                stringResource(R.string.workout_record_row_note),
+                stringResource(R.string.workout_record_workout_note),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

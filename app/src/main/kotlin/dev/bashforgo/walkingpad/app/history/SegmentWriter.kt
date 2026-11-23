@@ -26,8 +26,8 @@ fun rewriteOutdatedSegments(queries: HistoryQueries) {
 /**
  * Stores the ended workout [workoutId]'s segments, folded from its snapshots, in place of its old
  * ones, and sets its `segmentVersion` to [SEGMENT_VERSION]. A workout without snapshots, as a
- * record row is, gets none. Runs in one transaction, its caller's if it has one, so storing again
- * is safe.
+ * record workout is, gets none. Runs in one transaction, its caller's if it has one, so storing
+ * again is safe.
  */
 fun writeSegments(queries: HistoryQueries, workoutId: Long) = queries.transaction {
     val workout = queries.workoutWithId(workoutId).executeAsOne()

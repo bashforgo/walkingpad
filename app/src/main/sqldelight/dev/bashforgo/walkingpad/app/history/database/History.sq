@@ -1,4 +1,4 @@
--- What the stats read: every workout, the status at its changes and every 10 s, and its segments.
+-- What the stats read: every workout, its snapshots and its segments.
 -- Times are UTC epoch milliseconds, durations seconds, speeds 0.1 km/h, distances meters. Enums
 -- are stored by name, :lib's and this package's alike: renaming an entry needs a migration (and
 -- the segment table's CHECK names SegmentKind's), or loading old rows throws. Foreign keys
@@ -27,11 +27,11 @@ CREATE TABLE workout (
     -- Health Connect's clientRecordId, random at insert: the id restarts at 1 when the app's
     -- data is cleared, Health Connect's sessions don't.
     clientRecordId TEXT AS Uuid NOT NULL UNIQUE,
-    -- LIVE, or RECORD for a stored workout synced later (totals only, no snapshots, ended).
+    -- LIVE for a live workout, RECORD for a record workout (totals only, no snapshots, ended).
     source TEXT AS WorkoutSource NOT NULL,
-    -- The phone's clock. For a RECORD, the record's timestamp on the treadmill's clock, without
-    -- the drift the newest clockPair shows, if any: a guess at the real time, moved back so it
-    -- ends by its sync.
+    -- The phone's clock. For a record workout, the record's timestamp on the treadmill's clock,
+    -- without the drift the newest clockPair shows, if any: a guess at the real time, moved back
+    -- so it ends by its sync.
     startedAt INTEGER AS Instant NOT NULL,
     -- The phone's, at the start: local days and time of day.
     zoneOffset INTEGER AS ZoneOffset NOT NULL,
@@ -50,8 +50,8 @@ CREATE TABLE workout (
     -- The clientRecordVersion last written to Health Connect; null until then.
     writtenClientRecordVersion INTEGER,
     -- The segment version its segments were stored by, SEGMENT_VERSION in the code; null until
-    -- stored: an open workout, every workout stored before segments, and a record row until the
-    -- next start sets it, with none.
+    -- stored: an open workout, every workout stored before segments, and a record workout until the
+    -- app's next start sets it, with none.
     segmentVersion INTEGER,
     -- The Health Connect export version it was last written to Health Connect by,
     -- HEALTH_CONNECT_EXPORT_VERSION in the code; null until then, and for every workout written
@@ -60,13 +60,14 @@ CREATE TABLE workout (
     CHECK (source = 'LIVE' OR isEnded = 1)
 );
 
--- At most one workout open: the one a restart continues.
-CREATE UNIQUE INDEX openWorkout ON workout(isEnded) WHERE isEnded = 0;
+-- At most one open workout: the one the restore starts from.
+CREATE UNIQUE INDEX openWorkout ON workout(isEnded)
+WHERE isEnded = 0;
 
--- The status when a workout starts, on every change of speed, belt state, mode or error, and
--- 10 s after the last one during a workout. Ordered by id, the order they came in: the phone's
--- clock can jump. More than 15 s between a workout's rows is a gap (a link drop, a killed
--- service): the periodic snapshot comes with the first status after 10 s.
+-- A snapshot is the status stored when a workout starts, on every change of speed, belt state,
+-- mode or error, and 10 s after the last one during a workout. Ordered by id, the order they
+-- came in: the phone's clock can jump. More than 15 s between a workout's snapshots is a gap (a
+-- link drop, a killed service): the periodic snapshot comes with the first status after 10 s.
 CREATE TABLE snapshot (
     id INTEGER PRIMARY KEY,
     -- Null outside a workout.
@@ -76,11 +77,11 @@ CREATE TABLE snapshot (
     speed INTEGER AS Speed NOT NULL,
     mode TEXT AS Mode NOT NULL,
     errorCode TEXT AS ErrorCode NOT NULL,
-    -- The counters as the workout fold takes them: without the wrong steps quirk.
+    -- The counters as the fold takes them: without the wrong steps quirk.
     duration INTEGER AS Duration NOT NULL,
     distance INTEGER AS Distance NOT NULL,
     numberOfSteps INTEGER AS kotlin.UInt NOT NULL,
-    -- The latest property poll's, unscaled; null when it left them out.
+    -- The last property poll's, unscaled; null when it left them out.
     voltage INTEGER AS kotlin.UInt,
     electricCurrent INTEGER AS kotlin.UInt
 );
@@ -91,8 +92,8 @@ CREATE INDEX snapshotWorkout ON snapshot(workoutId, at);
 
 -- Each ended workout's segments, as the segment fold makes them from its snapshots, so the
 -- statistics read them across workouts with no fold. A live workout's are stored when it ends,
--- when a synced record extends it, and at start whenever its segments are outdated. A record
--- row has none. The counters are their change across the segment.
+-- when a synced record extends it, and at the app's start whenever its segments are outdated. A
+-- record workout has none. The counters are their change across the segment.
 CREATE TABLE segment (
     workoutId INTEGER NOT NULL REFERENCES workout(id) ON DELETE CASCADE,
     -- Its place in the workout, from 0.
@@ -112,54 +113,105 @@ CREATE TABLE segment (
 
 insertLiveWorkout:
 INSERT INTO workout(
-    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, duration, distance, numberOfSteps,
-    calories, recordId, isEnded
+    clientRecordId,
+    source,
+    startedAt,
+    zoneOffset,
+    lastCountedAt,
+    duration,
+    distance,
+    numberOfSteps,
+    calories,
+    recordId,
+    isEnded
 )
 VALUES (
-    :clientRecordId, 'LIVE', :startedAt, :zoneOffset, :lastCountedAt, :duration, :distance,
-    :numberOfSteps, :calories, :recordId, 0
+    :clientRecordId,
+    'LIVE',
+    :startedAt,
+    :zoneOffset,
+    :lastCountedAt,
+    :duration,
+    :distance,
+    :numberOfSteps,
+    :calories,
+    :recordId,
+    0
 )
 RETURNING id;
 
--- A stored workout synced from the treadmill: ended, its recordId its start on the treadmill's
--- clock.
+-- A record workout: ended, its recordId its start on the treadmill's clock.
 insertRecordWorkout:
 INSERT INTO workout(
-    clientRecordId, source, startedAt, zoneOffset, lastCountedAt, duration, distance, numberOfSteps,
-    calories, recordId, isEnded
+    clientRecordId,
+    source,
+    startedAt,
+    zoneOffset,
+    lastCountedAt,
+    duration,
+    distance,
+    numberOfSteps,
+    calories,
+    recordId,
+    isEnded
 )
 VALUES (
-    :clientRecordId, 'RECORD', :startedAt, :zoneOffset, :lastCountedAt, :duration, :distance,
-    :numberOfSteps, :calories, :recordId, 1
+    :clientRecordId,
+    'RECORD',
+    :startedAt,
+    :zoneOffset,
+    :lastCountedAt,
+    :duration,
+    :distance,
+    :numberOfSteps,
+    :calories,
+    :recordId,
+    1
 );
 
 updateWorkout:
 UPDATE workout
-SET lastCountedAt = :lastCountedAt, duration = :duration, distance = :distance,
-    numberOfSteps = :numberOfSteps, calories = :calories, recordId = :recordId,
+SET
+    lastCountedAt = :lastCountedAt,
+    duration = :duration,
+    distance = :distance,
+    numberOfSteps = :numberOfSteps,
+    calories = :calories,
+    recordId = :recordId,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
 
--- A record row extended to a later record of the same workout: its totals, and its start,
+-- A record workout extended to a later record of the same workout: its totals, and its start,
 -- which may move back.
 updateRecordWorkout:
 UPDATE workout
-SET startedAt = :startedAt, zoneOffset = :zoneOffset, lastCountedAt = :lastCountedAt,
-    duration = :duration, distance = :distance,
-    numberOfSteps = :numberOfSteps, calories = :calories,
+SET
+    startedAt = :startedAt,
+    zoneOffset = :zoneOffset,
+    lastCountedAt = :lastCountedAt,
+    duration = :duration,
+    distance = :distance,
+    numberOfSteps = :numberOfSteps,
+    calories = :calories,
     clientRecordVersion = clientRecordVersion + 1
 WHERE id = :id;
 
 endWorkout:
-UPDATE workout SET isEnded = 1, clientRecordVersion = clientRecordVersion + 1 WHERE id = ?;
+UPDATE workout
+SET isEnded = 1, clientRecordVersion = clientRecordVersion + 1
+WHERE id = :id;
 
 -- What Health Connect doesn't have yet.
 workoutsToWrite:
-SELECT * FROM workout WHERE writtenClientRecordVersion IS NOT clientRecordVersion ORDER BY id;
+SELECT *
+FROM workout
+WHERE writtenClientRecordVersion IS NOT clientRecordVersion
+ORDER BY id;
 
 markWritten:
 UPDATE workout
-SET writtenClientRecordVersion = :clientRecordVersion,
+SET
+    writtenClientRecordVersion = :clientRecordVersion,
     healthConnectExportVersion = :healthConnectExportVersion
 WHERE id = :id;
 
@@ -174,114 +226,205 @@ WHERE writtenClientRecordVersion IS NOT NULL
     AND healthConnectExportVersion IS NOT :healthConnectExportVersion;
 
 openWorkout:
-SELECT * FROM workout WHERE isEnded = 0;
+SELECT *
+FROM workout
+WHERE isEnded = 0;
 
--- Newest first by start, not by id: a synced record is stored after workouts that came later.
+-- Every workout, newest first by start, not by id: a synced record is stored after workouts that
+-- came later.
 workoutsNewestFirst:
-SELECT * FROM workout ORDER BY startedAt DESC;
+SELECT *
+FROM workout
+ORDER BY startedAt DESC;
 
 workoutWithRecordId:
-SELECT * FROM workout WHERE recordId = ?;
+SELECT *
+FROM workout
+WHERE recordId = :recordId;
 
 workoutWithId:
-SELECT * FROM workout WHERE id = ?;
+SELECT *
+FROM workout
+WHERE id = :id;
 
 -- The newest live workout started after :since and seen from its start (its first snapshot at
 -- most :maximumStartDuration in), with its recordId: its start on both the phone's clock and the
 -- treadmill's. One adopted mid-workout is left out, as its start is late by its pauses.
 clockPair:
-SELECT startedAt, recordId FROM workout
-WHERE source = 'LIVE' AND recordId IS NOT NULL AND startedAt > :since
-    AND (SELECT duration FROM snapshot WHERE workoutId = workout.id ORDER BY id LIMIT 1)
-        <= :maximumStartDuration
+SELECT startedAt, recordId
+FROM workout
+WHERE source = 'LIVE'
+    AND recordId IS NOT NULL
+    AND startedAt > :since
+    AND (
+        SELECT duration
+        FROM snapshot
+        WHERE workoutId = workout.id
+        ORDER BY id
+        LIMIT 1
+    ) <= :maximumStartDuration
 ORDER BY startedAt DESC
 LIMIT 1;
 
 insertSnapshot:
 INSERT INTO snapshot(
-    workoutId, at, beltState, speed, mode, errorCode, duration, distance, numberOfSteps, voltage,
+    workoutId,
+    at,
+    beltState,
+    speed,
+    mode,
+    errorCode,
+    duration,
+    distance,
+    numberOfSteps,
+    voltage,
     electricCurrent
 )
 VALUES (
-    :workoutId, :at, :beltState, :speed, :mode, :errorCode, :duration, :distance, :numberOfSteps,
-    :voltage, :electricCurrent
+    :workoutId,
+    :at,
+    :beltState,
+    :speed,
+    :mode,
+    :errorCode,
+    :duration,
+    :distance,
+    :numberOfSteps,
+    :voltage,
+    :electricCurrent
 );
 
 lastSnapshot:
-SELECT * FROM snapshot ORDER BY id DESC LIMIT 1;
+SELECT *
+FROM snapshot
+ORDER BY id DESC
+LIMIT 1;
 
 snapshotsOf:
-SELECT * FROM snapshot WHERE workoutId = ? ORDER BY id;
+SELECT *
+FROM snapshot
+WHERE workoutId = :workoutId
+ORDER BY id;
 
 -- The workout :workoutId's last snapshot before :at by the phone's clock, if any: its counters are
 -- where the workout stood then. One seek in snapshotWorkout.
 lastSnapshotBefore:
-SELECT * FROM snapshot WHERE workoutId = :workoutId AND at < :at ORDER BY at DESC LIMIT 1;
+SELECT *
+FROM snapshot
+WHERE workoutId = :workoutId AND at < :at
+ORDER BY at DESC
+LIMIT 1;
 
 -- The id of the workout :workoutId's last snapshot, the one stored last: another id than before
 -- means its snapshots changed. Null without one.
 lastSnapshotIdOf:
-SELECT max(id) AS lastSnapshotId FROM snapshot WHERE workoutId = :workoutId;
+SELECT max(id) AS lastSnapshotId
+FROM snapshot
+WHERE workoutId = :workoutId;
 
--- On a split, the new workout's snapshots go to its own workout. :since is the new workout's
--- startedAt, which a restarted fold recomputes from the next status.
+-- Moves the new workout's snapshots to its own row on a split. :since is the new workout's
+-- startedAt, which the fold recomputes from the next status after a restart.
 moveSnapshots:
-UPDATE snapshot SET workoutId = :toWorkoutId WHERE workoutId = :fromWorkoutId AND at >= :since;
+UPDATE snapshot
+SET workoutId = :toWorkoutId
+WHERE workoutId = :fromWorkoutId AND at >= :since;
 
 -- A workout's segments, in order.
 segmentsOf:
-SELECT * FROM segment WHERE workoutId = ? ORDER BY position;
+SELECT *
+FROM segment
+WHERE workoutId = :workoutId
+ORDER BY position;
 
--- Deletes a workout's segments, before its fold is stored again.
+-- Deletes a workout's segments, before its segments are stored again.
 deleteSegments:
-DELETE FROM segment WHERE workoutId = ?;
+DELETE FROM segment
+WHERE workoutId = :workoutId;
 
 insertSegment:
 INSERT INTO segment(
-    workoutId, position, kind, speed, startedAt, endedAt, duration, distance, numberOfSteps
+    workoutId,
+    position,
+    kind,
+    speed,
+    startedAt,
+    endedAt,
+    duration,
+    distance,
+    numberOfSteps
 )
 VALUES (
-    :workoutId, :position, :kind, :speed, :startedAt, :endedAt, :duration, :distance,
+    :workoutId,
+    :position,
+    :kind,
+    :speed,
+    :startedAt,
+    :endedAt,
+    :duration,
+    :distance,
     :numberOfSteps
 );
 
 setSegmentVersion:
-UPDATE workout SET segmentVersion = :segmentVersion WHERE id = :id;
+UPDATE workout
+SET segmentVersion = :segmentVersion
+WHERE id = :id;
 
 -- The ended workouts whose segments are outdated: of a segment version other than
 -- :segmentVersion, or none stored.
 workoutIdsWithOutdatedSegments:
-SELECT id FROM workout WHERE isEnded = 1 AND segmentVersion IS NOT :segmentVersion ORDER BY id;
+SELECT id
+FROM workout
+WHERE isEnded = 1 AND segmentVersion IS NOT :segmentVersion
+ORDER BY id;
 
 -- Each workout's paused duration, by the phone's clock: the sum of its stored pause segments'
 -- spans, in milliseconds. A workout with no pause segment has no row.
 pausedDurations:
-SELECT workoutId, sum(endedAt - startedAt) AS pausedMilliseconds
+SELECT workoutId, sum(endedAt - startedAt) AS pausedDurationMilliseconds
 FROM segment
 WHERE kind = 'PAUSE'
 GROUP BY workoutId;
 
 -- Every workout's bouts from its stored segments, in order, as boutsOf makes them: its segments
--- with a speed in a row, each bout broken by a segment with no speed. A bout's number counts the
--- segments with no speed before it. It starts at its first segment's start and ends at its last
--- segment's end, not at the earliest and latest of them, which differ where the phone's clock
--- went back.
+-- with a speed in a row, each bout broken by a segment with no speed. A bout's number is the key
+-- its segments group by: how many segments with no speed come before it. A bout starts at its
+-- first segment's start and ends at its last segment's end, not at the smallest start and the
+-- largest end among them, which differ where the phone's clock went back.
 bouts:
 WITH numberedSegment AS (
-    SELECT *, sum(speed IS NULL) OVER (PARTITION BY workoutId ORDER BY position) AS boutNumber
+    SELECT
+        workoutId,
+        position,
+        speed,
+        duration,
+        distance,
+        numberOfSteps,
+        sum(speed IS NULL) OVER (PARTITION BY workoutId ORDER BY position) AS boutNumber
     FROM segment
-), bout AS (
-    SELECT workoutId, min(position) AS firstPosition, max(position) AS lastPosition,
-        sum(duration) AS duration, sum(distance) AS distance, sum(numberOfSteps) AS numberOfSteps
+),
+bout AS (
+    SELECT
+        workoutId,
+        min(position) AS firstPosition,
+        max(position) AS lastPosition,
+        sum(duration) AS duration,
+        sum(distance) AS distance,
+        sum(numberOfSteps) AS numberOfSteps
     FROM numberedSegment
     WHERE speed IS NOT NULL
     GROUP BY workoutId, boutNumber
 )
-SELECT bout.workoutId, firstSegment.startedAt, lastSegment.endedAt, bout.duration,
-    bout.distance, bout.numberOfSteps
+SELECT
+    bout.workoutId,
+    firstSegment.startedAt,
+    lastSegment.endedAt,
+    bout.duration,
+    bout.distance,
+    bout.numberOfSteps
 FROM bout
-JOIN segment firstSegment
+JOIN segment AS firstSegment
     ON firstSegment.workoutId = bout.workoutId AND firstSegment.position = bout.firstPosition
-JOIN segment lastSegment
+JOIN segment AS lastSegment
     ON lastSegment.workoutId = bout.workoutId AND lastSegment.position = bout.lastPosition
 ORDER BY bout.workoutId, bout.firstPosition;

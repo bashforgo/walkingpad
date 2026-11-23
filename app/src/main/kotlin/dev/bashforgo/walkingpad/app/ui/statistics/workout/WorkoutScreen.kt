@@ -90,7 +90,7 @@ private fun WorkoutContentPreview() = Theme {
 
 @PreviewLightDark
 @Composable
-private fun RecordRowPreview() = Theme {
+private fun RecordWorkoutPreview() = Theme {
     Surface {
         WorkoutContent(
             WorkoutUiState(
