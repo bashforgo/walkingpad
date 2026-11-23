@@ -1,6 +1,5 @@
 package dev.bashforgo.walkingpad.app.history
 
-import dev.bashforgo.walkingpad.app.generic.chunkedBy
 import kotlin.time.Instant
 
 /**
@@ -9,14 +8,12 @@ import kotlin.time.Instant
  */
 data class Bout(val startedAt: Instant, val endedAt: Instant, val counters: Counters)
 
-/** The bouts of [segments], a workout's, in order: each broken by a segment with no speed. */
-fun boutsOf(segments: List<Segment>): List<Bout> = segments
-    .chunkedBy { segment -> segment.hasSpeed }
-    .filter { chunk -> chunk.first().hasSpeed }
-    .map { chunk ->
+/** Returns the bouts of [segments], a workout's, in order ([boutItemsOf]). */
+fun boutsOf(segments: List<Segment>): List<Bout> =
+    boutItemsOf(segments, Segment::hasSpeed).map { segmentsOfBout ->
         Bout(
-            chunk.first().startedAt,
-            chunk.last().endedAt,
-            chunk.map(Segment::counters).reduce(Counters::plus),
+            segmentsOfBout.first().startedAt,
+            segmentsOfBout.last().endedAt,
+            segmentsOfBout.map(Segment::counters).reduce(Counters::plus),
         )
     }

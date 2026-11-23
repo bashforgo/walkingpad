@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.units.Distance
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,6 +19,18 @@ class BestWorkoutTest {
         distance = Distance(meters),
     )
 
+    /** Returns the best of [workoutsInPeriod] by [measure] against [workouts], with no segments. */
+    private fun bestWorkoutOf(
+        workoutsInPeriod: List<Workout>,
+        workouts: List<Workout>,
+        measure: Measure,
+    ) = BestWorkout.of(
+        storedSegmentedWorkouts(workoutsInPeriod),
+        storedSegmentedWorkouts(workouts),
+        measure,
+        HourlyCeilings.DEFAULT,
+    )
+
     @Test
     fun `takes the most of the measure`() {
         val farthest = workoutOn("2026-11-12", 4990u)
@@ -25,10 +38,10 @@ class BestWorkoutTest {
         val workouts = listOf(longest, farthest)
 
         assertEquals(
-            BestWorkout(farthest, Measure.Distance, isBestOfAll = true),
-            BestWorkout.of(workouts, workouts, Measure.Distance),
+            BestWorkout(farthest, Measure.Distance, isBestOfAll = true, dial = null),
+            bestWorkoutOf(workouts, workouts, Measure.Distance),
         )
-        assertEquals(longest, BestWorkout.of(workouts, workouts, Measure.Duration)?.workout)
+        assertEquals(longest, bestWorkoutOf(workouts, workouts, Measure.Duration)?.workout)
     }
 
     @Test
@@ -36,7 +49,7 @@ class BestWorkoutTest {
         val farther = workoutOn("2026-11-03", 7990u, duration = 2.hours)
         val workouts = listOf(workoutOn("2026-11-12", 6000u, duration = 2.hours), farther)
 
-        assertEquals(farther, BestWorkout.of(workouts, workouts, Measure.Duration)?.workout)
+        assertEquals(farther, bestWorkoutOf(workouts, workouts, Measure.Duration)?.workout)
     }
 
     @Test
@@ -45,10 +58,10 @@ class BestWorkoutTest {
         val later = workoutOn("2026-11-12", 4990u)
         val workouts = listOf(later, earlier)
 
-        assertEquals(later, BestWorkout.of(workouts, workouts, Measure.Distance)?.workout)
-        assertTrue(BestWorkout.of(listOf(later), workouts, Measure.Distance)?.isBestOfAll ?: false)
+        assertEquals(later, bestWorkoutOf(workouts, workouts, Measure.Distance)?.workout)
+        assertTrue(bestWorkoutOf(listOf(later), workouts, Measure.Distance)?.isBestOfAll ?: false)
         assertFalse(
-            BestWorkout.of(listOf(earlier), workouts, Measure.Distance)?.isBestOfAll ?: true,
+            bestWorkoutOf(listOf(earlier), workouts, Measure.Distance)?.isBestOfAll ?: true,
         )
     }
 
@@ -58,11 +71,31 @@ class BestWorkoutTest {
         val later = workoutRow(Instant.parse("2026-11-12T12:00:00Z"), numberOfSteps = 4000u)
         val workouts = listOf(earlier, later)
 
-        assertEquals(later, BestWorkout.of(workouts, workouts, Measure.Steps)?.workout)
+        assertEquals(later, bestWorkoutOf(workouts, workouts, Measure.Steps)?.workout)
     }
 
     @Test
     fun `has none without workouts`() {
-        assertNull(BestWorkout.of(emptyList(), emptyList(), Measure.Distance))
+        assertNull(bestWorkoutOf(emptyList(), emptyList(), Measure.Distance))
+    }
+
+    @Test
+    fun `gives the best workout its dial, from its segments`() {
+        val workout = workoutOn("2026-11-12", 2000u).copy(id = 7)
+        val segments = listOf(runningMinuteSegment(4.0, 0..30))
+        val segmentedWorkouts = SegmentedWorkouts(
+            listOf(workout),
+            storedSegments = mapOf(workout.id to segments),
+            openSegmentedWorkout = null,
+        )
+
+        val bestWorkout = BestWorkout.of(
+            segmentedWorkouts,
+            segmentedWorkouts,
+            Measure.Distance,
+            HourlyCeilings.DEFAULT,
+        )
+
+        assertEquals(Dial.of(SpeedProfile.of(segments), HourlyCeilings.DEFAULT), bestWorkout?.dial)
     }
 }

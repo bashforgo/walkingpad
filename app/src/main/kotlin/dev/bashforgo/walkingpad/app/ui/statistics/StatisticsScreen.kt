@@ -26,6 +26,7 @@ import dev.bashforgo.walkingpad.app.ui.ActionStrip
 import dev.bashforgo.walkingpad.app.ui.CloseButton
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.PreviewLandscape
+import dev.bashforgo.walkingpad.app.ui.preview.previewDials
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryTab
@@ -138,6 +139,7 @@ private fun StatisticsContentPreview() = Theme {
             WorkoutsContent(
                 WorkoutsUiState(
                     workoutDays(previewWorkouts),
+                    previewDials,
                     previewToday,
                     UnitSystem.METRIC,
                     Measure.Distance,

@@ -42,6 +42,10 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
     fun bestBoutBy(measure: Measure): Bout? =
         bouts?.maxByOrNull { bout -> measure.of(bout.counters) }
 
+    /** Returns its dial against [hourlyCeilings]; null without segments. */
+    fun dialAt(hourlyCeilings: HourlyCeilings): Dial? =
+        segments?.let { knownSegments -> Dial.of(SpeedProfile.of(knownSegments), hourlyCeilings) }
+
     companion object {
         /** [workout] with its segments folded from [snapshots], its own; none without any. */
         fun of(workout: Workout, snapshots: List<Snapshot>): SegmentedWorkout = SegmentedWorkout(

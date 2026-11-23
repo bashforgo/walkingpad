@@ -1,4 +1,4 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.utilities
 
 import dev.bashforgo.walkingpad.app.history.boutsOf
 import dev.bashforgo.walkingpad.app.history.database.Workout
@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.app.history.inMemoryQueries
 import dev.bashforgo.walkingpad.app.history.insertLiveWorkout
 import dev.bashforgo.walkingpad.app.history.insertSnapshots
 import dev.bashforgo.walkingpad.app.history.workoutFixture24
+import dev.bashforgo.walkingpad.app.history.workoutFixture27
 import dev.bashforgo.walkingpad.app.history.writeSegments
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
@@ -27,7 +28,7 @@ import kotlinx.coroutines.test.runTest
 class SegmentedWorkoutsOfTest {
     private val queries = inMemoryQueries()
 
-    /** The workout rows as stored, as the Summary reads them. */
+    /** The workout rows as stored, as the statistics read them. */
     private fun storedWorkouts(): List<Workout> = queries.workoutsNewestFirst().executeAsList()
 
     /**
@@ -44,6 +45,32 @@ class SegmentedWorkoutsOfTest {
         }
         return collectedSegmentedWorkouts
     }
+
+    @Test
+    fun `gives each workout its segments, an ended one's stored, the open one's folded`() =
+        runTest {
+            val endedWorkoutId = insertLiveWorkout(queries, workoutFixture24)
+            queries.transaction {
+                queries.endWorkout(endedWorkoutId)
+                writeSegments(queries, endedWorkoutId)
+            }
+            val openWorkoutId = insertLiveWorkout(queries, workoutFixture27)
+            val collectedSegmentedWorkouts =
+                collectSegmentedWorkouts(MutableStateFlow(storedWorkouts()))
+            runCurrent()
+
+            val segmentedWorkouts = collectedSegmentedWorkouts.single()
+            val segmentsById = segmentedWorkouts.workouts.associate { workout ->
+                workout.id to segmentedWorkouts.segmentedWorkoutOf(workout).segments
+            }
+            assertEquals(
+                mapOf(
+                    endedWorkoutId to workoutFixture24.segments,
+                    openWorkoutId to workoutFixture27.segments,
+                ),
+                segmentsById,
+            )
+        }
 
     /** A shared flow coming back replays its last workouts, then reads them again, unchanged. */
     @Test

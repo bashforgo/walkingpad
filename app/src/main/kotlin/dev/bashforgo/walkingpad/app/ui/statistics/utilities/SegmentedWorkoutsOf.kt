@@ -1,15 +1,13 @@
-package dev.bashforgo.walkingpad.app.ui.statistics.summary
+package dev.bashforgo.walkingpad.app.ui.statistics.utilities
 
-import dev.bashforgo.walkingpad.app.history.Bout
+import dev.bashforgo.walkingpad.app.history.Segment
 import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
 import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
-import dev.bashforgo.walkingpad.app.history.readBouts
-import dev.bashforgo.walkingpad.app.history.readPausedDurations
+import dev.bashforgo.walkingpad.app.history.readStoredSegments
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import io.github.oshai.kotlinlogging.KotlinLogging
-import kotlin.time.Duration
 import kotlin.time.measureTimedValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -23,11 +21,11 @@ import kotlinx.coroutines.flow.scan
 private val logger = KotlinLogging.logger {}
 
 /**
- * Each of [workouts] with its segments' paused durations and bouts, read from [queries] on
- * [ioDispatcher] by [readSegments] in the same step, so a workout that just ended never shows
- * without them; the open workout folded again in the collector's context at each change of its
- * row. A list equal to the last one is skipped, as a shared flow coming back replays its last
- * list before the read of a fresh one. One read at a time, the latest waiting.
+ * Each of [workouts] with its segments, read from [queries] on [ioDispatcher] by [readSegments]
+ * in the same step, so a workout that just ended never shows without them; the open workout
+ * folded again in the collector's context at each change of its row. A list equal to the last one
+ * is skipped, as a shared flow coming back replays its last list before the read of a fresh one.
+ * One read at a time, the latest waiting.
  */
 fun segmentedWorkoutsOf(
     workouts: Flow<List<Workout>>,
@@ -44,20 +42,18 @@ fun segmentedWorkoutsOf(
     .map(SegmentRead::toSegmentedWorkouts)
 
 /**
- * What [readSegments] read for [workouts]: every workout's [pausedDurations] and [bouts] from its
- * stored segments, and the open workout's [openWorkoutSnapshots], none without one.
+ * What [readSegments] read for [workouts]: every workout's [storedSegments], and the open
+ * workout's [openWorkoutSnapshots], none without one.
  */
 private data class SegmentRead(
     val workouts: List<Workout>,
-    val pausedDurations: Map<Long, Duration>,
-    val bouts: Map<Long, List<Bout>>,
+    val storedSegments: Map<Long, List<Segment>>,
     val openWorkoutSnapshots: List<Snapshot>,
 ) {
     /** [workouts] with their segments, the open workout's folded from its snapshots. */
     fun toSegmentedWorkouts() = SegmentedWorkouts(
         workouts,
-        pausedDurations,
-        bouts,
+        storedSegments,
         openWorkoutOf(workouts)?.let { openWorkout ->
             SegmentedWorkout.of(openWorkout, openWorkoutSnapshots)
         },
@@ -86,8 +82,7 @@ private fun readSegments(
         queries.transactionWithResult {
             SegmentRead(
                 workouts,
-                lastStoredRead?.pausedDurations ?: readPausedDurations(queries),
-                lastStoredRead?.bouts ?: readBouts(queries),
+                lastStoredRead?.storedSegments ?: readStoredSegments(queries),
                 readOpenWorkoutSnapshots(queries, lastSegmentRead, openWorkoutOf(workouts)),
             )
         }

@@ -10,6 +10,7 @@ import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
+import dev.bashforgo.walkingpad.app.statistics.Dial
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
@@ -18,7 +19,9 @@ import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
+import dev.bashforgo.walkingpad.app.statistics.SpeedProfile
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
+import dev.bashforgo.walkingpad.app.statistics.dialsOf
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
@@ -140,8 +143,8 @@ internal val previewWorkouts = listOf(
 )
 
 /**
- * The first of [previewWorkouts] with its segments: 25 min at 3.6 km/h, a 3 min link drop, then
- * 40 min at 4.9 km/h.
+ * The first of [previewWorkouts] with its segments: 25 min at 3.6 km/h, a 3 min gap with no
+ * speed, then 40 min at 4.9 km/h.
  */
 internal val previewSegmentedWorkout: SegmentedWorkout = run {
     val workout = previewWorkouts.first()
@@ -174,29 +177,82 @@ internal val previewSegmentedWorkout: SegmentedWorkout = run {
     )
 }
 
+/** When [previewSegment]'s workout starts; above its users, as it must be set before them. */
+private val PREVIEW_SEGMENTS_STARTED_AT = Instant.parse("2026-11-13T08:00:00Z")
+
+/**
+ * A workout with a span of 2 h 10 min, so its dial is scaled to one full turn: the start ramp,
+ * speeds from 2.5 to 4.6 km/h, once past the default hourly ceiling, a 10 min pause and a 2 min
+ * gap with no speed.
+ */
+internal val previewLongSegments: List<Segment> = listOf(
+    previewSegment(SegmentKind.RUNNING, Speed(2.0), 0..2),
+    previewSegment(SegmentKind.RUNNING, Speed(3.0), 2..20),
+    previewSegment(SegmentKind.RUNNING, Speed(3.5), 20..45),
+    previewSegment(SegmentKind.PAUSE, speed = null, 45..55),
+    previewSegment(SegmentKind.RUNNING, Speed(4.0), 55..80),
+    previewSegment(SegmentKind.RUNNING, Speed(4.6), 80..95),
+    previewSegment(SegmentKind.GAP, speed = null, 95..97),
+    previewSegment(SegmentKind.RUNNING, Speed(3.5), 97..120),
+    previewSegment(SegmentKind.RUNNING, Speed(2.5), 120..130),
+)
+
+/** A workout with a span of 13 min: a 1 min start ramp, then 2.5 km/h. */
+internal val previewShortSegments: List<Segment> = listOf(
+    previewSegment(SegmentKind.RUNNING, Speed(2.0), 0..1),
+    previewSegment(SegmentKind.RUNNING, Speed(2.5), 1..13),
+)
+
+/** Returns the dial of a workout's [segments] at the default hourly ceilings. */
+internal fun previewDialOf(segments: List<Segment>): Dial =
+    Dial.of(SpeedProfile.of(segments), HourlyCeilings.DEFAULT)
+
+/**
+ * Returns a segment of [kind] at [speed] from the first of [minutes] after a made-up workout's
+ * start to the last, with no counters, as a dial reads none.
+ */
+private fun previewSegment(kind: SegmentKind, speed: Speed?, minutes: IntRange) = Segment(
+    kind,
+    speed,
+    PREVIEW_SEGMENTS_STARTED_AT + minutes.first.minutes,
+    PREVIEW_SEGMENTS_STARTED_AT + minutes.last.minutes,
+    Counters.ZERO,
+)
+
 /** The best bout of [previewSegmentedWorkout] by distance: the last 40 min. */
 internal val previewBestBout: Bout =
     checkNotNull(previewSegmentedWorkout.bestBoutBy(Measure.Distance))
 
 /**
- * [previewWorkouts] with their segments, none with a pause: the first's two bouts as
- * [previewSegmentedWorkout] has them, and the last one's two, around a 5 min link drop.
+ * [previewWorkouts] with their stored segments, none with a pause: the first's as
+ * [previewSegmentedWorkout] has them, and the last one's two bouts, around a 5 min gap with no
+ * speed.
  */
 internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
     val lastWorkout = previewWorkouts.last()
     val startedAt = lastWorkout.startedAt
     SegmentedWorkouts(
         previewWorkouts,
-        pausedDurations = emptyMap(),
-        bouts = mapOf(
-            previewSegmentedWorkout.workout.id to previewSegmentedWorkout.bouts.orEmpty(),
+        storedSegments = mapOf(
+            previewSegmentedWorkout.workout.id to previewSegmentedWorkout.segments.orEmpty(),
             lastWorkout.id to listOf(
-                Bout(
+                Segment(
+                    SegmentKind.RUNNING,
+                    Speed(4.1),
                     startedAt,
                     startedAt + 25.minutes,
                     Counters(25.minutes, Distance(1700u), 2650u),
                 ),
-                Bout(
+                Segment(
+                    SegmentKind.GAP,
+                    speed = null,
+                    startedAt + 25.minutes,
+                    startedAt + 30.minutes,
+                    Counters(5.minutes, Distance(320u), 530u),
+                ),
+                Segment(
+                    SegmentKind.RUNNING,
+                    Speed(4.2),
                     startedAt + 30.minutes,
                     startedAt + 60.minutes,
                     Counters(30.minutes, Distance(2100u), 3300u),
@@ -206,6 +262,10 @@ internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
         openSegmentedWorkout = null,
     )
 }
+
+/** The dials of [previewSegmentedWorkouts] by id, as the Workouts tab has them. */
+internal val previewDials: Map<Long, Dial> =
+    dialsOf(previewSegmentedWorkouts, HourlyCeilings.DEFAULT)
 
 /**
  * The live [previewWorkouts] with their hour boundaries, none with a snapshot before it: a workout

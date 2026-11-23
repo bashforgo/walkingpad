@@ -23,5 +23,8 @@ value class Speed(val kmh: Double) {
 
         fun fromMph(mph: Double): Speed =
             Speed(mph * Distance.METERS_PER_MILE / Distance.METERS_PER_KILOMETER)
+
+        /** The speed that covers [meters] in an hour. */
+        fun fromMetersPerHour(meters: Long): Speed = Speed(meters / Distance.METERS_PER_KILOMETER)
     }
 }

@@ -104,8 +104,6 @@
     <string name="statistics_steps_and_speed">%1$s · %2$s</string>
     <!-- %1$,d: a count. -->
     <string name="statistics_count">%1$,d</string>
-    <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
-    <string name="statistics_glyph_placeholder">🚶</string>
     <!-- %1$s: when it started, %2$s: when it ended, both times of day. -->
     <string name="statistics_time_range">%1$s – %2$s</string>
     <!-- What TalkBack reads a tap on a workout does. -->
@@ -126,6 +124,9 @@
     <string name="statistics_settings_distance">Distance</string>
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
+    <string name="statistics_settings_dial">Workout dials</string>
+    <!-- %1$s: the distance's hourly ceiling as a speed, with its unit. -->
+    <string name="statistics_settings_dial_blurb">The circle in each workout\'s dial is %1$s. Faster goes outside it.</string>
     <string name="statistics_settings_workout_length">Workout length</string>
     <string name="statistics_settings_workout_length_blurb">How long each workout was.</string>
     <string name="statistics_settings_daily_totals">Calendar</string>

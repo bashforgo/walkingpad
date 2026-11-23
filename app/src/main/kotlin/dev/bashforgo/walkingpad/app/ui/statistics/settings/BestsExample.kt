@@ -12,8 +12,9 @@ import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewBestBout
+import dev.bashforgo.walkingpad.app.ui.preview.previewDials
+import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkout
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
-import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.bests.BestBoutItem
 import dev.bashforgo.walkingpad.app.ui.statistics.bests.BestWorkoutItem
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -36,6 +37,7 @@ fun BestsExample(
         bestWorkout?.let { shownBestWorkout ->
             BestWorkoutItem(
                 shownBestWorkout.workout,
+                shownBestWorkout.dial,
                 shownBestWorkout.measure,
                 today,
                 unitSystem,
@@ -59,9 +61,9 @@ fun BestsExample(
 @Composable
 private fun BestsExamplePreview() = Theme {
     Surface {
-        val workout = previewWorkouts.first()
+        val workout = previewSegmentedWorkout.workout
         BestsExample(
-            BestWorkout(workout, Measure.Distance, isBestOfAll = true),
+            BestWorkout(workout, Measure.Distance, isBestOfAll = true, previewDials[workout.id]),
             BestBout(previewBestBout, workout, Measure.Distance, isBestOfAll = true),
             previewToday,
             UnitSystem.METRIC,

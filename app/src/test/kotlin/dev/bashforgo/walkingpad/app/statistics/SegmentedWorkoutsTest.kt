@@ -16,12 +16,21 @@ class SegmentedWorkoutsTest {
     private val startedAt = Instant.parse("2026-11-20T10:00:00Z")
     private val endedWorkout = workoutRow(startedAt).copy(id = 1)
     private val openWorkout = workoutRow(startedAt + 1.minutes).copy(id = 2, isEnded = false)
-    private val storedBout = Bout(
-        startedAt,
-        startedAt + 10.minutes,
-        counters(seconds = 600, meters = 600, numberOfSteps = 1000),
-    )
+    private val storedCounters = counters(seconds = 600, meters = 600, numberOfSteps = 1000)
+    private val storedBout = Bout(startedAt, startedAt + 10.minutes, storedCounters)
     private val runningCounters = counters(seconds = 600, meters = 500, numberOfSteps = 900)
+
+    /** Stored segments: 10 min at 4 km/h, then a 3 min pause. */
+    private val storedSegments = listOf(
+        Segment(SegmentKind.RUNNING, Speed(4.0), startedAt, startedAt + 10.minutes, storedCounters),
+        Segment(
+            SegmentKind.PAUSE,
+            speed = null,
+            startedAt + 10.minutes,
+            startedAt + 13.minutes,
+            counters(seconds = 0, meters = 0, numberOfSteps = 0),
+        ),
+    )
 
     /** The open workout's segments: 10 min at 3 km/h, then a 2 min pause. */
     private val openSegments = listOf(
@@ -44,10 +53,15 @@ class SegmentedWorkoutsTest {
     /** The stored ones hold old values for the open workout too, which its fold wins over. */
     private val segmentedWorkouts = SegmentedWorkouts(
         listOf(openWorkout, endedWorkout),
-        pausedDurations = mapOf(endedWorkout.id to 3.minutes, openWorkout.id to 9.minutes),
-        bouts = mapOf(endedWorkout.id to listOf(storedBout), openWorkout.id to listOf(storedBout)),
+        storedSegments = mapOf(endedWorkout.id to storedSegments, openWorkout.id to storedSegments),
         openSegmentedWorkout = SegmentedWorkout(openWorkout, openSegments),
     )
+
+    @Test
+    fun `takes an ended workout's segments from its stored ones, the open one's from its fold`() {
+        assertEquals(storedSegments, segmentedWorkouts.segmentedWorkoutOf(endedWorkout).segments)
+        assertEquals(openSegments, segmentedWorkouts.segmentedWorkoutOf(openWorkout).segments)
+    }
 
     @Test
     fun `takes an ended workout's paused duration and bouts from its stored segments`() {

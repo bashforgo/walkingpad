@@ -74,10 +74,12 @@ data class StatisticsSettingsUiState(
      * [MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS], stopping at every half bin: the top bin, at twice
      * the ceiling, then starts on a whole bin. In imperial, half a bin is 402.5 m, taken as 402:
      * the last range bin is then a few meters short. Taken by the charts set to [measure]: the
-     * daily totals and the hourly totals share the shaded chart measure.
+     * daily totals and the hourly totals share the shaded chart measure. The dial charts always
+     * take distance's, as a speed.
      */
     private fun hourlyCeilingSettingOf(measure: Measure): CeilingSetting {
         val binWidth = measure.binWidthIn(unitSystem)
+        val isDialChartMeasure = measure == Measure.Distance
         val isShadedChartMeasure = statisticsSettingsState.shadedChartMeasure == measure
         val isWorkoutLengthMeasure = statisticsSettingsState.workoutLengthMeasure == measure
         return CeilingSetting(
@@ -86,6 +88,7 @@ data class StatisticsSettingsUiState(
             measure.hourlyCeilingOf(HourlyCeilings.DEFAULT),
             binWidth..binWidth * MAXIMUM_HOURLY_CEILING_IN_BIN_WIDTHS step binWidth / 2,
             buildSet {
+                if (isDialChartMeasure) add(ChartKind.DIAL)
                 if (isShadedChartMeasure) {
                     add(ChartKind.DAILY_TOTALS)
                     add(ChartKind.HOURLY_TOTALS)

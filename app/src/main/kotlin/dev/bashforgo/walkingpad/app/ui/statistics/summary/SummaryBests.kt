@@ -49,6 +49,7 @@ fun SummaryBests(
             shownUiState.bestWorkout?.let { bestWorkout ->
                 BestWorkoutItem(
                     bestWorkout.workout,
+                    bestWorkout.dial,
                     bestWorkout.measure,
                     shownUiState.today,
                     shownUiState.unitSystem,

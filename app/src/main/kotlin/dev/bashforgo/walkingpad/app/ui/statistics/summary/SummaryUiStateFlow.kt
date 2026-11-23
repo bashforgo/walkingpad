@@ -23,6 +23,7 @@ import dev.bashforgo.walkingpad.app.statistics.localDateOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.firstDayOfWeek
+import dev.bashforgo.walkingpad.app.ui.statistics.utilities.segmentedWorkoutsOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.LocalDate
 import kotlin.time.measureTimedValue
@@ -167,7 +168,12 @@ fun summaryUiState(
         bestWorkout = if (period.size == PeriodSize.DAY) {
             null
         } else {
-            BestWorkout.of(workoutsInPeriod, workouts, bestWorkoutMeasure)
+            BestWorkout.of(
+                segmentedWorkoutsInPeriod,
+                segmentedWorkouts,
+                bestWorkoutMeasure,
+                statisticsSettingsState.hourlyCeilings,
+            )
         },
         bestBout = BestBout.of(segmentedWorkoutsInPeriod, segmentedWorkouts, bestWorkoutMeasure),
         dailyTotals = dailyTotalsOf(workouts, period, today, summaryDisplay),

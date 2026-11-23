@@ -144,7 +144,7 @@ class ArchitectureTest {
             summaryTab.dependsOn(bests, metrics, charts, text, utilities)
             bests.dependsOn(workoutsTab, text)
             metrics.dependsOn(text)
-            workoutsTab.dependsOn(text, utilities)
+            workoutsTab.dependsOn(charts, text, utilities)
             charts.dependsOn(text)
             text.dependsOnNothing()
             utilities.dependsOnNothing()

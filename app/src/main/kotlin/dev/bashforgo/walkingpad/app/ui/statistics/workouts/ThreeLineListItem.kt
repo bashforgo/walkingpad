@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,7 @@ fun ThreeLineListItem(
             .fillMaxWidth()
             .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             CompositionLocalProvider(LocalContentColor provides colors.overlineColor) {

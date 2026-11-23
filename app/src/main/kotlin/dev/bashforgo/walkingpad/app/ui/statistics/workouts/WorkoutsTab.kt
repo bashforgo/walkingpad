@@ -26,6 +26,7 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.preview.previewDials
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -91,6 +92,7 @@ fun WorkoutsContent(
                 ) { workout ->
                     WorkoutListItem(
                         workout,
+                        workoutsUiState.dials[workout.id],
                         workoutsUiState.unitSystem,
                         Modifier.clickable(onClickLabel = openWorkoutDescription) {
                             onWorkoutClick(workout)
@@ -109,6 +111,7 @@ private fun WorkoutsContentPreview() = Theme {
         WorkoutsContent(
             WorkoutsUiState(
                 workoutDays(previewWorkouts),
+                previewDials,
                 previewToday,
                 UnitSystem.METRIC,
                 Measure.Distance,
@@ -122,7 +125,13 @@ private fun WorkoutsContentPreview() = Theme {
 private fun NoWorkoutsPreview() = Theme {
     Surface {
         WorkoutsContent(
-            WorkoutsUiState(emptyList(), previewToday, UnitSystem.METRIC, Measure.Distance),
+            WorkoutsUiState(
+                emptyList(),
+                emptyMap(),
+                previewToday,
+                UnitSystem.METRIC,
+                Measure.Distance,
+            ),
         )
     }
 }

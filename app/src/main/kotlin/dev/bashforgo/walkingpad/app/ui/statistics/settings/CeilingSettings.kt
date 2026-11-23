@@ -32,6 +32,7 @@ import dev.bashforgo.walkingpad.app.ui.statistics.charts.DailyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.HourlyTotalsChart
 import dev.bashforgo.walkingpad.app.ui.statistics.charts.WorkoutLengthHistogramChart
 import dev.bashforgo.walkingpad.app.ui.statistics.text.MeasureText
+import dev.bashforgo.walkingpad.app.units.Speed
 
 /**
  * The ceilings of [statisticsSettingsUiState]: the hourly ones, distance in the panel's unit and
@@ -111,6 +112,17 @@ fun CeilingSettings(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
+            AnimatedPresence(
+                summaryUiState?.bestWorkout?.takeIf { bestWorkout ->
+                    bestWorkout.dial != null && ChartKind.DIAL in ceilingSetting.chartKinds
+                },
+                contentPadding = EXAMPLE_PADDING,
+            ) { bestWorkout ->
+                val hourlyCeiling = Speed.fromMetersPerHour(ceilingSetting.value)
+                SettingExample {
+                    DialExample(bestWorkout.workout, bestWorkout.dial, hourlyCeiling, unitSystem)
+                }
+            }
             AnimatedPresence(
                 summaryUiState?.dailyTotals?.takeIf {
                     ChartKind.DAILY_TOTALS in ceilingSetting.chartKinds

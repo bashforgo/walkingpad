@@ -336,6 +336,12 @@ FROM segment
 WHERE workoutId = :workoutId
 ORDER BY position;
 
+-- Every workout's segments, each workout's in order.
+segments:
+SELECT *
+FROM segment
+ORDER BY workoutId, position;
+
 -- Deletes a workout's segments, before its segments are stored again.
 deleteSegments:
 DELETE FROM segment
@@ -377,54 +383,3 @@ SELECT id
 FROM workout
 WHERE isEnded = 1 AND segmentVersion IS NOT :segmentVersion
 ORDER BY id;
-
--- Each workout's paused duration, by the phone's clock: the sum of its stored pause segments'
--- spans, in milliseconds. A workout with no pause segment has no row.
-pausedDurations:
-SELECT workoutId, sum(endedAt - startedAt) AS pausedDurationMilliseconds
-FROM segment
-WHERE kind = 'PAUSE'
-GROUP BY workoutId;
-
--- Every workout's bouts from its stored segments, in order, as boutsOf makes them: its segments
--- with a speed in a row, each bout broken by a segment with no speed. A bout's number is the key
--- its segments group by: how many segments with no speed come before it. A bout starts at its
--- first segment's start and ends at its last segment's end, not at the smallest start and the
--- largest end among them, which differ where the phone's clock went back.
-bouts:
-WITH numberedSegment AS (
-    SELECT
-        workoutId,
-        position,
-        speed,
-        duration,
-        distance,
-        numberOfSteps,
-        sum(speed IS NULL) OVER (PARTITION BY workoutId ORDER BY position) AS boutNumber
-    FROM segment
-),
-bout AS (
-    SELECT
-        workoutId,
-        min(position) AS firstPosition,
-        max(position) AS lastPosition,
-        sum(duration) AS duration,
-        sum(distance) AS distance,
-        sum(numberOfSteps) AS numberOfSteps
-    FROM numberedSegment
-    WHERE speed IS NOT NULL
-    GROUP BY workoutId, boutNumber
-)
-SELECT
-    bout.workoutId,
-    firstSegment.startedAt,
-    lastSegment.endedAt,
-    bout.duration,
-    bout.distance,
-    bout.numberOfSteps
-FROM bout
-JOIN segment AS firstSegment
-    ON firstSegment.workoutId = bout.workoutId AND firstSegment.position = bout.firstPosition
-JOIN segment AS lastSegment
-    ON lastSegment.workoutId = bout.workoutId AND lastSegment.position = bout.lastPosition
-ORDER BY bout.workoutId, bout.firstPosition;

@@ -1,6 +1,7 @@
 package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.generic.chunkedBy
+import dev.bashforgo.walkingpad.app.history.database.Segment as SegmentRow
 import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
@@ -57,6 +58,17 @@ data class Segment(
      */
     operator fun plus(next: Segment): Segment =
         copy(endedAt = next.endedAt, counters = counters + next.counters)
+
+    companion object {
+        /** Returns [row], a stored segment, as a segment. */
+        fun fromRow(row: SegmentRow): Segment = Segment(
+            row.kind,
+            row.speed,
+            row.startedAt,
+            row.endedAt,
+            Counters(row.duration, row.distance, row.numberOfSteps),
+        )
+    }
 }
 
 /**
