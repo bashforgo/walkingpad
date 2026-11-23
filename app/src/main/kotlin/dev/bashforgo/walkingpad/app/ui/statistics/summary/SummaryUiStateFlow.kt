@@ -7,6 +7,7 @@ import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.Amount
+import dev.bashforgo.walkingpad.app.statistics.BestBout
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
@@ -14,6 +15,7 @@ import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
+import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
@@ -21,7 +23,6 @@ import dev.bashforgo.walkingpad.app.statistics.localDateOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.firstDayOfWeek
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.LocalDate
 import kotlin.time.measureTimedValue
@@ -44,8 +45,9 @@ private val logger = KotlinLogging.logger {}
  * The Summary of each of [periods] over [workouts] on each of [localDates], in the panel's unit
  * system and as the statistics settings have it, summed on [defaultDispatcher] again as any of
  * them changes; null until read, kept in this scope while collected, as a coroutine builder is.
- * The hourly totals are read on [ioDispatcher], as [periodHourBoundariesOf] does; until a new
- * period's are read, the last period's show.
+ * The workouts' segments are read on [ioDispatcher] with them, as [segmentedWorkoutsOf] does. The
+ * hour boundaries the hourly totals are summed from are read there too, as
+ * [periodHourBoundariesOf] does; until a new period's are read, the last period's show.
  */
 fun CoroutineScope.summaryUiStateFlow(
     workouts: Flow<List<Workout>>,
@@ -62,7 +64,7 @@ fun CoroutineScope.summaryUiStateFlow(
             SummaryDisplay(unitSystem, statisticsSettingsState, firstDayOfWeek())
         }.distinctUntilChanged()
     return combine(
-        workouts,
+        segmentedWorkoutsOf(workouts, History.queries, ioDispatcher),
         periods,
         localDates,
         summaryDisplays,
@@ -135,32 +137,39 @@ private fun readWorkoutHourBoundaries(workout: Workout) = WorkoutHourBoundaries(
 private fun isLive(workout: Workout): Boolean = workout.source == WorkoutSource.LIVE
 
 /**
- * The Summary of [workouts] for [period] on [today], as [summaryDisplay] has it, with the last
- * [periodHourBoundaries] read, null before the first. Each workout counts on the local day it
- * started.
+ * The Summary of [segmentedWorkouts] for [period] on [today], as [summaryDisplay] has it, with the
+ * last [periodHourBoundaries] read, null before the first. Each workout counts on the local day
+ * it started.
  */
-internal fun summaryUiState(
-    workouts: List<Workout>,
+fun summaryUiState(
+    segmentedWorkouts: SegmentedWorkouts,
     period: Period,
     today: LocalDate,
     summaryDisplay: SummaryDisplay,
     periodHourBoundaries: PeriodHourBoundaries?,
 ): SummaryUiState {
-    val workoutsInPeriod = workoutsIn(period, workouts)
+    val workouts = segmentedWorkouts.workouts
+    val segmentedWorkoutsInPeriod =
+        segmentedWorkouts.filter { workout -> localDateOf(workout) in period }
+    val workoutsInPeriod = segmentedWorkoutsInPeriod.workouts
     val comparedWorkouts = period.comparedDateRange?.let { comparedDateRange ->
-        workouts.filter { workout -> localDateOf(workout) in comparedDateRange }
+        segmentedWorkouts.filter { workout -> localDateOf(workout) in comparedDateRange }
     }
     val firstDate = workouts.minOfOrNull(::localDateOf) ?: LocalDate.MAX
     val statisticsSettingsState = summaryDisplay.statisticsSettingsState
+    val bestWorkoutMeasure = statisticsSettingsState.bestWorkoutMeasure
     return SummaryUiState(
         period = period,
-        summaries = Consecutive(comparedWorkouts?.ifEmpty { null }, workoutsInPeriod)
-            .map(PeriodSummary::fromWorkouts),
+        summaries = Consecutive(
+            comparedWorkouts?.takeIf { compared -> compared.workouts.isNotEmpty() },
+            segmentedWorkoutsInPeriod,
+        ).map(PeriodSummary::fromSegmentedWorkouts),
         bestWorkout = if (period.size == PeriodSize.DAY) {
             null
         } else {
-            BestWorkout.of(workoutsInPeriod, workouts, statisticsSettingsState.bestWorkoutMeasure)
+            BestWorkout.of(workoutsInPeriod, workouts, bestWorkoutMeasure)
         },
+        bestBout = BestBout.of(segmentedWorkoutsInPeriod, segmentedWorkouts, bestWorkoutMeasure),
         dailyTotals = dailyTotalsOf(workouts, period, today, summaryDisplay),
         workoutLengthHistogram = if (period.size == PeriodSize.DAY) {
             null

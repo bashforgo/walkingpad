@@ -19,9 +19,9 @@ import dev.bashforgo.walkingpad.app.ui.preview.previewSettings
 import dev.bashforgo.walkingpad.lib.model.PanelReadout
 
 /**
- * The panel's readouts, [panel], each a segmented button of its own, apart from the others, in
- * rows of [NUMBER_OF_COLUMNS], the last row stretched; the last one in the panel is disabled, as
- * it can't be turned off.
+ * The panel's readouts, [panel], each a segmented button of its own, apart from the others,
+ * [NUMBER_OF_BUTTONS_SIDE_BY_SIDE] side by side, a shorter last group stretched to fill the width;
+ * the last one in the panel is disabled, as it can't be turned off.
  */
 @Composable
 fun PanelSegmentedButtons(
@@ -30,10 +30,12 @@ fun PanelSegmentedButtons(
     enabled: Boolean = true,
     onChange: (Set<PanelReadout>) -> Unit = {},
 ) {
+    val readoutsSideBySide =
+        PANEL_READOUT_STRING_IDS.entries.chunked(NUMBER_OF_BUTTONS_SIDE_BY_SIDE)
     Labeled(stringResource(R.string.settings_panel), modifier) {
-        PANEL_READOUT_STRING_IDS.entries.chunked(NUMBER_OF_COLUMNS).forEach { readoutChunk ->
+        readoutsSideBySide.forEach { sideBySideReadouts ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-                readoutChunk.forEach { (readout, stringId) ->
+                sideBySideReadouts.forEach { (readout, stringId) ->
                     val checked = panel?.contains(readout) ?: false
                     MultiChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         SegmentedButton(
@@ -62,7 +64,8 @@ internal fun canToggle(panel: Set<PanelReadout>?, readout: PanelReadout): Boolea
     return panel != null && !isLastInPanel
 }
 
-private const val NUMBER_OF_COLUMNS = 3
+/** How many buttons sit side by side; a shorter last group stretches to fill the width. */
+private const val NUMBER_OF_BUTTONS_SIDE_BY_SIDE = 3
 
 private val PANEL_READOUT_STRING_IDS: Map<PanelReadout, Int> = mapOf(
     PanelReadout.DURATION to R.string.settings_panel_duration,

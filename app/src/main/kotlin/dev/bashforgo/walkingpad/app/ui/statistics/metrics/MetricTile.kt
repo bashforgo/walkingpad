@@ -38,10 +38,10 @@ fun MetricTile(
         null
     } else {
         when (change.direction) {
-            ChangeDirection.UP -> stringResource(R.string.summary_change_up, change.formattedSize)
+            ChangeDirection.UP -> stringResource(R.string.metrics_change_up, change.formattedSize)
 
             ChangeDirection.DOWN -> stringResource(
-                R.string.summary_change_down,
+                R.string.metrics_change_down,
                 change.formattedSize,
             )
 
@@ -49,19 +49,19 @@ fun MetricTile(
         }
     }
     val description = if (change == null) {
-        stringResource(R.string.summary_metric_description, labelText, valueText)
+        stringResource(R.string.metrics_description, labelText, valueText)
     } else {
         val changeDescription = when (change.direction) {
             ChangeDirection.UP ->
-                stringResource(R.string.summary_change_up_description, change.formattedSize)
+                stringResource(R.string.metrics_change_up_description, change.formattedSize)
 
             ChangeDirection.DOWN ->
-                stringResource(R.string.summary_change_down_description, change.formattedSize)
+                stringResource(R.string.metrics_change_down_description, change.formattedSize)
 
-            ChangeDirection.NONE -> stringResource(R.string.summary_change_none_description)
+            ChangeDirection.NONE -> stringResource(R.string.metrics_change_none_description)
         }
         stringResource(
-            R.string.summary_metric_change_description,
+            R.string.metrics_change_description,
             labelText,
             valueText,
             changeDescription,
@@ -105,7 +105,7 @@ private data class ShownValue(val text: String, val value: Double)
 private fun MetricTilePreview() = Theme {
     Surface {
         MetricTile(
-            stringResource(R.string.summary_distance),
+            stringResource(R.string.metrics_distance),
             "23.40 km",
             value = 23_400.0,
             change = MetricChange(ChangeDirection.UP, "12%"),

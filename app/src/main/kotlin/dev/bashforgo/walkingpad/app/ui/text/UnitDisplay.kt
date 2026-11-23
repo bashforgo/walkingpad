@@ -29,8 +29,8 @@ data class UnitDisplay private constructor(
                 NumberStringId(R.string.treadmill_speed, numberOfDecimals = 1),
                 R.string.treadmill_distance,
                 R.string.statistics_settings_km,
-                NumberStringId(R.string.summary_meters, numberOfDecimals = 2),
-                NumberStringId(R.string.summary_pace_per_kilometer, numberOfDecimals = 0),
+                NumberStringId(R.string.units_step_length_meters, numberOfDecimals = 2),
+                NumberStringId(R.string.units_pace_per_kilometer, numberOfDecimals = 0),
             )
 
             UnitSystem.IMPERIAL -> UnitDisplay(
@@ -38,8 +38,8 @@ data class UnitDisplay private constructor(
                 NumberStringId(R.string.treadmill_speed_mph, numberOfDecimals = 1),
                 R.string.treadmill_distance_miles,
                 R.string.statistics_settings_mi,
-                NumberStringId(R.string.summary_inches, numberOfDecimals = 0),
-                NumberStringId(R.string.summary_pace_per_mile, numberOfDecimals = 0),
+                NumberStringId(R.string.units_step_length_inches, numberOfDecimals = 0),
+                NumberStringId(R.string.units_pace_per_mile, numberOfDecimals = 0),
             )
         }
     }

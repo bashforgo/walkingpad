@@ -24,8 +24,11 @@ data class WorkoutLengthHistogram(
     /** Every bin, from the least. */
     val bins: List<Bin> get() = rangeBins + topBin
 
-    /** The bin with the most workouts, the one of the least on a tie. */
-    val mostCommonBin: Bin get() = bins.maxBy(Bin::numberOfWorkouts)
+    /**
+     * The bin with the most workouts; on a tie, the best: the one of the most, as the best
+     * workout is.
+     */
+    val mostCommonBin: Bin get() = bins.asReversed().maxBy(Bin::numberOfWorkouts)
 
     /** A bin of workouts by their amount of the measure, from [start]. */
     sealed interface Bin {

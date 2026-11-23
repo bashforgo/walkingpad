@@ -201,6 +201,11 @@ SELECT * FROM snapshot WHERE workoutId = ? ORDER BY id;
 lastSnapshotBefore:
 SELECT * FROM snapshot WHERE workoutId = :workoutId AND at < :at ORDER BY at DESC LIMIT 1;
 
+-- The id of the workout :workoutId's last snapshot, the one stored last: another id than before
+-- means its snapshots changed. Null without one.
+lastSnapshotIdOf:
+SELECT max(id) AS lastSnapshotId FROM snapshot WHERE workoutId = :workoutId;
+
 -- On a split, the new workout's snapshots go to its own workout. :since is the new workout's
 -- startedAt, which a restarted fold recomputes from the next status.
 moveSnapshots:
@@ -230,3 +235,36 @@ UPDATE workout SET segmentVersion = :segmentVersion WHERE id = :id;
 -- :segmentVersion, or none stored.
 workoutIdsWithOutdatedSegments:
 SELECT id FROM workout WHERE isEnded = 1 AND segmentVersion IS NOT :segmentVersion ORDER BY id;
+
+-- Each workout's paused duration, by the phone's clock: the sum of its stored pause segments'
+-- spans, in milliseconds. A workout with no pause segment has no row.
+pausedDurations:
+SELECT workoutId, sum(endedAt - startedAt) AS pausedMilliseconds
+FROM segment
+WHERE kind = 'PAUSE'
+GROUP BY workoutId;
+
+-- Every workout's bouts from its stored segments, in order, as boutsOf makes them: its segments
+-- with a speed in a row, each bout broken by a segment with no speed. A bout's number counts the
+-- segments with no speed before it. It starts at its first segment's start and ends at its last
+-- segment's end, not at the earliest and latest of them, which differ where the phone's clock
+-- went back.
+bouts:
+WITH numberedSegment AS (
+    SELECT *, sum(speed IS NULL) OVER (PARTITION BY workoutId ORDER BY position) AS boutNumber
+    FROM segment
+), bout AS (
+    SELECT workoutId, min(position) AS firstPosition, max(position) AS lastPosition,
+        sum(duration) AS duration, sum(distance) AS distance, sum(numberOfSteps) AS numberOfSteps
+    FROM numberedSegment
+    WHERE speed IS NOT NULL
+    GROUP BY workoutId, boutNumber
+)
+SELECT bout.workoutId, firstSegment.startedAt, lastSegment.endedAt, bout.duration,
+    bout.distance, bout.numberOfSteps
+FROM bout
+JOIN segment firstSegment
+    ON firstSegment.workoutId = bout.workoutId AND firstSegment.position = bout.firstPosition
+JOIN segment lastSegment
+    ON lastSegment.workoutId = bout.workoutId AND lastSegment.position = bout.lastPosition
+ORDER BY bout.workoutId, bout.firstPosition;

@@ -110,8 +110,8 @@ class ArchitectureTest {
 
     /**
      * Inside the statistics screens: the screen over its tabs, the settings screen over the
-     * pieces it draws as examples, the workout screen, then what they share: the metrics, the
-     * charts, the text, the utilities.
+     * pieces it draws as examples, the workout screen, then what they share: the bests, the
+     * metrics, the charts, the text, the utilities.
      */
     @Test
     fun `the statistics screens depend downward only`() {
@@ -125,15 +125,24 @@ class ArchitectureTest {
             val summaryTab = Layer("Summary tab", "$STATISTICS_SCREENS_PACKAGE.summary")
             val workoutsTab = Layer("Workouts tab", "$STATISTICS_SCREENS_PACKAGE.workouts")
             val workoutScreen = Layer("Workout screen", "$STATISTICS_SCREENS_PACKAGE.workout")
+            val bests = Layer("Bests", "$STATISTICS_SCREENS_PACKAGE.bests")
             val metrics = Layer("Metrics", "$STATISTICS_SCREENS_PACKAGE.metrics")
             val charts = Layer("Charts", "$STATISTICS_SCREENS_PACKAGE.charts")
             val text = Layer("Text", "$STATISTICS_SCREENS_PACKAGE.text")
             val utilities = Layer("Utilities", "$STATISTICS_SCREENS_PACKAGE.utilities")
 
             statisticsScreen.dependsOn(summaryTab, workoutsTab)
-            statisticsSettingsScreen.dependsOn(summaryTab, workoutsTab, charts, text, utilities)
-            workoutScreen.dependsOn(metrics, text, utilities)
-            summaryTab.dependsOn(workoutsTab, metrics, charts, text, utilities)
+            statisticsSettingsScreen.dependsOn(
+                summaryTab,
+                workoutsTab,
+                bests,
+                charts,
+                text,
+                utilities,
+            )
+            workoutScreen.dependsOn(bests, metrics, text, utilities)
+            summaryTab.dependsOn(bests, metrics, charts, text, utilities)
+            bests.dependsOn(workoutsTab, text)
             metrics.dependsOn(text)
             workoutsTab.dependsOn(text, utilities)
             charts.dependsOn(text)

@@ -8,16 +8,16 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkouts
 import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
-import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
-import dev.bashforgo.walkingpad.app.ui.statistics.metrics.MetricColumns
+import dev.bashforgo.walkingpad.app.ui.statistics.metrics.MetricTiles
 import dev.bashforgo.walkingpad.app.ui.statistics.metrics.TotalsMetrics
 import java.time.DayOfWeek
 
 /**
- * The Summary's metrics in two columns, the number of workouts on a row of its own, each with its
- * change from the compared range's.
+ * The Summary's metric tiles, the number of workouts alone above the others, each with its change
+ * from the compared range's.
  */
 @Composable
 fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier) {
@@ -26,8 +26,7 @@ fun SummaryMetrics(summaryUiState: SummaryUiState, modifier: Modifier = Modifier
         summaryUiState.summaries,
         summaryUiState.unitSystem,
     )
-    val rows = listOf(listOf(totalsMetrics.numberOfWorkouts)) + totalsMetrics.rows
-    MetricColumns(rows, modifier)
+    MetricTiles(totalsMetrics.list, modifier, leadingMetric = totalsMetrics.numberOfWorkouts)
 }
 
 @PreviewLightDark
@@ -36,7 +35,7 @@ private fun SummaryMetricsPreview() = Theme {
     Surface {
         SummaryMetrics(
             summaryUiState(
-                previewWorkouts,
+                previewSegmentedWorkouts,
                 Period.of(PeriodSize.WEEK, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
                 previewSummaryDisplay,

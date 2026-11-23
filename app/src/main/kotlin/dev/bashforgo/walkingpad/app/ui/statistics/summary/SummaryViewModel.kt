@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.generic.Loadable
+import dev.bashforgo.walkingpad.app.statistics.BestBout
 import dev.bashforgo.walkingpad.app.statistics.BestWorkout
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
@@ -43,6 +44,8 @@ data class SummaryUiState(
     val summaries: Consecutive<PeriodSummary>,
     /** Null in a day, or with no workouts. */
     val bestWorkout: BestWorkout?,
+    /** By the best workout's measure, in a day too; null without a bout. */
+    val bestBout: BestBout?,
     /** Null in a day. */
     val dailyTotals: DailyTotals?,
     /** Null in a day. */
@@ -67,8 +70,12 @@ data class SummaryUiState(
     val canShowNext: Boolean get() = period is Period.Calendar
 
     /** Whether [bestWorkout] shows the best-of-all indicator: not in all time, where each is. */
-    val isBestOfAllIndicatorShown: Boolean
+    val isBestWorkoutOfAllIndicatorShown: Boolean
         get() = period != Period.AllTime && (bestWorkout?.isBestOfAll ?: false)
+
+    /** Whether [bestBout] shows the best-of-all indicator: not in all time, where each is. */
+    val isBestBoutOfAllIndicatorShown: Boolean
+        get() = period != Period.AllTime && (bestBout?.isBestOfAll ?: false)
 }
 
 /** The [periodSize] the Summary shows, around [anchor]. */

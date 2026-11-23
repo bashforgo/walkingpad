@@ -22,7 +22,8 @@ import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkout
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
-import dev.bashforgo.walkingpad.app.ui.statistics.metrics.MetricColumns
+import dev.bashforgo.walkingpad.app.ui.statistics.bests.BestBoutItem
+import dev.bashforgo.walkingpad.app.ui.statistics.metrics.MetricTiles
 import dev.bashforgo.walkingpad.app.ui.statistics.metrics.TotalsMetrics
 import dev.bashforgo.walkingpad.app.ui.statistics.text.DayText
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatTimeRange
@@ -61,7 +62,7 @@ fun WorkoutSections(workoutUiState: WorkoutUiState, modifier: Modifier = Modifie
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        MetricColumns(totalsMetrics.rows, Modifier.fillMaxWidth())
+        MetricTiles(totalsMetrics.list, Modifier.fillMaxWidth())
         if (bestBout != null) {
             BestBoutItem(
                 bestBout,

@@ -102,18 +102,27 @@
     <string name="statistics_duration_seconds">%1$d s</string>
     <!-- %1$s: the number of steps, %2$s: the average speed. -->
     <string name="statistics_steps_and_speed">%1$s · %2$s</string>
+    <!-- %1$,d: a count. -->
+    <string name="statistics_count">%1$,d</string>
     <!-- Stands in for the workout's speed profile, which is yet to be drawn. -->
     <string name="statistics_glyph_placeholder">🚶</string>
     <!-- %1$s: when it started, %2$s: when it ended, both times of day. -->
     <string name="statistics_time_range">%1$s – %2$s</string>
     <!-- What TalkBack reads a tap on a workout does. -->
     <string name="statistics_open_workout_description">Open workout</string>
+    <string name="statistics_best_workout_distance">Best workout by distance</string>
+    <string name="statistics_best_workout_duration">Best workout by duration</string>
+    <string name="statistics_best_workout_steps">Best workout by steps</string>
+    <string name="statistics_best_bout_distance">Best nonstop part by distance</string>
+    <string name="statistics_best_bout_duration">Best nonstop part by duration</string>
+    <string name="statistics_best_bout_steps">Best nonstop part by steps</string>
+    <string name="statistics_best_of_all_description">Best of all time</string>
     <string name="statistics_settings">Statistics settings</string>
     <string name="statistics_settings_close">Close statistics settings</string>
     <string name="statistics_settings_day_headers">Day totals</string>
     <string name="statistics_settings_day_headers_blurb">The total for each day in your workout list.</string>
     <string name="statistics_settings_best_workout">Best workout</string>
-    <string name="statistics_settings_best_workout_blurb">How your best workout, and the best nonstop part of each workout, are picked.</string>
+    <string name="statistics_settings_best_workout_blurb">How your best workout and your best nonstop part are picked, over a period and in each workout.</string>
     <string name="statistics_settings_distance">Distance</string>
     <string name="statistics_settings_duration">Duration</string>
     <string name="statistics_settings_steps">Steps</string>
@@ -140,9 +149,47 @@
     <string name="workout_title">Workout</string>
     <string name="workout_close">Close workout</string>
     <string name="workout_record_row_note">Synced from the treadmill after the fact, so its pauses, and its nonstop parts, aren\'t known.</string>
-    <string name="workout_best_bout_distance">Farthest nonstop</string>
-    <string name="workout_best_bout_duration">Longest nonstop</string>
-    <string name="workout_best_bout_steps">Most steps nonstop</string>
+
+    <string name="metrics_workouts">Workouts</string>
+    <string name="metrics_distance">Distance</string>
+    <string name="metrics_duration">Duration</string>
+    <string name="metrics_calories">Calories</string>
+    <string name="metrics_steps">Steps</string>
+    <string name="metrics_average_speed">Average speed</string>
+    <string name="metrics_pace">Pace</string>
+    <string name="metrics_step_length">Step length</string>
+    <string name="metrics_cadence">Cadence</string>
+    <string name="metrics_paused_duration">Paused</string>
+    <!-- %1$,.0f: kilocalories. -->
+    <string name="metrics_kcal">%1$,.0f kcal</string>
+    <!-- %1$.0f: steps per minute. -->
+    <string name="metrics_steps_per_minute">%1$.0f steps/min</string>
+    <!-- %1$d: a whole percentage. -->
+    <string name="metrics_percent">%1$d%%</string>
+    <!-- No value to show. -->
+    <string name="metrics_no_value">–</string>
+    <!-- %1$s: how much it rose. -->
+    <string name="metrics_change_up">▲ %1$s</string>
+    <!-- %1$s: how much it fell. -->
+    <string name="metrics_change_down">▼ %1$s</string>
+    <!-- %1$s: how much it rose, read out. -->
+    <string name="metrics_change_up_description">up %1$s</string>
+    <!-- %1$s: how much it fell, read out. -->
+    <string name="metrics_change_down_description">down %1$s</string>
+    <string name="metrics_change_none_description">no change</string>
+    <!-- %1$s: the metric, %2$s: its value. -->
+    <string name="metrics_description">%1$s, %2$s</string>
+    <!-- %1$s: the metric, %2$s: its value, %3$s: its change, read out. -->
+    <string name="metrics_change_description">%1$s, %2$s, %3$s</string>
+
+    <!-- %1$.2f: meters, a step length. -->
+    <string name="units_step_length_meters">%1$.2f m</string>
+    <!-- %1$.0f: inches, a step length. -->
+    <string name="units_step_length_inches">%1$.0f in</string>
+    <!-- %1$d: minutes, %2$02d: seconds, a pace over a kilometer. -->
+    <string name="units_pace_per_kilometer">%1$d:%2$02d /km</string>
+    <!-- %1$d: minutes, %2$02d: seconds, a pace over a mile. -->
+    <string name="units_pace_per_mile">%1$d:%2$02d /mi</string>
 
     <string name="summary_day">Day</string>
     <string name="summary_week">Week</string>
@@ -156,51 +203,6 @@
     <string name="summary_previous">Previous period</string>
     <string name="summary_next">Next period</string>
     <string name="summary_no_workouts">No workouts in this period</string>
-    <string name="summary_best_distance">Best workout by distance</string>
-    <string name="summary_best_duration">Best workout by duration</string>
-    <string name="summary_best_steps">Best workout by steps</string>
-    <string name="summary_best_of_all">Best of all time</string>
-    <string name="summary_workouts">Workouts</string>
-    <string name="summary_distance">Distance</string>
-    <string name="summary_duration">Duration</string>
-    <string name="summary_calories">Calories</string>
-    <string name="summary_steps">Steps</string>
-    <string name="summary_average_speed">Average speed</string>
-    <string name="summary_pace">Pace</string>
-    <string name="summary_step_length">Step length</string>
-    <string name="summary_cadence">Cadence</string>
-    <string name="summary_paused_duration">Paused</string>
-    <!-- %1$,d: a count. -->
-    <string name="summary_count">%1$,d</string>
-    <!-- %1$,.0f: kilocalories. -->
-    <string name="summary_kcal">%1$,.0f kcal</string>
-    <!-- %1$.2f: meters. -->
-    <string name="summary_meters">%1$.2f m</string>
-    <!-- %1$.0f: inches. -->
-    <string name="summary_inches">%1$.0f in</string>
-    <!-- %1$d: minutes, %2$02d: seconds, a pace over a kilometer. -->
-    <string name="summary_pace_per_kilometer">%1$d:%2$02d /km</string>
-    <!-- %1$d: minutes, %2$02d: seconds, a pace over a mile. -->
-    <string name="summary_pace_per_mile">%1$d:%2$02d /mi</string>
-    <!-- %1$.0f: steps per minute. -->
-    <string name="summary_steps_per_minute">%1$.0f steps/min</string>
-    <!-- %1$d: a whole percentage. -->
-    <string name="summary_percent">%1$d%%</string>
-    <!-- No value to show. -->
-    <string name="summary_no_value">–</string>
-    <!-- %1$s: how much it rose. -->
-    <string name="summary_change_up">▲ %1$s</string>
-    <!-- %1$s: how much it fell. -->
-    <string name="summary_change_down">▼ %1$s</string>
-    <!-- %1$s: how much it rose, read out. -->
-    <string name="summary_change_up_description">up %1$s</string>
-    <!-- %1$s: how much it fell, read out. -->
-    <string name="summary_change_down_description">down %1$s</string>
-    <string name="summary_change_none_description">no change</string>
-    <!-- %1$s: the metric, %2$s: its value. -->
-    <string name="summary_metric_description">%1$s, %2$s</string>
-    <!-- %1$s: the metric, %2$s: its value, %3$s: its change, read out. -->
-    <string name="summary_metric_change_description">%1$s, %2$s, %3$s</string>
     <!-- %1$s: the day, days or month compared with. -->
     <string name="summary_compared_with">Compared with %1$s</string>
     <string name="summary_workout_length">Workout length</string>

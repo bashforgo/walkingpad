@@ -17,6 +17,7 @@ import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
+import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
@@ -178,6 +179,35 @@ internal val previewBestBout: Bout =
     checkNotNull(previewSegmentedWorkout.bestBoutBy(Measure.Distance))
 
 /**
+ * [previewWorkouts] with their segments, none with a pause: the first's two bouts as
+ * [previewSegmentedWorkout] has them, and the last one's two, around a 5 min link drop.
+ */
+internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
+    val lastWorkout = previewWorkouts.last()
+    val startedAt = lastWorkout.startedAt
+    SegmentedWorkouts(
+        previewWorkouts,
+        pausedDurations = emptyMap(),
+        bouts = mapOf(
+            previewSegmentedWorkout.workout.id to previewSegmentedWorkout.bouts.orEmpty(),
+            lastWorkout.id to listOf(
+                Bout(
+                    startedAt,
+                    startedAt + 25.minutes,
+                    Counters(25.minutes, Distance(1700u), 2650u),
+                ),
+                Bout(
+                    startedAt + 30.minutes,
+                    startedAt + 60.minutes,
+                    Counters(30.minutes, Distance(2100u), 3300u),
+                ),
+            ),
+        ),
+        openSegmentedWorkout = null,
+    )
+}
+
+/**
  * The live [previewWorkouts] with their hour boundaries, none with a snapshot before it: a workout
  * across one counts in its last hour.
  */
@@ -216,7 +246,7 @@ internal val previewStatisticsSettingsUiState: StatisticsSettingsUiState = run {
     val statisticsSettingsState = StatisticsSettingsState(workoutLengthMeasure = Measure.Steps)
     val period = Period.of(PeriodSize.WEEK, previewToday, previewToday, DayOfWeek.MONDAY)
     val summaryUiState = summaryUiState(
-        previewWorkouts,
+        previewSegmentedWorkouts,
         period,
         previewToday,
         previewSummaryDisplay.copy(statisticsSettingsState = statisticsSettingsState),
@@ -230,6 +260,7 @@ internal val previewStatisticsSettingsUiState: StatisticsSettingsUiState = run {
     )
 }
 
+/** An ended workout row, its id its start's epoch second, so each preview workout has its own. */
 private fun previewWorkout(
     source: WorkoutSource,
     startedAt: Instant,
@@ -237,7 +268,7 @@ private fun previewWorkout(
     distance: Distance,
     numberOfSteps: UInt,
 ) = Workout(
-    id = 0,
+    id = startedAt.epochSeconds,
     clientRecordId = Uuid.random(),
     source = source,
     startedAt = startedAt,

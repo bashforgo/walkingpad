@@ -64,7 +64,9 @@ private fun MeasureSettingPreview() = Theme {
             stringResource(R.string.statistics_settings_best_workout_blurb),
             Measure.Duration,
             onSelect = {},
-            statisticsSettingsExamples?.summaryUiState?.bestWorkout,
-        ) { bestWorkout -> BestWorkoutExample(bestWorkout, previewToday, UnitSystem.METRIC) }
+            statisticsSettingsExamples?.summaryUiState,
+        ) { example ->
+            BestsExample(example.bestWorkout, example.bestBout, previewToday, UnitSystem.METRIC)
+        }
     }
 }

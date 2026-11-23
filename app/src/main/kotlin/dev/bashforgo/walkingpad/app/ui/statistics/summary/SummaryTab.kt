@@ -17,22 +17,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.Period
 import dev.bashforgo.walkingpad.app.statistics.PeriodSize
+import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkouts
 import dev.bashforgo.walkingpad.app.ui.preview.previewSummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkoutHourBoundaries
-import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import java.time.DayOfWeek
 import java.time.LocalDate
 
 /**
- * A day, week, month or all time of workouts, summed, against its compared range. A tapped best
- * workout goes to [onBestWorkoutClick].
+ * A day, week, month or all time of workouts, summed, against its compared range. The workout of
+ * a tapped best workout or best bout goes to [onWorkoutClick].
  */
 @Composable
 fun SummaryTab(
-    onBestWorkoutClick: (Workout) -> Unit,
+    onWorkoutClick: (Workout) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SummaryViewModel = viewModel(),
 ) {
@@ -44,15 +45,15 @@ fun SummaryTab(
         onPreviousClick = viewModel::showPrevious,
         onNextClick = viewModel::showNext,
         onDateClick = viewModel::showSmallerPeriod,
-        onBestWorkoutClick = onBestWorkoutClick,
+        onWorkoutClick = onWorkoutClick,
     )
 }
 
 /**
- * The period's size and name, then its best workout, its charts, its metrics and what they're
- * compared with; or, with no workouts, only that. Nothing until [summaryUiState] is read. A tap on
- * a day of the heatmap gives [onDateClick] its date; a tapped best workout goes to
- * [onBestWorkoutClick].
+ * The period's size and name, then its best workout and best bout, its charts, its metrics and
+ * what they're compared with; or, with no workouts, only that. Nothing until [summaryUiState] is
+ * read. A tap on a day of the heatmap gives [onDateClick] its date; the workout of a tapped best
+ * workout or best bout goes to [onWorkoutClick].
  */
 @Composable
 fun SummaryContent(
@@ -62,7 +63,7 @@ fun SummaryContent(
     onPreviousClick: () -> Unit = {},
     onNextClick: () -> Unit = {},
     onDateClick: (LocalDate) -> Unit = {},
-    onBestWorkoutClick: (Workout) -> Unit = {},
+    onWorkoutClick: (Workout) -> Unit = {},
 ) {
     if (summaryUiState == null) return
     Column(
@@ -90,7 +91,7 @@ fun SummaryContent(
                 SummarySections(
                     shownUiState,
                     onDateClick = onDateClick,
-                    onBestWorkoutClick = onBestWorkoutClick,
+                    onWorkoutClick = onWorkoutClick,
                 )
             } else {
                 NoWorkoutsText(
@@ -120,7 +121,12 @@ private fun NoWorkoutsPreview() = Theme {
     Surface {
         SummaryContent(
             summaryUiState(
-                emptyList(),
+                SegmentedWorkouts(
+                    emptyList(),
+                    emptyMap(),
+                    emptyMap(),
+                    openSegmentedWorkout = null,
+                ),
                 Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
                 previewSummaryDisplay,
@@ -133,7 +139,7 @@ private fun NoWorkoutsPreview() = Theme {
 private fun previewSummaryUiState(periodSize: PeriodSize): SummaryUiState {
     val period = Period.of(periodSize, previewToday, previewToday, DayOfWeek.MONDAY)
     return summaryUiState(
-        previewWorkouts,
+        previewSegmentedWorkouts,
         period,
         previewToday,
         previewSummaryDisplay,

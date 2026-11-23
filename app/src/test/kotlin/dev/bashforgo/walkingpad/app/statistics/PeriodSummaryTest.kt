@@ -1,5 +1,7 @@
 package dev.bashforgo.walkingpad.app.statistics
 
+import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.app.units.Speed
@@ -8,15 +10,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class PeriodSummaryTest {
     private val startedAt = Instant.parse("2026-11-13T12:27:00Z")
 
+    /** The summary of [workouts], none with segments. */
+    private fun summaryOf(workouts: List<Workout>) =
+        PeriodSummary.fromSegmentedWorkouts(storedSegmentedWorkouts(workouts))
+
     @Test
     fun `sums the workouts`() {
-        val summary = PeriodSummary.fromWorkouts(
+        val summary = summaryOf(
             listOf(
                 workoutRow(startedAt, duration = 30.minutes, distance = Distance(1500u)),
                 workoutRow(startedAt, duration = 60.minutes, distance = Distance(4500u)),
@@ -31,7 +36,7 @@ class PeriodSummaryTest {
 
     @Test
     fun `averages over the sums, so each workout weighs by its size`() {
-        val summary = PeriodSummary.fromWorkouts(
+        val summary = summaryOf(
             listOf(
                 workoutRow(startedAt, duration = 1.minutes, distance = Distance(0u)),
                 workoutRow(startedAt, duration = 59.minutes, distance = Distance(4000u)),
@@ -47,26 +52,30 @@ class PeriodSummaryTest {
         val fifty = workoutRow(startedAt).copy(calories = Energy(50.0))
         val unknown = workoutRow(startedAt)
 
-        val calories = PeriodSummary.fromWorkouts(listOf(hundred, fifty, unknown)).calories
+        val calories = summaryOf(listOf(hundred, fifty, unknown)).calories
 
         assertEquals(Energy(150.0), calories)
     }
 
     @Test
-    fun `takes the paused duration as each span less its duration, at least 0`() {
-        val paused = workoutRow(startedAt, duration = 30.minutes)
-            .copy(lastCountedAt = startedAt + 35.minutes)
-        val countedFast = workoutRow(startedAt, duration = 30.minutes)
-            .copy(lastCountedAt = startedAt + 30.minutes - 10.seconds)
+    fun `sums the workouts' pause segments, nothing for one without segments`() {
+        val paused = workoutRow(startedAt).copy(id = 1)
+        val alsoPaused = workoutRow(startedAt).copy(id = 2)
+        val synced = workoutRow(startedAt, duration = 30.minutes)
+            .copy(id = 3, source = WorkoutSource.RECORD, lastCountedAt = startedAt + 40.minutes)
+        val segmentedWorkouts = storedSegmentedWorkouts(
+            listOf(paused, alsoPaused, synced),
+            pausedDurations = mapOf(paused.id to 5.minutes, alsoPaused.id to 2.minutes),
+        )
 
-        val pausedDuration = PeriodSummary.fromWorkouts(listOf(paused, countedFast)).pausedDuration
+        val pausedDuration = PeriodSummary.fromSegmentedWorkouts(segmentedWorkouts).pausedDuration
 
-        assertEquals(5.minutes, pausedDuration)
+        assertEquals(7.minutes, pausedDuration)
     }
 
     @Test
     fun `takes the step length and the cadence from the sums`() {
-        val summary = PeriodSummary.fromWorkouts(
+        val summary = summaryOf(
             listOf(
                 workoutRow(
                     startedAt,
@@ -83,7 +92,7 @@ class PeriodSummaryTest {
 
     @Test
     fun `has no step length without steps, nor cadence without duration`() {
-        val summary = PeriodSummary.fromWorkouts(
+        val summary = summaryOf(
             listOf(workoutRow(startedAt, duration = Duration.ZERO, numberOfSteps = 0u)),
         )
 

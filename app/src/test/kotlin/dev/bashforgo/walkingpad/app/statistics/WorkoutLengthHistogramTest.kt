@@ -8,6 +8,7 @@ import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -103,13 +104,15 @@ class WorkoutLengthHistogramTest {
     }
 
     @Test
-    fun `finds the most common bin, the one of the least on a tie`() {
-        val mostCommon =
-            histogramOf(workoutsLasting(listOf(5.minutes, 31.minutes, 32.minutes))).mostCommonBin
-        val tie = histogramOf(workoutsLasting(listOf(5.minutes, 31.minutes))).mostCommonBin
+    fun `finds the most common bin, the one of the most on a tie`() {
+        val mostCommonBin =
+            histogramOf(workoutsLasting(listOf(5.minutes, 6.minutes, 31.minutes))).mostCommonBin
+        val tieBin = histogramOf(workoutsLasting(listOf(5.minutes, 31.minutes))).mostCommonBin
+        val topTieBin = histogramOf(workoutsLasting(listOf(5.minutes, 2.hours))).mostCommonBin
 
-        assertEquals(1800, mostCommon.start.value)
-        assertEquals(0, tie.start.value)
+        assertEquals(0, mostCommonBin.start.value)
+        assertEquals(1800, tieBin.start.value)
+        assertIs<Bin.Top>(topTieBin)
     }
 
     @Test

@@ -46,6 +46,7 @@ import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatAmount
+import dev.bashforgo.walkingpad.app.ui.statistics.text.formatCount
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import kotlin.time.Duration.Companion.seconds
@@ -73,7 +74,7 @@ fun WorkoutLengthHistogramChart(
         .copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val numberOfWorkoutsFormatter = remember(resources) {
         CartesianValueFormatter { _, value, _ ->
-            if (value == 0.0) "" else resources.getString(R.string.summary_count, value.toLong())
+            if (value == 0.0) "" else formatCount(resources, value.toLong())
         }
     }
     val binStartFormatter = remember(resources, bins, unitSystem) {

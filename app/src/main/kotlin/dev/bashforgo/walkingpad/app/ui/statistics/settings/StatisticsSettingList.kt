@@ -61,8 +61,8 @@ fun StatisticsSettingList(
             stringResource(R.string.statistics_settings_best_workout_blurb),
             statisticsSettingsState.bestWorkoutMeasure,
             onBestWorkoutMeasureChange,
-            summaryUiState?.bestWorkout,
-        ) { bestWorkout -> BestWorkoutExample(bestWorkout, today, unitSystem) }
+            summaryUiState,
+        ) { example -> BestsExample(example.bestWorkout, example.bestBout, today, unitSystem) }
         MeasureSetting(
             stringResource(R.string.statistics_settings_workout_length),
             stringResource(R.string.statistics_settings_workout_length_blurb),

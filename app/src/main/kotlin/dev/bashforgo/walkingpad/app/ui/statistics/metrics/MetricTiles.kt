@@ -15,39 +15,54 @@ import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
-import dev.bashforgo.walkingpad.app.ui.preview.previewWorkouts
+import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkouts
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
-/** [rows] of metrics in two columns, a row of one in the left column. */
+/**
+ * The tiles of [metrics], two side by side in their order, a last one alone in the left half;
+ * [leadingMetric], where given, alone above them: the one layout of every metric tile.
+ */
 @Composable
-fun MetricColumns(rows: List<List<Metric>>, modifier: Modifier = Modifier) {
+fun MetricTiles(
+    metrics: List<Metric>,
+    modifier: Modifier = Modifier,
+    leadingMetric: Metric? = null,
+) {
+    val leadingMetricAlone = listOfNotNull(leadingMetric?.let(::listOf))
+    val metricsSideBySide = leadingMetricAlone + metrics.chunked(NUMBER_OF_METRICS_SIDE_BY_SIDE)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        rows.forEach { rowMetrics ->
+        metricsSideBySide.forEach { sideBySideMetrics ->
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-                rowMetrics.forEach { metric ->
+                sideBySideMetrics.forEach { metric ->
                     MetricTile(
                         stringResource(metric.labelStringId),
-                        metric.formattedValue ?: stringResource(R.string.summary_no_value),
+                        metric.formattedValue ?: stringResource(R.string.metrics_no_value),
                         metric.value ?: 0.0,
                         Modifier.weight(1f),
                         metric.change,
                     )
                 }
-                if (rowMetrics.size == 1) Spacer(Modifier.weight(1f))
+                repeat(NUMBER_OF_METRICS_SIDE_BY_SIDE - sideBySideMetrics.size) {
+                    Spacer(Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
+/** How many tiles sit side by side; fewer take their places, the rest left empty. */
+private const val NUMBER_OF_METRICS_SIDE_BY_SIDE = 2
+
 @PreviewLightDark
 @Composable
-private fun MetricColumnsPreview() = Theme {
+private fun MetricTilesPreview() = Theme {
     Surface {
+        val periodSummary = PeriodSummary.fromSegmentedWorkouts(previewSegmentedWorkouts)
         val totalsMetrics = TotalsMetrics(
             LocalResources.current,
-            Consecutive(previous = null, PeriodSummary.fromWorkouts(previewWorkouts)),
+            Consecutive(previous = null, periodSummary),
             UnitSystem.METRIC,
         )
-        MetricColumns(totalsMetrics.rows)
+        MetricTiles(totalsMetrics.list, leadingMetric = totalsMetrics.numberOfWorkouts)
     }
 }

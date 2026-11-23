@@ -1,6 +1,8 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.summary
 
 import dev.bashforgo.walkingpad.app.generic.Loadable
+import dev.bashforgo.walkingpad.app.history.Bout
+import dev.bashforgo.walkingpad.app.history.counters
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
@@ -11,6 +13,7 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram.Bin
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
+import dev.bashforgo.walkingpad.app.statistics.storedSegmentedWorkouts
 import dev.bashforgo.walkingpad.app.statistics.workoutRow
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -45,13 +48,27 @@ class SummaryViewModelTest {
     ): SummaryUiState {
         val period = periodOf(periodSize, anchor)
         return summaryUiState(
-            workouts,
+            storedSegmentedWorkouts(workouts),
             period,
             today,
             summaryDisplay,
             PeriodHourBoundaries(period, workoutHourBoundaries),
         )
     }
+
+    /** The Summary of [periodSize] of [workout] alone, with its stored [bouts]. */
+    private fun summaryUiStateOf(
+        workout: Workout,
+        bouts: List<Bout>,
+        periodSize: PeriodSize,
+        summaryDisplay: SummaryDisplay = this.summaryDisplay,
+    ) = summaryUiState(
+        storedSegmentedWorkouts(listOf(workout), bouts = mapOf(workout.id to bouts)),
+        periodOf(periodSize),
+        today,
+        summaryDisplay,
+        periodHourBoundaries = null,
+    )
 
     private fun workoutOn(date: String, distance: Distance = Distance(2000u)) =
         workoutRow(Instant.parse("${date}T12:00:00Z"), distance = distance)
@@ -76,7 +93,7 @@ class SummaryViewModelTest {
         val workouts = listOf(longest, workoutOn("2026-11-13", Distance(4990u)))
 
         val summaryUiState = summaryUiState(
-            workouts,
+            storedSegmentedWorkouts(workouts),
             periodOf(PeriodSize.WEEK),
             today,
             summaryDisplay.copy(
@@ -128,15 +145,58 @@ class SummaryViewModelTest {
         val lastWeek = summaryUiStateOf(workouts, anchor = today.minusWeeks(1))
 
         assertEquals(best, thisWeek.bestWorkout?.workout)
-        assertFalse(thisWeek.isBestOfAllIndicatorShown)
-        assertTrue(lastWeek.isBestOfAllIndicatorShown)
+        assertFalse(thisWeek.isBestWorkoutOfAllIndicatorShown)
+        assertTrue(lastWeek.isBestWorkoutOfAllIndicatorShown)
     }
 
     @Test
     fun `shows no best of all in all time, where each best is`() {
         val summaryUiState = summaryUiStateOf(listOf(workoutOn("2026-11-13")), PeriodSize.TOTAL)
 
-        assertFalse(summaryUiState.isBestOfAllIndicatorShown)
+        assertFalse(summaryUiState.isBestWorkoutOfAllIndicatorShown)
+    }
+
+    @Test
+    fun `takes the best bout by the best workout's measure, in a day too`() {
+        val workout = workoutOn("2026-11-14").copy(id = 1)
+        val farthest = Bout(
+            workout.startedAt,
+            workout.startedAt + 10.minutes,
+            counters(seconds = 600, meters = 900, numberOfSteps = 0),
+        )
+        val longest = Bout(
+            farthest.endedAt,
+            farthest.endedAt + 20.minutes,
+            counters(seconds = 1200, meters = 800, numberOfSteps = 0),
+        )
+        val durationDisplay = summaryDisplay.copy(
+            statisticsSettingsState = StatisticsSettingsState(
+                bestWorkoutMeasure = Measure.Duration,
+            ),
+        )
+        val bouts = listOf(farthest, longest)
+
+        val summaryUiState = summaryUiStateOf(workout, bouts, PeriodSize.DAY)
+        val byDuration = summaryUiStateOf(workout, bouts, PeriodSize.DAY, durationDisplay)
+
+        assertEquals(farthest, summaryUiState.bestBout?.bout)
+        assertEquals(longest, byDuration.bestBout?.bout)
+    }
+
+    @Test
+    fun `shows no best bout of all in all time, where each best is`() {
+        val workout = workoutOn("2026-11-13").copy(id = 1)
+        val bout = Bout(
+            workout.startedAt,
+            workout.startedAt + 10.minutes,
+            counters(seconds = 600, meters = 900, numberOfSteps = 0),
+        )
+
+        val thisWeek = summaryUiStateOf(workout, listOf(bout), PeriodSize.WEEK)
+        val allTime = summaryUiStateOf(workout, listOf(bout), PeriodSize.TOTAL)
+
+        assertTrue(thisWeek.isBestBoutOfAllIndicatorShown)
+        assertFalse(allTime.isBestBoutOfAllIndicatorShown)
     }
 
     @Test
@@ -233,7 +293,7 @@ class SummaryViewModelTest {
             PeriodHourBoundaries(periodOf(PeriodSize.DAY), workoutHourBoundaries)
 
         val summaryUiState = summaryUiState(
-            listOf(workout),
+            storedSegmentedWorkouts(listOf(workout)),
             periodOf(PeriodSize.WEEK),
             today,
             summaryDisplay,
@@ -248,7 +308,7 @@ class SummaryViewModelTest {
     fun `shows no hourly totals until the first are read`() {
         val summaryUiState =
             summaryUiState(
-                emptyList(),
+                storedSegmentedWorkouts(emptyList()),
                 periodOf(PeriodSize.WEEK),
                 today,
                 summaryDisplay,

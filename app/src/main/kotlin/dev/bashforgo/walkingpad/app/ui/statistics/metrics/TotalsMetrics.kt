@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.generic.Consecutive
 import dev.bashforgo.walkingpad.app.statistics.Totals
+import dev.bashforgo.walkingpad.app.ui.statistics.text.formatCount
 import dev.bashforgo.walkingpad.app.ui.statistics.text.formatDuration
 import dev.bashforgo.walkingpad.app.ui.text.NumberStringId
 import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
@@ -32,42 +33,42 @@ class TotalsMetrics(
     private val relative get() = ChangeKind.Relative(::formatPercent)
 
     val numberOfWorkouts: Metric = metric(
-        R.string.summary_workouts,
+        R.string.metrics_workouts,
         valueOf = { totals -> totals.numberOfWorkouts.toDouble() },
         formatter = ::formatCount,
         changeKind = relative,
     )
 
     val distance: Metric = metric(
-        R.string.summary_distance,
+        R.string.metrics_distance,
         valueOf = { totals -> totals.distance.meters.toDouble() },
         formatter = { meters -> formatDistance(resources, Distance(meters.toUInt()), unitDisplay) },
         changeKind = relative,
     )
 
     val duration: Metric = metric(
-        R.string.summary_duration,
+        R.string.metrics_duration,
         valueOf = { totals -> totals.duration.toDouble(DurationUnit.SECONDS) },
         formatter = ::formatSeconds,
         changeKind = relative,
     )
 
     val pausedDuration: Metric = metric(
-        R.string.summary_paused_duration,
+        R.string.metrics_paused_duration,
         valueOf = { totals -> totals.pausedDuration?.toDouble(DurationUnit.SECONDS) },
         formatter = ::formatSeconds,
         changeKind = relative,
     )
 
     val numberOfSteps: Metric = metric(
-        R.string.summary_steps,
+        R.string.metrics_steps,
         valueOf = { totals -> totals.numberOfSteps.toDouble() },
         formatter = ::formatCount,
         changeKind = relative,
     )
 
     val stepLength: Metric = metric(
-        R.string.summary_step_length,
+        R.string.metrics_step_length,
         valueOf = { totals ->
             totals.stepLength
                 ?.let(unitDisplay.unitSystem::stepLengthValueOf)
@@ -80,7 +81,7 @@ class TotalsMetrics(
     )
 
     val averageSpeed: Metric = metric(
-        R.string.summary_average_speed,
+        R.string.metrics_average_speed,
         valueOf = { totals ->
             totals.averageSpeed
                 ?.let(unitDisplay.unitSystem::speedValueOf)
@@ -91,7 +92,7 @@ class TotalsMetrics(
     )
 
     val pace: Metric = metric(
-        R.string.summary_pace,
+        R.string.metrics_pace,
         valueOf = { totals ->
             totals.averageSpeed
                 ?.let(unitDisplay.unitSystem::paceOf)
@@ -103,7 +104,7 @@ class TotalsMetrics(
     )
 
     val cadence: Metric = metric(
-        R.string.summary_cadence,
+        R.string.metrics_cadence,
         valueOf = { totals -> totals.cadence?.let(CADENCE_STRING_ID::shownValueOf) },
         formatter = { stepsPerMinute ->
             resources.getString(CADENCE_STRING_ID.stringId, stepsPerMinute)
@@ -112,23 +113,26 @@ class TotalsMetrics(
     )
 
     val calories: Metric = metric(
-        R.string.summary_calories,
+        R.string.metrics_calories,
         valueOf = { totals -> totals.calories.kcal },
-        formatter = { kcal -> resources.getString(R.string.summary_kcal, kcal) },
+        formatter = { kcal -> resources.getString(R.string.metrics_kcal, kcal) },
         changeKind = relative,
     )
 
     /**
-     * Every metric but [numberOfWorkouts], in rows of two columns, in the one order both screens
-     * show: duration and paused, distance and speed, pace and steps, step length and cadence,
-     * then calories.
+     * Every metric but [numberOfWorkouts], in the one order both screens show, as [MetricTiles]
+     * lays them out two side by side.
      */
-    val rows: List<List<Metric>> = listOf(
-        listOf(duration, pausedDuration),
-        listOf(distance, averageSpeed),
-        listOf(pace, numberOfSteps),
-        listOf(stepLength, cadence),
-        listOf(calories),
+    val list: List<Metric> = listOf(
+        duration,
+        pausedDuration,
+        distance,
+        averageSpeed,
+        pace,
+        numberOfSteps,
+        stepLength,
+        cadence,
+        calories,
     )
 
     /** Builds the metric [valueOf] takes from the totals; no value where it gives none. */
@@ -144,17 +148,16 @@ class TotalsMetrics(
         changeKind,
     )
 
-    private fun formatCount(count: Double): String =
-        resources.getString(R.string.summary_count, count.toLong())
+    private fun formatCount(value: Double): String = formatCount(resources, value.toLong())
 
     private fun formatSeconds(seconds: Double): String = formatDuration(resources, seconds.seconds)
 
     /** Formats [fraction] as a whole percentage. */
     private fun formatPercent(fraction: Double): String =
-        resources.getString(R.string.summary_percent, (fraction * PERCENT).roundToInt())
+        resources.getString(R.string.metrics_percent, (fraction * PERCENT).roundToInt())
 }
 
 private const val PERCENT = 100
 
 private val CADENCE_STRING_ID =
-    NumberStringId(R.string.summary_steps_per_minute, numberOfDecimals = 0)
+    NumberStringId(R.string.metrics_steps_per_minute, numberOfDecimals = 0)

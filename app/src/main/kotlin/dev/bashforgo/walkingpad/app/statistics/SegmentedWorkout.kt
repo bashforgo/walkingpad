@@ -32,13 +32,15 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
             spanOf(knownSegments.filter { segment -> segment.kind == SegmentKind.PAUSE })
         }
 
+    /** Its bouts, in order ([boutsOf]); null without segments. */
+    val bouts: List<Bout>? get() = segments?.let(::boutsOf)
+
     /**
      * Its best bout by [measure]: the one with the most of it; on a tie, the earliest; null
      * without segments or a bout.
      */
-    fun bestBoutBy(measure: Measure): Bout? = segments
-        ?.let(::boutsOf)
-        ?.maxByOrNull { bout -> measure.of(bout.counters) }
+    fun bestBoutBy(measure: Measure): Bout? =
+        bouts?.maxByOrNull { bout -> measure.of(bout.counters) }
 
     companion object {
         /** [workout] with its segments folded from [snapshots], its own; none without any. */
