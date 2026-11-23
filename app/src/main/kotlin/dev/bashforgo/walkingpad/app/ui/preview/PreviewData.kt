@@ -283,4 +283,5 @@ private fun previewWorkout(
     clientRecordVersion = 0,
     writtenClientRecordVersion = null,
     segmentVersion = null,
+    healthConnectExportVersion = null,
 )

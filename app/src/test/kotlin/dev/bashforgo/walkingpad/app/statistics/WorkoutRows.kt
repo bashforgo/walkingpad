@@ -32,4 +32,5 @@ internal fun workoutRow(
     clientRecordVersion = 0,
     writtenClientRecordVersion = null,
     segmentVersion = null,
+    healthConnectExportVersion = null,
 )

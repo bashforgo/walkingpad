@@ -10,8 +10,12 @@ import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.response.InsertRecordsResponse
 import androidx.health.connect.client.testing.FakeHealthConnectClient
+import androidx.health.connect.client.testing.stubs.Stub
+import androidx.health.connect.client.testing.stubs.stub
 import androidx.health.connect.client.time.TimeRangeFilter
+import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.inMemoryQueries
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
@@ -23,6 +27,7 @@ import java.time.ZoneOffset
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -30,6 +35,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -72,7 +78,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun `writes the speed of the snapshots inside the session`() = runTest {
+    fun `writes a speed record of the snapshots inside the session`() = runTest {
         val workoutId = startedWorkout()
         snapshot(workoutId, start + 1.seconds, Speed(4.0))
         snapshot(workoutId, start + 5.minutes, Speed(5.5))
@@ -109,6 +115,79 @@ class HealthConnectWriterTest {
     }
 
     @Test
+    fun `writes a workout written by another Health Connect export version again`() = runTest {
+        val workoutId = writtenWorkout(HEALTH_CONNECT_EXPORT_VERSION - 1)
+
+        markOutdatedHealthConnectExports(queries)
+
+        assertEquals(workoutId, queries.workoutsToWrite().executeAsList().single().id)
+    }
+
+    @Test
+    fun `writes a workout written before the Health Connect export version again`() = runTest {
+        val workoutId = writtenWorkout(healthConnectExportVersion = null)
+
+        markOutdatedHealthConnectExports(queries)
+
+        assertEquals(workoutId, queries.workoutsToWrite().executeAsList().single().id)
+    }
+
+    @Test
+    fun `leaves a workout written by this Health Connect export version as it is`() = runTest {
+        startedWorkout()
+        writeWorkouts(client, queries)
+
+        markOutdatedHealthConnectExports(queries)
+
+        assertTrue(queries.workoutsToWrite().executeAsList().isEmpty())
+    }
+
+    @Test
+    fun `leaves a workout never written as it is`() = runTest {
+        val workoutId = startedWorkout()
+        val clientRecordVersion = clientRecordVersionOf(workoutId)
+
+        markOutdatedHealthConnectExports(queries)
+
+        assertEquals(clientRecordVersion, clientRecordVersionOf(workoutId))
+    }
+
+    @Test
+    fun `writes the other workouts when one fails`() = runTest {
+        val failingWorkoutId = startedWorkout()
+        queries.endWorkout(failingWorkoutId)
+        startedWorkout(startedAt = start + 1.hours)
+        client.overrides.insertRecords = Stub<List<*>, InsertRecordsResponse> { records ->
+            val sessions = records.filterIsInstance<ExerciseSessionRecord>()
+            require(sessions.none { session -> session.startTime == start.toJavaInstant() }) {
+                "The workout started at $start is refused"
+            }
+            null
+        }
+
+        writeWorkouts(client, queries)
+
+        assertEquals(
+            listOf(failingWorkoutId),
+            queries.workoutsToWrite().executeAsList().map(Workout::id),
+        )
+        assertEquals(
+            listOf((start + 1.hours).toJavaInstant()),
+            records(ExerciseSessionRecord::class).map(ExerciseSessionRecord::startTime),
+        )
+    }
+
+    @Test
+    fun `rethrows a cancellation instead of logging it`() = runTest {
+        startedWorkout()
+        client.overrides.insertRecords = stub<InsertRecordsResponse> {
+            throw CancellationException("Canceled")
+        }
+
+        assertFailsWith<CancellationException> { writeWorkouts(client, queries) }
+    }
+
+    @Test
     fun `leaves a workout in the future to write`() = runTest {
         val workoutId = startedWorkout()
 
@@ -119,7 +198,7 @@ class HealthConnectWriterTest {
     }
 
     @Test
-    fun `writes a stored workout as auto-recorded without speed`() = runTest {
+    fun `writes a stored workout as auto-recorded without a speed record`() = runTest {
         queries.insertRecordWorkout(
             clientRecordId = Uuid.random(),
             startedAt = start,
@@ -196,10 +275,11 @@ class HealthConnectWriterTest {
 
     private fun startedWorkout(
         numberOfSteps: UInt = 100u,
-        lastCountedAt: Instant = start + 1.minutes,
+        startedAt: Instant = start,
+        lastCountedAt: Instant = startedAt + 1.minutes,
     ): Long = queries.insertLiveWorkout(
         clientRecordId = Uuid.random(),
-        startedAt = start,
+        startedAt = startedAt,
         zoneOffset = zoneOffset,
         lastCountedAt = lastCountedAt,
         duration = 1.minutes,
@@ -208,6 +288,16 @@ class HealthConnectWriterTest {
         calories = null,
         recordId = null,
     ).executeAsOne()
+
+    /** A workout written to Health Connect by [healthConnectExportVersion]. */
+    private fun writtenWorkout(healthConnectExportVersion: Long?): Long {
+        val workoutId = startedWorkout()
+        queries.markWritten(clientRecordVersionOf(workoutId), healthConnectExportVersion, workoutId)
+        return workoutId
+    }
+
+    private fun clientRecordVersionOf(workoutId: Long): Long =
+        queries.workoutWithId(workoutId).executeAsOne().clientRecordVersion
 
     private fun updatedWorkout(workoutId: Long, calories: Energy? = null) {
         queries.updateWorkout(

@@ -62,8 +62,8 @@ object History {
      * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it,
      * stores [Treadmill]'s transitions in it, runs the record sync and stores again the segments
      * that are outdated ([rewriteOutdatedSegments]). The driver opens the file at its first
-     * statement, the restore's, so opening and migrating never block the main thread; a failure
-     * there crashes the process.
+     * statement, on IO (the restore's, or the Health Connect writer's start), so opening and
+     * migrating never block the main thread; a failure there crashes the process.
      */
     fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
         val schema = HistoryDatabase.Schema

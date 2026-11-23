@@ -1,0 +1,3 @@
+-- The Health Connect export version: every workout already written to Health Connect is written
+-- again at the app's next start, as its healthConnectExportVersion is null.
+ALTER TABLE workout ADD COLUMN healthConnectExportVersion INTEGER;

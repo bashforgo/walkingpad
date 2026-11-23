@@ -53,6 +53,10 @@ CREATE TABLE workout (
     -- stored: an open workout, every workout stored before segments, and a record row until the
     -- next start sets it, with none.
     segmentVersion INTEGER,
+    -- The Health Connect export version it was last written to Health Connect by,
+    -- HEALTH_CONNECT_EXPORT_VERSION in the code; null until then, and for every workout written
+    -- before the column.
+    healthConnectExportVersion INTEGER,
     CHECK (source = 'LIVE' OR isEnded = 1)
 );
 
@@ -154,7 +158,20 @@ workoutsToWrite:
 SELECT * FROM workout WHERE writtenClientRecordVersion IS NOT clientRecordVersion ORDER BY id;
 
 markWritten:
-UPDATE workout SET writtenClientRecordVersion = :clientRecordVersion WHERE id = :id;
+UPDATE workout
+SET writtenClientRecordVersion = :clientRecordVersion,
+    healthConnectExportVersion = :healthConnectExportVersion
+WHERE id = :id;
+
+-- Every workout written to Health Connect by another Health Connect export version than
+-- :healthConnectExportVersion, or before the column: its clientRecordVersion raised, so the
+-- writer writes it again and Health Connect takes it. One never written is left as it is: the
+-- writer writes it anyway.
+markOutdatedHealthConnectExports:
+UPDATE workout
+SET clientRecordVersion = clientRecordVersion + 1
+WHERE writtenClientRecordVersion IS NOT NULL
+    AND healthConnectExportVersion IS NOT :healthConnectExportVersion;
 
 openWorkout:
 SELECT * FROM workout WHERE isEnded = 0;
