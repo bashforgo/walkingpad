@@ -121,7 +121,7 @@ private fun NoWorkoutsPreview() = Theme {
     Surface {
         SummaryContent(
             summaryUiState(
-                SegmentedWorkouts(emptyList(), emptyMap(), openSegmentedWorkout = null),
+                SegmentedWorkouts(emptyList(), emptyMap()),
                 Period.of(PeriodSize.MONTH, previewToday, previewToday, DayOfWeek.MONDAY),
                 previewToday,
                 previewSummaryDisplay,

@@ -91,8 +91,7 @@ class BestWorkoutTest {
         val segments = listOf(runningMinuteSegment(4.0, 0..30))
         val segmentedWorkouts = SegmentedWorkouts(
             listOf(workout),
-            storedSegments = mapOf(workout.id to segments),
-            openSegmentedWorkout = null,
+            segmentsByWorkoutId = mapOf(workout.id to segments),
         )
 
         val bestWorkout = BestWorkout.of(
@@ -111,8 +110,7 @@ class BestWorkoutTest {
         val segments = listOf(runningMinuteSegment(4.0, 0..30))
         val segmentedWorkouts = SegmentedWorkouts(
             listOf(workout),
-            storedSegments = mapOf(workout.id to segments),
-            openSegmentedWorkout = null,
+            segmentsByWorkoutId = mapOf(workout.id to segments),
         )
 
         val bestWorkout = BestWorkout.of(

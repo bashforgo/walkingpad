@@ -9,8 +9,8 @@ import dev.bashforgo.walkingpad.app.units.Speed
 import kotlin.time.Duration
 
 /**
- * [workouts] with stored segments that make the [pausedDurations] and [bouts] by workout id, none
- * open: [storedSegmentsOf] each.
+ * [workouts] with stored segments that make the [pausedDurations] and [bouts] by workout id:
+ * [storedSegmentsOf] each.
  */
 fun storedSegmentedWorkouts(
     workouts: List<Workout>,
@@ -25,7 +25,6 @@ fun storedSegmentedWorkouts(
             workout.id to segments
         }
         .filterValues(List<Segment>::isNotEmpty),
-    openSegmentedWorkout = null,
 )
 
 /**

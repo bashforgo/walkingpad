@@ -4,11 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOneOrNull
 import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.History
-import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
@@ -17,6 +15,7 @@ import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.SpeedTrace
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
+import dev.bashforgo.walkingpad.app.ui.statistics.utilities.segmentedWorkoutsOf
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
@@ -52,39 +51,39 @@ data class WorkoutUiState(
 }
 
 /**
- * Reads the workout with [workoutId] on [ioDispatcher], again as its row changes, at most
- * once a second as the open workout's does, and its snapshots again only as they change; folds
- * its segments and works out its speed trace on [defaultDispatcher].
+ * Reads the workout with [workoutId] on [ioDispatcher], again as its row changes, at most once a
+ * second as the open workout's does, with its segments as [segmentedWorkoutsOf] has them: an ended
+ * workout's stored ones, the open workout's the history's segmented open workout's, with no read
+ * of its snapshots. Works out its speed trace on [defaultDispatcher].
  */
 class WorkoutViewModel(
     workoutId: Long,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    private val workouts: Flow<Workout?> =
+    /** The workout's row, none while no row has that id, as [segmentedWorkoutsOf] takes it. */
+    private val workouts: Flow<List<Workout>> =
         History.queries.workoutWithId(workoutId)
             .asFlow()
             .throttle(1.seconds)
-            .mapToOneOrNull(ioDispatcher)
-
-    /** The workout's snapshots, read again only as the snapshots change, not as its row does. */
-    private val snapshotLists: Flow<List<Snapshot>> =
-        History.queries.snapshotsOf(workoutId).asFlow().mapToList(ioDispatcher)
+            .mapToList(ioDispatcher)
 
     /** Null until read, and while no workout row has that id. */
     val uiState: StateFlow<WorkoutUiState?> =
         combine(
-            workouts,
-            snapshotLists,
+            segmentedWorkoutsOf(
+                workouts,
+                History.segmentedOpenWorkout,
+                History.queries,
+                ioDispatcher,
+            ),
             StatisticsSettings.states,
             Panel.unitSystems,
             localDates(),
-        ) { workout, snapshots, statisticsSettingsState, unitSystem, today ->
-            if (workout == null) {
-                null
-            } else {
+        ) { segmentedWorkouts, statisticsSettingsState, unitSystem, today ->
+            segmentedWorkouts.workouts.singleOrNull()?.let { workout ->
                 WorkoutUiState(
-                    SegmentedWorkout.of(workout, snapshots),
+                    segmentedWorkouts.segmentedWorkoutOf(workout),
                     statisticsSettingsState.bestWorkoutMeasure,
                     statisticsSettingsState.hourlyCeilings,
                     unitSystem,

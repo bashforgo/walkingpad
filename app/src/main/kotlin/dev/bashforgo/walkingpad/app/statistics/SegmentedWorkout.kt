@@ -4,17 +4,15 @@ import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.Segment
 import dev.bashforgo.walkingpad.app.history.boutsOf
 import dev.bashforgo.walkingpad.app.history.database.SegmentKind
-import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
-import dev.bashforgo.walkingpad.app.history.segmentsOf
 import dev.bashforgo.walkingpad.app.history.spanOf
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
 import kotlin.time.Duration
 
 /**
- * [workout] with its [segments], null without snapshots, as a record workout has none: its totals,
- * its paused duration from its segments, and its bouts ([boutsOf]).
+ * [workout] with its [segments], null without any, as a record workout has no snapshots to fold
+ * them from: its totals, its paused duration from its segments, and its bouts ([boutsOf]).
  */
 data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) : Totals {
     override val numberOfWorkouts: Int get() = 1
@@ -54,12 +52,4 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
         segments?.let { knownSegments ->
             SpeedTrace.of(SpeedProfile.of(knownSegments), bestBout, hourlyCeilings)
         }
-
-    companion object {
-        /** [workout] with its segments folded from [snapshots], its own; none without any. */
-        fun of(workout: Workout, snapshots: List<Snapshot>): SegmentedWorkout = SegmentedWorkout(
-            workout,
-            segmentsOf(workout, snapshots).ifEmpty { null },
-        )
-    }
 }

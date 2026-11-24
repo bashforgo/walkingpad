@@ -13,8 +13,7 @@ class DialsOfTest {
         val workout = workoutRow(startedAt).copy(id = 7)
         val segmentedWorkouts = SegmentedWorkouts(
             listOf(workout),
-            storedSegments = mapOf(workout.id to segments),
-            openSegmentedWorkout = null,
+            segmentsByWorkoutId = mapOf(workout.id to segments),
         )
 
         val dials = dialsOf(segmentedWorkouts, HourlyCeilings.DEFAULT)
@@ -30,8 +29,7 @@ class DialsOfTest {
         val workout = workoutRow(startedAt).copy(id = 7)
         val segmentedWorkouts = SegmentedWorkouts(
             listOf(workout),
-            storedSegments = emptyMap(),
-            openSegmentedWorkout = null,
+            segmentsByWorkoutId = emptyMap(),
         )
 
         val dials = dialsOf(segmentedWorkouts, HourlyCeilings.DEFAULT)

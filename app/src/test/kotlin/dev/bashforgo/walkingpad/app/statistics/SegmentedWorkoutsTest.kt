@@ -55,15 +55,16 @@ class SegmentedWorkoutsTest {
         ),
     )
 
-    /** The stored ones hold old values for the open workout too, which its fold wins over. */
     private val segmentedWorkouts = SegmentedWorkouts(
         listOf(openWorkout, endedWorkout),
-        storedSegments = mapOf(endedWorkout.id to storedSegments, openWorkout.id to storedSegments),
-        openSegmentedWorkout = SegmentedWorkout(openWorkout, openSegments),
+        segmentsByWorkoutId = mapOf(
+            endedWorkout.id to storedSegments,
+            openWorkout.id to openSegments,
+        ),
     )
 
     @Test
-    fun `takes an ended workout's segments from its stored ones, the open one's from its fold`() {
+    fun `takes each workout's segments by its id`() {
         assertEquals(storedSegments, segmentedWorkouts.segmentedWorkoutOf(endedWorkout).segments)
         assertEquals(openSegments, segmentedWorkouts.segmentedWorkoutOf(openWorkout).segments)
     }
@@ -75,7 +76,7 @@ class SegmentedWorkoutsTest {
     }
 
     @Test
-    fun `takes the open workout's paused duration and bouts from its fold`() {
+    fun `takes the open workout's paused duration and bouts from its segments`() {
         val openBout = Bout(
             openWorkout.startedAt,
             openWorkout.startedAt + 10.minutes,

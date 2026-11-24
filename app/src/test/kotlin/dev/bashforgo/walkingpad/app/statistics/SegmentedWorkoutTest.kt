@@ -47,8 +47,8 @@ class SegmentedWorkoutTest {
     }
 
     @Test
-    fun `knows no paused duration and no bout without snapshots`() {
-        val segmentedWorkout = SegmentedWorkout.of(workout, snapshots = emptyList())
+    fun `knows no paused duration and no bout without segments`() {
+        val segmentedWorkout = SegmentedWorkout(workout, segments = null)
 
         assertNull(segmentedWorkout.pausedDuration)
         assertNull(segmentedWorkout.bestBoutBy(Measure.Distance))
@@ -57,10 +57,7 @@ class SegmentedWorkoutTest {
     /** Workout 6 covers 740 m in its 1,069 s bout, against 710 m in its 1,281 s one. */
     @Test
     fun `picks the best bout by distance`() {
-        val segmentedWorkout = SegmentedWorkout.of(
-            workoutFixture6.workout,
-            workoutFixture6.snapshots,
-        )
+        val segmentedWorkout = SegmentedWorkout(workoutFixture6.workout, workoutFixture6.segments)
 
         val bout = segmentedWorkout.bestBoutBy(Measure.Distance)
 
@@ -70,10 +67,7 @@ class SegmentedWorkoutTest {
 
     @Test
     fun `picks the best bout by duration`() {
-        val segmentedWorkout = SegmentedWorkout.of(
-            workoutFixture6.workout,
-            workoutFixture6.snapshots,
-        )
+        val segmentedWorkout = SegmentedWorkout(workoutFixture6.workout, workoutFixture6.segments)
 
         val bout = segmentedWorkout.bestBoutBy(Measure.Duration)
 

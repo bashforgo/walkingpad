@@ -39,8 +39,9 @@ data class WorkoutsUiState(
 )
 
 /**
- * Reads the workouts and their segments on [ioDispatcher], as [workoutsNewestFirst] does, and
- * folds the open workout and draws up the dials on [defaultDispatcher], about once a second
+ * Reads the workouts and their stored segments on [ioDispatcher], as [workoutsNewestFirst] does,
+ * takes the open workout's segments from the history's segmented open workout
+ * ([segmentedWorkoutsOf]), and draws up the dials on [defaultDispatcher], about once a second
  * during a workout.
  */
 class WorkoutsViewModel(
@@ -50,7 +51,12 @@ class WorkoutsViewModel(
     /** Null until read. */
     val uiState: StateFlow<WorkoutsUiState?> =
         combine(
-            segmentedWorkoutsOf(workoutsNewestFirst(ioDispatcher), History.queries, ioDispatcher),
+            segmentedWorkoutsOf(
+                workoutsNewestFirst(ioDispatcher),
+                History.segmentedOpenWorkout,
+                History.queries,
+                ioDispatcher,
+            ),
             StatisticsSettings.states
                 .map { statisticsSettingsState -> statisticsSettingsState.hourlyCeilings }
                 .distinctUntilChanged(),

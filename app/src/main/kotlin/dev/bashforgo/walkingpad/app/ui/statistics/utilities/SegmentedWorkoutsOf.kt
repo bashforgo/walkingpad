@@ -1,71 +1,110 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.utilities
 
+import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.Segment
+import dev.bashforgo.walkingpad.app.history.SegmentedOpenWorkout
 import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
-import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.readStoredSegments
-import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
+import dev.bashforgo.walkingpad.app.history.withWorkout
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 
 private val logger = KotlinLogging.logger {}
 
 /**
- * Each of [workouts] with its segments, read from [queries] on [ioDispatcher] by [readSegments]
- * in the same step, so a workout that just ended never shows without them; the open workout
- * folded again in the collector's context at each change of its row. A list equal to the last one
- * is skipped, as a shared flow coming back replays its last list before the read of a fresh one.
- * One read at a time, the latest waiting.
+ * Returns each of [workouts] with its segments, at most once a second, as [workouts] come. The
+ * ended ones' stored segments are read from [queries] on [ioDispatcher] by [readSegments] in the
+ * same step as the workouts, so a workout that just ended never shows without them. The open
+ * workout's come from [segmentedOpenWorkouts], in the collector's context, with no read, while
+ * the open workout's row is the segmented open workout's; otherwise the last emission stays.
+ * [workouts] equal to the last are skipped before the read, as a shared flow coming back replays
+ * its last before the read of fresh ones, and so is a result equal to the last, as when only the
+ * workout clock changed. One read at a time, the latest waiting.
  */
 fun segmentedWorkoutsOf(
     workouts: Flow<List<Workout>>,
+    segmentedOpenWorkouts: Flow<SegmentedOpenWorkout?>,
     queries: HistoryQueries,
     ioDispatcher: CoroutineDispatcher,
-): Flow<SegmentedWorkouts> = workouts
-    .distinctUntilChanged()
-    .conflate()
-    .scan<List<Workout>, SegmentRead?>(null) { lastSegmentRead, rows ->
-        readSegments(queries, lastSegmentRead, rows)
-    }
-    .filterNotNull()
-    .flowOn(ioDispatcher)
-    .map(SegmentRead::toSegmentedWorkouts)
+): Flow<SegmentedWorkouts> {
+    val segmentReads = workouts
+        .distinctUntilChanged()
+        .conflate()
+        .scan<List<Workout>, SegmentRead?>(null) { lastSegmentRead, rows ->
+            readSegments(queries, lastSegmentRead, rows)
+        }
+        .filterNotNull()
+        .flowOn(ioDispatcher)
+    return combine(segmentReads, segmentedOpenWorkouts, SegmentRead::segmentedWorkoutsWith)
+        .filterNotNull()
+        .distinctUntilChanged()
+        .throttle(1.seconds)
+}
 
-/**
- * What [readSegments] read for [workouts]: every workout's [storedSegments], and the open
- * workout's [openWorkoutSnapshots], none without one.
- */
+/** What [readSegments] read for [workouts]: every workout's [storedSegments]. */
 private data class SegmentRead(
     val workouts: List<Workout>,
     val storedSegments: Map<Long, List<Segment>>,
-    val openWorkoutSnapshots: List<Snapshot>,
 ) {
-    /** [workouts] with their segments, the open workout's folded from its snapshots. */
-    fun toSegmentedWorkouts() = SegmentedWorkouts(
-        workouts,
-        storedSegments,
-        openWorkoutOf(workouts)?.let { openWorkout ->
-            SegmentedWorkout.of(openWorkout, openWorkoutSnapshots)
-        },
-    )
+    /**
+     * Returns [workouts] with their segments, the open workout's from [segmentedOpenWorkout]
+     * ([withSegmentedOpenWorkout]). Returns null while the open workout's row isn't
+     * [segmentedOpenWorkout]'s: [workouts] and the stored open workout each follow the commits at
+     * their own pace, and only [workouts] says which workouts exist and which is open. So a
+     * segmented open workout left over from a workout [workouts] shows ended never counts.
+     */
+    fun segmentedWorkoutsWith(segmentedOpenWorkout: SegmentedOpenWorkout?): SegmentedWorkouts? {
+        val openWorkout = openWorkoutOf(workouts)
+        return when {
+            openWorkout == null -> SegmentedWorkouts(workouts, storedSegments)
+            segmentedOpenWorkout?.storedOpenWorkout?.workoutId != openWorkout.id -> null
+            else -> withSegmentedOpenWorkout(segmentedOpenWorkout)
+        }
+    }
+
+    /**
+     * Returns [workouts] with their segments, the open workout's [segmentedOpenWorkout]'s: its row
+     * stores the stored open workout's workout ([withWorkout]), the one its segments were folded
+     * from, so its totals agree with them however old the row is. Its stored segments, if any,
+     * stay where it has none.
+     */
+    private fun withSegmentedOpenWorkout(
+        segmentedOpenWorkout: SegmentedOpenWorkout,
+    ): SegmentedWorkouts {
+        val storedOpenWorkout = segmentedOpenWorkout.storedOpenWorkout
+        val openWorkoutId = storedOpenWorkout.workoutId
+        val openSegments = segmentedOpenWorkout.segments
+        val rows = workouts.map { workout ->
+            if (workout.id == openWorkoutId) {
+                workout.withWorkout(storedOpenWorkout.workout)
+            } else {
+                workout
+            }
+        }
+        val segmentsByWorkoutId = if (openSegments.isEmpty()) {
+            storedSegments
+        } else {
+            storedSegments + (openWorkoutId to openSegments)
+        }
+        return SegmentedWorkouts(rows, segmentsByWorkoutId)
+    }
 }
 
 /**
- * Reads the segments of [workouts] from [queries] in one transaction, taking from
- * [lastSegmentRead] what can't have changed: the stored ones while no ended workout's row
- * changed, as storing a workout's segments changes its row in the same transaction (it ends, a
- * synced record extends it, or its segment version is set); the open workout's snapshots while
- * its last snapshot is the same.
+ * Reads the stored segments of [workouts] from [queries], or takes [lastSegmentRead]'s while no
+ * ended workout's row changed, as storing a workout's segments changes its row in the same
+ * transaction (it ends, a synced record extends it, or its segment version is set).
  */
 private fun readSegments(
     queries: HistoryQueries,
@@ -78,44 +117,10 @@ private fun readSegments(
     val lastStoredRead = lastSegmentRead?.takeIf { segmentRead ->
         segmentRead.workouts.filter(Workout::isEnded) == endedWorkouts
     }
-    val (segmentRead, elapsed) = measureTimedValue {
-        queries.transactionWithResult {
-            SegmentRead(
-                workouts,
-                lastStoredRead?.storedSegments ?: readStoredSegments(queries),
-                readOpenWorkoutSnapshots(queries, lastSegmentRead, openWorkoutOf(workouts)),
-            )
-        }
-    }
-    logger.debug {
-        val hasReadStoredSegments = lastStoredRead == null
-        "Segments of ${workouts.size} workouts, stored ones read: $hasReadStoredSegments, " +
-            "in $elapsed"
-    }
-    return segmentRead
-}
-
-/**
- * Reads [openWorkout]'s snapshots from [queries], or takes [lastSegmentRead]'s while it read the
- * same workout's and its last snapshot is the same; none without an open workout.
- */
-private fun readOpenWorkoutSnapshots(
-    queries: HistoryQueries,
-    lastSegmentRead: SegmentRead?,
-    openWorkout: Workout?,
-): List<Snapshot> {
-    if (openWorkout == null) return emptyList()
-    val lastSnapshotId =
-        queries.lastSnapshotIdOf(openWorkout.id).executeAsOne().lastSnapshotId
-    val lastOpenWorkout = lastSegmentRead?.workouts?.let(::openWorkoutOf)
-    val lastOpenWorkoutSnapshots = lastSegmentRead?.openWorkoutSnapshots.orEmpty()
-    val isSameWorkout = lastOpenWorkout?.id == openWorkout.id
-    val isSameLastSnapshot = lastOpenWorkoutSnapshots.lastOrNull()?.id == lastSnapshotId
-    return if (isSameWorkout && isSameLastSnapshot) {
-        lastOpenWorkoutSnapshots
-    } else {
-        queries.snapshotsOf(openWorkout.id).executeAsList()
-    }
+    if (lastStoredRead != null) return SegmentRead(workouts, lastStoredRead.storedSegments)
+    val (storedSegments, elapsed) = measureTimedValue { readStoredSegments(queries) }
+    logger.debug { "Stored segments of ${workouts.size} workouts read in $elapsed" }
+    return SegmentRead(workouts, storedSegments)
 }
 
 /** The open one of [workouts], if any. */

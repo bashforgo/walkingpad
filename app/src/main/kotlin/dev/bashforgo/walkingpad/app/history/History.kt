@@ -65,10 +65,11 @@ object History {
 
     /**
      * The stored open workout with its segments, folded off the main thread and only while
-     * collected ([segmentedOpenWorkoutsOf]), so the writer never waits on the fold. A fold that
-     * fails crashes the process, loudly, as the statistics' fold does, but only while a reader
-     * collects it: never in the writer, nor at a process start with no reader. Null before the
-     * restore, and with no open workout. Set once by [start].
+     * collected ([segmentedOpenWorkoutsOf]), so the writer never waits on the fold. Its readers
+     * are the treadmill screen's current bout and the statistics' segmented workouts. A fold that
+     * fails crashes the process, loudly, but only while a reader collects it: never in the writer,
+     * nor at a process start with no reader. Null before the restore, and with no open workout.
+     * Set once by [start].
      */
     lateinit var segmentedOpenWorkout: StateFlow<SegmentedOpenWorkout?>
         private set

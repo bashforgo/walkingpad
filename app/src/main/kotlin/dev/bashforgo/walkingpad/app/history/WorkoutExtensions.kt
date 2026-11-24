@@ -16,3 +16,17 @@ fun Workout.Companion.fromRow(row: WorkoutRow): Workout = Workout(
     calories = row.calories,
     lastCountedAt = row.lastCountedAt,
 )
+
+/**
+ * Returns this row with [workout]'s fields, the columns [fromRow] reads; the other columns, which
+ * other code writes, stay as they are.
+ */
+fun WorkoutRow.withWorkout(workout: Workout): WorkoutRow = copy(
+    startedAt = workout.startedAt,
+    recordId = workout.recordId,
+    duration = workout.duration,
+    distance = workout.distance,
+    numberOfSteps = workout.numberOfSteps,
+    calories = workout.calories,
+    lastCountedAt = workout.lastCountedAt,
+)

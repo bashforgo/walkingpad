@@ -284,7 +284,7 @@ internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
     val startedAt = lastWorkout.startedAt
     SegmentedWorkouts(
         previewWorkouts,
-        storedSegments = mapOf(
+        segmentsByWorkoutId = mapOf(
             previewSegmentedWorkout.workout.id to previewSegmentedWorkout.segments.orEmpty(),
             lastWorkout.id to listOf(
                 Segment(
@@ -310,7 +310,6 @@ internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
                 ),
             ),
         ),
-        openSegmentedWorkout = null,
     )
 }
 

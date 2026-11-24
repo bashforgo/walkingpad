@@ -317,13 +317,6 @@ WHERE workoutId = :workoutId AND at < :at
 ORDER BY at DESC
 LIMIT 1;
 
--- The id of the workout :workoutId's last snapshot, the one stored last: another id than before
--- means its snapshots changed. Null without one.
-lastSnapshotIdOf:
-SELECT max(id) AS lastSnapshotId
-FROM snapshot
-WHERE workoutId = :workoutId;
-
 -- Moves the new workout's snapshots to its own row on a split. :since is the new workout's
 -- startedAt, which the fold recomputes from the next status after a restart.
 moveSnapshots:

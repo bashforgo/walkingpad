@@ -46,9 +46,11 @@ private val logger = KotlinLogging.logger {}
  * The Summary of each of [periods] over [workouts] on each of [localDates], in the panel's unit
  * system and as the statistics settings have it, summed on [defaultDispatcher] again as any of
  * them changes; null until read, kept in this scope while collected, as a coroutine builder is.
- * The workouts' segments are read on [ioDispatcher] with them, as [segmentedWorkoutsOf] does. The
- * hour boundaries the hourly totals are summed from are read there too, as
- * [periodHourBoundariesOf] does; until a new period's are read, the last period's show.
+ * The workouts' stored segments are read on [ioDispatcher] with them, and the open workout's come
+ * from the history's segmented open workout, as [segmentedWorkoutsOf] does. The hour boundaries
+ * the hourly totals are summed from are read on [ioDispatcher] too, as [periodHourBoundariesOf]
+ * does, the open workout's from its row as [workouts] has it; until a new period's are read, the
+ * last period's show.
  */
 fun CoroutineScope.summaryUiStateFlow(
     workouts: Flow<List<Workout>>,
@@ -65,7 +67,12 @@ fun CoroutineScope.summaryUiStateFlow(
             SummaryDisplay(unitSystem, statisticsSettingsState, firstDayOfWeek())
         }.distinctUntilChanged()
     return combine(
-        segmentedWorkoutsOf(workouts, History.queries, ioDispatcher),
+        segmentedWorkoutsOf(
+            workouts,
+            History.segmentedOpenWorkout,
+            History.queries,
+            ioDispatcher,
+        ),
         periods,
         localDates,
         summaryDisplays,
