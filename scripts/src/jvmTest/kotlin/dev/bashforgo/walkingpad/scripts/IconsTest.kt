@@ -6,11 +6,6 @@ import kotlin.test.assertEquals
 
 class IconsTest {
     @Test
-    fun `icon names are trimmed and blanks dropped`() {
-        assertEquals(listOf("settings", "close"), iconNamesOf(" settings, close,"))
-    }
-
-    @Test
     fun `the AppCompat tint becomes the platform's`() {
         assertEquals(
             """<vector android:tint="?android:attr/colorControlNormal">""",

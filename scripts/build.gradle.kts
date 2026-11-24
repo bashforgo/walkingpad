@@ -31,13 +31,24 @@ kotlin {
 val jvmMain = kotlin.jvm().compilations.getByName("main")
 
 tasks.register<JavaExec>("icons") {
-    description = "Downloads the icons.names Material Symbols into icons.destination."
+    description = "Downloads the icons.names Material Symbols into icons.resourceDirectory."
     classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
     mainClass = "dev.bashforgo.walkingpad.scripts.IconsKt"
     workingDir = rootDir
     args(
-        providers.gradleProperty("icons.destination").get(),
+        providers.gradleProperty("icons.resourceDirectory").get(),
         providers.gradleProperty("icons.names").get(),
+    )
+}
+
+tasks.register<JavaExec>("fonts") {
+    description = "Downloads the fonts.files Google Fonts files into fonts.resourceDirectory."
+    classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    mainClass = "dev.bashforgo.walkingpad.scripts.FontsKt"
+    workingDir = rootDir
+    args(
+        providers.gradleProperty("fonts.resourceDirectory").get(),
+        providers.gradleProperty("fonts.files").get(),
     )
 }
 

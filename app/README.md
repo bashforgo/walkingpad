@@ -1,16 +1,16 @@
 # app
 
-The Android app. `Treadmill` owns all talk with the treadmill; `MainService` keeps it running in
-the foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function
-of the statuses (`TreadmillState.next`), with no FSM library.
+The Android app. `Treadmill` owns all talk with the treadmill; `MainService` keeps it running in the
+foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function of the
+statuses (`TreadmillState.next`), with no FSM library.
 
 ## UI states
 
-What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a
-Navigation 3 back stack of `Destination`s holds the treadmill screen and, on top, the settings
-or statistics screen, and the statistics settings over the statistics. The treadmill screen's
-`TreadmillUiState` combines `Treadmill`'s flows with the long press's target speed
-(`treadmillUiState`), and every branch below is picked from that.
+What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a Navigation
+3 back stack of `Destination`s holds the treadmill screen and, on top, the settings or statistics
+screen, and the statistics settings over the statistics. The treadmill screen's `TreadmillUiState`
+combines `Treadmill`'s flows with the long press's target speed (`treadmillUiState`), and every
+branch below is picked from that.
 
 ```mermaid
 flowchart TD
@@ -50,9 +50,9 @@ flowchart TD
     startStopButtonState -->|otherwise| unavailable["Unavailable"]
 ```
 
-The settings screen's `SettingsUiState` comes from `Treadmill.state` (mode, `Phase`, handrail, `isStale`), the
-settings and their limits as last read, and whether the treadmill wants a device info request
-first.
+The settings screen's `SettingsUiState` comes from `Treadmill.state` (mode, `Phase`, handrail,
+`isStale`), the settings and their limits as last read, and whether the treadmill wants a device
+info request first.
 
 ```mermaid
 flowchart TD
@@ -74,19 +74,18 @@ flowchart TD
 ```
 
 `Normal` also carries `canChangeSpeed` (`Phase.Running`, limits known, manual mode) and
-`selectedSpeed` (the long press's target speed, else the last one sent while the belt follows
-it).
+`selectedSpeed` (the long press's target speed, else the last one sent while the belt follows it).
 
 ## Phase
 
 `Phase` is the status's belt state, told apart further where one status can't. Mode standby gives
-`Standby` from any state but `Cooldown`, which holds whatever the mode, so the screen never
-offers to power on or off during it. Mode calibration gives `Calibrating` and mode child lock
-`ChildLocked`, likewise from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown`
-(logged as an error) follow their belt state from any state and are left out below. Only the
-ramp-down and the cooldown depend on earlier statuses. The countdown always reaches 1 from 2, so
-`COUNTDOWN_1` reached any other way, the first status after a link change included, is the
-cooldown; one held over 3 s too.
+`Standby` from any state but `Cooldown`, which holds whatever the mode, so the screen never offers
+to power on or off during it. Mode calibration gives `Calibrating` and mode child lock
+`ChildLocked`, likewise from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown` (logged as
+an error) follow their belt state from any state and are left out below. Only the ramp-down and the
+cooldown depend on earlier statuses. The countdown always reaches 1 from 2, so `COUNTDOWN_1` reached
+any other way, the first status after a link change included, is the cooldown; one held over 3 s
+too.
 
 ```mermaid
 stateDiagram-v2
@@ -113,8 +112,7 @@ stateDiagram-v2
 ## Staleness
 
 `isStale` marks what was last seen. The screen dims it and no requests go out. The first status
-after a link change starts the state afresh: the belt may have stopped and started again
-unseen.
+after a link change starts the state afresh: the belt may have stopped and started again unseen.
 
 ```mermaid
 stateDiagram-v2
@@ -126,10 +124,10 @@ stateDiagram-v2
 
 ## Workouts
 
-`WorkoutState` is a field of `TreadmillState`, stepped by each of its steps. A workout is on
-while the counters are above 0. It ends when the duration counter drops (to 0 or not) or on a split;
-its totals and end time are the last ones seen before. A recordId attaches only when later than
-both the attached one and the idle one.
+`WorkoutState` is a field of `TreadmillState`, stepped by each of its steps. A workout is on while
+the counters are above 0. It ends when the duration counter drops (to 0 or not) or on a split; its
+totals and end time are the last ones seen before. A recordId attaches only when later than both the
+attached one and the idle one.
 
 ```mermaid
 stateDiagram-v2

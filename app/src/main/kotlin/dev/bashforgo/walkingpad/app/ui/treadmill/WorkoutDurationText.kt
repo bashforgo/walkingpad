@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,7 +19,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
-/** The workout [duration] as the treadmill sent it, or ticking by [workoutClock] while it runs. */
+/**
+ * The workout [duration] as the treadmill sent it, or ticking by [workoutClock] while it runs, in
+ * the panel font.
+ */
 @Composable
 fun WorkoutDurationText(
     duration: Duration,
@@ -38,7 +40,7 @@ fun WorkoutDurationText(
     val text = shownDuration.toComponents { hours, minutes, seconds, _ ->
         stringResource(R.string.treadmill_duration, hours, minutes, seconds)
     }
-    Text(text, modifier = modifier, style = style)
+    PanelText(text, modifier = modifier, style = style)
 }
 
 /** [workoutClock]'s duration now, immediately and then at every tick. */
