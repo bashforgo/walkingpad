@@ -106,7 +106,7 @@ class DialTest {
     }
 
     @Test
-    fun `keeps a speed past the overflow band's reach on the dial's edge`() {
+    fun `keeps a speed past the speed reach on the dial's edge`() {
         assertEquals(1.0, radiusFractionAt(8.0))
     }
 }

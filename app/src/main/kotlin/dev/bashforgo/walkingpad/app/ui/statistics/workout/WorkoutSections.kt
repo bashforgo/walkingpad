@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.generic.Consecutive
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.localDateOf
 import dev.bashforgo.walkingpad.app.statistics.localDateTimeOf
@@ -23,6 +24,7 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewSegmentedWorkout
 import dev.bashforgo.walkingpad.app.ui.preview.previewToday
 import dev.bashforgo.walkingpad.app.ui.statistics.bests.BestBoutItem
+import dev.bashforgo.walkingpad.app.ui.statistics.charts.SpeedTraceChart
 import dev.bashforgo.walkingpad.app.ui.statistics.metrics.MetricTiles
 import dev.bashforgo.walkingpad.app.ui.statistics.metrics.TotalsMetrics
 import dev.bashforgo.walkingpad.app.ui.statistics.text.DayText
@@ -30,9 +32,9 @@ import dev.bashforgo.walkingpad.app.ui.statistics.text.formatTimeRange
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
 /**
- * The workout's day and its start and end as times of day, its metrics with no change, and its
- * best bout; a record workout's, with no snapshots, a dim note on why it has no paused duration
- * or bout.
+ * The workout's day and its start and end as times of day, its speed trace, its metrics with no
+ * change, and its best bout; a record workout's, with no snapshots, a dim note on why it has no
+ * paused duration or bout.
  */
 @Composable
 fun WorkoutSections(workoutUiState: WorkoutUiState, modifier: Modifier = Modifier) {
@@ -62,6 +64,10 @@ fun WorkoutSections(workoutUiState: WorkoutUiState, modifier: Modifier = Modifie
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        val speedTrace = workoutUiState.speedTrace
+        if (speedTrace != null) {
+            SpeedTraceChart(speedTrace, localStartOf(workout), workoutUiState.unitSystem)
+        }
         MetricTiles(totalsMetrics.list, Modifier.fillMaxWidth())
         if (bestBout != null) {
             BestBoutItem(
@@ -89,6 +95,7 @@ private fun WorkoutSectionsPreview() = Theme {
             WorkoutUiState(
                 previewSegmentedWorkout,
                 Measure.Distance,
+                HourlyCeilings.DEFAULT,
                 UnitSystem.METRIC,
                 previewToday,
             ),

@@ -127,6 +127,7 @@
     <string name="statistics_settings_dial">Workout dials</string>
     <!-- %1$s: the distance's hourly ceiling as a speed, with its unit. -->
     <string name="statistics_settings_dial_blurb">The circle in each workout\'s dial is %1$s. Faster goes outside it.</string>
+    <string name="statistics_settings_speed_trace">Workout speed</string>
     <string name="statistics_settings_workout_length">Workout length</string>
     <string name="statistics_settings_workout_length_blurb">How long each workout was.</string>
     <string name="statistics_settings_daily_totals">Calendar</string>
@@ -150,6 +151,18 @@
     <string name="workout_title">Workout</string>
     <string name="workout_close">Close workout</string>
     <string name="workout_record_workout_note">Synced from the treadmill after the fact, so its pauses, and its nonstop parts, aren\'t known.</string>
+    <string name="workout_speed">Speed</string>
+    <!-- %1$d: hours since the workout's start, %2$d: minutes past them. -->
+    <string name="workout_speed_since_start">%1$d:%2$02d</string>
+    <!-- %1$s: the slowest speed, %2$s: the fastest. -->
+    <string name="workout_speed_range">Speed from %1$s to %2$s.</string>
+    <!-- %1$s: the one speed. -->
+    <string name="workout_speed_held">Speed held at %1$s.</string>
+    <string name="workout_speed_no_pauses">No pauses.</string>
+    <plurals name="workout_speed_pauses">
+        <item quantity="one">%1$d pause.</item>
+        <item quantity="other">%1$d pauses.</item>
+    </plurals>
 
     <string name="metrics_workouts">Workouts</string>
     <string name="metrics_distance">Distance</string>

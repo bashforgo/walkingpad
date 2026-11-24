@@ -24,8 +24,7 @@ data class Dial private constructor(val arcs: List<DialArc>) {
          * with a longer span is scaled down to one full turn.
          */
         fun of(speedProfile: SpeedProfile, hourlyCeilings: HourlyCeilings): Dial {
-            val hourlyCeiling =
-                Speed.fromMetersPerHour(Measure.Distance.hourlyCeilingOf(hourlyCeilings))
+            val hourlyCeiling = hourlyCeilings.distanceCeilingAsSpeed
             val fullTurnSpan = maxOf(speedProfile.span, FULL_TURN_SPAN)
             return Dial(
                 speedProfile.placedSegments.mapNotNull { placedSegment ->
@@ -46,19 +45,18 @@ data class Dial private constructor(val arcs: List<DialArc>) {
         private fun degreesOf(span: Duration, fullTurnSpan: Duration): Double =
             span / fullTurnSpan * DEGREES_PER_TURN
 
-        /** The speed at the overflow band's outer edge, in hourly ceilings: faster stays there. */
-        private const val OVERFLOW_BAND_REACH_IN_HOURLY_CEILINGS = 1.5
-
         /**
          * Returns where [speed] sits, as a fraction of the dial's radius: up to [hourlyCeiling], in
          * proportion out to the ceiling circle; past it, across the overflow band at a smaller
-         * scale, out to the dial's edge at [OVERFLOW_BAND_REACH_IN_HOURLY_CEILINGS].
+         * scale, out to the dial's edge at the speed reach; faster stays there.
          */
         private fun radiusFractionOf(speed: Speed, hourlyCeiling: Speed): Double {
+            val speedReachInHourlyCeilings = HourlyCeilings.SPEED_REACH_IN_HOURLY_CEILINGS
             val speedInHourlyCeilings = speed.kmh / hourlyCeiling.kmh
+            val pastCeilingInHourlyCeilings =
+                speedInHourlyCeilings.coerceIn(1.0, speedReachInHourlyCeilings) - 1
             val fractionOfOverflowBand =
-                (speedInHourlyCeilings.coerceIn(1.0, OVERFLOW_BAND_REACH_IN_HOURLY_CEILINGS) - 1) /
-                    (OVERFLOW_BAND_REACH_IN_HOURLY_CEILINGS - 1)
+                pastCeilingInHourlyCeilings / (speedReachInHourlyCeilings - 1)
             return speedInHourlyCeilings.coerceAtMost(1.0) * CEILING_CIRCLE_RADIUS_FRACTION +
                 fractionOfOverflowBand * (1 - CEILING_CIRCLE_RADIUS_FRACTION)
         }

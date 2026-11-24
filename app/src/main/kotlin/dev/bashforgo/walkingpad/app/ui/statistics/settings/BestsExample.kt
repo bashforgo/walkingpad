@@ -63,7 +63,13 @@ private fun BestsExamplePreview() = Theme {
     Surface {
         val workout = previewSegmentedWorkout.workout
         BestsExample(
-            BestWorkout(workout, Measure.Distance, isBestOfAll = true, previewDials[workout.id]),
+            BestWorkout(
+                workout,
+                Measure.Distance,
+                isBestOfAll = true,
+                previewDials[workout.id],
+                speedTrace = null,
+            ),
             BestBout(previewBestBout, workout, Measure.Distance, isBestOfAll = true),
             previewToday,
             UnitSystem.METRIC,

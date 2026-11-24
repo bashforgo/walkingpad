@@ -56,7 +56,12 @@ class StatisticsSettingsViewModelTest {
         val uiState = uiStateOf(statisticsSettingsState, UnitSystem.METRIC)
 
         assertEquals(
-            setOf(ChartKind.DIAL, ChartKind.DAILY_TOTALS, ChartKind.HOURLY_TOTALS),
+            setOf(
+                ChartKind.DIAL,
+                ChartKind.SPEED_TRACE,
+                ChartKind.DAILY_TOTALS,
+                ChartKind.HOURLY_TOTALS,
+            ),
             uiState.distanceHourlyCeiling.chartKinds,
         )
         assertEquals(
@@ -66,14 +71,14 @@ class StatisticsSettingsViewModelTest {
     }
 
     @Test
-    fun `uses the distance's hourly ceiling with no chart set to distance, for the dial charts`() {
+    fun `uses the distance's hourly ceiling for the charts of speed, no chart set to distance`() {
         val statisticsSettingsState = StatisticsSettingsState(
             workoutLengthMeasure = Measure.Steps,
             shadedChartMeasure = Measure.Steps,
         )
         val setting = uiStateOf(statisticsSettingsState, UnitSystem.METRIC).distanceHourlyCeiling
 
-        assertEquals(setOf(ChartKind.DIAL), setting.chartKinds)
+        assertEquals(setOf(ChartKind.DIAL, ChartKind.SPEED_TRACE), setting.chartKinds)
         assertTrue(setting.isUsed)
     }
 
@@ -89,7 +94,7 @@ class StatisticsSettingsViewModelTest {
     }
 
     @Test
-    fun `shows a ceiling no chart takes as unused`() {
+    fun `shows a ceiling no chart takes as not used`() {
         val statisticsSettingsState = StatisticsSettingsState(
             workoutLengthMeasure = Measure.Duration,
             shadedChartMeasure = Measure.Duration,

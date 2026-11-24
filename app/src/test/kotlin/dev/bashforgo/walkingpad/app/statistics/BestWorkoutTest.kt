@@ -38,7 +38,13 @@ class BestWorkoutTest {
         val workouts = listOf(longest, farthest)
 
         assertEquals(
-            BestWorkout(farthest, Measure.Distance, isBestOfAll = true, dial = null),
+            BestWorkout(
+                farthest,
+                Measure.Distance,
+                isBestOfAll = true,
+                dial = null,
+                speedTrace = null,
+            ),
             bestWorkoutOf(workouts, workouts, Measure.Distance),
         )
         assertEquals(longest, bestWorkoutOf(workouts, workouts, Measure.Duration)?.workout)
@@ -97,5 +103,32 @@ class BestWorkoutTest {
         )
 
         assertEquals(Dial.of(SpeedProfile.of(segments), HourlyCeilings.DEFAULT), bestWorkout?.dial)
+    }
+
+    @Test
+    fun `gives the best workout its speed trace, its own best bout thicker`() {
+        val workout = workoutOn("2026-11-12", 2000u).copy(id = 7)
+        val segments = listOf(runningMinuteSegment(4.0, 0..30))
+        val segmentedWorkouts = SegmentedWorkouts(
+            listOf(workout),
+            storedSegments = mapOf(workout.id to segments),
+            openSegmentedWorkout = null,
+        )
+
+        val bestWorkout = BestWorkout.of(
+            segmentedWorkouts,
+            segmentedWorkouts,
+            Measure.Distance,
+            HourlyCeilings.DEFAULT,
+        )
+
+        assertEquals(
+            SegmentedWorkout(workout, segments).speedTraceAt(
+                HourlyCeilings.DEFAULT,
+                SegmentedWorkout(workout, segments).bestBoutBy(Measure.Distance),
+            ),
+            bestWorkout?.speedTrace,
+        )
+        assertEquals(listOf(true), bestWorkout?.speedTrace?.traceLines?.map(TraceLine::isBestBout))
     }
 }

@@ -20,6 +20,7 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSize
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import dev.bashforgo.walkingpad.app.statistics.SpeedProfile
+import dev.bashforgo.walkingpad.app.statistics.SpeedTrace
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.dialsOf
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
@@ -52,6 +53,7 @@ import dev.bashforgo.walkingpad.lib.testing.runningVoltage
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneOffset
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -202,6 +204,46 @@ internal val previewShortSegments: List<Segment> = listOf(
     previewSegment(SegmentKind.RUNNING, Speed(2.0), 0..1),
     previewSegment(SegmentKind.RUNNING, Speed(2.5), 1..13),
 )
+
+/**
+ * A workout with a span of 68 min: the start ramp, then 4.0 km/h, a 3 min pause, then its best bout
+ * at 4.4 km/h with a 4 min gap walked through at that speed, then 4.8 km/h, a 4 min gap with no
+ * speed, and 4.0 km/h again.
+ */
+private val previewSpeedTraceSegments: List<Segment> = listOf(
+    previewSegment(SegmentKind.RUNNING, Speed(2.0), 0..2),
+    previewSegment(SegmentKind.RUNNING, Speed(4.0), 2..27),
+    previewSegment(SegmentKind.PAUSE, speed = null, 27..30),
+    previewSegment(SegmentKind.RUNNING, Speed(4.4), 30..42),
+    previewSegment(SegmentKind.GAP, Speed(4.4), 42..46),
+    previewSegment(SegmentKind.RUNNING, Speed(4.8), 46..56),
+    previewSegment(SegmentKind.GAP, speed = null, 56..60),
+    previewSegment(SegmentKind.RUNNING, Speed(4.0), 60..68),
+)
+
+/**
+ * The speed trace of [previewSpeedTraceSegments] at the default hourly ceilings, its best bout
+ * the one from minute 30; the segments carry no counters to rank it by.
+ */
+val previewSpeedTrace: SpeedTrace = checkNotNull(
+    SpeedTrace.of(
+        SpeedProfile.of(previewSpeedTraceSegments),
+        Bout(
+            PREVIEW_SEGMENTS_STARTED_AT + 30.minutes,
+            PREVIEW_SEGMENTS_STARTED_AT + 56.minutes,
+            Counters.ZERO,
+        ),
+        HourlyCeilings.DEFAULT,
+    ),
+)
+
+/** The speed trace of [previewLongSegments] at the default hourly ceilings, with no best bout. */
+val previewLongSpeedTrace: SpeedTrace = checkNotNull(
+    SpeedTrace.of(SpeedProfile.of(previewLongSegments), bestBout = null, HourlyCeilings.DEFAULT),
+)
+
+/** A local start for a speed trace, off a whole time label interval. */
+val previewSpeedTraceLocalStart: LocalDateTime = LocalDateTime.parse("2026-11-13T09:23:40")
 
 /** Returns the dial of a workout's [segments] at the default hourly ceilings. */
 internal fun previewDialOf(segments: List<Segment>): Dial =

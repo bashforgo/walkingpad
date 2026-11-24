@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
 import dev.bashforgo.walkingpad.app.ui.ActionStrip
@@ -80,6 +81,7 @@ private fun WorkoutContentPreview() = Theme {
             WorkoutUiState(
                 previewSegmentedWorkout,
                 Measure.Distance,
+                HourlyCeilings.DEFAULT,
                 UnitSystem.METRIC,
                 previewToday,
             ),
@@ -96,6 +98,7 @@ private fun RecordWorkoutPreview() = Theme {
             WorkoutUiState(
                 SegmentedWorkout(previewWorkouts[1], segments = null),
                 Measure.Distance,
+                HourlyCeilings.DEFAULT,
                 UnitSystem.METRIC,
                 previewToday,
             ),

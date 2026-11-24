@@ -11,8 +11,10 @@ import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.panel.Panel
+import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkout
+import dev.bashforgo.walkingpad.app.statistics.SpeedTrace
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
 import dev.bashforgo.walkingpad.app.units.UnitSystem
@@ -24,29 +26,35 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /**
  * The workout screen: [segmentedWorkout] in the panel's [unitSystem], its day against [today],
- * its best bout by [bestWorkoutMeasure], the best workout's, so the two bests agree.
+ * its best bout by [bestWorkoutMeasure], the best workout's, so the two bests agree, and its
+ * speed trace against [hourlyCeilings].
  */
 data class WorkoutUiState(
     val segmentedWorkout: SegmentedWorkout,
     val bestWorkoutMeasure: Measure,
+    val hourlyCeilings: HourlyCeilings,
     val unitSystem: UnitSystem,
     val today: LocalDate,
 ) {
     /** Its best bout by [bestWorkoutMeasure]; null without segments or a bout. */
     val bestBout: Bout? get() = segmentedWorkout.bestBoutBy(bestWorkoutMeasure)
+
+    /**
+     * Its speed trace, worked out once, where the state is made; null without segments or a
+     * segment with a speed.
+     */
+    val speedTrace: SpeedTrace? = segmentedWorkout.speedTraceAt(hourlyCeilings, bestBout)
 }
 
 /**
  * Reads the workout with [workoutId] on [ioDispatcher], again as its row changes, at most
  * once a second as the open workout's does, and its snapshots again only as they change; folds
- * its segments on [defaultDispatcher].
+ * its segments and works out its speed trace on [defaultDispatcher].
  */
 class WorkoutViewModel(
     workoutId: Long,
@@ -68,18 +76,17 @@ class WorkoutViewModel(
         combine(
             workouts,
             snapshotLists,
-            StatisticsSettings.states
-                .map { statisticsSettingsState -> statisticsSettingsState.bestWorkoutMeasure }
-                .distinctUntilChanged(),
+            StatisticsSettings.states,
             Panel.unitSystems,
             localDates(),
-        ) { workout, snapshots, bestWorkoutMeasure, unitSystem, today ->
+        ) { workout, snapshots, statisticsSettingsState, unitSystem, today ->
             if (workout == null) {
                 null
             } else {
                 WorkoutUiState(
                     SegmentedWorkout.of(workout, snapshots),
-                    bestWorkoutMeasure,
+                    statisticsSettingsState.bestWorkoutMeasure,
+                    statisticsSettingsState.hourlyCeilings,
                     unitSystem,
                     today,
                 )

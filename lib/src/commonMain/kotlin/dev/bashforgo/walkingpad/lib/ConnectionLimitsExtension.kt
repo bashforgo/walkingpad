@@ -22,9 +22,7 @@ public suspend fun Connection.limits(deviceInfo: DeviceInfo): Reply<Limits> =
 /** The [Limits] in [values], or null if the treadmill didn't report them. */
 internal fun limitsOf(deviceInfo: DeviceInfo, values: PropertyValues): Limits? {
     val handrail = values[Property.HANDRAIL] ?: return null
-    val maximum = if (handrail ==
-        Handrail.DOWN
-    ) {
+    val maximum = if (handrail == Handrail.DOWN) {
         Property.MAXIMUM_WALKING_SPEED
     } else {
         Property.MAXIMUM_SPEED

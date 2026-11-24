@@ -15,7 +15,6 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.statistics.Dial
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
-import dev.bashforgo.walkingpad.app.statistics.Measure
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewDials
@@ -59,7 +58,7 @@ private fun DialExamplePreview() = Theme {
         DialExample(
             workout,
             previewDials.getValue(workout.id),
-            Speed.fromMetersPerHour(Measure.Distance.hourlyCeilingOf(HourlyCeilings.DEFAULT)),
+            HourlyCeilings.DEFAULT.distanceCeilingAsSpeed,
             UnitSystem.METRIC,
         )
     }

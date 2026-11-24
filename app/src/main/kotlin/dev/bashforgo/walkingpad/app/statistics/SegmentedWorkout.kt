@@ -46,6 +46,15 @@ data class SegmentedWorkout(val workout: Workout, val segments: List<Segment>?) 
     fun dialAt(hourlyCeilings: HourlyCeilings): Dial? =
         segments?.let { knownSegments -> Dial.of(SpeedProfile.of(knownSegments), hourlyCeilings) }
 
+    /**
+     * Returns its speed trace against [hourlyCeilings], [bestBout], its own ([bestBoutBy]), drawn
+     * thicker; null without segments or a segment with a speed.
+     */
+    fun speedTraceAt(hourlyCeilings: HourlyCeilings, bestBout: Bout?): SpeedTrace? =
+        segments?.let { knownSegments ->
+            SpeedTrace.of(SpeedProfile.of(knownSegments), bestBout, hourlyCeilings)
+        }
+
     companion object {
         /** [workout] with its segments folded from [snapshots], its own; none without any. */
         fun of(workout: Workout, snapshots: List<Snapshot>): SegmentedWorkout = SegmentedWorkout(
