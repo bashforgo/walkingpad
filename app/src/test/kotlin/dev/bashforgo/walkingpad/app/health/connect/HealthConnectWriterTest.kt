@@ -324,7 +324,7 @@ class HealthConnectWriterTest {
             numberOfSteps = running.numberOfSteps,
             voltage = null,
             electricCurrent = null,
-        )
+        ).executeAsOne()
     }
 
     private suspend fun <T : Record> records(recordType: KClass<T>): List<T> {

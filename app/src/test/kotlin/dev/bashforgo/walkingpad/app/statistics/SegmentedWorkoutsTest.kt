@@ -17,7 +17,12 @@ class SegmentedWorkoutsTest {
     private val endedWorkout = workoutRow(startedAt).copy(id = 1)
     private val openWorkout = workoutRow(startedAt + 1.minutes).copy(id = 2, isEnded = false)
     private val storedCounters = counters(seconds = 600, meters = 600, numberOfSteps = 1000)
-    private val storedBout = Bout(startedAt, startedAt + 10.minutes, storedCounters)
+    private val storedBout = Bout(
+        startedAt,
+        startedAt + 10.minutes,
+        storedCounters,
+        durationAtStart = Duration.ZERO,
+    )
     private val runningCounters = counters(seconds = 600, meters = 500, numberOfSteps = 900)
 
     /** Stored segments: 10 min at 4 km/h, then a 3 min pause. */
@@ -71,8 +76,12 @@ class SegmentedWorkoutsTest {
 
     @Test
     fun `takes the open workout's paused duration and bouts from its fold`() {
-        val openBout =
-            Bout(openWorkout.startedAt, openWorkout.startedAt + 10.minutes, runningCounters)
+        val openBout = Bout(
+            openWorkout.startedAt,
+            openWorkout.startedAt + 10.minutes,
+            runningCounters,
+            durationAtStart = Duration.ZERO,
+        )
 
         assertEquals(2.minutes, segmentedWorkouts.pausedDurationOf(openWorkout))
         assertEquals(listOf(openBout), segmentedWorkouts.boutsOf(openWorkout))

@@ -4,7 +4,8 @@ import dev.bashforgo.walkingpad.app.generic.chunkedBy
 import dev.bashforgo.walkingpad.app.history.database.Segment as SegmentRow
 import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.history.database.Snapshot
-import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout as WorkoutRow
+import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.BeltState
 import kotlin.time.Duration
@@ -70,6 +71,13 @@ data class Segment(
         )
     }
 }
+
+/**
+ * Folds the segments of the workout row [workout] from its [snapshots], as [segmentsOf] does for
+ * the treadmill's `Workout`, which the stored open workout keeps in memory.
+ */
+fun segmentsOf(workout: WorkoutRow, snapshots: List<Snapshot>): List<Segment> =
+    segmentsOf(Workout.fromRow(workout), snapshots)
 
 /**
  * Folds [workout]'s segments from its [snapshots], in the order they came in: from its start at

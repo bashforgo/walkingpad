@@ -86,7 +86,7 @@ class HourBoundariesTest {
             numberOfSteps = 0u,
             voltage = null,
             electricCurrent = null,
-        )
+        ).executeAsOne()
         val workoutId = insertWorkout()
         val otherWorkoutId = insertWorkout()
         insertSnapshot(workoutId, "13:59:50Z", 1290u)

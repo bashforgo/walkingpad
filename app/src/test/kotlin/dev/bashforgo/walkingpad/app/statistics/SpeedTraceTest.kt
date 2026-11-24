@@ -126,7 +126,12 @@ class SpeedTraceTest {
                 minuteSegment(SegmentKind.PAUSE, speed = null, 10..12),
                 bestBoutSegment,
             ),
-            Bout(bestBoutSegment.startedAt, bestBoutSegment.endedAt, Counters.ZERO),
+            Bout(
+                bestBoutSegment.startedAt,
+                bestBoutSegment.endedAt,
+                Counters.ZERO,
+                durationAtStart = Duration.ZERO,
+            ),
         )
 
         assertEquals(listOf(false, true), speedTrace.traceLines.map(TraceLine::isBestBout))

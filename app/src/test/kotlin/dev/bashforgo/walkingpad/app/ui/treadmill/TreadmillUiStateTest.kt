@@ -2,6 +2,7 @@
 
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
+import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
@@ -138,6 +139,7 @@ class TreadmillUiStateTest {
             treadmillState,
             limits = null,
             selectedSpeed = null,
+            currentBout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
@@ -150,10 +152,26 @@ class TreadmillUiStateTest {
             TreadmillState(PhasedStatus(Phase.Running, running), isStale = false),
             limits = null,
             selectedSpeed = speedOf(4.2),
+            currentBout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
         assertEquals(Speed(4.2), assertIs<TreadmillView.Normal>(treadmillView).selectedSpeed)
+    }
+
+    @Test
+    fun `carries the history's current bout`() {
+        val currentBout = CurrentBout(9.minutes, 12.minutes, workoutClock = null)
+
+        val treadmillUiState = TreadmillUiState.fromTreadmillState(
+            TreadmillState(PhasedStatus(Phase.Running, running), isStale = false),
+            limits = null,
+            selectedSpeed = null,
+            currentBout,
+        )
+        val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
+
+        assertEquals(currentBout, assertIs<TreadmillView.Normal>(treadmillView).currentBout)
     }
 
     @Test
@@ -219,6 +237,7 @@ class TreadmillUiStateTest {
             TreadmillState(phasedStatus, isStale = isStale),
             limits = null,
             selectedSpeed = null,
+            currentBout = null,
         )
 
     /** [status] with the phase it puts the belt in as the first, as the fold has it. */

@@ -10,11 +10,14 @@ import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
 import dev.bashforgo.walkingpad.app.ui.text.UnitDisplay
+import dev.bashforgo.walkingpad.app.ui.text.formatCalories
 import dev.bashforgo.walkingpad.app.ui.text.formatDistance
+import dev.bashforgo.walkingpad.app.ui.text.formatPace
 import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
+import dev.bashforgo.walkingpad.app.ui.text.formatSteps
 import dev.bashforgo.walkingpad.app.ui.text.formatWorkoutDuration
 
-/** [readout]'s value in [treadmillView] with its unit, as the headline shows it. */
+/** [readout]'s value in [treadmillView] with its unit ([UnitDisplay]), as the headline shows it. */
 @Composable
 fun HeadlineReadoutText(
     readout: Readout,
@@ -23,33 +26,31 @@ fun HeadlineReadoutText(
 ) {
     val resources = LocalResources.current
     val unitDisplay = UnitDisplay.of(treadmillView.unitSystem)
-    when (readout) {
-        Readout.SPEED ->
-            PanelText(formatSpeed(resources, treadmillView.speed, unitDisplay), modifier)
+    val headlineText = when (readout) {
+        Readout.SPEED -> formatSpeed(resources, treadmillView.speed, unitDisplay)
 
-        Readout.DURATION -> PanelText(
-            formatWorkoutDuration(
-                resources,
-                rememberWorkoutDuration(treadmillView.duration, treadmillView.workoutClock),
-            ),
-            modifier,
+        Readout.PACE -> treadmillView.unitSystem.paceOf(treadmillView.speed)?.let { pace ->
+            formatPace(resources, pace, unitDisplay)
+        }
+
+        Readout.DURATION -> formatWorkoutDuration(
+            resources,
+            rememberWorkoutDuration(treadmillView.duration, treadmillView.workoutClock),
         )
 
-        Readout.DISTANCE ->
-            PanelText(formatDistance(resources, treadmillView.distance, unitDisplay), modifier)
+        Readout.CURRENT_BOUT -> treadmillView.currentBout?.let { currentBout ->
+            formatWorkoutDuration(resources, rememberCurrentBoutDuration(currentBout))
+        }
 
-        Readout.STEPS -> PanelText(
-            stringResource(R.string.treadmill_steps, treadmillView.numberOfSteps),
-            modifier,
-        )
+        Readout.DISTANCE -> formatDistance(resources, treadmillView.distance, unitDisplay)
 
-        Readout.CALORIES -> PanelText(
-            treadmillView.calories?.let { calories ->
-                stringResource(R.string.treadmill_calories, calories.kcal)
-            } ?: stringResource(R.string.treadmill_no_value),
-            modifier,
-        )
+        Readout.STEPS -> formatSteps(resources, treadmillView.numberOfSteps, unitDisplay)
+
+        Readout.CALORIES -> treadmillView.calories?.let { calories ->
+            formatCalories(resources, calories, unitDisplay)
+        }
     }
+    PanelText(headlineText ?: stringResource(R.string.treadmill_no_value), modifier)
 }
 
 @PreviewLightDark

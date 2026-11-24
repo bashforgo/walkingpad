@@ -28,10 +28,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -235,6 +239,55 @@ class HistoryTest {
     }
 
     @Test
+    fun `publishes the stored open workout with every snapshot stored`() {
+        val replay = startedWorkout()
+
+        val storedOpenWorkout = assertNotNull(replay.storedOpenWorkout)
+        assertEquals(snapshotsOfOnlyWorkout(), storedOpenWorkout.snapshots)
+    }
+
+    @Test
+    fun `publishes the stored open workout with the workout clock of the last transition`() {
+        val replay = startedWorkout()
+
+        val workoutClock = assertNotNull(replay.storedOpenWorkout?.workoutClock)
+        assertEquals(replay.treadmillState.workoutClock, workoutClock)
+    }
+
+    @Test
+    fun `publishes no stored open workout once the workout ends`() {
+        val replay = startedWorkout().status(idle)
+
+        assertNull(replay.storedOpenWorkout)
+    }
+
+    @Test
+    fun `publishes the stored open workout with the new workout's moved snapshots after a split`() {
+        val replay = startedWorkout()
+            .linkChange()
+            .status(running(10.minutes), after = 30.minutes)
+            .poll(laterRecordId)
+
+        val workout = queries.workoutsNewestFirst().executeAsList().first()
+        val storedOpenWorkout = assertNotNull(replay.storedOpenWorkout)
+        assertEquals(workout.id, storedOpenWorkout.workoutId)
+        assertEquals(listOf(10.minutes), storedOpenWorkout.snapshots.map(Snapshot::duration))
+    }
+
+    @Test
+    fun `publishes the stored open workout's times to the millisecond, as stored`() {
+        val replay = Replay(at = start + 1_234_567.nanoseconds)
+            .status(idle)
+            .countdown(idle)
+            .status(running(Duration.ZERO).copy(speed = speedOf(0.0)))
+            .run(to = 5.seconds)
+
+        val startedAt = assertNotNull(replay.storedOpenWorkout).workout.startedAt
+        assertEquals(start + 6.seconds + 1.milliseconds, startedAt)
+        assertNotEquals(replay.startedAt, startedAt)
+    }
+
+    @Test
     fun `writes a snapshot when the phone's clock went back`() {
         val snapshot = startedWorkout().let { snapshotsOfOnlyWorkout().last() }
 
@@ -271,11 +324,17 @@ class HistoryTest {
     private fun stopped(duration: Duration): Status =
         running(duration).copy(beltState = BeltState.READY, speed = speedOf(0.0))
 
-    /** Every change through TreadmillState and into the history, as Treadmill does. */
+    /**
+     * Every change through TreadmillState and into the history, as Treadmill does, with the
+     * [storedOpenWorkout] as [writeTransitions] does, checked against the database after
+     * every write.
+     */
     private inner class Replay(
         var treadmillState: TreadmillState = TreadmillState(),
         var at: Instant = start,
     ) {
+        var storedOpenWorkout: StoredOpenWorkout? = restoredStoredOpenWorkout(queries)
+
         val startedAt: Instant get() = workout().startedAt
 
         fun status(status: Status, after: Duration = 1.seconds): Replay {
@@ -313,11 +372,20 @@ class HistoryTest {
 
         fun workout(): Workout = assertIs<Workout>(treadmillState.workoutState.workout)
 
-        /** Folds [input] and writes the transition, as Treadmill and History do. */
+        /**
+         * Folds [input], writes the transition and publishes the stored open workout, as
+         * Treadmill and History do; the stored open workout must then equal the database's.
+         */
         private fun fold(input: TreadmillInput): Replay {
             val previous = treadmillState
             treadmillState = previous.next(input)
-            writeHistory(queries, TreadmillTransition(input, previous, treadmillState), zoneOffset)
+            val transition = TreadmillTransition(input, previous, treadmillState)
+            val historyWrite = writeHistory(queries, transition, zoneOffset)
+            storedOpenWorkout = storedOpenWorkoutAfter(storedOpenWorkout, historyWrite, queries)
+            assertEquals(
+                restoredStoredOpenWorkout(queries),
+                storedOpenWorkout?.copy(workoutClock = null),
+            )
             return this
         }
     }

@@ -6,6 +6,7 @@ import dev.bashforgo.walkingpad.app.history.database.Snapshot
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillInput
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillTransition
 import dev.bashforgo.walkingpad.app.treadmill.Workout
+import dev.bashforgo.walkingpad.app.treadmill.WorkoutClock
 import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.treadmill.ignoreWrongStepsQuirk
 import dev.bashforgo.walkingpad.app.treadmill.isNewWorkout
@@ -24,72 +25,100 @@ import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 private val logger = KotlinLogging.logger {}
 
-/** Writes every one of [transitions] to [queries], in the phone's time zone at the time. */
-internal suspend fun writeTransitions(
+/**
+ * Stores every one of [transitions] in [queries], in the phone's time zone at the time, and
+ * publishes the [storedOpenWorkout] after each one's transaction has committed, so a transaction
+ * rolled back never shows. Once the restore has set it, this is its one writer, so it needs no
+ * lock.
+ */
+suspend fun writeTransitions(
     queries: HistoryQueries,
     transitions: Flow<TreadmillTransition>,
+    storedOpenWorkout: MutableStateFlow<StoredOpenWorkout?>,
 ) {
     transitions.collect { transition ->
         val now = Clock.System.now().toJavaInstant()
         val zoneOffset = ZoneId.systemDefault().rules.getOffset(now)
-        writeHistory(queries, transition, zoneOffset)
+        val historyWrite = writeHistory(queries, transition, zoneOffset)
+        storedOpenWorkout.value =
+            storedOpenWorkoutAfter(storedOpenWorkout.value, historyWrite, queries)
     }
 }
+
+/**
+ * What [writeHistory] stored of one transition while a workout is open: the open workout's row,
+ * [workoutId], the [workout] it stores, and the [snapshot] stored, if any, as stored; with the
+ * transition's [workoutClock], which isn't stored.
+ */
+data class HistoryWrite(
+    val workoutId: Long,
+    val workout: Workout,
+    val snapshot: Snapshot?,
+    val workoutClock: WorkoutClock?,
+)
 
 /**
  * Stores what [transition] adds to the history, in [zoneOffset], in one transaction: its workout,
  * with the segments of the workout it ended, and, for a status received, a snapshot of it when
  * [shouldWriteSnapshot]. Everything stored follows from the transition alone, so it also holds
- * across a restart.
+ * across a restart. Returns what it stored, null with no workout open after it.
  */
-internal fun writeHistory(
+fun writeHistory(
     queries: HistoryQueries,
     transition: TreadmillTransition,
     zoneOffset: ZoneOffset,
-) = queries.transaction {
-    val workoutId = writeWorkout(queries, transition.workoutStates, zoneOffset)
-    val input = transition.input as? TreadmillInput.StatusReceived ?: return@transaction
+): HistoryWrite? = queries.transactionWithResult {
+    val historyWrite = writeWorkout(queries, transition, zoneOffset)
+    val input = transition.input as? TreadmillInput.StatusReceived
+        ?: return@transactionWithResult historyWrite
+    val workoutId = historyWrite?.workoutId
     val countedStatus =
         ignoreWrongStepsQuirk(Consecutive(transition.previous.liveStatus, input.status))
     val lastSnapshot = queries.lastSnapshot().executeAsOneOrNull()
-    if (shouldWriteSnapshot(lastSnapshot, input.status, workoutId, input.at)) {
+    val snapshot = if (shouldWriteSnapshot(lastSnapshot, input.status, workoutId, input.at)) {
         val propertyValues = transition.current.propertyValues
         insertSnapshot(queries, countedStatus, propertyValues, workoutId, input.at)
+    } else {
+        null
     }
+    historyWrite?.copy(snapshot = snapshot)
 }
 
 /**
- * Stores the current of [workoutStates]' workout and returns its row's ID, null with none. A new
- * workout ([isNewWorkout]) ends the open row first, and stores its segments once a split has
- * moved the new workout's snapshots off it.
+ * Stores [transition]'s workout and returns it as a history write with no snapshot yet; null with
+ * none. A new workout ([isNewWorkout]) ends the open workout's row first, and stores its segments
+ * once a split has moved the new workout's snapshots off it.
  */
 private fun writeWorkout(
     queries: HistoryQueries,
-    workoutStates: Consecutive<WorkoutState>,
+    transition: TreadmillTransition,
     zoneOffset: ZoneOffset,
-): Long? {
+): HistoryWrite? {
+    val workoutStates = transition.workoutStates
     val workouts = workoutStates.map(WorkoutState::workout)
-    val workout = workouts.current
     val openWorkout = queries.openWorkout().executeAsOneOrNull()
     val isNewWorkout = workouts.isNewWorkout
     val isSplit = isNewWorkout && workoutStates.previous is WorkoutState.Unconfirmed
     val endedWorkoutId = openWorkout?.id?.takeIf { isNewWorkout }
     if (endedWorkoutId != null) endWorkout(queries, endedWorkoutId, workouts.previous)
-    val workoutId = when {
-        workout == null -> null
-        openWorkout == null -> startWorkout(queries, workout, zoneOffset)
-        isSplit -> splitWorkout(queries, openWorkout.id, workout, zoneOffset)
-        isNewWorkout -> startWorkout(queries, workout, zoneOffset)
-        else -> updateOpenWorkout(queries, openWorkout.id, workouts)
+    val historyWrite = workouts.current?.let { workout ->
+        val workoutId = when {
+            openWorkout == null -> startWorkout(queries, workout, zoneOffset)
+            isSplit -> splitWorkout(queries, openWorkout.id, workout, zoneOffset)
+            isNewWorkout -> startWorkout(queries, workout, zoneOffset)
+            else -> updateOpenWorkout(queries, openWorkout.id, workouts)
+        }
+        HistoryWrite(workoutId, workout, snapshot = null, transition.current.workoutClock)
     }
     if (endedWorkoutId != null) writeSegments(queries, endedWorkoutId)
-    return workoutId
+    return historyWrite
 }
 
-/** Ends the open row [workoutId], with [ended]'s totals as last held, when known. */
+/** Ends the open workout's row, [workoutId], with [ended]'s totals as last held, when known. */
 private fun endWorkout(queries: HistoryQueries, workoutId: Long, ended: Workout?) {
     ended?.let { workout -> updateWorkout(queries, workoutId, workout) }
     queries.endWorkout(workoutId)
@@ -97,7 +126,7 @@ private fun endWorkout(queries: HistoryQueries, workoutId: Long, ended: Workout?
 }
 
 /**
- * Starts [workout], the new workout a split found, and moves the snapshots written to the held
+ * Starts [workout], the new workout a split found, and moves the snapshots stored in the held
  * workout's row, [heldWorkoutId], since its start to its own row; returns that row's ID.
  */
 private fun splitWorkout(
@@ -116,7 +145,7 @@ private fun splitWorkout(
     }
 }
 
-/** Writes the current of [workouts] to the open row [workoutId] when it changed. */
+/** Stores the current of [workouts] in the open workout's row, [workoutId], when it changed. */
 private fun updateOpenWorkout(
     queries: HistoryQueries,
     workoutId: Long,
@@ -127,7 +156,7 @@ private fun updateOpenWorkout(
     return workoutId
 }
 
-/** Stores [workout] as the open row; returns its ID. */
+/** Stores [workout] as the open workout's row; returns its ID. */
 private fun startWorkout(queries: HistoryQueries, workout: Workout, zoneOffset: ZoneOffset): Long =
     queries.insertLiveWorkout(
         clientRecordId = Uuid.random(),
@@ -153,8 +182,8 @@ private fun updateWorkout(queries: HistoryQueries, workoutId: Long, workout: Wor
     )
 }
 
-/** How often a workout's status is written while nothing else changes. */
-internal val SNAPSHOT_INTERVAL: Duration = 10.seconds
+/** How often a workout's status is stored while nothing else changes. */
+val SNAPSHOT_INTERVAL: Duration = 10.seconds
 
 /**
  * Whether [status], at [at] in the workout with [workoutId] (null outside one), gets a snapshot
@@ -162,7 +191,7 @@ internal val SNAPSHOT_INTERVAL: Duration = 10.seconds
  * or error changes, or, during a workout, [SNAPSHOT_INTERVAL] has passed. Also when the phone's
  * clock went back, so a jump never holds the snapshots off.
  */
-internal fun shouldWriteSnapshot(
+fun shouldWriteSnapshot(
     lastSnapshot: Snapshot?,
     status: Status,
     workoutId: Long?,
@@ -180,24 +209,23 @@ internal fun shouldWriteSnapshot(
     return isOtherWorkout || hasStatusChanged || isDue
 }
 
+/** Stores a snapshot of [status] and returns it as stored. */
 private fun insertSnapshot(
     queries: HistoryQueries,
     status: Status,
     propertyValues: PropertyValues?,
     workoutId: Long?,
     at: Instant,
-) {
-    queries.insertSnapshot(
-        workoutId = workoutId,
-        at = at,
-        beltState = status.beltState,
-        speed = Speed.fromTreadmillSpeed(status.speed),
-        mode = status.mode,
-        errorCode = status.errorCode,
-        duration = status.duration,
-        distance = Distance.fromTreadmillDistance(status.distance),
-        numberOfSteps = status.numberOfSteps,
-        voltage = propertyValues?.get(Property.VOLTAGE),
-        electricCurrent = propertyValues?.get(Property.ELECTRIC_CURRENT),
-    )
-}
+): Snapshot = queries.insertSnapshot(
+    workoutId = workoutId,
+    at = at,
+    beltState = status.beltState,
+    speed = Speed.fromTreadmillSpeed(status.speed),
+    mode = status.mode,
+    errorCode = status.errorCode,
+    duration = status.duration,
+    distance = Distance.fromTreadmillDistance(status.distance),
+    numberOfSteps = status.numberOfSteps,
+    voltage = propertyValues?.get(Property.VOLTAGE),
+    electricCurrent = propertyValues?.get(Property.ELECTRIC_CURRENT),
+).executeAsOne()

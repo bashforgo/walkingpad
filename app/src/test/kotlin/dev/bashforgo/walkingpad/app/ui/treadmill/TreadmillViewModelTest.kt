@@ -164,6 +164,7 @@ class TreadmillViewModelTest {
             ),
             limits = null,
             targetSpeed = speedOf(4.6),
+            currentBout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
@@ -176,6 +177,7 @@ class TreadmillViewModelTest {
             TreadmillState(PhasedStatus(Phase.Running, running)),
             limits = null,
             targetSpeed = null,
+            currentBout = null,
         )
 
         assertIs<TreadmillUiState.LastSeen>(treadmillUiState)

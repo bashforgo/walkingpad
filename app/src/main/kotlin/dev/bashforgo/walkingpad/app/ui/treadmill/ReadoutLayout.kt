@@ -2,12 +2,18 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
-/** What a readout on the treadmill screen shows. */
+/**
+ * What a readout on the treadmill screen shows. [PACE] is the speed's pace, and [CURRENT_BOUT] is
+ * the duration of the workout's current bout ([CurrentBout]).
+ */
 enum class Readout {
     SPEED,
+    PACE,
     DURATION,
+    CURRENT_BOUT,
     DISTANCE,
     STEPS,
     CALORIES,
@@ -21,7 +27,14 @@ enum class Readout {
             UnitSystem.IMPERIAL -> R.string.treadmill_label_speed_mph
         }
 
+        PACE -> when (unitSystem) {
+            UnitSystem.METRIC -> R.string.treadmill_label_pace_km
+            UnitSystem.IMPERIAL -> R.string.treadmill_label_pace_mi
+        }
+
         DURATION -> R.string.treadmill_label_duration
+
+        CURRENT_BOUT -> R.string.treadmill_label_current_bout
 
         DISTANCE -> when (unitSystem) {
             UnitSystem.METRIC -> R.string.treadmill_label_distance_km
@@ -45,10 +58,20 @@ data class ReadoutLayout(val headline: Readout, val smallReadouts: List<Readout>
     }
 
     companion object {
-        /** The speed as the headline, over every other readout. */
+        /**
+         * The speed as the headline, over every other readout, two side by side: the durations,
+         * then the distance and the pace, then the steps and the calories.
+         */
         val DEFAULT = ReadoutLayout(
             Readout.SPEED,
-            listOf(Readout.DURATION, Readout.DISTANCE, Readout.STEPS, Readout.CALORIES),
+            listOf(
+                Readout.DURATION,
+                Readout.CURRENT_BOUT,
+                Readout.DISTANCE,
+                Readout.PACE,
+                Readout.STEPS,
+                Readout.CALORIES,
+            ),
         )
     }
 }

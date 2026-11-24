@@ -63,10 +63,10 @@ private fun tightLineGivingWayAt(alignment: LineHeightStyle.Alignment) =
 
 /**
  * The size of a readout tile's value, so the widest one fills a tile in the treadmill screen's
- * running preview: the duration's "0:00:00", 3.4 em wide (five 0.6 em digits, two 0.2 em colons),
- * in a tile of (393 dp − 2 × 16 dp of screen edge − 16 dp between tiles) / 2 = 172.5 dp, gives
- * 50.7 dp, rounded down to whole 4 dp for a margin. In dp, not sp: it's sized to the width, so the
- * system font size mustn't scale it.
+ * running preview: the duration's and the current bout's "0:00:00", 3.4 em wide (five 0.6 em
+ * digits, two 0.2 em colons; a pace's "000:00" is 3.2 em), in a tile of (393 dp − 2 × 16 dp of
+ * screen edge − 16 dp between tiles) / 2 = 172.5 dp, gives 50.7 dp, rounded down to whole 4 dp for
+ * a margin. In dp, not sp: it's sized to the width, so the system font size mustn't scale it.
  */
 private val VALUE_FONT_SIZE = 48.dp
 

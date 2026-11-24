@@ -31,8 +31,10 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private val logger = KotlinLogging.logger {}
@@ -58,14 +60,34 @@ object History {
      */
     val isSyncPending: StateFlow<Boolean> = mutableIsSyncPending.asStateFlow()
 
+    /** The stored open workout; null before the restore has read it, and with no open workout. */
+    private val mutableStoredOpenWorkout = MutableStateFlow<StoredOpenWorkout?>(null)
+
     /**
-     * Sets up the database, then, on [ioDispatcher], restores [Treadmill]'s open workout from it,
-     * stores [Treadmill]'s transitions in it, runs the record sync and stores again the segments
-     * that are outdated ([rewriteOutdatedSegments]). The driver opens the file at its first
-     * statement, on IO (the restore's, or the Health Connect writer's start), so opening and
-     * migrating never block the main thread; a failure there crashes the process.
+     * The stored open workout with its segments, folded off the main thread and only while
+     * collected ([segmentedOpenWorkoutsOf]), so the writer never waits on the fold. A fold that
+     * fails crashes the process, loudly, as the statistics' fold does, but only while a reader
+     * collects it: never in the writer, nor at a process start with no reader. Null before the
+     * restore, and with no open workout. Set once by [start].
      */
-    fun start(context: Context, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    lateinit var segmentedOpenWorkout: StateFlow<SegmentedOpenWorkout?>
+        private set
+
+    /**
+     * Sets up the database, then works on [ioDispatcher]. It restores [Treadmill]'s open workout
+     * from the database first, so the later read of the open workout's snapshots never holds off
+     * the link. Then it restores the stored open workout. Then it stores [Treadmill]'s
+     * transitions, runs the record sync and stores again the segments that are outdated
+     * ([rewriteOutdatedSegments]). The driver opens the file at its first statement, on IO (the
+     * restore's, or the Health Connect writer's start), so opening and migrating never block the
+     * main thread; a failure there crashes the process. [segmentedOpenWorkout] folds on
+     * [defaultDispatcher].
+     */
+    fun start(
+        context: Context,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    ) {
         val schema = HistoryDatabase.Schema
         val callback = object : AndroidSqliteDriver.Callback(schema) {
             /**
@@ -80,9 +102,13 @@ object History {
         }
         val driver = AndroidSqliteDriver(schema, context, DATABASE_NAME, callback = callback)
         database = historyDatabase(TimedBackgroundSqlDriver(driver))
-        ProcessLifecycleOwner.get().lifecycleScope.launch(ioDispatcher) {
+        val processScope = ProcessLifecycleOwner.get().lifecycleScope
+        segmentedOpenWorkout = segmentedOpenWorkoutsOf(mutableStoredOpenWorkout, defaultDispatcher)
+            .stateIn(processScope, SharingStarted.WhileSubscribed(), initialValue = null)
+        processScope.launch(ioDispatcher) {
             Treadmill.restore(restoredWorkoutState(queries))
-            launch { writeTransitions(queries, Treadmill.transitions) }
+            mutableStoredOpenWorkout.value = restoredStoredOpenWorkout(queries)
+            launch { writeTransitions(queries, Treadmill.transitions, mutableStoredOpenWorkout) }
             launch { writeRecords(queries, mutableIsSyncPending) }
             launch { rewriteOutdatedSegments(queries) }
         }
@@ -142,15 +168,7 @@ fun restoredWorkoutState(queries: HistoryQueries): WorkoutState {
         logger.info { "No open workout to restore" }
         return WorkoutState.None(idleRecordId = null)
     }
-    val workout = Workout(
-        startedAt = openWorkout.startedAt,
-        recordId = openWorkout.recordId,
-        duration = openWorkout.duration,
-        distance = openWorkout.distance,
-        numberOfSteps = openWorkout.numberOfSteps,
-        calories = openWorkout.calories,
-        lastCountedAt = openWorkout.lastCountedAt,
-    )
+    val workout = Workout.fromRow(openWorkout)
     logger.info { "Restored workout ${openWorkout.id}: $workout" }
     return WorkoutState.Unconfirmed(workout, latest = null, numberOfPropertyPolls = 0)
 }

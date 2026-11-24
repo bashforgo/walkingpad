@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
+import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
@@ -25,15 +26,16 @@ sealed interface TreadmillUiState {
 
     companion object {
         /**
-         * From [treadmillState], [LastSeen] while it's stale. An error shows
-         * over everything else. The speed changes only while
-         * [Phase.Running]. [selectedSpeed] goes to [TreadmillView.Normal], which carries the
-         * status's readouts as the app's values.
+         * Returns the UI state from [treadmillState], [LastSeen] while it's stale. An error shows
+         * over everything else. The speed changes only while [Phase.Running]. [selectedSpeed] and
+         * the history's [currentBout] go to [TreadmillView.Normal], which carries the status's
+         * readouts as the app's values.
          */
         fun fromTreadmillState(
             treadmillState: TreadmillState,
             limits: Limits?,
             selectedSpeed: TreadmillSpeed?,
+            currentBout: CurrentBout?,
         ): TreadmillUiState {
             val phasedStatus = treadmillState.phasedStatus ?: return Unknown
             val (phase, status) = phasedStatus
@@ -51,6 +53,7 @@ sealed interface TreadmillUiState {
                 else -> TreadmillView.Normal(
                     Speed.fromTreadmillSpeed(status.speed),
                     status.duration,
+                    currentBout,
                     Distance.fromTreadmillDistance(status.distance),
                     status.numberOfSteps,
                     calories = propertyValues?.get(Property.CALORIES)

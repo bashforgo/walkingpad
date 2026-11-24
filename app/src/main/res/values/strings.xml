@@ -43,17 +43,25 @@
     <!-- A readout tile's label, over its value; the unit, where there is one, in parentheses. -->
     <string name="treadmill_label_speed_kmh">Speed (km/h)</string>
     <string name="treadmill_label_speed_mph">Speed (mph)</string>
+    <string name="treadmill_label_pace_km">Pace (min/km)</string>
+    <string name="treadmill_label_pace_mi">Pace (min/mi)</string>
     <string name="treadmill_label_duration">Duration</string>
+    <!-- The current bout's duration. -->
+    <string name="treadmill_label_current_bout">Nonstop part</string>
     <string name="treadmill_label_distance_km">Distance (km)</string>
     <string name="treadmill_label_distance_mi">Distance (mi)</string>
     <string name="treadmill_label_steps">Steps</string>
     <string name="treadmill_label_calories">Calories (kcal)</string>
     <!-- A readout tile's value, its unit in its label: %1$.1f, a speed. -->
     <string name="treadmill_value_speed">%1$.1f</string>
+    <!-- %1$d: minutes, %2$02d: seconds, a pace. -->
+    <string name="treadmill_value_pace">%1$d:%2$02d</string>
     <!-- %1$.2f: a distance. -->
     <string name="treadmill_value_distance">%1$.2f</string>
     <!-- %1$.0f: kcal. -->
     <string name="treadmill_value_calories">%1$.0f</string>
+    <!-- %1$s: the number of steps. -->
+    <string name="treadmill_value_steps">%1$s</string>
     <string name="treadmill_settings">Settings</string>
     <string name="treadmill_statistics">Statistics</string>
 

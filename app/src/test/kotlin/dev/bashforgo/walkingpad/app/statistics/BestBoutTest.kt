@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -16,11 +17,21 @@ class BestBoutTest {
     private val alsoThisWeek = workoutRow(Instant.parse("2026-11-19T10:00:00Z")).copy(id = 2)
     private val lastWeek = workoutRow(Instant.parse("2026-11-12T10:00:00Z")).copy(id = 3)
 
-    /** A bout from [startMinute] into [workout] for [minutes], covering [meters]. */
-    private fun boutIn(workout: Workout, startMinute: Int, minutes: Int, meters: Int) = Bout(
+    /**
+     * A bout from [startMinute] into [workout] for [minutes], covering [meters], the stored
+     * segments before it counting [durationAtStart].
+     */
+    private fun boutIn(
+        workout: Workout,
+        startMinute: Int,
+        minutes: Int,
+        meters: Int,
+        durationAtStart: Duration = Duration.ZERO,
+    ) = Bout(
         workout.startedAt + startMinute.minutes,
         workout.startedAt + (startMinute + minutes).minutes,
         counters(seconds = minutes * 60, meters = meters, numberOfSteps = minutes * 100),
+        durationAtStart,
     )
 
     private fun bestBoutOf(
@@ -52,8 +63,19 @@ class BestBoutTest {
 
     @Test
     fun `takes the earliest of bouts with as much of the measure`() {
-        val earlier = boutIn(thisWeek, startMinute = 0, minutes = 10, meters = 800)
         val later = boutIn(thisWeek, startMinute = 20, minutes = 12, meters = 800)
+
+        /**
+         * Its segments are stored after [later]'s, in the list's order below, so it starts at the
+         * 12 min [later] counted.
+         */
+        val earlier = boutIn(
+            thisWeek,
+            startMinute = 0,
+            minutes = 10,
+            meters = 800,
+            durationAtStart = 12.minutes,
+        )
 
         val bestBout = bestBoutOf(mapOf(thisWeek.id to listOf(later, earlier)))
 

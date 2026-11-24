@@ -349,7 +349,7 @@ class RecordWriterTest {
             numberOfSteps = running.numberOfSteps,
             voltage = null,
             electricCurrent = null,
-        )
+        ).executeAsOne()
         queries.endWorkout(workoutId)
     }
 }

@@ -4,13 +4,136 @@ The Android app. `Treadmill` owns all talk with the treadmill; `MainService` kee
 foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function of the
 statuses (`TreadmillState.next`), with no FSM library.
 
+## Data flow
+
+Where each value comes from, what turns it into what the screens show, where it's kept, when it's
+read back and who reacts when it changes. The first chart follows the treadmill's values to the
+screens. The second follows what gets stored and read back. The table after them goes value by
+value.
+
+In both charts, a cylinder is kept on disk and a box is held in memory only. A solid arrow is a flow
+its reader collects, so the reader reacts to every change. A thick arrow writes to storage. A dotted
+arrow is a read made at the moment its label names, with nothing collected.
+
+Everything process-wide starts at process start, through `androidx.startup`, before any screen or
+service: `Association` reads the association, `History` restores the open workout, `Panel` and
+`StatisticsSettings` open their files, and `HealthConnectWriter` writes what's left to write.
+`Treadmill` and `History` are objects, so what they hold in memory outlives the screens and
+`MainService`, until the process dies. A view model's own values (the target speed, a write in
+flight, the dump) last only as long as the view model.
+
+### Live values
+
+The chart runs one way, from the sources at the top down to who reacts. Requests run the other way,
+so they're left out of it. The treadmill screen, the settings screens and the notification's buttons
+call `Treadmill`, which sends each request, and each reply comes back in as a status. The user picks
+the treadmill on the association screen and disassociates it on the advanced settings. `MainService`
+runs `Treadmill` with the MAC address it reads at its start.
+
+```mermaid
+flowchart TD
+    device["The treadmill"]
+    associationStore[("The companion device association, kept by Android")]
+    treadmill["Treadmill: linkState, state, deviceInfo, limits, settings, speedSettingLimits"]
+    history["History: segmentedOpenWorkout, isSyncPending"]
+    association["Association.macAddress"]
+    settingsScreens["SettingsViewModel, AdvancedSettingsViewModel: a write in flight, the dump"]
+    treadmillScreen["TreadmillViewModel: targetSpeed"]
+    subgraph linkReaders ["Read linkState and state"]
+        notifier["Notifier: the link and error notifications"]
+        service["MainService"]
+        gate["MainViewModel: the gate and the top strip"]
+    end
+
+    device -->|"a status about every 0.5 s, the properties every 1 s, replies"| treadmill
+    associationStore -.->|"process start"| association
+    association ==>|"associate, disassociate"| associationStore
+    treadmill -->|"state, deviceInfo, settings, speedSettingLimits"| settingsScreens
+    treadmill -->|"state, limits"| treadmillScreen
+    treadmill -->|"linkState, state"| linkReaders
+    history -->|"the current bout"| treadmillScreen
+    history -->|isSyncPending| service
+    association -->|"read at its start, stops it once cleared"| service
+    association --> gate
+```
+
+### Stored values
+
+```mermaid
+flowchart LR
+    device["The treadmill"]
+    clock["The phone's clock and time zone"]
+    treadmill["Treadmill"]
+    writer["History: the history writer, the record sync, the segment rewrite"]
+    openWorkout["History: storedOpenWorkout, then segmentedOpenWorkout"]
+    database[("history.db: workouts, snapshots, segments")]
+    panel["Panel"]
+    panelStore[("panel.json: the unit system")]
+    statisticsSettings["StatisticsSettings"]
+    statisticsSettingsStore[("statistics_settings.json: a measure per chart, the ceilings")]
+    statistics["The statistics' view models: Summary, Workouts, Workout, StatisticsSettings"]
+    treadmillScreen["TreadmillViewModel"]
+    service["MainService"]
+    exporter["HealthConnectWriter"]
+    healthConnect[("Health Connect")]
+
+    device -->|"statuses, property values"| treadmill
+    clock -.->|"at each status: its time"| treadmill
+    treadmill -->|"Treadmill.transitions: every fold"| writer
+    device -->|"workout records, through Treadmill, while idle with no open workout"| writer
+    clock -.->|"at each write: the zone offset"| writer
+    database -.->|"process start: the open workout, its snapshots, outdated segments"| writer
+    writer -.->|"process start: restores the open workout"| treadmill
+    writer ==>|"each transition: the open workout's row, a snapshot; its end: its segments; each record"| database
+    writer -->|"after each commit"| openWorkout
+    openWorkout -->|"the current bout"| treadmillScreen
+    treadmill -->|"each unit system a property poll reports"| panel
+    panel ==> panelStore
+    database -->|"re-read as the tables change, the workouts at most once a second"| statistics
+    panelStore -->|Panel.unitSystems| statistics
+    statisticsSettingsStore -->|StatisticsSettings.states| statistics
+    statistics -->|"a measure or a ceiling set"| statisticsSettings
+    statisticsSettings ==> statisticsSettingsStore
+    clock -->|"today, at each midnight"| statistics
+    database -->|"workouts changed since their last write, at most once a minute"| exporter
+    service -.->|"before it stops"| exporter
+    exporter ==> healthConnect
+    exporter ==>|"marks each written"| database
+```
+
+### Value by value
+
+| Value                                                                                                 | Comes from                                                                                                      | Turned into                                                                                                             | Kept                                                                                                                                             | Read back                                                                                                               | Who reacts                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The status                                                                                            | A poll every 300 ms after each reply, so about every 0.5 s, and every request's reply                           | `Treadmill.state`, by `TreadmillState.next`: the `Phase`, `isStale` and `WorkoutState`                                  | In memory. A snapshot in `history.db` when the speed, belt state, mode or error changes, and every 10 s during a workout (`shouldWriteSnapshot`) | Never into the state. The segment fold, the statistics and the Health Connect export read the snapshots                 | `MainViewModel`, `TreadmillViewModel`, the settings screens, `Notifier`, `MainService`, the record sync, and the history writer through `Treadmill.transitions` |
+| The polled properties: distance, calories, voltage, electric current, recordId, handrail, unit system | A read every 1 s                                                                                                | `TreadmillState.propertyValues`. The workout takes its calories and recordId from them                                  | In memory. Voltage and electric current in each snapshot, calories and recordId in the workout's row, the unit system in `panel.json`            | Their stored copies, as in the rows below                                                                               | As for the status, and `Panel`                                                                                                                                  |
+| The requested speed                                                                                   | Each speed the app sends (`TreadmillInput.SpeedRequested`)                                                      | Folded into `Treadmill.state`                                                                                           | Memory only                                                                                                                                      | —                                                                                                                       | `TreadmillViewModel`                                                                                                                                            |
+| The link state                                                                                        | `link()`, collected by `Treadmill.run`                                                                          | `LinkState.fromLink`                                                                                                    | Memory only                                                                                                                                      | —                                                                                                                       | `MainViewModel` (the top strip), `Notifier`, `MainService`                                                                                                      |
+| The workout                                                                                           | Folded from the statuses and property polls, as `WorkoutState`                                                  | —                                                                                                                       | The open workout's row in `history.db`, updated at every transition that changes it                                                              | Once, at process start: the open workout comes back `Unconfirmed` (`restoredWorkoutState`)                              | The history writer                                                                                                                                              |
+| The stored open workout                                                                               | The history writer, after each commit                                                                           | `SegmentedOpenWorkout`: its segments folded (`segmentsOf`) as the workout or its snapshots change, only while collected | Memory only                                                                                                                                      | Rebuilt from `history.db` at process start (`restoredStoredOpenWorkout`)                                                | `TreadmillViewModel` (the current bout)                                                                                                                         |
+| A workout's segments                                                                                  | Folded from its snapshots (`segmentsOf`)                                                                        | —                                                                                                                       | `history.db`: when the workout ends, when a synced record extends it after its end, and at process start when their segment version is outdated  | By the statistics (`readStoredSegments`). The open workout's aren't stored: they're folded from its snapshots in memory | The statistics' view models, through their queries                                                                                                              |
+| A workout record                                                                                      | The record sync, each time the status is live and idle with no open workout                                     | `startOf`: its start without the treadmill's clock drift                                                                | A record workout's row, or the longer totals of the workout it matches. Stored before it's acknowledged                                          | As any workout                                                                                                          | —                                                                                                                                                               |
+| The device info                                                                                       | Once per connection, at the first status it can't end a workout at, or at once on the user's request            | —                                                                                                                       | Memory only, kept across link drops                                                                                                              | —                                                                                                                       | `SettingsViewModel`, which reads the settings again                                                                                                             |
+| The limits                                                                                            | Right after the device info, and at every belt start                                                            | —                                                                                                                       | Memory only, kept across link drops                                                                                                              | —                                                                                                                       | `TreadmillViewModel`                                                                                                                                            |
+| The settings and the speed setting limits                                                             | Read by the settings screen when it opens, at every link and once the device info comes; then each write's echo | —                                                                                                                       | Memory only, in `Treadmill.settings` and `Treadmill.speedSettingLimits`                                                                          | —                                                                                                                       | `SettingsViewModel`, `AdvancedSettingsViewModel`                                                                                                                |
+| The dump                                                                                              | A read every 1 s while the advanced settings show                                                               | —                                                                                                                       | Memory only, in its view model                                                                                                                   | —                                                                                                                       | `AdvancedSettingsViewModel`                                                                                                                                     |
+| The target speed                                                                                      | A long press on the speed buttons                                                                               | —                                                                                                                       | Memory only, in `TreadmillViewModel`, dropped once `hasLostSpeedControl`                                                                         | —                                                                                                                       | `TreadmillViewModel`                                                                                                                                            |
+| A write in flight                                                                                     | A write on the settings screens                                                                                 | `OptimisticUpdate` shows the written value                                                                              | Memory only, until the write returns                                                                                                             | —                                                                                                                       | `SettingsViewModel`, `AdvancedSettingsViewModel`                                                                                                                |
+| The panel's unit system                                                                               | Each property poll that reports one, when it changes                                                            | `UnitSystem.fromTreadmillUnitSystem`                                                                                    | `panel.json`                                                                                                                                     | As a flow, `Panel.unitSystems`: the stored one, then each change. Metric before the first poll ever                     | The statistics' view models. The treadmill screen takes it live from `Treadmill.state` instead                                                                  |
+| The statistics settings                                                                               | The statistics settings screen                                                                                  | —                                                                                                                       | `statistics_settings.json`                                                                                                                       | As a flow, `StatisticsSettings.states`: the stored ones, then each change. The defaults until one is set                | The statistics' view models                                                                                                                                     |
+| The MAC address                                                                                       | The association screen's picker                                                                                 | —                                                                                                                       | Android's companion device association                                                                                                           | Once per process, at its start. One dropped outside the app shows only after a restart                                  | `MainViewModel` (the gate), `MainService` (stops once it's cleared)                                                                                             |
+| Whether Health Connect is granted                                                                     | A check at process start, then the gate's request each time the app comes to the foreground                     | —                                                                                                                       | Memory only. Health Connect keeps the grant itself                                                                                               | —                                                                                                                       | `HealthConnectWriter`, which writes only while all are granted                                                                                                  |
+| Whether a sync is pending (`isSyncPending`)                                                           | True while a workout is open and during a record sync                                                           | —                                                                                                                       | Memory only                                                                                                                                      | —                                                                                                                       | `MainService`                                                                                                                                                   |
+| Today's date                                                                                          | The phone's clock, at each midnight (`localDates`)                                                              | —                                                                                                                       | Memory only                                                                                                                                      | —                                                                                                                       | The statistics' view models                                                                                                                                     |
+| The Health Connect export                                                                             | Every workout changed since its last write (`workoutsToWrite`), with its snapshots                              | `healthConnectRecords`                                                                                                  | Health Connect. `history.db` marks each workout written, at the version read                                                                     | From `history.db`: at process start, at each change at most once a minute, and before `MainService` stops               | —                                                                                                                                                               |
+
 ## UI states
 
 What each screen shows is derived, never stored. `MainUiState` gates the app; past it, a Navigation
 3 back stack of `Destination`s holds the treadmill screen and, on top, the settings or statistics
 screen, and the statistics settings over the statistics. The treadmill screen's `TreadmillUiState`
-combines `Treadmill`'s flows with the long press's target speed (`treadmillUiState`), and every
-branch below is picked from that.
+combines `Treadmill`'s flows with the long press's target speed and the history's current bout
+(`treadmillUiState`), and every branch below is picked from that.
 
 ```mermaid
 flowchart TD
@@ -28,6 +151,7 @@ flowchart TD
         state["Treadmill.state: TreadmillState"]
         limits["Treadmill.limits"]
         targetSpeed["TreadmillViewModel targetSpeed (long press)"]
+        currentBout["History.segmentedOpenWorkout: its currentBout, null with no open workout"]
     end
     inputs --> treadmill{"TreadmillUiState"}
     treadmill -->|"no phased status yet"| unknown["Unknown: nothing shown"]
@@ -84,7 +208,7 @@ to power on or off during it. Mode calibration gives `Calibrating` and mode chil
 `ChildLocked`, likewise from any state. `Stopped`, `SafetyPinOut` (pin out) and `Unknown` (logged as
 an error) follow their belt state from any state and are left out below. Only the ramp-down and the
 cooldown depend on earlier statuses. The countdown always reaches 1 from 2, so `COUNTDOWN_1` reached
-any other way, the first status after a link change included, is the cooldown; one held over 3 s
+any other way, the first status after a link change included, is the cooldown; one lasting over 3 s
 too.
 
 ```mermaid
@@ -105,7 +229,7 @@ stateDiagram-v2
     RampingDown --> RampingDown: STOPPED or PAUSED, belt still moving
     RampingDown --> Ready: belt stops moving
     Running --> Cooldown: 2 h workout ends (COUNTDOWN_1 not after COUNTDOWN_2)
-    Countdown1 --> Cooldown: COUNTDOWN_1 held over 3 s
+    Countdown1 --> Cooldown: COUNTDOWN_1 lasting over 3 s
     Cooldown --> Ready: 30 min later, counters reset
 ```
 

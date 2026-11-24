@@ -18,5 +18,5 @@ fun insertSnapshots(queries: HistoryQueries, workoutId: Long, snapshots: List<Sn
             numberOfSteps = snapshot.numberOfSteps,
             voltage = null,
             electricCurrent = null,
-        )
+        ).executeAsOne()
     }

@@ -32,6 +32,15 @@ class BoutTest {
         ),
     )
 
+    /** A pause from [startMinute] to [endMinute], where no counter rises. */
+    private fun pause(startMinute: Int, endMinute: Int) = Segment(
+        SegmentKind.PAUSE,
+        speed = null,
+        startedAt + startMinute.minutes,
+        startedAt + endMinute.minutes,
+        Counters.ZERO,
+    )
+
     private fun span(startMinute: Int, endMinute: Int) =
         startedAt + startMinute.minutes..startedAt + endMinute.minutes
 
@@ -67,6 +76,31 @@ class BoutTest {
             counters(seconds = 2400, meters = 2400, numberOfSteps = 4000),
             bout.counters,
         )
+    }
+
+    @Test
+    fun `starts each bout at the duration counted before it`() {
+        val segments = listOf(
+            segment(SegmentKind.RUNNING, Speed(3.0), 0, 10),
+            pause(10, 12),
+            segment(SegmentKind.RUNNING, Speed(4.0), 12, 20),
+            segment(SegmentKind.GAP, speed = null, 20, 25),
+            segment(SegmentKind.RUNNING, Speed(5.0), 25, 30),
+        )
+
+        val bouts = boutsOf(segments)
+
+        assertEquals(listOf(0.minutes, 10.minutes, 23.minutes), bouts.map(Bout::durationAtStart))
+    }
+
+    @Test
+    fun `starts a bout after a gap with no speed at the duration the gap counted`() {
+        val segments = listOf(
+            segment(SegmentKind.GAP, speed = null, 0, 5),
+            segment(SegmentKind.RUNNING, Speed(3.0), 5, 10),
+        )
+
+        assertEquals(5.minutes, boutsOf(segments).single().durationAtStart)
     }
 
     @Test

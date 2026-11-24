@@ -1,7 +1,8 @@
 package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.history.database.Snapshot
-import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.database.Workout as WorkoutRow
+import dev.bashforgo.walkingpad.app.treadmill.Workout
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.lib.model.WorkoutRecord
 import kotlin.time.Duration
@@ -47,11 +48,15 @@ data class Counters(val duration: Duration, val distance: Distance, val numberOf
         fun fromSnapshot(snapshot: Snapshot): Counters =
             Counters(snapshot.duration, snapshot.distance, snapshot.numberOfSteps)
 
-        /** [workout]'s totals. */
+        /** Returns the totals of the workout row [workout]. */
+        fun fromWorkout(workout: WorkoutRow): Counters =
+            Counters(workout.duration, workout.distance, workout.numberOfSteps)
+
+        /** Returns [workout]'s totals, as the treadmill counts them. */
         fun fromWorkout(workout: Workout): Counters =
             Counters(workout.duration, workout.distance, workout.numberOfSteps)
 
-        /** [workoutRecord]'s totals. */
+        /** Returns [workoutRecord]'s totals. */
         fun fromWorkoutRecord(workoutRecord: WorkoutRecord): Counters = Counters(
             workoutRecord.duration,
             Distance.fromTreadmillDistance(workoutRecord.distance),

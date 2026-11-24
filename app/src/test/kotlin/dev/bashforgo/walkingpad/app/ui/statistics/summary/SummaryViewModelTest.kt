@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -163,11 +164,13 @@ class SummaryViewModelTest {
             workout.startedAt,
             workout.startedAt + 10.minutes,
             counters(seconds = 600, meters = 900, numberOfSteps = 0),
+            durationAtStart = Duration.ZERO,
         )
         val longest = Bout(
             farthest.endedAt,
             farthest.endedAt + 20.minutes,
             counters(seconds = 1200, meters = 800, numberOfSteps = 0),
+            farthest.counters.duration,
         )
         val durationDisplay = summaryDisplay.copy(
             statisticsSettingsState = StatisticsSettingsState(
@@ -190,6 +193,7 @@ class SummaryViewModelTest {
             workout.startedAt,
             workout.startedAt + 10.minutes,
             counters(seconds = 600, meters = 900, numberOfSteps = 0),
+            durationAtStart = Duration.ZERO,
         )
 
         val thisWeek = summaryUiStateOf(workout, listOf(bout), PeriodSize.WEEK)

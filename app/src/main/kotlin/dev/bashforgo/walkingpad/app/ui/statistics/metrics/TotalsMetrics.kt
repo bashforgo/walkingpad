@@ -96,8 +96,8 @@ class TotalsMetrics(
         valueOf = { totals ->
             totals.averageSpeed
                 ?.let(unitDisplay.unitSystem::paceOf)
-                ?.toDouble(DurationUnit.SECONDS)
                 ?.let(unitDisplay.pace::shownValueOf)
+                ?.toDouble(DurationUnit.SECONDS)
         },
         formatter = { seconds -> formatPace(resources, seconds.seconds, unitDisplay) },
         changeKind = ChangeKind.Absolute,

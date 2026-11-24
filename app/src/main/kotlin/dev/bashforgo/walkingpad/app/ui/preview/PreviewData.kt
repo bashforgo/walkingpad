@@ -4,6 +4,7 @@ package dev.bashforgo.walkingpad.app.ui.preview
 
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.Counters
+import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.history.Segment
 import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.history.database.Workout
@@ -64,9 +65,16 @@ import kotlin.uuid.Uuid
 
 internal val previewSpeed = Speed(3.5)
 
+private val previewDuration = 23.minutes
+
 internal val previewNormal = TreadmillView.Normal(
     previewSpeed,
-    duration = 23.minutes,
+    previewDuration,
+    currentBout = CurrentBout(
+        durationAtStart = 9.minutes,
+        workoutDuration = previewDuration,
+        workoutClock = null,
+    ),
     distance = Distance(1340u),
     numberOfSteps = 2051u,
     calories = Energy(84.5),
@@ -232,6 +240,7 @@ val previewSpeedTrace: SpeedTrace = checkNotNull(
             PREVIEW_SEGMENTS_STARTED_AT + 30.minutes,
             PREVIEW_SEGMENTS_STARTED_AT + 56.minutes,
             Counters.ZERO,
+            durationAtStart = Duration.ZERO,
         ),
         HourlyCeilings.DEFAULT,
     ),
@@ -342,7 +351,7 @@ internal fun previewDailyTotalsOf(periodSize: PeriodSize): DailyTotals {
 
 /**
  * The statistics settings at their defaults, but steps for workout length, in metric, with the
- * examples of [previewWorkouts]' latest week.
+ * examples of [previewWorkouts]' newest week.
  */
 internal val previewStatisticsSettingsUiState: StatisticsSettingsUiState = run {
     val statisticsSettingsState = StatisticsSettingsState(workoutLengthMeasure = Measure.Steps)

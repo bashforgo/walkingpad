@@ -266,6 +266,7 @@ WHERE source = 'LIVE'
 ORDER BY startedAt DESC
 LIMIT 1;
 
+-- Stores a snapshot and returns it as stored, for the stored open workout's snapshots in memory.
 insertSnapshot:
 INSERT INTO snapshot(
     workoutId,
@@ -292,7 +293,8 @@ VALUES (
     :numberOfSteps,
     :voltage,
     :electricCurrent
-);
+)
+RETURNING *;
 
 lastSnapshot:
 SELECT *

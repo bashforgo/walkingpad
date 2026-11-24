@@ -2,6 +2,8 @@ package dev.bashforgo.walkingpad.app.ui.treadmill
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.bashforgo.walkingpad.app.history.CurrentBout
+import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
 import dev.bashforgo.walkingpad.app.treadmill.extensions.canTakeSpeed
@@ -18,11 +20,13 @@ import dev.bashforgo.walkingpad.lib.Reply
 import dev.bashforgo.walkingpad.lib.model.Limits
 import dev.bashforgo.walkingpad.lib.model.Speed as TreadmillSpeed
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,11 +36,18 @@ class TreadmillViewModel : ViewModel() {
     /** Moved by a long press, sent on release. */
     private val targetSpeed = MutableStateFlow<TreadmillSpeed?>(null)
 
+    /** The stored open workout's current bout, as the history folds it. */
+    private val currentBouts: Flow<CurrentBout?> =
+        History.segmentedOpenWorkout.map { segmentedOpenWorkout ->
+            segmentedOpenWorkout?.currentBout
+        }
+
     val uiState: StateFlow<TreadmillUiState> =
         combine(
             Treadmill.state,
             Treadmill.limits,
             targetSpeed,
+            currentBouts,
             ::treadmillUiState,
         ).stateIn(
             viewModelScope,
@@ -45,6 +56,7 @@ class TreadmillViewModel : ViewModel() {
                 Treadmill.state.value,
                 Treadmill.limits.value,
                 targetSpeed.value,
+                History.segmentedOpenWorkout.value?.currentBout,
             ),
         )
 
@@ -142,13 +154,18 @@ internal fun steppedSpeed(
     return SteppedSpeed(limits.coerce(stepped.toTreadmillSpeed()), limits)
 }
 
-/** The treadmill from [treadmillState]; a long press's [targetSpeed] shows over the requested. */
+/**
+ * Returns the treadmill's UI state from [treadmillState], with the history's [currentBout]; a long
+ * press's [targetSpeed] shows over the requested speed.
+ */
 internal fun treadmillUiState(
     treadmillState: TreadmillState,
     limits: Limits?,
     targetSpeed: TreadmillSpeed?,
+    currentBout: CurrentBout?,
 ): TreadmillUiState = TreadmillUiState.fromTreadmillState(
     treadmillState,
     limits,
     selectedSpeed = targetSpeed ?: treadmillState.requestedSpeed,
+    currentBout,
 )

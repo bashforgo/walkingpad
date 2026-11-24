@@ -67,7 +67,15 @@ class ArchitectureTest {
                 uiText,
                 treadmill,
             )
-            treadmillScreen.dependsOn(ui, uiText, uiPreview, treadmill, treadmillExtensions, units)
+            treadmillScreen.dependsOn(
+                ui,
+                uiText,
+                uiPreview,
+                history,
+                treadmill,
+                treadmillExtensions,
+                units,
+            )
             settingsScreens.dependsOn(
                 ui,
                 uiPreview,
