@@ -23,7 +23,9 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
  * [text] in the panel font: Bitcount Prop Single, condensed, its ascenders, capitals and descenders
- * extended, its digits tabular ([withTabularDigits]).
+ * extended, its digits tabular ([withTabularDigits]). The [style]'s font features, if any, are
+ * added to the panel font's, and its line height, in em, suits the size it sets. One line, never
+ * wrapped.
  */
 @Composable
 fun PanelText(
@@ -34,9 +36,12 @@ fun PanelText(
     Text(
         remember(text) { withTabularDigits(text) },
         modifier = modifier,
+        softWrap = false,
+        maxLines = 1,
         style = style.copy(
             fontFamily = PROPORTIONAL_FONT_FAMILY,
-            fontFeatureSettings = PANEL_FONT_FEATURES,
+            fontFeatureSettings = listOfNotNull(PANEL_FONT_FEATURES, style.fontFeatureSettings)
+                .joinToString(),
         ),
     )
 }
