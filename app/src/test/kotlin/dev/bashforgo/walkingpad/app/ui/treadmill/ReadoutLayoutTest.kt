@@ -76,6 +76,61 @@ class ReadoutLayoutTest {
     }
 
     @Test
+    fun `moving a small readout puts it at that place`() {
+        val readoutLayout = ReadoutLayout(
+            Readout.SPEED,
+            listOf(Readout.STEPS, Readout.PACE, Readout.DISTANCE),
+        )
+
+        val withStepsLast = readoutLayout.move(Readout.STEPS, 2)
+
+        assertEquals(
+            ReadoutLayout(Readout.SPEED, listOf(Readout.PACE, Readout.DISTANCE, Readout.STEPS)),
+            withStepsLast,
+        )
+    }
+
+    @Test
+    fun `moving a small readout to its own place changes nothing`() {
+        val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS, Readout.PACE))
+
+        assertEquals(readoutLayout, readoutLayout.move(Readout.PACE, 1))
+    }
+
+    @Test
+    fun `moving a hidden readout shows it at that place`() {
+        val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS, Readout.PACE))
+
+        val withDistanceFirst = readoutLayout.move(Readout.DISTANCE, 0)
+
+        assertEquals(
+            ReadoutLayout(Readout.SPEED, listOf(Readout.DISTANCE, Readout.STEPS, Readout.PACE)),
+            withDistanceFirst,
+        )
+    }
+
+    @Test
+    fun `moving the headline changes nothing`() {
+        val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS))
+
+        assertEquals(readoutLayout, readoutLayout.move(Readout.SPEED, 0))
+    }
+
+    @Test
+    fun `a small readout can't move past the end of the small readouts`() {
+        val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS, Readout.PACE))
+
+        assertFailsWith<IllegalArgumentException> { readoutLayout.move(Readout.STEPS, 2) }
+    }
+
+    @Test
+    fun `a hidden readout can't move past the end of the small readouts`() {
+        val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS, Readout.PACE))
+
+        assertFailsWith<IllegalArgumentException> { readoutLayout.move(Readout.DISTANCE, 3) }
+    }
+
+    @Test
     fun `making a small readout the headline swaps places with it`() {
         val readoutLayout = ReadoutLayout(Readout.SPEED, listOf(Readout.STEPS, Readout.PACE))
 

@@ -72,6 +72,25 @@ data class ReadoutLayout(val headline: Readout, val smallReadouts: List<Readout>
         if (readout in hiddenReadouts) copy(smallReadouts = smallReadouts + readout) else this
 
     /**
+     * Puts [readout] at [index] among the small readouts: a small readout moves there, a hidden one
+     * is shown there. [index] is its place among them afterwards. The headline stays the headline:
+     * moving it gives this readout layout as it is.
+     *
+     * @throws IllegalArgumentException if [index] is past the end of the small readouts.
+     */
+    fun move(readout: Readout, index: Int): ReadoutLayout {
+        if (readout == headline) return this
+        val otherSmallReadouts = smallReadouts - readout
+        require(index in 0..otherSmallReadouts.size) { "No place $index for $readout in $this" }
+        return copy(
+            smallReadouts = buildList {
+                addAll(otherSmallReadouts)
+                add(index, readout)
+            },
+        )
+    }
+
+    /**
      * Makes [readout] the headline. The headline takes its place: among the small readouts, or the
      * hidden ones.
      */

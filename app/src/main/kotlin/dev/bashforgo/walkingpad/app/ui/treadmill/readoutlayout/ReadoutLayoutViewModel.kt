@@ -35,6 +35,9 @@ class ReadoutLayoutViewModel : ViewModel() {
     fun makeHeadline(readout: Readout) =
         update { readoutLayout -> readoutLayout.withHeadline(readout) }
 
+    fun drop(readout: Readout, dropTarget: DropTarget) =
+        update { readoutLayout -> dropTarget.dropped(readout, readoutLayout) }
+
     private fun update(transform: (ReadoutLayout) -> ReadoutLayout) {
         viewModelScope.launch { StoredReadoutLayout.update(transform) }
     }

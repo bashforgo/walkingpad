@@ -70,6 +70,8 @@
     <string name="readout_layout_headline">Headline</string>
     <string name="readout_layout_shown">Shown</string>
     <string name="readout_layout_hidden">Hidden</string>
+    <string name="readout_layout_shown_blurb">Drag a readout here to show it</string>
+    <string name="readout_layout_hidden_blurb">Drag a readout here to hide it</string>
     <!-- What TalkBack reads a tap on a small readout does. -->
     <string name="readout_layout_hide">Hide</string>
     <!-- What TalkBack reads a tap on a hidden readout does. -->
