@@ -110,7 +110,6 @@ private fun TreadmillContent(
             is TreadmillView.Normal -> {
                 Readouts(
                     treadmillView,
-                    ReadoutLayout.DEFAULT,
                     Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA),
                 )
                 BeltControls(

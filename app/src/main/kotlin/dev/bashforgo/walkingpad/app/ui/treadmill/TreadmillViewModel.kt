@@ -42,12 +42,24 @@ class TreadmillViewModel : ViewModel() {
             segmentedOpenWorkout?.currentBout
         }
 
+    /**
+     * The stored readout layout, null until first read, so the status never waits on the read.
+     * Held here, so a screen that starts again keeps the last one read.
+     */
+    private val readoutLayout: StateFlow<ReadoutLayout?> =
+        StoredReadoutLayout.readoutLayouts.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(),
+            initialValue = null,
+        )
+
     val uiState: StateFlow<TreadmillUiState> =
         combine(
             Treadmill.state,
             Treadmill.limits,
             targetSpeed,
             currentBouts,
+            readoutLayout,
             ::treadmillUiState,
         ).stateIn(
             viewModelScope,
@@ -57,6 +69,7 @@ class TreadmillViewModel : ViewModel() {
                 Treadmill.limits.value,
                 targetSpeed.value,
                 History.segmentedOpenWorkout.value?.currentBout,
+                readoutLayout.value,
             ),
         )
 
@@ -155,17 +168,19 @@ internal fun steppedSpeed(
 }
 
 /**
- * Returns the treadmill's UI state from [treadmillState], with the history's [currentBout]; a long
- * press's [targetSpeed] shows over the requested speed.
+ * Returns the treadmill's UI state from [treadmillState], with the history's [currentBout] and the
+ * stored [readoutLayout]; a long press's [targetSpeed] shows over the requested speed.
  */
 internal fun treadmillUiState(
     treadmillState: TreadmillState,
     limits: Limits?,
     targetSpeed: TreadmillSpeed?,
     currentBout: CurrentBout?,
+    readoutLayout: ReadoutLayout?,
 ): TreadmillUiState = TreadmillUiState.fromTreadmillState(
     treadmillState,
     limits,
     selectedSpeed = targetSpeed ?: treadmillState.requestedSpeed,
     currentBout,
+    readoutLayout,
 )

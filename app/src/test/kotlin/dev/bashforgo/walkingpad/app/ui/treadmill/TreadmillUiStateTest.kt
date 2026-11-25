@@ -140,6 +140,7 @@ class TreadmillUiStateTest {
             limits = null,
             selectedSpeed = null,
             currentBout = null,
+            readoutLayout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
@@ -153,6 +154,7 @@ class TreadmillUiStateTest {
             limits = null,
             selectedSpeed = speedOf(4.2),
             currentBout = null,
+            readoutLayout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
@@ -168,10 +170,27 @@ class TreadmillUiStateTest {
             limits = null,
             selectedSpeed = null,
             currentBout,
+            readoutLayout = null,
         )
         val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
 
         assertEquals(currentBout, assertIs<TreadmillView.Normal>(treadmillView).currentBout)
+    }
+
+    @Test
+    fun `carries the stored readout layout`() {
+        val readoutLayout = ReadoutLayout(Readout.PACE, listOf(Readout.STEPS))
+
+        val treadmillUiState = TreadmillUiState.fromTreadmillState(
+            TreadmillState(PhasedStatus(Phase.Running, running), isStale = false),
+            limits = null,
+            selectedSpeed = null,
+            currentBout = null,
+            readoutLayout,
+        )
+        val treadmillView = assertIs<TreadmillUiState.Live>(treadmillUiState).treadmillView
+
+        assertEquals(readoutLayout, assertIs<TreadmillView.Normal>(treadmillView).readoutLayout)
     }
 
     @Test
@@ -238,6 +257,7 @@ class TreadmillUiStateTest {
             limits = null,
             selectedSpeed = null,
             currentBout = null,
+            readoutLayout = null,
         )
 
     /** [status] with the phase it puts the belt in as the first, as the fold has it. */

@@ -1,15 +1,12 @@
 package dev.bashforgo.walkingpad.app.statistics.settings
 
-import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import dev.bashforgo.walkingpad.app.generic.JsonFileSerializer
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
-import java.io.InputStream
-import java.io.OutputStream
 import kotlin.time.Duration
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * The statistics' settings: the measure of each chart that takes one, the non-default hourly
@@ -29,17 +26,9 @@ data class StatisticsSettingsState(
 )
 
 /** [StatisticsSettingsState] as JSON. */
-object StatisticsSettingsStateSerializer : Serializer<StatisticsSettingsState> {
-    override val defaultValue: StatisticsSettingsState = StatisticsSettingsState()
-
-    /** A [kotlinx.serialization.SerializationException] is an [IllegalArgumentException]. */
-    override suspend fun readFrom(input: InputStream): StatisticsSettingsState = try {
-        Json.decodeFromString(input.readBytes().decodeToString())
-    } catch (cause: IllegalArgumentException) {
-        throw CorruptionException("Unreadable statistics settings", cause)
-    }
-
-    override suspend fun writeTo(t: StatisticsSettingsState, output: OutputStream) {
-        output.write(Json.encodeToString(t).encodeToByteArray())
-    }
-}
+object StatisticsSettingsStateSerializer :
+    Serializer<StatisticsSettingsState> by JsonFileSerializer(
+        StatisticsSettingsState.serializer(),
+        StatisticsSettingsState(),
+        "statistics settings",
+    )

@@ -23,22 +23,21 @@ import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewNormal
 
 /**
- * The workout of a treadmill out of standby, as [readoutLayout] lays it out: the headline with its
- * unit, at the size of the widest headline, over the small readouts as readout tiles, two side by
- * side, a last one alone in the left half. Scrolls when they don't fit.
+ * The workout of a treadmill out of standby, as its readout layout lays it out: the headline with
+ * its unit, at the size of the widest headline, over the small readouts as readout tiles, two side
+ * by side, a last one alone in the left half. Scrolls when they don't fit. Empty, at its size,
+ * until the stored readout layout is read.
  */
 @Composable
-fun Readouts(
-    treadmillView: TreadmillView.Normal,
-    readoutLayout: ReadoutLayout,
-    modifier: Modifier = Modifier,
-) {
+fun Readouts(treadmillView: TreadmillView.Normal, modifier: Modifier = Modifier) {
     val headlineFontSize = with(LocalDensity.current) { HEADLINE_READOUT_FONT_SIZE.toSp() }
     val unitSystem = treadmillView.unitSystem
+    val readoutLayout = treadmillView.readoutLayout
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
+        if (readoutLayout == null) return@Column
         ProvideTextStyle(
             TextStyle(fontSize = headlineFontSize, lineHeight = HEADLINE_READOUT_LINE_HEIGHT),
         ) {
@@ -83,5 +82,5 @@ private val HEADLINE_READOUT_LINE_HEIGHT = 1.2.em
 @PreviewLightDark
 @Composable
 private fun ReadoutsPreview() = Theme {
-    Surface(Modifier.width(361.dp)) { Readouts(previewNormal, ReadoutLayout.DEFAULT) }
+    Surface(Modifier.width(361.dp)) { Readouts(previewNormal) }
 }

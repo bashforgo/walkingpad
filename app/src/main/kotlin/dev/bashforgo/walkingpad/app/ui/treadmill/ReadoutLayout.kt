@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.units.UnitSystem
+import kotlinx.serialization.Serializable
 
 /**
  * What a readout on the treadmill screen shows. [PACE] is the speed's pace, and [CURRENT_BOUT] is
@@ -49,8 +50,10 @@ enum class Readout {
 
 /**
  * The readouts the treadmill screen shows: one [headline], large, over the [smallReadouts]. Each
- * readout shows once at most.
+ * readout shows once at most. Stored by [StoredReadoutLayout], each readout by its name: renaming
+ * a readout, or a field, drops the stored readout layout.
  */
+@Serializable
 data class ReadoutLayout(val headline: Readout, val smallReadouts: List<Readout>) {
     init {
         val readouts = listOf(headline) + smallReadouts

@@ -31,7 +31,8 @@ sealed interface TreadmillView {
      * yet, or else the last one sent while the belt still follows it. Speeds and distances show
      * in [unitSystem]'s units. The [duration] ticks by [workoutClock] while it runs. The
      * [currentBout] is the stored open workout's, null with no open workout, or before the
-     * history has folded it.
+     * history has folded it. The readouts show as the stored [readoutLayout] lays them out, null
+     * until read.
      */
     data class Normal(
         val speed: Speed,
@@ -45,5 +46,6 @@ sealed interface TreadmillView {
         val selectedSpeed: Speed?,
         val unitSystem: UnitSystem,
         val workoutClock: WorkoutClock?,
+        val readoutLayout: ReadoutLayout?,
     ) : TreadmillView
 }

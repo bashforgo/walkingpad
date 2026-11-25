@@ -75,6 +75,7 @@ class ArchitectureTest {
                 treadmill,
                 treadmillExtensions,
                 units,
+                generic,
             )
             settingsScreens.dependsOn(
                 ui,
@@ -103,11 +104,11 @@ class ArchitectureTest {
             uiPreview.dependsOnNothing()
             association.dependsOn(ui, uiPreview, treadmill)
             healthConnect.dependsOn(ui, uiPreview, history, historyDatabase, extensions)
-            statisticsSettings.dependsOn(statistics)
+            statisticsSettings.dependsOn(statistics, generic)
             statistics.dependsOn(history, historyDatabase, units, generic)
             history.dependsOn(historyDatabase, treadmill, treadmillExtensions, units, generic)
             historyDatabase.dependsOn(units)
-            panel.dependsOn(treadmill, units)
+            panel.dependsOn(treadmill, units, generic)
             treadmill.dependsOn(treadmillExtensions, units, generic)
             treadmillExtensions.dependsOnNothing()
             units.dependsOn(extensions)

@@ -38,6 +38,7 @@ import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsUiS
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.PeriodHourBoundaries
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
+import dev.bashforgo.walkingpad.app.ui.treadmill.ReadoutLayout
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
 import dev.bashforgo.walkingpad.app.units.Distance
 import dev.bashforgo.walkingpad.app.units.Energy
@@ -83,6 +84,7 @@ internal val previewNormal = TreadmillView.Normal(
     selectedSpeed = null,
     unitSystem = UnitSystem.METRIC,
     workoutClock = null,
+    readoutLayout = ReadoutLayout.DEFAULT,
 )
 
 internal val previewSettings = SettingsUiState(

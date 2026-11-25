@@ -27,15 +27,16 @@ sealed interface TreadmillUiState {
     companion object {
         /**
          * Returns the UI state from [treadmillState], [LastSeen] while it's stale. An error shows
-         * over everything else. The speed changes only while [Phase.Running]. [selectedSpeed] and
-         * the history's [currentBout] go to [TreadmillView.Normal], which carries the status's
-         * readouts as the app's values.
+         * over everything else. The speed changes only while [Phase.Running]. [selectedSpeed], the
+         * history's [currentBout] and the stored [readoutLayout] go to [TreadmillView.Normal],
+         * which carries the status's readouts as the app's values.
          */
         fun fromTreadmillState(
             treadmillState: TreadmillState,
             limits: Limits?,
             selectedSpeed: TreadmillSpeed?,
             currentBout: CurrentBout?,
+            readoutLayout: ReadoutLayout?,
         ): TreadmillUiState {
             val phasedStatus = treadmillState.phasedStatus ?: return Unknown
             val (phase, status) = phasedStatus
@@ -63,6 +64,7 @@ sealed interface TreadmillUiState {
                     selectedSpeed = selectedSpeed?.let(Speed::fromTreadmillSpeed),
                     unitSystem = treadmillState.unitSystem,
                     workoutClock = treadmillState.workoutClock,
+                    readoutLayout = readoutLayout,
                 )
             }
             return if (treadmillState.isStale) LastSeen(treadmillView) else Live(treadmillView)
