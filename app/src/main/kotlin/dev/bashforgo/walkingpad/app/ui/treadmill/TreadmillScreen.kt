@@ -27,7 +27,8 @@ import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.lib.model.ErrorCode
 
 /**
- * What the treadmill is doing: the workout and its controls, or the one action its state allows.
+ * What the treadmill is doing: the readouts and the belt controls, or the one action its condition
+ * allows, or its error.
  */
 @Composable
 fun TreadmillScreen(modifier: Modifier = Modifier, viewModel: TreadmillViewModel = viewModel()) {
@@ -65,11 +66,7 @@ private fun TreadmillContent(
     onPowerOn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val treadmillView = when (treadmillUiState) {
-        TreadmillUiState.Unknown -> null
-        is TreadmillUiState.Live -> treadmillUiState.treadmillView
-        is TreadmillUiState.LastSeen -> treadmillUiState.treadmillView
-    }
+    val treadmillView = treadmillUiState.treadmillView
     val isLive = treadmillUiState is TreadmillUiState.Live
     Column(
         modifier = modifier.fillMaxSize().padding(Spacing.Large),
@@ -109,7 +106,8 @@ private fun TreadmillContent(
 
             is TreadmillView.Normal -> {
                 Readouts(
-                    treadmillView,
+                    treadmillView.readoutValues,
+                    treadmillView.readoutLayout,
                     Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA),
                 )
                 BeltControls(
@@ -158,8 +156,10 @@ private fun ReadyPreview() {
     TreadmillContentPreview(
         TreadmillUiState.Live(
             previewNormal.copy(
-                speed = Speed(0.0),
-                calories = null,
+                readoutValues = previewNormal.readoutValues.copy(
+                    speed = Speed(0.0),
+                    calories = null,
+                ),
                 startStopButtonState = StartStopButtonState.Start,
                 canChangeSpeed = false,
             ),

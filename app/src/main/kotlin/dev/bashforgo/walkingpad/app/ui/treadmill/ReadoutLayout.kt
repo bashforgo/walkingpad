@@ -60,6 +60,28 @@ data class ReadoutLayout(val headline: Readout, val smallReadouts: List<Readout>
         require(readouts.distinct() == readouts) { "A readout shows twice: $this" }
     }
 
+    /** The readouts not shown, in [Readout]'s order. */
+    val hiddenReadouts: List<Readout>
+        get() = Readout.entries - smallReadouts.toSet() - headline
+
+    /** Hides [readout] if it's a small readout; the headline is never hidden. */
+    fun hide(readout: Readout): ReadoutLayout = copy(smallReadouts = smallReadouts - readout)
+
+    /** Shows [readout] at the end of the small readouts, if it's hidden. */
+    fun show(readout: Readout): ReadoutLayout =
+        if (readout in hiddenReadouts) copy(smallReadouts = smallReadouts + readout) else this
+
+    /**
+     * Makes [readout] the headline. The headline takes its place: among the small readouts, or the
+     * hidden ones.
+     */
+    fun withHeadline(readout: Readout): ReadoutLayout = copy(
+        headline = readout,
+        smallReadouts = smallReadouts.map { smallReadout ->
+            if (smallReadout == readout) headline else smallReadout
+        },
+    )
+
     companion object {
         /**
          * The speed as the headline, over every other readout, two side by side: the durations,

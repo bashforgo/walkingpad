@@ -4,7 +4,6 @@ package dev.bashforgo.walkingpad.app.ui.preview
 
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.Counters
-import dev.bashforgo.walkingpad.app.history.CurrentBout
 import dev.bashforgo.walkingpad.app.history.Segment
 import dev.bashforgo.walkingpad.app.history.database.SegmentKind
 import dev.bashforgo.walkingpad.app.history.database.Workout
@@ -40,8 +39,8 @@ import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryDisplay
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
 import dev.bashforgo.walkingpad.app.ui.treadmill.ReadoutLayout
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillView
+import dev.bashforgo.walkingpad.app.ui.treadmill.standInReadoutValues
 import dev.bashforgo.walkingpad.app.units.Distance
-import dev.bashforgo.walkingpad.app.units.Energy
 import dev.bashforgo.walkingpad.app.units.Speed
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import dev.bashforgo.walkingpad.lib.Property
@@ -66,25 +65,16 @@ import kotlin.uuid.Uuid
 
 internal val previewSpeed = Speed(3.5)
 
-private val previewDuration = 23.minutes
-
+/**
+ * The treadmill screen in the normal condition: the stand-in readout values in the default readout
+ * layout, the belt running, its speed changeable.
+ */
 internal val previewNormal = TreadmillView.Normal(
-    previewSpeed,
-    previewDuration,
-    currentBout = CurrentBout(
-        durationAtStart = 9.minutes,
-        workoutDuration = previewDuration,
-        workoutClock = null,
-    ),
-    distance = Distance(1340u),
-    numberOfSteps = 2051u,
-    calories = Energy(84.5),
-    startStopButtonState = StartStopButtonState.Stop,
+    standInReadoutValues(UnitSystem.METRIC),
+    StartStopButtonState.Stop,
     canChangeSpeed = true,
     selectedSpeed = null,
-    unitSystem = UnitSystem.METRIC,
-    workoutClock = null,
-    readoutLayout = ReadoutLayout.DEFAULT,
+    ReadoutLayout.DEFAULT,
 )
 
 internal val previewSettings = SettingsUiState(

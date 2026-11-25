@@ -38,6 +38,7 @@ import dev.bashforgo.walkingpad.app.ui.statistics.StatisticsScreen
 import dev.bashforgo.walkingpad.app.ui.statistics.settings.StatisticsSettingsScreen
 import dev.bashforgo.walkingpad.app.ui.statistics.workout.WorkoutScreen
 import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
+import dev.bashforgo.walkingpad.app.ui.treadmill.readoutlayout.ReadoutLayoutScreen
 
 /**
  * The back stack of [Destination]s, from the treadmill screen, with predictive back; shown once
@@ -49,7 +50,12 @@ import dev.bashforgo.walkingpad.app.ui.treadmill.TreadmillScreen
  * ends, and a second close then mustn't pop the screen below.
  */
 @Composable
-fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modifier = Modifier) {
+fun Destinations(
+    linkState: LinkState,
+    canOpenReadoutLayout: Boolean,
+    canOpenSettings: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val backStack = rememberNavBackStack(Destination.Treadmill)
 
     /** A covered top strip is out of TalkBack's reach too. */
@@ -65,8 +71,10 @@ fun Destinations(linkState: LinkState, canOpenSettings: Boolean, modifier: Modif
             topStrip = {
                 DestinationsTopStrip(
                     linkState,
+                    canOpenReadoutLayout,
                     canOpenSettings,
                     topStripDestination,
+                    onOpenReadoutLayout = { backStack.add(Destination.ReadoutLayout) },
                     onOpenStatistics = { backStack.add(Destination.Statistics) },
                     onOpenSettings = { backStack.add(Destination.Settings) },
                     onClose = { topStripDestination?.let(backStack::remove) },
@@ -100,6 +108,7 @@ private fun DestinationsDisplay(
         ),
         entryProvider = entryProvider {
             treadmillEntry(contentPadding)
+            readoutLayoutEntry(contentPadding)
             settingsEntry(backStack, contentPadding)
             advancedSettingsEntry(backStack, contentPadding)
             statisticsEntry(backStack)
@@ -114,6 +123,15 @@ private fun EntryProviderScope<NavKey>.treadmillEntry(contentPadding: PaddingVal
     entry<Destination.Treadmill> {
         Surface(Modifier.padding(contentPadding)) {
             TreadmillScreen()
+        }
+    }
+}
+
+/** The readout layout screen, below the top strip, [contentPadding] down. */
+private fun EntryProviderScope<NavKey>.readoutLayoutEntry(contentPadding: PaddingValues) {
+    entry<Destination.ReadoutLayout> {
+        Surface(Modifier.padding(contentPadding)) {
+            ReadoutLayoutScreen()
         }
     }
 }
@@ -202,14 +220,17 @@ private fun predictivePopTransition(@NavigationEvent.SwipeEdge swipeEdge: Int): 
 private const val PREDICTIVE_POP_TARGET_SCALE = 0.9f
 
 /**
- * The [LinkIndicator] for [linkState] in an [ActionStrip], with the actions of [destination]:
- * statistics and, if [canOpenSettings], settings on the treadmill screen; close on the others.
+ * The [LinkIndicator] for [linkState] in an [ActionStrip], with the actions of [destination]: on
+ * the treadmill screen, the readout layout if [canOpenReadoutLayout], statistics, and settings if
+ * [canOpenSettings]; close on the others.
  */
 @Composable
 private fun DestinationsTopStrip(
     linkState: LinkState,
+    canOpenReadoutLayout: Boolean,
     canOpenSettings: Boolean,
     destination: Destination?,
+    onOpenReadoutLayout: () -> Unit,
     onOpenStatistics: () -> Unit,
     onOpenSettings: () -> Unit,
     onClose: () -> Unit,
@@ -220,6 +241,15 @@ private fun DestinationsTopStrip(
         actions = {
             when (destination) {
                 Destination.Treadmill -> {
+                    // First, so the other buttons stay in place when it's hidden.
+                    if (canOpenReadoutLayout) {
+                        IconButton(onClick = onOpenReadoutLayout) {
+                            Icon(
+                                painterResource(R.drawable.ic_edit),
+                                stringResource(R.string.treadmill_readout_layout),
+                            )
+                        }
+                    }
                     IconButton(onClick = onOpenStatistics) {
                         Icon(
                             painterResource(R.drawable.ic_bar_chart),
@@ -238,6 +268,9 @@ private fun DestinationsTopStrip(
                         Spacer(Modifier.size(LocalMinimumInteractiveComponentSize.current))
                     }
                 }
+
+                Destination.ReadoutLayout ->
+                    CloseButton(stringResource(R.string.readout_layout_close), onClose)
 
                 Destination.Settings ->
                     CloseButton(stringResource(R.string.settings_close), onClose)

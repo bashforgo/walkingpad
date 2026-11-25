@@ -64,6 +64,18 @@
     <string name="treadmill_value_steps">%1$s</string>
     <string name="treadmill_settings">Settings</string>
     <string name="treadmill_statistics">Statistics</string>
+    <string name="treadmill_readout_layout">Edit readouts</string>
+
+    <string name="readout_layout_close">Close readouts</string>
+    <string name="readout_layout_headline">Headline</string>
+    <string name="readout_layout_shown">Shown</string>
+    <string name="readout_layout_hidden">Hidden</string>
+    <!-- What TalkBack reads a tap on a small readout does. -->
+    <string name="readout_layout_hide">Hide</string>
+    <!-- What TalkBack reads a tap on a hidden readout does. -->
+    <string name="readout_layout_show">Show</string>
+    <!-- TalkBack's action that swaps a readout with the headline. -->
+    <string name="readout_layout_make_headline">Make headline</string>
 
     <string name="settings_close">Close settings</string>
     <string name="settings_mode">Mode</string>

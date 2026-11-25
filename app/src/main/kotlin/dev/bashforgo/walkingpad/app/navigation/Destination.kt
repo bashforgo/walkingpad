@@ -17,6 +17,12 @@ sealed interface Destination : NavKey {
         override val coversTopStrip: Boolean get() = false
     }
 
+    /** On top of the treadmill screen, from the readout layout button in its top strip. */
+    @Serializable
+    data object ReadoutLayout : Destination {
+        override val coversTopStrip: Boolean get() = false
+    }
+
     @Serializable
     data object Settings : Destination {
         override val coversTopStrip: Boolean get() = false

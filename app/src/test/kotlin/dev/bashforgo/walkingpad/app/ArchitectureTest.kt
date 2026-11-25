@@ -21,7 +21,9 @@ class ArchitectureTest {
     // The layers of `packages depend downward only`, out of it to keep it under detekt's cap.
 
     private val navigation = Layer("Navigation", "$ROOT_PACKAGE.navigation")
-    private val treadmillScreen = Layer("Treadmill screen", "$ROOT_PACKAGE.ui.treadmill")
+
+    /** The treadmill screen and, in its subpackage, the readout layout screen. */
+    private val treadmillScreens = Layer("Treadmill screens", "$ROOT_PACKAGE.ui.treadmill..")
 
     /** The settings screen and, in its subpackage, the advanced settings screen. */
     private val settingsScreens = Layer("Settings screens", "$ROOT_PACKAGE.ui.settings..")
@@ -60,14 +62,14 @@ class ArchitectureTest {
         val withoutPreviewData = belowRoot.slice { file -> !file.hasName("PreviewData") }
         withoutPreviewData.assertArchitecture {
             navigation.dependsOn(
-                treadmillScreen,
+                treadmillScreens,
                 settingsScreens,
                 statisticsScreens,
                 ui,
                 uiText,
                 treadmill,
             )
-            treadmillScreen.dependsOn(
+            treadmillScreens.dependsOn(
                 ui,
                 uiText,
                 uiPreview,

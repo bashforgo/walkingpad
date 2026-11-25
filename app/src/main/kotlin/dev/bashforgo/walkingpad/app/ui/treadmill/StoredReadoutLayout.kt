@@ -9,8 +9,9 @@ import androidx.startup.Initializer
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The stored readout layout, kept on the phone, process-wide, as only the treadmill screen reads
- * it. Started at process start by [StoredReadoutLayoutInitializer].
+ * The stored readout layout, kept on the phone, process-wide, as the treadmill screen reads it and
+ * the readout layout screen changes it. Started at process start by
+ * [StoredReadoutLayoutInitializer].
  */
 object StoredReadoutLayout {
     /** Set once by [start], at process start. */
@@ -21,6 +22,11 @@ object StoredReadoutLayout {
      * and in place of one that can't be read.
      */
     val readoutLayouts: Flow<ReadoutLayout> get() = dataStore.data
+
+    /** Updates the stored readout layout by [transform], one update at a time. */
+    suspend fun update(transform: (ReadoutLayout) -> ReadoutLayout) {
+        dataStore.updateData(transform)
+    }
 
     /** Opens the stored readout layout. */
     fun start(context: Context) {

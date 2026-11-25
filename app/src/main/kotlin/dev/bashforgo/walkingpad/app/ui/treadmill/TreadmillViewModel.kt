@@ -44,12 +44,13 @@ class TreadmillViewModel : ViewModel() {
 
     /**
      * The stored readout layout, null until first read, so the status never waits on the read.
-     * Held here, so a screen that starts again keeps the last one read.
+     * Followed for as long as the view model lives, so the treadmill screen shows what was picked
+     * on the readout layout screen as soon as it shows again.
      */
     private val readoutLayout: StateFlow<ReadoutLayout?> =
         StoredReadoutLayout.readoutLayouts.stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(),
+            SharingStarted.Eagerly,
             initialValue = null,
         )
 

@@ -9,8 +9,8 @@ import dev.bashforgo.walkingpad.app.association.isLocationEnabled
 import dev.bashforgo.walkingpad.app.association.locationEnabledChanges
 import dev.bashforgo.walkingpad.app.treadmill.LinkState
 import dev.bashforgo.walkingpad.app.treadmill.Treadmill
+import dev.bashforgo.walkingpad.app.treadmill.TreadmillCondition
 import dev.bashforgo.walkingpad.app.treadmill.TreadmillState
-import dev.bashforgo.walkingpad.app.treadmill.extensions.hasError
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,10 +21,17 @@ sealed interface MainUiState {
     data class NotAssociated(val isLocationEnabled: Boolean) : MainUiState
 
     /**
-     * Associated: the treadmill screen, with the [linkState] for its top strip. [canOpenSettings]
-     * unless the treadmill's error shows alone.
+     * Associated: the treadmill screen, with the [linkState] for its top strip.
+     * [canOpenReadoutLayout] only in [TreadmillCondition.Normal], live or last seen, where the
+     * treadmill screen shows its readouts; [canOpenSettings] unless in [TreadmillCondition.Error],
+     * where the treadmill's error shows alone. Two flags, not a set of destinations, while there
+     * are only two buttons that come and go.
      */
-    data class Associated(val linkState: LinkState, val canOpenSettings: Boolean) : MainUiState
+    data class Associated(
+        val linkState: LinkState,
+        val canOpenReadoutLayout: Boolean,
+        val canOpenSettings: Boolean,
+    ) : MainUiState
 }
 
 class MainViewModel(private val application: Application) : AndroidViewModel(application) {
@@ -61,6 +68,10 @@ internal fun mainUiState(
     treadmillState: TreadmillState,
 ): MainUiState {
     if (macAddress == null) return MainUiState.NotAssociated(isLocationEnabled)
-    val hasError = treadmillState.status?.hasError ?: false
-    return MainUiState.Associated(linkState, canOpenSettings = !hasError)
+    val condition = treadmillState.phasedStatus?.condition
+    return MainUiState.Associated(
+        linkState,
+        canOpenReadoutLayout = condition == TreadmillCondition.Normal,
+        canOpenSettings = condition !is TreadmillCondition.Error,
+    )
 }

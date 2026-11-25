@@ -17,6 +17,9 @@ import dev.bashforgo.walkingpad.lib.testing.TestOnly
 import dev.bashforgo.walkingpad.lib.testing.speedOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -42,17 +45,16 @@ class MainViewModelTest {
 
     @Test
     fun `opens settings before the first status`() {
-        assertEquals(
-            MainUiState.Associated(LinkState.Up, canOpenSettings = true),
-            mainUiState(MAC_ADDRESS, true, LinkState.Up, TreadmillState()),
-        )
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, TreadmillState())
+
+        assertTrue(assertIs<MainUiState.Associated>(associated).canOpenSettings)
     }
 
     @Test
     fun `opens settings while running`() {
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(running))
 
-        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = true), associated)
+        assertTrue(assertIs<MainUiState.Associated>(associated).canOpenSettings)
     }
 
     @Test
@@ -61,7 +63,7 @@ class MainViewModelTest {
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(error))
 
-        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = false), associated)
+        assertFalse(assertIs<MainUiState.Associated>(associated).canOpenSettings)
     }
 
     @Test
@@ -71,7 +73,41 @@ class MainViewModelTest {
 
         val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, staleState)
 
-        assertEquals(MainUiState.Associated(LinkState.Up, canOpenSettings = false), associated)
+        assertFalse(assertIs<MainUiState.Associated>(associated).canOpenSettings)
+    }
+
+    @Test
+    fun `hides the readout layout button in standby`() {
+        val standby = running.copy(beltState = BeltState.STANDBY, mode = Mode.STANDBY)
+
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(standby))
+
+        assertFalse(assertIs<MainUiState.Associated>(associated).canOpenReadoutLayout)
+    }
+
+    @Test
+    fun `hides the readout layout button before the first status`() {
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, TreadmillState())
+
+        assertFalse(assertIs<MainUiState.Associated>(associated).canOpenReadoutLayout)
+    }
+
+    @Test
+    fun `hides the readout layout button while the error shows alone`() {
+        val error = running.copy(errorCode = ErrorCode.LOW_VOLTAGE)
+
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, treadmillStateOf(error))
+
+        assertFalse(assertIs<MainUiState.Associated>(associated).canOpenReadoutLayout)
+    }
+
+    @Test
+    fun `shows the readout layout button over the last-seen readouts`() {
+        val staleState = treadmillStateOf(running).linkChanged()
+
+        val associated = mainUiState(MAC_ADDRESS, true, LinkState.Up, staleState)
+
+        assertTrue(assertIs<MainUiState.Associated>(associated).canOpenReadoutLayout)
     }
 
     private fun treadmillStateOf(status: Status): TreadmillState =

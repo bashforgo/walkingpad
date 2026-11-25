@@ -55,6 +55,7 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = viewMod
 
             is MainUiState.Associated -> Destinations(
                 mainUiState.linkState,
+                mainUiState.canOpenReadoutLayout,
                 mainUiState.canOpenSettings,
                 Modifier.padding(padding),
             )

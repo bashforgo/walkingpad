@@ -114,7 +114,7 @@ fun SpeedButtons(
             val selectedSpeed = treadmillView.selectedSpeed
             if (popupOwner == direction && selectedSpeed != null) {
                 PopupAbove(Modifier.padding(bottom = Spacing.Medium)) {
-                    SelectedSpeed(selectedSpeed, treadmillView.unitSystem)
+                    SelectedSpeed(selectedSpeed, treadmillView.readoutValues.unitSystem)
                 }
             }
         }
