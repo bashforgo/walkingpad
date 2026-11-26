@@ -54,7 +54,7 @@ fun StatisticsSettingList(
             stringResource(R.string.statistics_settings_day_headers_blurb),
             dayHeaderMeasure,
             onDayHeaderMeasureChange,
-            statisticsSettingsExamples?.latestWorkoutDay,
+            statisticsSettingsExamples?.newestWorkoutDay,
         ) { workoutDay -> WorkoutDayHeader(workoutDay, today, dayHeaderMeasure, unitSystem) }
         MeasureSetting(
             stringResource(R.string.statistics_settings_best_workout),

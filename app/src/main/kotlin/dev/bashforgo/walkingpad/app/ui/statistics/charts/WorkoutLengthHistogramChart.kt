@@ -77,10 +77,9 @@ fun WorkoutLengthHistogramChart(
             if (value == 0.0) "" else formatCount(resources, value.toLong())
         }
     }
-    val binStartFormatter = remember(resources, bins, unitSystem) {
-        CartesianValueFormatter { _, value, _ ->
-            formatBinStart(resources, bins[value.toInt()].start, unitSystem)
-        }
+    val binStartFormatter = remember(resources, workoutLengthHistogram, unitSystem) {
+        val formattedBinStarts = formatBinStarts(resources, workoutLengthHistogram, unitSystem)
+        CartesianValueFormatter { _, value, _ -> formattedBinStarts[value.toInt()] }
     }
     val rangeProvider = remember(workoutLengthHistogram.tallestBinOfAnyPeriod) {
         roomForCountsUpTo(workoutLengthHistogram.tallestBinOfAnyPeriod.numberOfWorkouts)
@@ -141,22 +140,37 @@ private fun roomForCountsUpTo(maximumNumberOfWorkouts: Int) = object : Cartesian
 /** The tallest bar of any period ends at 1 / 1.25, four fifths of the chart's height. */
 private const val MAXIMUM_Y_FACTOR = 1.25
 
-/** [start], a bin's, formatted: h:mm, km or mi in [unitSystem], or steps, short. */
-private fun formatBinStart(resources: Resources, start: Amount, unitSystem: UnitSystem): String {
+/**
+ * Formats where each of [workoutLengthHistogram]'s bins starts: h:mm, km or mi in [unitSystem], or
+ * steps, short. All at once, with one number format where the measure has one, as the chart
+ * takes every label at each layout and draw.
+ */
+private fun formatBinStarts(
+    resources: Resources,
+    workoutLengthHistogram: WorkoutLengthHistogram,
+    unitSystem: UnitSystem,
+): List<String> {
     val locale = resources.configuration.locales[0]
-    return when (start.measure) {
-        Measure.Distance -> NumberFormat.getInstance(locale)
-            .apply { maximumFractionDigits = 1 }
-            .format(unitSystem.distanceValueOf(Distance(start.value.toUInt())))
-
-        Measure.Duration -> start.value.seconds.toComponents { hours, minutes, _, _ ->
-            resources.getString(R.string.summary_workout_length_bin, hours, minutes)
+    val startValues = workoutLengthHistogram.bins.map { bin -> bin.start.value }
+    return when (workoutLengthHistogram.measure) {
+        Measure.Distance -> {
+            val numberFormat = NumberFormat.getInstance(locale).apply { maximumFractionDigits = 1 }
+            startValues.map { startValue ->
+                numberFormat.format(unitSystem.distanceValueOf(Distance(startValue.toUInt())))
+            }
         }
 
-        Measure.Steps ->
-            CompactDecimalFormat
-                .getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
-                .format(start.value)
+        Measure.Duration -> startValues.map { startValue ->
+            startValue.seconds.toComponents { hours, minutes, _, _ ->
+                resources.getString(R.string.summary_workout_length_bin, hours, minutes)
+            }
+        }
+
+        Measure.Steps -> {
+            val compactDecimalFormat =
+                CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
+            startValues.map { startValue -> compactDecimalFormat.format(startValue) }
+        }
     }
 }
 

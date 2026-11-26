@@ -262,27 +262,26 @@ class RecordWriterTest {
 
     @Test
     fun `can sync when idle`() {
-        assertTrue(canSyncRecords(TreadmillState().received(idle, start), openWorkout = null))
+        assertTrue(canSyncRecords(TreadmillState().received(idle, start), isWorkoutOpen = false))
     }
 
     @Test
     fun `can't sync while the belt runs`() {
-        assertFalse(canSyncRecords(TreadmillState().received(running, start), openWorkout = null))
+        val treadmillState = TreadmillState().received(running, start)
+
+        assertFalse(canSyncRecords(treadmillState, isWorkoutOpen = false))
     }
 
     @Test
     fun `can't sync while the status is stale`() {
         val treadmillState = TreadmillState().received(idle, start).linkChanged()
 
-        assertFalse(canSyncRecords(treadmillState, openWorkout = null))
+        assertFalse(canSyncRecords(treadmillState, isWorkoutOpen = false))
     }
 
     @Test
     fun `can't sync while a workout is open`() {
-        insertLiveWorkout(duration = 1.minutes)
-        val openWorkout = queries.openWorkout().executeAsOne()
-
-        assertFalse(canSyncRecords(TreadmillState().received(idle, start), openWorkout))
+        assertFalse(canSyncRecords(TreadmillState().received(idle, start), isWorkoutOpen = true))
     }
 
     private fun onlyWorkout(): Workout = queries.workoutsNewestFirst().executeAsList().single()

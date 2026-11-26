@@ -2,7 +2,6 @@ package dev.bashforgo.walkingpad.app.ui.statistics.workouts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.Dial
 import dev.bashforgo.walkingpad.app.statistics.Measure
@@ -10,9 +9,8 @@ import dev.bashforgo.walkingpad.app.statistics.WorkoutDay
 import dev.bashforgo.walkingpad.app.statistics.dialsOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
+import dev.bashforgo.walkingpad.app.ui.statistics.utilities.StatisticsRead
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.segmentedWorkoutsOf
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.workoutsNewestFirst
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,24 +37,16 @@ data class WorkoutsUiState(
 )
 
 /**
- * Reads the workouts and their stored segments on [ioDispatcher], as [workoutsNewestFirst] does,
- * takes the open workout's segments from the history's segmented open workout
- * ([segmentedWorkoutsOf]), and draws up the dials on [defaultDispatcher], about once a second
- * during a workout.
+ * Takes the workouts with their segments from the statistics read
+ * ([StatisticsRead.segmentedWorkouts]), and draws up the dials on [defaultDispatcher], about once
+ * a second during a workout.
  */
-class WorkoutsViewModel(
-    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : ViewModel() {
+class WorkoutsViewModel(defaultDispatcher: CoroutineDispatcher = Dispatchers.Default) :
+    ViewModel() {
     /** Null until read. */
     val uiState: StateFlow<WorkoutsUiState?> =
         combine(
-            segmentedWorkoutsOf(
-                workoutsNewestFirst(ioDispatcher),
-                History.segmentedOpenWorkout,
-                History.queries,
-                ioDispatcher,
-            ),
+            StatisticsRead.segmentedWorkouts,
             StatisticsSettings.states
                 .map { statisticsSettingsState -> statisticsSettingsState.hourlyCeilings }
                 .distinctUntilChanged(),

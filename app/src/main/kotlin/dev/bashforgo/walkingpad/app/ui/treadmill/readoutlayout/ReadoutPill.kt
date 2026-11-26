@@ -17,7 +17,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Spacing
@@ -26,7 +25,6 @@ import dev.bashforgo.walkingpad.app.ui.treadmill.Readout
 import dev.bashforgo.walkingpad.app.ui.treadmill.ReadoutTile
 import dev.bashforgo.walkingpad.app.ui.treadmill.ReadoutTileSize
 import dev.bashforgo.walkingpad.app.ui.treadmill.ReadoutValues
-import dev.bashforgo.walkingpad.app.ui.treadmill.rememberReadoutValue
 import dev.bashforgo.walkingpad.app.ui.treadmill.standInReadoutValues
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 
@@ -54,8 +52,8 @@ fun ReadoutPill(
         Modifier
     }
     ReadoutTile(
-        stringResource(readout.labelStringIdOf(readoutValues.unitSystem)),
-        rememberReadoutValue(readout, readoutValues),
+        readout,
+        readoutValues,
         ReadoutTileSize.PILL,
         modifier
             .height(PILL_HEIGHT)

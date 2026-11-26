@@ -1,9 +1,12 @@
 package dev.bashforgo.walkingpad.app.ui.statistics.utilities
 
+import dev.bashforgo.walkingpad.app.history.SEGMENT_VERSION
+import dev.bashforgo.walkingpad.app.history.Segment
 import dev.bashforgo.walkingpad.app.history.SegmentedOpenWorkout
 import dev.bashforgo.walkingpad.app.history.database.Workout
 import dev.bashforgo.walkingpad.app.history.inMemoryQueries
 import dev.bashforgo.walkingpad.app.history.insertLiveWorkout
+import dev.bashforgo.walkingpad.app.history.readStoredSegments
 import dev.bashforgo.walkingpad.app.history.restoredStoredOpenWorkout
 import dev.bashforgo.walkingpad.app.history.segmentsOf
 import dev.bashforgo.walkingpad.app.history.withWorkout
@@ -17,8 +20,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,21 +71,55 @@ class SegmentedWorkoutsOfTest {
         )
     }
 
+    /** How many times the stored segments were read. */
+    private var numberOfReadsOfStoredSegments = 0
+
+    /** Reads every stored segment, counting the reads in [numberOfReadsOfStoredSegments]. */
+    private fun readStoredSegmentsCountingReads(): Map<Long, List<Segment>> {
+        numberOfReadsOfStoredSegments++
+        return readStoredSegments(queries)
+    }
+
     /**
-     * Collects `segmentedWorkoutsOf` over [workouts] and [segmentedOpenWorkouts] in the
-     * background, each step eagerly, as its read is done before the next list comes.
+     * `segmentedWorkoutsOf` over [workouts] and [segmentedOpenWorkouts], reading the stored
+     * segments with [readStoredSegmentsCountingReads], each step eagerly on the test scheduler.
      */
+    private fun TestScope.segmentedWorkoutsOfCountingReads(
+        workouts: Flow<List<Workout>>,
+        segmentedOpenWorkouts: Flow<SegmentedOpenWorkout?>,
+    ): Flow<SegmentedWorkouts> = segmentedWorkoutsOf(
+        workouts,
+        segmentedOpenWorkouts,
+        ::readStoredSegmentsCountingReads,
+        UnconfinedTestDispatcher(testScheduler),
+    )
+
+    /**
+     * Collects [segmentedWorkouts] in the background, each step eagerly, as its read is done
+     * before the next list comes; canceled with the job returned.
+     */
+    private fun TestScope.collect(
+        segmentedWorkouts: Flow<SegmentedWorkouts>,
+        collectedSegmentedWorkouts: MutableList<SegmentedWorkouts>,
+    ): Job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+        segmentedWorkouts.toList(collectedSegmentedWorkouts)
+    }
+
+    /** Collects [segmentedWorkoutsOf] over [workouts] and [segmentedOpenWorkouts]. */
     private fun TestScope.collectSegmentedWorkouts(
         workouts: Flow<List<Workout>>,
         segmentedOpenWorkouts: Flow<SegmentedOpenWorkout?>,
     ): List<SegmentedWorkouts> {
         val collectedSegmentedWorkouts = mutableListOf<SegmentedWorkouts>()
-        val dispatcher = UnconfinedTestDispatcher(testScheduler)
-        backgroundScope.launch(dispatcher) {
-            segmentedWorkoutsOf(workouts, segmentedOpenWorkouts, queries, dispatcher)
-                .toList(collectedSegmentedWorkouts)
-        }
+        val segmentedWorkouts = segmentedWorkoutsOfCountingReads(workouts, segmentedOpenWorkouts)
+        collect(segmentedWorkouts, collectedSegmentedWorkouts)
         return collectedSegmentedWorkouts
+    }
+
+    /** Ends the open workout [workoutId] and stores its segments, as the history writer does. */
+    private fun endWorkout(workoutId: Long) = queries.transaction {
+        queries.endWorkout(workoutId)
+        writeSegments(queries, workoutId)
     }
 
     /** Advances time by the throttle's interval, so whatever came meanwhile is emitted. */
@@ -92,10 +131,7 @@ class SegmentedWorkoutsOfTest {
     @Test
     fun `takes the open workout's segments from its segmented open workout`() = runTest {
         val endedWorkoutId = insertLiveWorkout(queries, workoutFixture24)
-        queries.transaction {
-            queries.endWorkout(endedWorkoutId)
-            writeSegments(queries, endedWorkoutId)
-        }
+        endWorkout(endedWorkoutId)
         val openWorkoutId = insertLiveWorkout(queries, workoutFixture27)
         val collectedSegmentedWorkouts = collectSegmentedWorkouts(
             MutableStateFlow(storedWorkouts()),
@@ -167,10 +203,7 @@ class SegmentedWorkoutsOfTest {
             collectSegmentedWorkouts(workouts, MutableStateFlow(leftOverSegmentedOpenWorkout))
         runCurrent()
 
-        queries.transaction {
-            queries.endWorkout(workoutId)
-            writeSegments(queries, workoutId)
-        }
+        endWorkout(workoutId)
         workouts.value = storedWorkouts()
         awaitThrottle()
 
@@ -289,4 +322,93 @@ class SegmentedWorkoutsOfTest {
             collectedSegmentedWorkouts.last().workouts.single().duration,
         )
     }
+
+    /** As a shared flow's collectors leave the statistics for the workout screen and come back. */
+    @Test
+    fun `keeps the last segment read for the next collection`() = runTest {
+        endWorkout(insertLiveWorkout(queries, workoutFixture24))
+        val segmentedWorkouts = segmentedWorkoutsOfCountingReads(
+            MutableStateFlow(storedWorkouts()),
+            MutableStateFlow(null),
+        )
+        val collectedSegmentedWorkouts = mutableListOf<SegmentedWorkouts>()
+
+        val firstCollection = collect(segmentedWorkouts, collectedSegmentedWorkouts)
+        runCurrent()
+        firstCollection.cancel()
+        collect(segmentedWorkouts, collectedSegmentedWorkouts)
+        runCurrent()
+
+        assertEquals(2, collectedSegmentedWorkouts.size)
+        assertEquals(1, numberOfReadsOfStoredSegments)
+    }
+
+    @Test
+    fun `reads no stored segments again for Health Connect's bookkeeping`() = runTest {
+        val workoutId = insertLiveWorkout(queries, workoutFixture24)
+        endWorkout(workoutId)
+        val workouts = MutableStateFlow(storedWorkouts())
+        val collectedSegmentedWorkouts =
+            collectSegmentedWorkouts(workouts, MutableStateFlow(null))
+        runCurrent()
+
+        val clientRecordVersion =
+            queries.workoutWithId(workoutId).executeAsOne().clientRecordVersion
+        queries.markWritten(clientRecordVersion, healthConnectExportVersion = 1, id = workoutId)
+        queries.markOutdatedHealthConnectExports(healthConnectExportVersion = 2)
+        workouts.value = storedWorkouts()
+        awaitThrottle()
+
+        assertEquals(1, numberOfReadsOfStoredSegments)
+        assertEquals(storedWorkouts(), collectedSegmentedWorkouts.last().workouts)
+        assertEquals(
+            workoutFixture24.segments,
+            collectedSegmentedWorkouts.last().segmentsByWorkoutId[workoutId],
+        )
+    }
+
+    @Test
+    fun `reads the stored segments again when a synced record extends an ended workout`() =
+        runTest {
+            val workoutId = insertLiveWorkout(queries, workoutFixture24)
+            endWorkout(workoutId)
+            val workouts = MutableStateFlow(storedWorkouts())
+            collectSegmentedWorkouts(workouts, MutableStateFlow(null))
+            runCurrent()
+
+            val row = queries.workoutWithId(workoutId).executeAsOne()
+            queries.transaction {
+                queries.updateWorkout(
+                    lastCountedAt = row.lastCountedAt + 1.minutes,
+                    duration = row.duration + 1.minutes,
+                    distance = row.distance,
+                    numberOfSteps = row.numberOfSteps,
+                    calories = row.calories,
+                    recordId = row.recordId,
+                    id = workoutId,
+                )
+                writeSegments(queries, workoutId)
+            }
+            workouts.value = storedWorkouts()
+            awaitThrottle()
+
+            assertEquals(2, numberOfReadsOfStoredSegments)
+        }
+
+    /** As `rewriteOutdatedSegments` does at a start after a change to the fold. */
+    @Test
+    fun `reads the stored segments again when an ended workout's segment version changed`() =
+        runTest {
+            val workoutId = insertLiveWorkout(queries, workoutFixture24)
+            endWorkout(workoutId)
+            val workouts = MutableStateFlow(storedWorkouts())
+            collectSegmentedWorkouts(workouts, MutableStateFlow(null))
+            runCurrent()
+
+            queries.setSegmentVersion(SEGMENT_VERSION + 1, workoutId)
+            workouts.value = storedWorkouts()
+            awaitThrottle()
+
+            assertEquals(2, numberOfReadsOfStoredSegments)
+        }
 }

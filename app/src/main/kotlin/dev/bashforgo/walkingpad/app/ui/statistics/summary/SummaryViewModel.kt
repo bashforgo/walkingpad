@@ -14,9 +14,9 @@ import dev.bashforgo.walkingpad.app.statistics.PeriodSummary
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
 import dev.bashforgo.walkingpad.app.statistics.WorkoutLengthHistogram
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
+import dev.bashforgo.walkingpad.app.ui.statistics.utilities.StatisticsRead
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.firstDayOfWeek
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.workoutsNewestFirst
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -98,8 +98,9 @@ data class PeriodHourBoundaries(
 )
 
 /**
- * The selected period's Summary, read on [ioDispatcher] and summed on [defaultDispatcher], as
- * [summaryUiStateFlow] has it. Only the current period and all time move.
+ * The selected period's Summary of the statistics read ([StatisticsRead.segmentedWorkouts]), its
+ * hour boundaries read on [ioDispatcher], summed on [defaultDispatcher], as [summaryUiStateFlow]
+ * has it. Only the current period and all time move.
  */
 class SummaryViewModel(
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -117,12 +118,9 @@ class SummaryViewModel(
         }.distinctUntilChanged()
             .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
-    private val workouts = workoutsNewestFirst(ioDispatcher)
-        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
-
     /** Null until read. */
     val uiState: StateFlow<SummaryUiState?> = viewModelScope.summaryUiStateFlow(
-        workouts,
+        StatisticsRead.segmentedWorkouts,
         periods,
         localDates,
         ioDispatcher,

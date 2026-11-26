@@ -9,3 +9,10 @@ import dev.bashforgo.walkingpad.app.history.database.Segment as SegmentRow
  */
 fun readStoredSegments(queries: HistoryQueries): Map<Long, List<Segment>> =
     queries.segments().executeAsList().groupBy(SegmentRow::workoutId, Segment::fromRow)
+
+/**
+ * Reads the stored segments of the workout [workoutId] alone, in order, in a map of that one id,
+ * as [readStoredSegments] has them: empty without any.
+ */
+fun readStoredSegments(queries: HistoryQueries, workoutId: Long): Map<Long, List<Segment>> =
+    queries.segmentsOf(workoutId).executeAsList().groupBy(SegmentRow::workoutId, Segment::fromRow)

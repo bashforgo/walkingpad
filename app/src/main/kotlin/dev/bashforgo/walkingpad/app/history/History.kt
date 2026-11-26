@@ -55,12 +55,14 @@ object History {
 
     /**
      * Whether the record sync is due or running: true while a workout is open and during a sync,
-     * until the sync after it has run, failed or been canceled ([writeRecords]), but for a shortcut
-     * `syncRecords` notes.
+     * until the sync after it has run, failed or been canceled ([writeRecords]).
      */
     val isSyncPending: StateFlow<Boolean> = mutableIsSyncPending.asStateFlow()
 
-    /** The stored open workout; null before the restore has read it, and with no open workout. */
+    /**
+     * The stored open workout; null before the restore has read it, and with no open workout. The
+     * record sync takes from it whether a workout is open.
+     */
     private val mutableStoredOpenWorkout = MutableStateFlow<StoredOpenWorkout?>(null)
 
     /**
@@ -110,7 +112,7 @@ object History {
             Treadmill.restore(restoredWorkoutState(queries))
             mutableStoredOpenWorkout.value = restoredStoredOpenWorkout(queries)
             launch { writeTransitions(queries, Treadmill.transitions, mutableStoredOpenWorkout) }
-            launch { writeRecords(queries, mutableIsSyncPending) }
+            launch { writeRecords(queries, mutableStoredOpenWorkout, mutableIsSyncPending) }
             launch { rewriteOutdatedSegments(queries) }
         }
     }

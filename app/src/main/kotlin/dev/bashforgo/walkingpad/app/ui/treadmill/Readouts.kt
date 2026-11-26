@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.ui.Spacing
@@ -30,26 +29,20 @@ fun Readouts(
     readoutLayout: ReadoutLayout?,
     modifier: Modifier = Modifier,
 ) {
-    val unitSystem = readoutValues.unitSystem
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         if (readoutLayout == null) return@Column
-        val headline = readoutLayout.headline
-        ReadoutTile(
-            stringResource(headline.labelStringIdOf(unitSystem)),
-            rememberReadoutValue(headline, readoutValues),
-            ReadoutTileSize.HEADLINE,
-        )
+        ReadoutTile(readoutLayout.headline, readoutValues, ReadoutTileSize.HEADLINE)
         readoutLayout.smallReadouts
             .chunked(NUMBER_OF_READOUT_TILES_SIDE_BY_SIDE)
             .forEach { sideBySideReadouts ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
                     sideBySideReadouts.forEach { readout ->
                         ReadoutTile(
-                            stringResource(readout.labelStringIdOf(unitSystem)),
-                            rememberReadoutValue(readout, readoutValues),
+                            readout,
+                            readoutValues,
                             ReadoutTileSize.SMALL,
                             Modifier.weight(1f),
                         )

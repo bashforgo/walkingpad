@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -103,8 +102,11 @@ fun LongPressButton(
     val scale by animateFloatAsState(if (isLongPressed) LONG_PRESSED_SCALE else 1f)
     Surface(
         modifier = modifier
-            .graphicsLayer { translationX = shakeOffset.value.toPx() }
-            .scale(scale)
+            .graphicsLayer {
+                translationX = shakeOffset.value.toPx()
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .buttonSemantics(
                 enabled,

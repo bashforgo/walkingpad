@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -31,7 +31,7 @@ fun DisclosureHeader(titleText: String, expanded: Boolean, modifier: Modifier = 
         Icon(
             painterResource(R.drawable.ic_keyboard_arrow_down),
             contentDescription = null,
-            modifier = Modifier.rotate(arrowRotation),
+            modifier = Modifier.graphicsLayer { rotationZ = arrowRotation },
         )
     }
 }

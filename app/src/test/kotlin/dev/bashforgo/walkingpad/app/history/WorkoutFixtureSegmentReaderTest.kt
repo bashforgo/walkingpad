@@ -6,8 +6,8 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
 /**
- * The stored segments of every workout from the phone's history, read back across workouts: a run
- * each, named after it.
+ * The stored segments of every workout from the phone's history, read back across workouts and
+ * alone: a run each, named after it.
  */
 @RunWith(Parameterized::class)
 class WorkoutFixtureSegmentReaderTest(private val workoutFixture: WorkoutFixture) {
@@ -21,6 +21,17 @@ class WorkoutFixtureSegmentReaderTest(private val workoutFixture: WorkoutFixture
         val segments = readStoredSegments(queries)[workoutId].orEmpty()
 
         assertEquals(workoutFixture.segments, segments)
+    }
+
+    @Test
+    fun `reads back its own segments alone`() {
+        writeSegments(queries, workoutId)
+        val otherWorkoutId = insertEndedWorkout(queries, workoutFixture24)
+        writeSegments(queries, otherWorkoutId)
+
+        val storedSegments = readStoredSegments(queries, workoutId)
+
+        assertEquals(readStoredSegments(queries) - otherWorkoutId, storedSegments)
     }
 
     companion object {

@@ -75,8 +75,8 @@ class MainService : LifecycleService() {
     /**
      * Writes to Health Connect first, while still in the foreground: once stopped, with the app
      * hidden, the process gets frozen. Stopped immediately by [stopAfter] after a workout, the
-     * history has already ended it and, but for a rare shortcut (`syncRecords`), run its sync,
-     * which may have failed; the write has what the history stored.
+     * history has already ended it and run its sync, which may have failed; the write has what
+     * the history stored.
      */
     private suspend fun stop() {
         HealthConnectWriter.writeImmediately()
@@ -90,7 +90,7 @@ class MainService : LifecycleService() {
 }
 
 /** How long [MainService] keeps trying with the app hidden and the link down. */
-internal val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
+val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
 
 /**
  * When [MainService] stops: null while it keeps running, else after the returned delay. It runs
@@ -99,7 +99,7 @@ internal val HIDDEN_RECONNECT_TIMEOUT: Duration = 5.minutes
  * else it runs while [linkState] is up, and stops after [HIDDEN_RECONNECT_TIMEOUT] while it isn't,
  * as the treadmill may have lost power.
  */
-internal fun stopAfter(
+fun stopAfter(
     isAppVisible: Boolean,
     linkState: LinkState,
     treadmillState: TreadmillState,

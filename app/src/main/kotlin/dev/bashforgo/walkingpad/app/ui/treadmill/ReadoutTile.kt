@@ -7,6 +7,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -16,16 +18,71 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
+import dev.bashforgo.walkingpad.app.ui.text.NumberDisplay
+import dev.bashforgo.walkingpad.app.ui.text.formatCalories
+import dev.bashforgo.walkingpad.app.ui.text.formatDistance
+import dev.bashforgo.walkingpad.app.ui.text.formatPace
+import dev.bashforgo.walkingpad.app.ui.text.formatSpeed
+import dev.bashforgo.walkingpad.app.ui.text.formatSteps
+import dev.bashforgo.walkingpad.app.ui.text.formatWorkoutDuration
 
 /**
- * A readout tile: its [labelText] in small caps over its [valueText], at [size]'s font sizes. The
- * two lines are trimmed to their ink, so only [Spacing.ExtraSmall] parts the label from the value.
- * Read out as one.
+ * [readout]'s readout tile, at [size]'s font sizes: its label in [readoutValues]' unit system over
+ * its value in them, its number alone ([NumberDisplay]); a dash with no value. The durations tick
+ * in composition, here, so a tick recomposes this readout tile alone, not its caller and the
+ * readout tiles beside it.
  */
 @Composable
 fun ReadoutTile(
+    readout: Readout,
+    readoutValues: ReadoutValues,
+    size: ReadoutTileSize,
+    modifier: Modifier = Modifier,
+) {
+    val resources = LocalResources.current
+    val numberDisplay = NumberDisplay.of(readoutValues.unitSystem)
+    val valueText = when (readout) {
+        Readout.SPEED -> formatSpeed(resources, readoutValues.speed, numberDisplay)
+
+        Readout.PACE -> readoutValues.unitSystem.paceOf(readoutValues.speed)?.let { pace ->
+            formatPace(resources, pace, numberDisplay)
+        }
+
+        Readout.DURATION -> formatWorkoutDuration(
+            resources,
+            rememberWorkoutDuration(readoutValues.duration, readoutValues.workoutClock),
+        )
+
+        Readout.CURRENT_BOUT -> readoutValues.currentBout?.let { currentBout ->
+            formatWorkoutDuration(resources, rememberCurrentBoutDuration(currentBout))
+        }
+
+        Readout.DISTANCE -> formatDistance(resources, readoutValues.distance, numberDisplay)
+
+        Readout.STEPS -> formatSteps(resources, readoutValues.numberOfSteps, numberDisplay)
+
+        Readout.CALORIES -> readoutValues.calories?.let { calories ->
+            formatCalories(resources, calories, numberDisplay)
+        }
+    }
+    ReadoutTileContent(
+        stringResource(readout.labelStringIdOf(readoutValues.unitSystem)),
+        valueText ?: stringResource(R.string.treadmill_no_value),
+        size,
+        modifier,
+    )
+}
+
+/**
+ * A readout tile's stateless content: its [labelText] in small caps over its [valueText], at
+ * [size]'s font sizes. The two lines are trimmed to their ink, so only [Spacing.ExtraSmall] parts
+ * the label from the value. Read out as one.
+ */
+@Composable
+private fun ReadoutTileContent(
     labelText: String,
     valueText: String,
     size: ReadoutTileSize,
@@ -111,7 +168,7 @@ private fun tightLineGivingWayAt(alignment: LineHeightStyle.Alignment) =
 @Composable
 private fun SmallReadoutTilePreview() = Theme {
     Surface(Modifier.width(172.dp)) {
-        ReadoutTile("Calories (kcal)", "0:00:00", ReadoutTileSize.SMALL)
+        ReadoutTileContent("Calories (kcal)", "0:00:00", ReadoutTileSize.SMALL)
     }
 }
 
@@ -120,6 +177,6 @@ private fun SmallReadoutTilePreview() = Theme {
 @Composable
 private fun HeadlineReadoutTilePreview() = Theme {
     Surface(Modifier.width(361.dp)) {
-        ReadoutTile("Nonstop part", "0:00:00", ReadoutTileSize.HEADLINE)
+        ReadoutTileContent("Nonstop part", "0:00:00", ReadoutTileSize.HEADLINE)
     }
 }

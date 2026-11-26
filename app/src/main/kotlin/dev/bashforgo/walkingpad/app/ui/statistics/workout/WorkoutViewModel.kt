@@ -8,6 +8,7 @@ import dev.bashforgo.walkingpad.app.extensions.throttle
 import dev.bashforgo.walkingpad.app.history.Bout
 import dev.bashforgo.walkingpad.app.history.History
 import dev.bashforgo.walkingpad.app.history.database.Workout
+import dev.bashforgo.walkingpad.app.history.readStoredSegments
 import dev.bashforgo.walkingpad.app.panel.Panel
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.Measure
@@ -52,9 +53,9 @@ data class WorkoutUiState(
 
 /**
  * Reads the workout with [workoutId] on [ioDispatcher], again as its row changes, at most once a
- * second as the open workout's does, with its segments as [segmentedWorkoutsOf] has them: an ended
- * workout's stored ones, the open workout's the history's segmented open workout's, with no read
- * of its snapshots. Works out its speed trace on [defaultDispatcher].
+ * second as the open workout's does, with its segments as [segmentedWorkoutsOf] has them. Ended,
+ * it takes its own stored segments, read alone. Open, it takes the history's segmented open
+ * workout's, with no read of its snapshots. Works out its speed trace on [defaultDispatcher].
  */
 class WorkoutViewModel(
     workoutId: Long,
@@ -74,7 +75,7 @@ class WorkoutViewModel(
             segmentedWorkoutsOf(
                 workouts,
                 History.segmentedOpenWorkout,
-                History.queries,
+                readStoredSegments = { readStoredSegments(History.queries, workoutId) },
                 ioDispatcher,
             ),
             StatisticsSettings.states,

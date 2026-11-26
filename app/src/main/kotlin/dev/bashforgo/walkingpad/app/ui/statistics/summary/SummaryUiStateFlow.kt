@@ -23,7 +23,6 @@ import dev.bashforgo.walkingpad.app.statistics.localDateOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettings
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.firstDayOfWeek
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.segmentedWorkoutsOf
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.time.LocalDate
 import kotlin.time.measureTimedValue
@@ -43,17 +42,15 @@ import kotlinx.coroutines.flow.stateIn
 private val logger = KotlinLogging.logger {}
 
 /**
- * The Summary of each of [periods] over [workouts] on each of [localDates], in the panel's unit
- * system and as the statistics settings have it, summed on [defaultDispatcher] again as any of
- * them changes; null until read, kept in this scope while collected, as a coroutine builder is.
- * The workouts' stored segments are read on [ioDispatcher] with them, and the open workout's come
- * from the history's segmented open workout, as [segmentedWorkoutsOf] does. The hour boundaries
- * the hourly totals are summed from are read on [ioDispatcher] too, as [periodHourBoundariesOf]
- * does, the open workout's from its row as [workouts] has it; until a new period's are read, the
- * last period's show.
+ * The Summary of each of [periods] over [segmentedWorkouts] on each of [localDates], in the
+ * panel's unit system and as the statistics settings have it, summed on [defaultDispatcher] again
+ * as any of them changes; null until read, kept in this scope while collected, as a coroutine
+ * builder is. The hour boundaries the hourly totals are summed from are read on [ioDispatcher], as
+ * [periodHourBoundariesOf] does, the open workout's from its row as [segmentedWorkouts] has it;
+ * until a new period's are read, the last period's show.
  */
 fun CoroutineScope.summaryUiStateFlow(
-    workouts: Flow<List<Workout>>,
+    segmentedWorkouts: Flow<SegmentedWorkouts>,
     periods: Flow<Period>,
     localDates: Flow<LocalDate>,
     ioDispatcher: CoroutineDispatcher,
@@ -67,40 +64,36 @@ fun CoroutineScope.summaryUiStateFlow(
             SummaryDisplay(unitSystem, statisticsSettingsState, firstDayOfWeek())
         }.distinctUntilChanged()
     return combine(
-        segmentedWorkoutsOf(
-            workouts,
-            History.segmentedOpenWorkout,
-            History.queries,
-            ioDispatcher,
-        ),
+        segmentedWorkouts,
         periods,
         localDates,
         summaryDisplays,
-        periodHourBoundariesOf(workouts, periods, ioDispatcher),
+        periodHourBoundariesOf(segmentedWorkouts, periods, ioDispatcher),
         ::summaryUiState,
     ).flowOn(defaultDispatcher)
         .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
 }
 
 /**
- * The hour boundaries of each of [periods]' live workouts in [workouts] (synced records have no
- * snapshots), read on [ioDispatcher], each workout's again only when its row changed since the
- * last read: on a period change all, while one is open, its own. Null until the first read, kept
- * in this scope while nobody collects. One read at a time, the latest waiting. The scan's seed is
- * dropped, so a collector coming back keeps the last read until the next.
+ * The hour boundaries of each of [periods]' live workouts in [segmentedWorkouts] (synced records
+ * have no snapshots), read on [ioDispatcher], each workout's again only when its row changed since
+ * the last read: on a period change all, while one is open, its own. Null until the first read,
+ * kept in this scope while nobody collects. One read at a time, the newest waiting. The scan's
+ * seed is dropped, so a collector coming back keeps the last read until the next.
  */
 private fun CoroutineScope.periodHourBoundariesOf(
-    workouts: Flow<List<Workout>>,
+    segmentedWorkouts: Flow<SegmentedWorkouts>,
     periods: Flow<Period>,
     ioDispatcher: CoroutineDispatcher,
-): StateFlow<PeriodHourBoundaries?> = combine(workouts, periods) { allWorkouts, period ->
-    PeriodWorkouts(period, workoutsIn(period, allWorkouts).filter(::isLive))
-}.distinctUntilChanged()
-    .conflate()
-    .scan<PeriodWorkouts, PeriodHourBoundaries?>(null, ::readHourBoundaries)
-    .drop(1)
-    .flowOn(ioDispatcher)
-    .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
+): StateFlow<PeriodHourBoundaries?> =
+    combine(segmentedWorkouts, periods) { allSegmentedWorkouts, period ->
+        PeriodWorkouts(period, workoutsIn(period, allSegmentedWorkouts.workouts).filter(::isLive))
+    }.distinctUntilChanged()
+        .conflate()
+        .scan<PeriodWorkouts, PeriodHourBoundaries?>(null, ::readHourBoundaries)
+        .drop(1)
+        .flowOn(ioDispatcher)
+        .stateIn(this, SharingStarted.WhileSubscribed(), initialValue = null)
 
 /** [period]'s [workouts]. */
 private data class PeriodWorkouts(val period: Period, val workouts: List<Workout>)

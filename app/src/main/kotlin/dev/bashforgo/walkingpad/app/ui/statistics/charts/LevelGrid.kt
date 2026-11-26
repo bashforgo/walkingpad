@@ -44,7 +44,14 @@ fun LevelGrid(
     val levelContentColors = levelContentColors()
     val emptyContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = MaterialTheme.typography.labelMedium
-    val textMeasurer = rememberTextMeasurer()
+    val numberOfRows = rows.size
+
+    /**
+     * A cached text layout per level cell, as each draw measures every level cell's text: the
+     * default cache of 8 misses a month's 31 level cell texts on every draw. An empty level grid's
+     * size of 0 keeps no cache, as it measures nothing.
+     */
+    val textMeasurer = rememberTextMeasurer(cacheSize = numberOfRows * columns.numberOfColumns)
     val gap = columns.gap
     val currentRows by rememberUpdatedState(rows)
     val currentOnCellClick by rememberUpdatedState(onCellClick)
@@ -56,7 +63,6 @@ fun LevelGrid(
             if (levelCell != null) currentOnCellClick?.invoke(row, column)
         }
     }
-    val numberOfRows = rows.size
     Canvas(modifier.levelGridHeight(numberOfRows, columns, rowHeight).then(tapModifier)) {
         val cellWidth = columns.cellWidthOf(size.width.toDp())
         val cellHeight = rowHeight.heightOf(cellWidth)

@@ -15,9 +15,9 @@ import dev.bashforgo.walkingpad.app.statistics.workoutDays
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.SummaryUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiState
 import dev.bashforgo.walkingpad.app.ui.statistics.summary.summaryUiStateFlow
+import dev.bashforgo.walkingpad.app.ui.statistics.utilities.StatisticsRead
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.firstDayOfWeek
 import dev.bashforgo.walkingpad.app.ui.statistics.utilities.localDates
-import dev.bashforgo.walkingpad.app.ui.statistics.utilities.workoutsNewestFirst
 import dev.bashforgo.walkingpad.app.units.UnitSystem
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.hours
@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -113,33 +114,35 @@ private val MAXIMUM_DAILY_CEILING_HOURS = 6.hours
 private val DAILY_CEILING_HOURS_STEP = 30.minutes
 
 /**
- * What the statistics settings change, shown on the latest workouts: the [latestWorkoutDay], and
+ * What the statistics settings change, shown on the newest workouts: the [newestWorkoutDay], and
  * the Summary of the week it's in ([summaryUiState]), as set.
  */
 data class StatisticsSettingsExamples(
-    val latestWorkoutDay: WorkoutDay,
+    val newestWorkoutDay: WorkoutDay,
     val summaryUiState: SummaryUiState,
 )
 
 /**
- * Reads the workouts on [ioDispatcher] and sums the examples' on [defaultDispatcher], as
- * [summaryUiStateFlow] does: the latest workout's week, or the last 7 days if it's today's.
+ * Takes the workouts from the statistics read ([StatisticsRead.segmentedWorkouts]) and sums the
+ * examples' on [defaultDispatcher], their hour boundaries read on [ioDispatcher], as
+ * [summaryUiStateFlow] does: the newest workout's week, or the last 7 days if it's today's.
  */
 class StatisticsSettingsViewModel(
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
-    private val workouts = workoutsNewestFirst(ioDispatcher)
-        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
+    private val workouts = StatisticsRead.segmentedWorkouts.map { segmentedWorkouts ->
+        segmentedWorkouts.workouts
+    }
 
     private val localDates = localDates()
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
 
-    /** The week of the latest workout, as the Summary's weeks; none without workouts. */
+    /** The week of the newest workout, as the Summary's weeks; none without workouts. */
     private val examplePeriods: Flow<Period> =
         combine(workouts, localDates) { workouts, today ->
-            workouts.firstOrNull()?.let { latestWorkout ->
-                Period.of(PeriodSize.WEEK, latestWorkout, today, firstDayOfWeek())
+            workouts.firstOrNull()?.let { newestWorkout ->
+                Period.of(PeriodSize.WEEK, newestWorkout, today, firstDayOfWeek())
             }
         }.filterNotNull()
             .distinctUntilChanged()
@@ -149,18 +152,18 @@ class StatisticsSettingsViewModel(
         combine(
             workouts,
             viewModelScope.summaryUiStateFlow(
-                workouts,
+                StatisticsRead.segmentedWorkouts,
                 examplePeriods,
                 localDates,
                 ioDispatcher,
                 defaultDispatcher,
             ),
         ) { workouts, summaryUiState ->
-            val latestWorkoutDay = workoutDays(workouts).firstOrNull()
-            if (latestWorkoutDay == null || summaryUiState == null) {
+            val newestWorkoutDay = workoutDays(workouts).firstOrNull()
+            if (newestWorkoutDay == null || summaryUiState == null) {
                 null
             } else {
-                StatisticsSettingsExamples(latestWorkoutDay, summaryUiState)
+                StatisticsSettingsExamples(newestWorkoutDay, summaryUiState)
             }
         }.flowOn(defaultDispatcher)
 
