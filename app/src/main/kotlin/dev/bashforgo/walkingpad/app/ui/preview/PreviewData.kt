@@ -11,6 +11,7 @@ import dev.bashforgo.walkingpad.app.history.database.WorkoutSource
 import dev.bashforgo.walkingpad.app.statistics.Amount
 import dev.bashforgo.walkingpad.app.statistics.DailyTotals
 import dev.bashforgo.walkingpad.app.statistics.Dial
+import dev.bashforgo.walkingpad.app.statistics.Dials
 import dev.bashforgo.walkingpad.app.statistics.HourBoundary
 import dev.bashforgo.walkingpad.app.statistics.HourlyCeilings
 import dev.bashforgo.walkingpad.app.statistics.HourlyTotals
@@ -22,7 +23,6 @@ import dev.bashforgo.walkingpad.app.statistics.SegmentedWorkouts
 import dev.bashforgo.walkingpad.app.statistics.SpeedProfile
 import dev.bashforgo.walkingpad.app.statistics.SpeedTrace
 import dev.bashforgo.walkingpad.app.statistics.WorkoutHourBoundaries
-import dev.bashforgo.walkingpad.app.statistics.dialsOf
 import dev.bashforgo.walkingpad.app.statistics.hourBoundariesOf
 import dev.bashforgo.walkingpad.app.statistics.settings.StatisticsSettingsState
 import dev.bashforgo.walkingpad.app.statistics.workoutDays
@@ -110,8 +110,8 @@ internal val previewSummaryDisplay =
     SummaryDisplay(UnitSystem.METRIC, StatisticsSettingsState(), DayOfWeek.MONDAY)
 
 /**
- * Four workouts over three days, newest first: a live one, a synced one, a short one, and one the
- * week before.
+ * Four workouts over three days, newest first: a live one, a record workout, a short one, and one
+ * the week before.
  */
 internal val previewWorkouts = listOf(
     previewWorkout(
@@ -307,7 +307,7 @@ internal val previewSegmentedWorkouts: SegmentedWorkouts = run {
 
 /** The dials of [previewSegmentedWorkouts] by id, as the Workouts tab has them. */
 internal val previewDials: Map<Long, Dial> =
-    dialsOf(previewSegmentedWorkouts, HourlyCeilings.DEFAULT)
+    Dials.of(previewSegmentedWorkouts, HourlyCeilings.DEFAULT, lastDials = null).dialsByWorkoutId
 
 /**
  * The live [previewWorkouts] with their hour boundaries, none with a snapshot before it: a workout

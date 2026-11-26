@@ -17,19 +17,23 @@ data class BestBout(
         /**
          * The best bout of [segmentedWorkoutsInPeriod] by [measure]: the one with the most of it;
          * on a tie, the earliest, as within a workout ([SegmentedWorkout.bestBoutBy]). Against
-         * every bout of [segmentedWorkouts]; null without a bout in the period.
+         * every bout of [segmentedWorkouts], which holds the period's workouts too, each
+         * workout's bouts found once for both; null without a bout in the period.
          */
         fun of(
             segmentedWorkoutsInPeriod: SegmentedWorkouts,
             segmentedWorkouts: SegmentedWorkouts,
             measure: Measure,
         ): BestBout? {
-            val mostOfAll = segmentedWorkouts.workouts
-                .flatMap(segmentedWorkouts::boutsOf)
+            val boutsByWorkoutId = segmentedWorkouts.workouts.associate { workout ->
+                workout.id to segmentedWorkouts.boutsOf(workout)
+            }
+            val mostOfAll = boutsByWorkoutId.values
+                .flatten()
                 .maxOfOrNull { bout -> measure.of(bout.counters) }
                 ?: return null
             val candidates = segmentedWorkoutsInPeriod.workouts.flatMap { workout ->
-                segmentedWorkoutsInPeriod.boutsOf(workout).map { bout ->
+                boutsByWorkoutId[workout.id].orEmpty().map { bout ->
                     BestBout(bout, workout, measure, measure.of(bout.counters) >= mostOfAll)
                 }
             }

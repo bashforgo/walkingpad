@@ -29,14 +29,13 @@ data class HourlyTotals(
      * level 0 with no workout day; its height its amount against the busiest hour's, as
      * [LevelCell.heightOf] has it, all 0 with no busiest hour.
      */
-    val cells: List<LevelCell>
-        get() {
-            val busiestValue = busiestHour?.let(values::get)
-            return values.map { value ->
-                val height = LevelCell.heightOf(value, busiestValue)
-                LevelCell.of(dailyAverageValueOf(value), hourlyCeiling, height)
-            }
+    val cells: List<LevelCell> = run {
+        val busiestValue = busiestHour?.let(values::get)
+        values.map { value ->
+            val height = LevelCell.heightOf(value, busiestValue)
+            LevelCell.of(dailyAverageValueOf(value), hourlyCeiling, height)
         }
+    }
 
     /** [value] on an average workout day; 0 with no workout day. */
     private fun dailyAverageValueOf(value: Long): Double =

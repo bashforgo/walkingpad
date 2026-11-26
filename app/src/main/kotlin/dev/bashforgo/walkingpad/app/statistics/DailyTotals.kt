@@ -9,7 +9,7 @@ import kotlin.time.Duration.Companion.hours
 
 /**
  * The day total, its [values], of [dailyCeiling]'s measure on each workout day of [dateRange],
- * synced workouts too: the days of a week, a month or all time, as [layout] has them, weeks from
+ * record workouts too: the days of a week, a month or all time, as [layout] has them, weeks from
  * [firstDayOfWeek]. Shaded against [dailyCeiling], so a shade means the same amount in every
  * period. With the [streaks] the period shows.
  */
@@ -22,47 +22,43 @@ data class DailyTotals(
     val streaks: PeriodStreaks?,
 ) {
     /** The days of [dateRange], in order. */
-    val dates: List<LocalDate>
-        get() = dateRange.start.datesUntil(dateRange.endInclusive.plusDays(1)).toList()
+    val dates: List<LocalDate> =
+        dateRange.start.datesUntil(dateRange.endInclusive.plusDays(1)).toList()
 
     /** The workout days of [dateRange]. */
     val numberOfWorkoutDays: Int get() = values.size
 
     /** The days of the week, from [firstDayOfWeek]. */
-    val daysOfWeek: List<DayOfWeek>
-        get() = List(NUMBER_OF_DAYS_PER_WEEK) { day -> firstDayOfWeek.plus(day.toLong()) }
+    val daysOfWeek: List<DayOfWeek> =
+        List(NUMBER_OF_DAYS_PER_WEEK) { day -> firstDayOfWeek.plus(day.toLong()) }
 
     /**
      * The weeks [dateRange] touches, in order, each its days from [firstDayOfWeek]: a date, or null
      * outside [dateRange].
      */
-    val weeks: List<List<LocalDate?>>
-        get() {
-            val firstWeekStart =
-                dateRange.start.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
-            return generateSequence(firstWeekStart) { weekStart -> weekStart.plusWeeks(1) }
-                .takeWhile { weekStart -> weekStart <= dateRange.endInclusive }
-                .map { weekStart ->
-                    List(NUMBER_OF_DAYS_PER_WEEK) { day ->
-                        weekStart.plusDays(day.toLong()).takeIf { date -> date in dateRange }
-                    }
-                }.toList()
-        }
+    val weeks: List<List<LocalDate?>> = run {
+        val firstWeekStart = dateRange.start.with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
+        generateSequence(firstWeekStart) { weekStart -> weekStart.plusWeeks(1) }
+            .takeWhile { weekStart -> weekStart <= dateRange.endInclusive }
+            .map { weekStart ->
+                List(NUMBER_OF_DAYS_PER_WEEK) { day ->
+                    weekStart.plusDays(day.toLong()).takeIf { date -> date in dateRange }
+                }
+            }.toList()
+    }
 
     /**
      * The first days of every [MONTHS_BETWEEN_LABELS]th month counting back from [dateRange]'s
      * last, inside [dateRange], at most [NUMBER_OF_LABELED_MONTHS], each by the index of its week
      * in [weeks]: where all time's month labels go, its weeks holding all four.
      */
-    val labeledMonthStartsByWeek: Map<Int, LocalDate>
-        get() {
-            val lastMonth = YearMonth.from(dateRange.endInclusive)
-            val allWeeks = weeks
-            return List(NUMBER_OF_LABELED_MONTHS) { index ->
-                lastMonth.minusMonths(index * MONTHS_BETWEEN_LABELS).atDay(1)
-            }.filter { monthStart -> monthStart in dateRange }
-                .associateBy { monthStart -> allWeeks.indexOfFirst { week -> monthStart in week } }
-        }
+    val labeledMonthStartsByWeek: Map<Int, LocalDate> = run {
+        val lastMonth = YearMonth.from(dateRange.endInclusive)
+        List(NUMBER_OF_LABELED_MONTHS) { index ->
+            lastMonth.minusMonths(index * MONTHS_BETWEEN_LABELS).atDay(1)
+        }.filter { monthStart -> monthStart in dateRange }
+            .associateBy { monthStart -> weeks.indexOfFirst { week -> monthStart in week } }
+    }
 
     /**
      * [date]'s cell, [height] tall: its day total against [dailyCeiling], as [LevelCell.of] has it.
@@ -74,13 +70,10 @@ data class DailyTotals(
      * [dates]' cells, in order: each one's level as [cellOf] has it, its height against the busiest
      * day's in the period, as [LevelCell.heightOf] has it; all 0 high with no workout day.
      */
-    val cells: List<LevelCell>
-        get() {
-            val busiestValue = values.values.maxOrNull()
-            return dates.map { date ->
-                cellOf(date, LevelCell.heightOf(valueOf(date), busiestValue))
-            }
-        }
+    val cells: List<LevelCell> = run {
+        val busiestValue = values.values.maxOrNull()
+        dates.map { date -> cellOf(date, LevelCell.heightOf(valueOf(date), busiestValue)) }
+    }
 
     /** [date]'s day total; 0 for a day without a workout. */
     private fun valueOf(date: LocalDate): Long = values[date] ?: 0L

@@ -130,7 +130,3 @@ private fun readSegments(
     logger.debug { "Stored segments of ${workouts.size} workouts read in $elapsed" }
     return SegmentRead(workouts, storedSegments)
 }
-
-/** The open one of [workouts], if any. */
-private fun openWorkoutOf(workouts: List<Workout>): Workout? =
-    workouts.filterNot(Workout::isEnded).singleOrNull()
