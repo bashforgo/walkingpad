@@ -1,5 +1,6 @@
 package dev.bashforgo.walkingpad.app.ui.treadmill
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
@@ -15,11 +16,13 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 
 /**
  * A readout tile: its [labelText] in small caps over its [valueText], at [size]'s font sizes. The
- * two lines are trimmed to their ink, so the label sits right on the value. Read out as one.
+ * two lines are trimmed to their ink, so only [Spacing.ExtraSmall] parts the label from the value.
+ * Read out as one.
  */
 @Composable
 fun ReadoutTile(
@@ -28,7 +31,10 @@ fun ReadoutTile(
     size: ReadoutTileSize,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.semantics(mergeDescendants = true) {}) {
+    Column(
+        modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
+    ) {
         PanelText(labelText, style = LABEL_STYLE.copy(fontSize = size.labelFontSize))
         val valueFontSize = with(LocalDensity.current) { size.valueFontSize.toSp() }
         PanelText(valueText, style = VALUE_STYLE.copy(fontSize = valueFontSize))
@@ -73,7 +79,7 @@ enum class ReadoutTileSize(val labelFontSize: TextUnit, val valueFontSize: Dp) {
 private val LABEL_STYLE = TextStyle(
     lineHeight = 1.em,
     lineHeightStyle = tightLineGivingWayAt(LineHeightStyle.Alignment.Bottom),
-    fontFeatureSettings = "smcp",
+    fontFeatureSettings = PanelFontFeature.SMALL_CAPS.tag,
 )
 
 /**

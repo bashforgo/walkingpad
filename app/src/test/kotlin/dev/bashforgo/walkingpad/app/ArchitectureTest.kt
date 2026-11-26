@@ -33,6 +33,9 @@ class ArchitectureTest {
     private val ui = Layer("UI", "$ROOT_PACKAGE.ui")
     private val uiText = Layer("UI text", "$ROOT_PACKAGE.ui.text")
 
+    /** Helpers on Material's types. */
+    private val uiMaterial3 = Layer("UI Material 3", "$ROOT_PACKAGE.ui.material3")
+
     /** What the previews use; its `PreviewData.kt` is left out of the test. */
     private val uiPreview = Layer("UI preview", "$ROOT_PACKAGE.ui.preview")
     private val association = Layer("Association", "$ROOT_PACKAGE.association")
@@ -101,7 +104,7 @@ class ArchitectureTest {
                 extensions,
                 generic,
             )
-            ui.dependsOn(uiText, uiPreview, treadmill, units)
+            ui.dependsOn(uiText, uiMaterial3, uiPreview, treadmill, units)
             uiText.dependsOn(treadmill, units)
             uiPreview.dependsOnNothing()
             association.dependsOn(ui, uiPreview, treadmill)

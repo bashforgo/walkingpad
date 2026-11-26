@@ -77,9 +77,10 @@ fun ReadoutPill(
 }
 
 /**
- * A readout pill's height: [ReadoutTileSize.PILL]'s 18 sp label line and 0.6 × 32 dp value line
- * are 37.2 dp, and [Spacing.Medium] above and below make 53.2 dp, rounded up to whole 8 dp, which
- * centers them with 9.4 dp above and below. `ReadoutTileSize.PILL`'s widths count on it.
+ * A readout pill's height: [ReadoutTileSize.PILL]'s 18 sp label line, the 2 dp between the lines
+ * and its 0.6 × 32 dp value line are 39.2 dp, and [Spacing.Medium] above and below make 55.2 dp,
+ * rounded up to whole 8 dp, which centers them with 8.4 dp above and below.
+ * `ReadoutTileSize.PILL`'s widths count on it.
  */
 private val PILL_HEIGHT = 56.dp
 

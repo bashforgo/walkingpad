@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
-class SpeedButtonsTest {
+class SpeedButtonTest {
     @Test
     fun `repeats faster the longer it is pressed`() {
         assertTrue(longPressRepeatDelay(5) < longPressRepeatDelay(0))

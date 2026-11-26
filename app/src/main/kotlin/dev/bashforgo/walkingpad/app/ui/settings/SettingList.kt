@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.OutlinedActionButton
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.previewSettings
@@ -97,7 +97,7 @@ fun SettingList(
             enabled = { canWrite },
             onSelect = onUnitSystemChange,
         )
-        OutlinedButton(onClick = onOpenAdvancedSettings, Modifier.fillMaxWidth()) {
+        OutlinedActionButton(onClick = onOpenAdvancedSettings, Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings_advanced))
         }
     }

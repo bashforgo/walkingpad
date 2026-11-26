@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +31,7 @@ fun Labeled(
 private fun LabeledPreview() = Theme {
     Surface {
         Labeled(stringResource(R.string.advanced_calibration)) {
-            OutlinedButton(onClick = {}, Modifier.fillMaxWidth()) {
+            OutlinedActionButton(onClick = {}, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.advanced_calibrate))
             }
         }

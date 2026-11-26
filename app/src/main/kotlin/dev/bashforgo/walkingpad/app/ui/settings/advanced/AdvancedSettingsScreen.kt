@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import dev.bashforgo.walkingpad.app.treadmill.WorkoutState
 import dev.bashforgo.walkingpad.app.ui.DIMMED_ALPHA
 import dev.bashforgo.walkingpad.app.ui.Labeled
 import dev.bashforgo.walkingpad.app.ui.LabeledSegmentedButton
+import dev.bashforgo.walkingpad.app.ui.OutlinedActionButton
 import dev.bashforgo.walkingpad.app.ui.Spacing
 import dev.bashforgo.walkingpad.app.ui.Theme
 import dev.bashforgo.walkingpad.app.ui.preview.PreviewLandscape
@@ -86,7 +86,7 @@ private fun AdvancedSettingsContent(
             onSelect = onNoLoadStopChange,
         )
         Labeled(stringResource(R.string.advanced_calibration)) {
-            OutlinedButton(
+            OutlinedActionButton(
                 onClick = onCalibrate,
                 Modifier.fillMaxWidth(),
                 enabled = advancedSettingsUiState.canCalibrate,
@@ -95,7 +95,7 @@ private fun AdvancedSettingsContent(
             }
         }
         Labeled(stringResource(R.string.advanced_association)) {
-            OutlinedButton(onClick = onDisassociate, Modifier.fillMaxWidth()) {
+            OutlinedActionButton(onClick = onDisassociate, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.advanced_unpair))
             }
         }

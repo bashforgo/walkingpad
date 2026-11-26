@@ -31,13 +31,13 @@ kotlin {
 val jvmMain = kotlin.jvm().compilations.getByName("main")
 
 tasks.register<JavaExec>("icons") {
-    description = "Downloads the icons.names Material Symbols into icons.resourceDirectory."
+    description = "Downloads the icons.files Material Symbols into icons.resourceDirectory."
     classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
     mainClass = "dev.bashforgo.walkingpad.scripts.IconsKt"
     workingDir = rootDir
     args(
         providers.gradleProperty("icons.resourceDirectory").get(),
-        providers.gradleProperty("icons.names").get(),
+        providers.gradleProperty("icons.files").get(),
     )
 }
 

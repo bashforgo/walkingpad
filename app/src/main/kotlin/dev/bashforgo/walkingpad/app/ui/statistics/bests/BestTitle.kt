@@ -34,7 +34,7 @@ fun BestTitle(
         )
         if (isBestOfAllIndicatorShown) {
             Icon(
-                painterResource(R.drawable.ic_star),
+                painterResource(R.drawable.ic_star_filled),
                 stringResource(R.string.statistics_best_of_all_description),
                 tint = MaterialTheme.colorScheme.primary,
             )

@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.IntOffset
@@ -42,6 +43,7 @@ private object Above : PopupPositionProvider {
 private fun PopupAbovePreview() = Theme {
     Surface(modifier = Modifier.padding(top = 80.dp).size(240.dp), shape = CircleShape) {
         SoleLongPressButton(
+            painterResource(R.drawable.ic_power_settings_new),
             stringResource(R.string.treadmill_hold_to_power_on),
             stringResource(R.string.treadmill_power_on),
             enabled = true,

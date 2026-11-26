@@ -61,18 +61,18 @@ fun withTabularDigits(text: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-private const val EXTENDED_ASCENDERS = "ss01"
-private const val EXTENDED_CAPITALS = "ss02"
-private const val EXTENDED_DESCENDERS = "ss03"
-private const val CONDENSED = "ss07"
-
-private val EXTENDED_FEATURES = listOf(EXTENDED_ASCENDERS, EXTENDED_CAPITALS, EXTENDED_DESCENDERS)
+private val EXTENDED_FEATURES = listOf(
+    PanelFontFeature.EXTENDED_ASCENDERS,
+    PanelFontFeature.EXTENDED_CAPITALS,
+    PanelFontFeature.EXTENDED_DESCENDERS,
+)
 
 /** The panel font's stylistic sets, Bitcount Prop Single's. */
-private val PANEL_FONT_FEATURES = (EXTENDED_FEATURES + CONDENSED).joinToString()
+private val PANEL_FONT_FEATURES =
+    PanelFontFeature.settingsOf(EXTENDED_FEATURES + PanelFontFeature.CONDENSED)
 
 /** The panel font's stylistic sets but the condensed one, for the digits. */
-private val TABULAR_DIGIT_FEATURES = EXTENDED_FEATURES.joinToString()
+private val TABULAR_DIGIT_FEATURES = PanelFontFeature.settingsOf(EXTENDED_FEATURES)
 
 /**
  * The weight of both variants, set on their variable axis: declared on the face instead, it gives

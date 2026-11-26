@@ -20,9 +20,7 @@
     <string name="treadmill_hold_to_power_on">Hold to power on</string>
     <string name="treadmill_power_on">Power on the treadmill</string>
     <string name="treadmill_faster">Faster</string>
-    <string name="treadmill_faster_label">+</string>
     <string name="treadmill_slower">Slower</string>
-    <string name="treadmill_slower_label">−</string>
     <string name="treadmill_no_value">–</string>
     <!-- %1$.1f: km/h. -->
     <string name="treadmill_speed">%1$.1f km/h</string>

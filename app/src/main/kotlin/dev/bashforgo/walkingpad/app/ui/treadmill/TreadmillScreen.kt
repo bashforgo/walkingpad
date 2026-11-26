@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -76,6 +77,7 @@ private fun TreadmillContent(
             null -> Unit
 
             TreadmillView.Standby -> SoleLongPressButton(
+                painterResource(R.drawable.ic_power_settings_new),
                 stringResource(R.string.treadmill_hold_to_power_on),
                 stringResource(R.string.treadmill_power_on),
                 enabled = isLive,
@@ -84,6 +86,7 @@ private fun TreadmillContent(
             )
 
             TreadmillView.ChildLocked -> SoleLongPressButton(
+                painterResource(R.drawable.ic_lock_open),
                 stringResource(R.string.treadmill_hold_to_unlock),
                 stringResource(R.string.treadmill_turn_off_child_lock),
                 enabled = isLive,
@@ -98,6 +101,7 @@ private fun TreadmillContent(
 
             // A tap, as for any stop of a running belt.
             TreadmillView.Calibrating -> SoleTapButton(
+                painterResource(R.drawable.ic_stop),
                 stringResource(R.string.treadmill_stop_calibration),
                 enabled = isLive,
                 onStopCalibration,
@@ -111,7 +115,10 @@ private fun TreadmillContent(
                     Modifier.weight(1f).alpha(if (isLive) 1f else DIMMED_ALPHA),
                 )
                 BeltControls(
-                    treadmillView,
+                    treadmillView.startStopButtonState,
+                    treadmillView.canChangeSpeed,
+                    treadmillView.selectedSpeed,
+                    treadmillView.readoutValues.unitSystem,
                     enabled = isLive,
                     onStepSpeed,
                     onStepTargetSpeed,

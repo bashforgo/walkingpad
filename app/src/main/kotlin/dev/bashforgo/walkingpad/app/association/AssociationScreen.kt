@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -53,6 +54,7 @@ private fun AssociationContent(
 ) {
     Box(modifier = modifier.fillMaxSize().padding(Spacing.Large)) {
         SoleTapButton(
+            painterResource(R.drawable.ic_bluetooth_searching),
             stringResource(R.string.association_pair),
             enabled = true,
             onAssociate,

@@ -10,12 +10,11 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
@@ -44,15 +43,18 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.bashforgo.walkingpad.app.R
+import dev.bashforgo.walkingpad.app.ui.material3.borderStroke
+import dev.bashforgo.walkingpad.app.ui.material3.containerColor
 import kotlinx.coroutines.launch
 
 /**
  * A button that calls [onTap] on a tap, and [onLongPress] once at the long-press timeout; then
  * [onLongPressRelease] once let go, also when the finger slides off. Disabled mid-press, it calls
- * neither. [onLongPressChange] tells when a long press starts and ends, in either case; while
- * long-pressed, it turns primary and shrinks a little. [longPressDescription] offers the long
- * press to accessibility services. Without [onTap], it's long-press-only: a tap shakes it and
- * buzzes a rejection, and accessibility services get no click.
+ * neither. [onLongPressChange] tells when a long press starts and ends, in either case. It looks
+ * like an unselected `SegmentedButton`; while long-pressed, it takes a selected one's colors and
+ * shrinks a little. [longPressDescription] offers the long press to accessibility services.
+ * Without [onTap], it's long-press-only: a tap shakes it and buzzes a rejection, and accessibility
+ * services get no click.
  */
 @Composable
 fun LongPressButton(
@@ -87,17 +89,17 @@ fun LongPressButton(
         }
     }
 
-    val colors = if (isLongPressed) {
-        ButtonDefaults.buttonColors()
-    } else {
-        ButtonDefaults.filledTonalButtonColors()
-    }
+    val colors = SegmentedButtonDefaults.colors()
 
     /**
      * Only the long press animates: fading to the translucent disabled color flashes on the way.
+     * The selected fill fades in by its alpha: a fade from the transparent unselected fill would
+     * pass through a darker color.
      */
-    val containerColor by animateColorAsState(colors.containerColor)
-    val contentColor by animateColorAsState(colors.contentColor)
+    val selectedAlpha by animateFloatAsState(if (isLongPressed) 1f else 0f)
+    val contentColor by animateColorAsState(
+        if (isLongPressed) colors.activeContentColor else colors.inactiveContentColor,
+    )
     val scale by animateFloatAsState(if (isLongPressed) LONG_PRESSED_SCALE else 1f)
     Surface(
         modifier = modifier
@@ -128,8 +130,9 @@ fun LongPressButton(
             )
             .indication(interactionSource, ripple()),
         shape = shape,
-        color = if (enabled) containerColor else colors.disabledContainerColor,
-        contentColor = if (enabled) contentColor else colors.disabledContentColor,
+        color = colors.containerColor(enabled, selectedAlpha),
+        contentColor = if (enabled) contentColor else colors.disabledInactiveContentColor,
+        border = colors.borderStroke(enabled, isLongPressed),
     ) {
         Box(contentAlignment = Alignment.Center) {
             content()
@@ -215,15 +218,13 @@ private fun Modifier.longPressGestures(
 @PreviewLightDark
 @Composable
 private fun LongPressButtonPreview() = Theme {
-    LongPressButton(
-        onTap = {},
-        onLongPress = {},
-        modifier = Modifier.size(120.dp),
-    ) {
-        Text(
-            stringResource(R.string.treadmill_faster_label),
-            Modifier.padding(Spacing.Large),
-            style = MaterialTheme.typography.displayMedium,
-        )
+    Surface {
+        LongPressButton(
+            onTap = {},
+            onLongPress = {},
+            modifier = Modifier.size(120.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_add), contentDescription = null)
+        }
     }
 }

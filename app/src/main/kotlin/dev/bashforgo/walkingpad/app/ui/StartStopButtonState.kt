@@ -1,11 +1,13 @@
 package dev.bashforgo.walkingpad.app.ui
 
+import androidx.annotation.StringRes
+import dev.bashforgo.walkingpad.app.R
 import dev.bashforgo.walkingpad.app.treadmill.Phase
 import dev.bashforgo.walkingpad.app.treadmill.PhasedStatus
 
 /**
- * What the start/stop button shows, and what a press on it does; also the notification's Start or
- * Stop action.
+ * What a press on the start/stop button does, and what it tells accessibility services; also the
+ * notification's Start or Stop action, and the label above the belt controls.
  */
 sealed interface StartStopButtonState {
     data object Start : StartStopButtonState
@@ -31,6 +33,18 @@ sealed interface StartStopButtonState {
      * stops or cools down, nor while the safety pin is out.
      */
     val canPress: Boolean get() = this in setOf(Start, Stop, Unavailable)
+
+    /**
+     * The label above the belt controls, for why the button takes no press where nothing else on
+     * the treadmill screen says it: the cooldown and the safety pin out.
+     */
+    @get:StringRes
+    val labelStringId: Int?
+        get() = when (this) {
+            Cooldown -> R.string.treadmill_cooldown
+            SafetyPinOut -> R.string.treadmill_safety_pin_out
+            Start, Stop, is Countdown, RampingDown, Unavailable -> null
+        }
 
     companion object {
         /** What the button shows at [phasedStatus]'s phase; its status tells if it can start. */
