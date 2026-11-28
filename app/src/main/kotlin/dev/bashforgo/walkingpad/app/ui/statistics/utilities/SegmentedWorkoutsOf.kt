@@ -24,17 +24,17 @@ import kotlinx.coroutines.flow.onEach
 private val logger = KotlinLogging.logger {}
 
 /**
- * Returns each of [workouts] with its segments, at most once a second, as [workouts] come. The
- * ended ones' stored segments are read by [readStoredSegments] on [ioDispatcher] in the same step
- * as the workouts, so a workout that just ended never shows without them, and again only when what
- * an ended one's stored segments come from changed ([StoredSegmentsKey]). The last segment read
- * outlives a collection of the flow returned, and it's held while nobody collects, so a collector
- * coming back reads the workouts again, but not their segments. The open workout's come from
- * [segmentedOpenWorkouts], in the collector's context, with no read, while the open workout's row
- * is the segmented open workout's; otherwise the last emission stays. [workouts]
- * equal to the last are skipped before the read, and so is a result equal to the last, as when
- * only the workout clock changed. One read at a time, the newest waiting; one collection at a
- * time, as the last segment read is shared: share the flow.
+ * Returns each of [workouts] with its segments, at most once a second, as [workouts] or
+ * [segmentedOpenWorkouts] come. The ended ones' stored segments are read by [readStoredSegments]
+ * on [ioDispatcher] in the same step as the workouts, so a workout that just ended never shows
+ * without them, and again only when what an ended one's stored segments come from changed
+ * ([StoredSegmentsKey]). The last segment read outlives a collection of the flow returned, and
+ * it's held while nobody collects, so a collector coming back reads the workouts again, but not
+ * their segments. The open workout's come from [segmentedOpenWorkouts], in the collector's
+ * context, with no read, while the open workout's row is the segmented open workout's; otherwise
+ * the last emission stays. [workouts] equal to the last are skipped before the read, and so is a
+ * result equal to the last, as when only the workout clock changed. One read at a time, the
+ * newest waiting; one collection at a time, as the last segment read is shared: share the flow.
  */
 fun segmentedWorkoutsOf(
     workouts: Flow<List<Workout>>,

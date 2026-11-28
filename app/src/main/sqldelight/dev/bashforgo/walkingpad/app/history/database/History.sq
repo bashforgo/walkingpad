@@ -111,6 +111,7 @@ CREATE TABLE segment (
     CHECK (kind = 'GAP' OR (kind = 'RUNNING') = (speed IS NOT NULL))
 ) WITHOUT ROWID;
 
+-- A live workout: open, returning its row as stored.
 insertLiveWorkout:
 INSERT INTO workout(
     clientRecordId,
@@ -138,7 +139,7 @@ VALUES (
     :recordId,
     0
 )
-RETURNING id;
+RETURNING *;
 
 -- A record workout: ended, its recordId its start on the treadmill's clock.
 insertRecordWorkout:

@@ -287,7 +287,7 @@ class HealthConnectWriterTest {
         numberOfSteps = numberOfSteps,
         calories = null,
         recordId = null,
-    ).executeAsOne()
+    ).executeAsOne().id
 
     /** A workout written to Health Connect by [healthConnectExportVersion]. */
     private fun writtenWorkout(healthConnectExportVersion: Long?): Long {

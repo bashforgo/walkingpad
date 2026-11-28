@@ -59,10 +59,17 @@ object History {
      */
     val isSyncPending: StateFlow<Boolean> = mutableIsSyncPending.asStateFlow()
 
+    private val mutableRevision = MutableStateFlow<HistoryRevision>(HistoryRevision.NotRestored)
+
     /**
-     * The stored open workout; null before the restore has read it, and with no open workout. The
-     * record sync takes from it whether a workout is open.
+     * The history revision, so its readers know what to read again: not restored until the restore
+     * has read the history, then taken to the next one by each of the three writers [start]
+     * launches, after each of its transactions that changed what a reader reads. The record sync
+     * takes from it whether a workout is open.
      */
+    val revision: StateFlow<HistoryRevision> = mutableRevision.asStateFlow()
+
+    /** The stored open workout; null before the restore has read it, and with no open workout. */
     private val mutableStoredOpenWorkout = MutableStateFlow<StoredOpenWorkout?>(null)
 
     /**
@@ -79,11 +86,11 @@ object History {
     /**
      * Sets up the database, then works on [ioDispatcher]. It restores [Treadmill]'s open workout
      * from the database first, so the later read of the open workout's snapshots never holds off
-     * the link. Then it restores the stored open workout. Then it stores [Treadmill]'s
-     * transitions, runs the record sync and stores again the segments that are outdated
-     * ([rewriteOutdatedSegments]). The driver opens the file at its first statement, on IO (the
-     * restore's, or the Health Connect writer's start), so opening and migrating never block the
-     * main thread; a failure there crashes the process. [segmentedOpenWorkout] folds on
+     * the link. Then it restores the stored open workout and the history revision. Then it stores
+     * [Treadmill]'s transitions, runs the record sync and stores again the segments that are
+     * outdated ([rewriteOutdatedSegments]). The driver opens the file at its first statement, on
+     * IO (the restore's, or the Health Connect writer's start), so opening and migrating never
+     * block the main thread; a failure there crashes the process. [segmentedOpenWorkout] folds on
      * [defaultDispatcher].
      */
     fun start(
@@ -110,10 +117,19 @@ object History {
             .stateIn(processScope, SharingStarted.WhileSubscribed(), initialValue = null)
         processScope.launch(ioDispatcher) {
             Treadmill.restore(restoredWorkoutState(queries))
-            mutableStoredOpenWorkout.value = restoredStoredOpenWorkout(queries)
-            launch { writeTransitions(queries, Treadmill.transitions, mutableStoredOpenWorkout) }
-            launch { writeRecords(queries, mutableStoredOpenWorkout, mutableIsSyncPending) }
-            launch { rewriteOutdatedSegments(queries) }
+            val storedOpenWorkout = restoredStoredOpenWorkout(queries)
+            mutableStoredOpenWorkout.value = storedOpenWorkout
+            mutableRevision.value = HistoryRevision.Restored.of(storedOpenWorkout)
+            launch {
+                writeTransitions(
+                    queries,
+                    Treadmill.transitions,
+                    mutableStoredOpenWorkout,
+                    mutableRevision,
+                )
+            }
+            launch { writeRecords(queries, mutableRevision, mutableIsSyncPending) }
+            launch { rewriteOutdatedSegments(queries, mutableRevision) }
         }
     }
 }

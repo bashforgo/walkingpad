@@ -64,10 +64,10 @@ data class WorkoutUiState(
 
 /**
  * Reads the workout with [workoutId] on [ioDispatcher], again as its row changes, at most once a
- * second as the open workout's does, with its segments as [segmentedWorkoutsOf] has them. Ended,
- * it takes its own stored segments, read alone. Open, it takes the history's segmented open
- * workout's, with no read of its snapshots, and collects it only while open, so viewing an ended
- * workout while another is open folds nothing. Computes its speed trace on [defaultDispatcher].
+ * second, with its segments as [segmentedWorkoutsOf] has them. Ended, it takes its own stored
+ * segments, read alone. Open, it takes the history's segmented open workout's, with no read of its
+ * snapshots, and collects it only while open, so viewing an ended workout while another is open
+ * folds nothing. Computes its speed trace on [defaultDispatcher].
  */
 class WorkoutViewModel(
     workoutId: Long,

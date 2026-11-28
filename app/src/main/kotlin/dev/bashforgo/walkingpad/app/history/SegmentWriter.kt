@@ -2,6 +2,8 @@ package dev.bashforgo.walkingpad.app.history
 
 import dev.bashforgo.walkingpad.app.history.database.HistoryQueries
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * The segment version: the version of the segment fold ([segmentsOf]) the stored segments come
@@ -15,12 +17,20 @@ private val logger = KotlinLogging.logger {}
 /**
  * Stores again the segments of every ended workout whose segments are outdated, each in a
  * transaction of its own, so a kill midway keeps the ones done: after migration 4, every workout
- * stored before it; after a change to the fold, every workout.
+ * stored before it; after a change to the fold, every workout. Then, if it stored any, takes the
+ * [historyRevision] to the next ended workouts' generation once for them all, not once per
+ * workout, which after a change to the fold would have the readers read everything again
+ * thousands of times.
  */
-fun rewriteOutdatedSegments(queries: HistoryQueries) {
+fun rewriteOutdatedSegments(
+    queries: HistoryQueries,
+    historyRevision: MutableStateFlow<HistoryRevision>,
+) {
     val workoutIds = queries.workoutIdsWithOutdatedSegments(SEGMENT_VERSION).executeAsList()
+    if (workoutIds.isEmpty()) return
     workoutIds.forEach { workoutId -> writeSegments(queries, workoutId) }
-    if (workoutIds.isNotEmpty()) logger.info { "Segments stored for ${workoutIds.size} workouts" }
+    historyRevision.update(HistoryRevision::afterEndedWorkoutChanged)
+    logger.info { "Segments stored for ${workoutIds.size} workouts" }
 }
 
 /**

@@ -21,11 +21,13 @@ import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 private val logger = KotlinLogging.logger {}
 
@@ -36,8 +38,11 @@ private val logger = KotlinLogging.logger {}
  * before its live workout has its recordId. A failed or canceled sync waits for the next time; the
  * treadmill keeps what wasn't acknowledged.
  *
- * Whether a workout is open comes from [storedOpenWorkout], which the history writer publishes
- * after each commit.
+ * Whether a workout is open comes from the [historyRevision]'s open workout revision, which the
+ * history writer changes after each commit, through `distinctUntilChanged`, so only a workout
+ * opening or ending reaches the sync; the sync waits for the restore. Each record that changed an
+ * ended workout takes the [historyRevision] to the next ended workouts' generation after its
+ * transaction.
  *
  * [isSyncPending] is true while a workout is open and during a sync, so `MainService` doesn't
  * stop between a workout's end and the sync after it; a canceled sync clears it (`syncRecords`).
@@ -47,28 +52,35 @@ private val logger = KotlinLogging.logger {}
  */
 suspend fun writeRecords(
     queries: HistoryQueries,
-    storedOpenWorkout: StateFlow<StoredOpenWorkout?>,
+    historyRevision: MutableStateFlow<HistoryRevision>,
     isSyncPending: MutableStateFlow<Boolean>,
 ) {
-    combine(Treadmill.state, storedOpenWorkout, ::recordSyncDecisionOf)
+    combine(
+        Treadmill.state,
+        historyRevision
+            .filterIsInstance<HistoryRevision.Restored>()
+            .map { restored -> restored.openWorkoutRevision != null }
+            .distinctUntilChanged(),
+        ::recordSyncDecisionOf,
+    )
         .distinctUntilChanged()
         .collectLatest { recordSyncDecision ->
             if (recordSyncDecision.isWorkoutOpen) isSyncPending.value = true
-            if (recordSyncDecision.canSync) syncRecords(queries, isSyncPending)
+            if (recordSyncDecision.canSync) {
+                syncRecords(queries, historyRevision, isSyncPending)
+            }
         }
 }
 
 /** Whether a workout [isWorkoutOpen], and whether the records [canSync] ([canSyncRecords]). */
 private data class RecordSyncDecision(val isWorkoutOpen: Boolean, val canSync: Boolean)
 
-/** The record sync decision at [treadmillState], with [storedOpenWorkout] or none. */
+/** Returns the record sync decision at [treadmillState], with a workout open or not. */
 private fun recordSyncDecisionOf(
     treadmillState: TreadmillState,
-    storedOpenWorkout: StoredOpenWorkout?,
-): RecordSyncDecision {
-    val isWorkoutOpen = storedOpenWorkout != null
-    return RecordSyncDecision(isWorkoutOpen, canSyncRecords(treadmillState, isWorkoutOpen))
-}
+    isWorkoutOpen: Boolean,
+): RecordSyncDecision =
+    RecordSyncDecision(isWorkoutOpen, canSyncRecords(treadmillState, isWorkoutOpen))
 
 /**
  * Whether the treadmill's records can be synced: the status is live and idle, and no workout is
@@ -82,12 +94,17 @@ fun canSyncRecords(treadmillState: TreadmillState, isWorkoutOpen: Boolean): Bool
 }
 
 /**
- * Each record is stored before it's acknowledged, at [startOf], in the phone's time zone then.
- * [isSyncPending] is true meanwhile, false once the sync has run, failed or been canceled. A
- * workout started during the sync cancels it, and sets [isSyncPending] true again once its row is
- * stored (`writeRecords`).
+ * Each record is stored before it's acknowledged, at [startOf], in the phone's time zone then, and
+ * one that changed an ended workout takes the [historyRevision] to the next ended workouts'
+ * generation. [isSyncPending] is true meanwhile, false once the sync has run, failed or been
+ * canceled. A workout started during the sync cancels it, and sets [isSyncPending] true again once
+ * its row is stored (`writeRecords`).
  */
-private suspend fun syncRecords(queries: HistoryQueries, isSyncPending: MutableStateFlow<Boolean>) {
+private suspend fun syncRecords(
+    queries: HistoryQueries,
+    historyRevision: MutableStateFlow<HistoryRevision>,
+    isSyncPending: MutableStateFlow<Boolean>,
+) {
     isSyncPending.value = true
     try {
         val clockDrift = readClockDrift(queries)
@@ -97,7 +114,13 @@ private suspend fun syncRecords(queries: HistoryQueries, isSyncPending: MutableS
                 val syncedAt = Clock.System.now()
                 val startedAt = startOf(workoutRecord, clockDrift, syncedAt)
                 val zoneOffset = ZoneId.systemDefault().rules.getOffset(startedAt.toJavaInstant())
-                writeRecord(queries, workoutRecord, startedAt, zoneOffset)
+                val hasEndedWorkoutChanged =
+                    writeRecord(queries, workoutRecord, startedAt, zoneOffset)
+                if (hasEndedWorkoutChanged) {
+                    historyRevision.update(
+                        HistoryRevision::afterEndedWorkoutChanged,
+                    )
+                }
             }
     } finally {
         isSyncPending.value = false
@@ -141,28 +164,42 @@ fun startOf(workoutRecord: WorkoutRecord, clockDrift: ClockDrift?, syncedAt: Ins
  * workout ([extendRecordWorkout]), or the end of a live one whose link went down before it
  * ([extendLiveWorkout]). A record that would drop a live workout's distance or steps doesn't
  * extend it, logged as an error: the segment fold ([segmentsOf]) fails on a counter that drops.
+ * Returns whether it stored or extended a workout, taken as an ended one, as the sync runs only
+ * with no workout open.
  */
 fun writeRecord(
     queries: HistoryQueries,
     workoutRecord: WorkoutRecord,
     startedAt: Instant,
     zoneOffset: ZoneOffset,
-) = queries.transaction {
+): Boolean = queries.transactionWithResult {
     val workout = queries.workoutWithRecordId(workoutRecord.startedAt).executeAsOneOrNull()
     when {
-        workout == null -> insertRecordWorkout(queries, workoutRecord, startedAt, zoneOffset)
+        workout == null -> {
+            insertRecordWorkout(queries, workoutRecord, startedAt, zoneOffset)
+            true
+        }
 
-        workoutRecord.duration <= workout.duration ->
+        workoutRecord.duration <= workout.duration -> {
             logger.info { "Workout ${workout.id} already has record $workoutRecord" }
+            false
+        }
 
-        workout.source == WorkoutSource.RECORD ->
+        workout.source == WorkoutSource.RECORD -> {
             extendRecordWorkout(queries, workout, workoutRecord, startedAt, zoneOffset)
+            true
+        }
 
-        Counters.fromWorkoutRecord(workoutRecord).isAtOrAbove(Counters.fromWorkout(workout)) ->
+        Counters.fromWorkoutRecord(workoutRecord).isAtOrAbove(Counters.fromWorkout(workout)) -> {
             extendLiveWorkout(queries, workout, workoutRecord)
+            true
+        }
 
-        else -> logger.error {
-            "Workout ${workout.id} not extended to record $workoutRecord: a counter would drop"
+        else -> {
+            logger.error {
+                "Workout ${workout.id} not extended to record $workoutRecord: a counter would drop"
+            }
+            false
         }
     }
 }

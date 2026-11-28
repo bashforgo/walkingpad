@@ -70,7 +70,7 @@ class HourBoundariesTest {
                 numberOfSteps = 0u,
                 calories = null,
                 recordId = null,
-            ).executeAsOne()
+            ).executeAsOne().id
             queries.endWorkout(workoutId)
             return workoutId
         }

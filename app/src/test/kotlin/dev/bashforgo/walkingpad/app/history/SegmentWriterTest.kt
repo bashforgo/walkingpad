@@ -4,9 +4,14 @@ import dev.bashforgo.walkingpad.app.history.database.Segment as SegmentRow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class SegmentWriterTest {
     private val queries = inMemoryQueries()
+
+    private val restoredRevision = HistoryRevision.Restored.of(storedOpenWorkout = null)
+
+    private val historyRevision = MutableStateFlow<HistoryRevision>(restoredRevision)
 
     @Test
     fun `stores a workout's segments as the fold makes them`() {
@@ -36,7 +41,7 @@ class SegmentWriterTest {
         val workoutIds = List(2) { insertEndedWorkout(queries, workoutFixture24) }
         queries.setSegmentVersion(SEGMENT_VERSION - 1, workoutIds.last())
 
-        rewriteOutdatedSegments(queries)
+        rewriteOutdatedSegments(queries, historyRevision)
 
         workoutIds.forEach { workoutId ->
             assertEquals(workoutFixture24.segments.size, numberOfStoredSegmentsOf(workoutId))
@@ -44,10 +49,29 @@ class SegmentWriterTest {
     }
 
     @Test
+    fun `raises the ended workouts' generation once for every outdated workout stored`() {
+        repeat(2) { insertEndedWorkout(queries, workoutFixture24) }
+
+        rewriteOutdatedSegments(queries, historyRevision)
+
+        assertEquals(restoredRevision.afterEndedWorkoutChanged(), historyRevision.value)
+    }
+
+    @Test
+    fun `keeps the ended workouts' generation with no outdated segments`() {
+        val workoutId = insertEndedWorkout(queries, workoutFixture24)
+        writeSegments(queries, workoutId)
+
+        rewriteOutdatedSegments(queries, historyRevision)
+
+        assertEquals(restoredRevision, historyRevision.value)
+    }
+
+    @Test
     fun `leaves the open workout out of the outdated segments`() {
         val workoutId = insertLiveWorkout(queries, workoutFixture24)
 
-        rewriteOutdatedSegments(queries)
+        rewriteOutdatedSegments(queries, historyRevision)
 
         assertNull(segmentVersionOf(workoutId))
     }
@@ -57,7 +81,7 @@ class SegmentWriterTest {
         val workoutFixture = workoutFixture24.copy(snapshots = emptyList())
         val workoutId = insertEndedWorkout(queries, workoutFixture)
 
-        rewriteOutdatedSegments(queries)
+        rewriteOutdatedSegments(queries, historyRevision)
 
         assertEquals(0, numberOfStoredSegmentsOf(workoutId))
         assertEquals(SEGMENT_VERSION, segmentVersionOf(workoutId))

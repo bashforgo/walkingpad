@@ -164,6 +164,40 @@ class RecordWriterTest {
     }
 
     @Test
+    fun `changes an ended workout with a new record`() {
+        assertTrue(writeRecordAsIs(lastRecord))
+    }
+
+    @Test
+    fun `changes an ended workout with a later record of it`() {
+        writeRecordAsIs(workoutRecords.first())
+
+        assertTrue(writeRecordAsIs(lastRecord))
+    }
+
+    @Test
+    fun `changes an ended live workout with its longer record`() {
+        insertEndedLiveWorkout(duration = 100.minutes)
+
+        assertTrue(writeRecordAsIs(lastRecord))
+    }
+
+    @Test
+    fun `changes no workout with a record with no more duration`() {
+        writeRecordAsIs(lastRecord)
+
+        assertFalse(writeRecordAsIs(lastRecord))
+    }
+
+    @Test
+    fun `changes no workout with a record that would drop a counter`() {
+        val numberOfSteps = lastRecord.numberOfSteps + 1u
+        insertEndedLiveWorkout(duration = 100.minutes, numberOfSteps = numberOfSteps)
+
+        assertFalse(writeRecordAsIs(lastRecord))
+    }
+
+    @Test
     fun `starts a record without drift when it ends before the sync`() {
         val syncedAt = Instant.parse("2026-11-12T22:35:46Z")
 
@@ -292,10 +326,12 @@ class RecordWriterTest {
         assertTrue(error.absoluteValue < 15.seconds, "Off by $error")
     }
 
-    /** Stores [workoutRecord] at its start on the treadmill's clock. */
-    private fun writeRecordAsIs(workoutRecord: WorkoutRecord) {
+    /**
+     * Stores [workoutRecord] at its start on the treadmill's clock; returns whether it changed an
+     * ended workout.
+     */
+    private fun writeRecordAsIs(workoutRecord: WorkoutRecord): Boolean =
         writeRecord(queries, workoutRecord, workoutRecord.startedAt, zoneOffset)
-    }
 
     /**
      * A live workout, started at [startedAt] with [recordId], with [duration], [distance] and
@@ -317,7 +353,7 @@ class RecordWriterTest {
         numberOfSteps = numberOfSteps,
         calories = null,
         recordId = recordId,
-    ).executeAsOne()
+    ).executeAsOne().id
 
     private fun insertEndedLiveWorkout(
         duration: Duration,

@@ -19,7 +19,7 @@ fun insertLiveWorkout(queries: HistoryQueries, workoutFixture: WorkoutFixture): 
         numberOfSteps = workout.numberOfSteps,
         calories = workout.calories,
         recordId = null,
-    ).executeAsOne()
+    ).executeAsOne().id
     insertSnapshots(queries, workoutId, workoutFixture.snapshots)
     return workoutId
 }
