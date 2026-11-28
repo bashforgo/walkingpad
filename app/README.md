@@ -1,8 +1,30 @@
 # app
 
-The Android app. `Treadmill` owns all talk with the treadmill; `MainService` keeps it running in the
-foreground. Everything the treadmill sends is folded into `TreadmillState`, a pure function of the
-statuses (`TreadmillState.next`), with no FSM library.
+Android app for the WalkingPad, on [`lib`](../lib/README.md). Source only, debug-signed.
+
+```sh
+./gradlew :app:installDebug
+```
+
+Android 17 (API 37). Location on while pairing; the companion device picker needs it. Asks for
+Nearby devices, notifications and, optionally, Health Connect. No internet permission.
+
+- Treadmill screen: readouts in the panel's dot matrix font, belt controls, standby, child lock,
+  calibration, errors. Readout layout configurable.
+- Settings, read from the treadmill and written back.
+- `MainService` keeps the link with the screen off. Its notification has Start/Stop and is promoted
+  during a workout.
+- History in SQLite: snapshots and segments, survives link drops and process death. Workouts walked
+  without the app come in through the record sync. Nothing gets deleted.
+- Statistics: the Workouts and Summary tabs, a screen per workout.
+- Health Connect export, write-only. The history stays the source of truth.
+
+## How it works
+
+`Treadmill` owns the link; `MainService` keeps it in the foreground. Every status is folded into
+`TreadmillState` by a pure function, `TreadmillState.next`. No FSM library. The sections below chart
+the rest: where each value comes from and where it's kept, what each screen shows, and the state
+machines of the belt's phase, staleness and workouts.
 
 ## Data flow
 
